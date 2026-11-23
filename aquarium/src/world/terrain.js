@@ -155,7 +155,7 @@ export function createPebbles(scene3d, cfg, uniforms, shaders, sandHeight, rocks
   const rng = makeRng(101);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const col = new THREE.Color();
-  const tones = ['#6E6658', '#8A8070', '#4E4A44', '#A39782', '#5F5A4C'];
+  const tones = cfg.pebbles.tones ?? ['#6E6658', '#8A8070', '#4E4A44', '#A39782', '#5F5A4C'];
   for (let i = 0; i < max; i++) {
     let x, z;
     if (rocks.length && rng() < 0.7) {

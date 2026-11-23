@@ -1,0 +1,432 @@
+{
+  "note": "海水の水槽の魚。home: [x, y, z, 半径] はその近くから離れない(クマノミとイソギンチャク)",
+  "note_shape": "shape.profile: 'disc' で円盤形の体(省略時は流線形)。shape.finStyle: 'swept' で後ろへ伸びる三角の背びれ・尻びれ。shape.pelvic: 腹びれの糸の長さ(0 で無し)。fins: ヒレの不透明度・色・条。zMax: 手前の限界",
+  "note_segments": "shape.segments: 体の分割数 [長さ方向, 周方向](省略時 [30, 18])。shape.finSegments: ヒレの分割の倍率(省略時 1)",
+  "species": [
+    {
+      "id": "clown",
+      "name": "カクレクマノミ",
+      "behavior": "solo",
+      "count": 2,
+      "length": [
+        0.85,
+        1.0
+      ],
+      "speed": {
+        "cruise": 0.35,
+        "max": 1.2
+      },
+      "agility": 1.4,
+      "depth": [
+        0.05,
+        0.3
+      ],
+      "flee": false,
+      "flock": {
+        "radius": 3.5,
+        "separation": 0.9,
+        "wSep": 1.6,
+        "wAli": 0.5,
+        "wCoh": 0.35,
+        "wWander": 0.8
+      },
+      "swim": {
+        "freq": 1.6,
+        "amp": 0.06
+      },
+      "colors": {
+        "back": "#F2661A",
+        "belly": "#FF8A3A",
+        "accent": "#151210",
+        "accent2": "#F6F4EE",
+        "fin": "#F06A20"
+      },
+      "pattern": "clown",
+      "glow": 0.0,
+      "material": {
+        "roughness": 0.4,
+        "metalness": 0.0
+      },
+      "shape": {
+        "height": 0.5,
+        "width": 0.11,
+        "tail": 0.24,
+        "tailHeight": 0.5,
+        "tailFork": -0.3,
+        "dorsal": 0.16,
+        "dorsalRange": [
+          0.4,
+          0.78
+        ],
+        "anal": 0.14,
+        "analRange": [
+          0.3,
+          0.86
+        ],
+        "sweep": 0.25,
+        "segments": [
+          22,
+          12
+        ],
+        "finSegments": 0.8,
+        "eyeSize": 1.1
+      },
+      "skin": {
+        "note": "scale はうろこの大きさ(体長比)、depth は凹凸、sparkle はきらめくうろこの割合、clearcoat はぬめり、iridescence は銀色の干渉色、iris は虹彩の色",
+        "scale": 0.02,
+        "depth": 0.08,
+        "sparkle": 0.2,
+        "clearcoat": 0.5,
+        "iridescence": 0.08,
+        "iris": "#D8731E",
+        "clearcoatRoughness": 0.2
+      },
+      "home": [
+        1.8,
+        1.9,
+        -0.6,
+        1.1
+      ],
+      "fins": {
+        "alpha": [
+          0.95,
+          0.75
+        ],
+        "tint": 0.85,
+        "rays": 0.15
+      }
+    },
+    {
+      "id": "regal",
+      "name": "ナンヨウハギ",
+      "behavior": "solo",
+      "count": 2,
+      "length": [
+        1.2,
+        1.4
+      ],
+      "speed": {
+        "cruise": 0.7,
+        "max": 1.8
+      },
+      "agility": 1.0,
+      "depth": [
+        0.3,
+        0.7
+      ],
+      "flee": false,
+      "flock": {
+        "radius": 5.0,
+        "separation": 2.5,
+        "wSep": 1.5,
+        "wAli": 0.0,
+        "wCoh": 0.0,
+        "wWander": 0.5
+      },
+      "swim": {
+        "freq": 1.1,
+        "amp": 0.05
+      },
+      "colors": {
+        "back": "#1C4FD8",
+        "belly": "#2E78F0",
+        "accent": "#0C0E1A",
+        "accent2": "#FFD21E",
+        "fin": "#1C4FD8"
+      },
+      "pattern": "regal",
+      "glow": 0.0,
+      "material": {
+        "roughness": 0.4,
+        "metalness": 0.0
+      },
+      "shape": {
+        "height": 0.58,
+        "width": 0.07,
+        "tail": 0.22,
+        "tailHeight": 0.56,
+        "tailFork": -0.15,
+        "dorsal": 0.12,
+        "dorsalRange": [
+          0.18,
+          0.78
+        ],
+        "anal": 0.1,
+        "analRange": [
+          0.3,
+          0.78
+        ],
+        "sweep": 0.2,
+        "profile": "disc",
+        "finStyle": "long",
+        "pelvic": 0,
+        "eyeSize": 0.6
+      },
+      "fins": {
+        "alpha": [
+          0.95,
+          0.6
+        ],
+        "tint": 0.1,
+        "rays": 0.15
+      },
+      "skin": {
+        "note": "scale はうろこの大きさ(体長比)、depth は凹凸、sparkle はきらめくうろこの割合、clearcoat はぬめり、iridescence は銀色の干渉色、iris は虹彩の色",
+        "scale": 0.02,
+        "depth": 0.08,
+        "sparkle": 0.3,
+        "clearcoat": 0.55,
+        "iridescence": 0.08,
+        "iris": "#1A1A1A",
+        "clearcoatRoughness": 0.2
+      }
+    },
+    {
+      "id": "yellowTang",
+      "name": "キイロハギ",
+      "behavior": "solo",
+      "count": 3,
+      "length": [
+        1.1,
+        1.3
+      ],
+      "speed": {
+        "cruise": 0.6,
+        "max": 1.6
+      },
+      "agility": 1.0,
+      "depth": [
+        0.25,
+        0.65
+      ],
+      "flee": false,
+      "flock": {
+        "radius": 5.0,
+        "separation": 2.5,
+        "wSep": 1.5,
+        "wAli": 0.0,
+        "wCoh": 0.0,
+        "wWander": 0.5
+      },
+      "swim": {
+        "freq": 1.1,
+        "amp": 0.05
+      },
+      "colors": {
+        "back": "#FFB400",
+        "belly": "#FFC418",
+        "accent": "#20242A",
+        "accent2": "#F8F6EC",
+        "fin": "#FFB400"
+      },
+      "pattern": "tang",
+      "glow": 0.0,
+      "material": {
+        "roughness": 0.4,
+        "metalness": 0.0
+      },
+      "shape": {
+        "height": 0.72,
+        "width": 0.07,
+        "tail": 0.2,
+        "tailHeight": 0.5,
+        "tailFork": -0.05,
+        "dorsal": 0.2,
+        "dorsalRange": [
+          0.2,
+          0.8
+        ],
+        "anal": 0.18,
+        "analRange": [
+          0.32,
+          0.8
+        ],
+        "sweep": 0.25,
+        "profile": "disc",
+        "finStyle": "long",
+        "pelvic": 0,
+        "eyeSize": 0.6
+      },
+      "fins": {
+        "alpha": [
+          0.95,
+          0.55
+        ],
+        "tint": 0.1,
+        "rays": 0.3
+      },
+      "skin": {
+        "note": "scale はうろこの大きさ(体長比)、depth は凹凸、sparkle はきらめくうろこの割合、clearcoat はぬめり、iridescence は銀色の干渉色、iris は虹彩の色",
+        "scale": 0.02,
+        "depth": 0.08,
+        "sparkle": 0.05,
+        "clearcoat": 0.55,
+        "iridescence": 0.08,
+        "iris": "#2A2A2A",
+        "clearcoatRoughness": 0.2
+      }
+    },
+    {
+      "id": "chromis",
+      "name": "デバスズメダイ",
+      "behavior": "school",
+      "count": 20,
+      "length": [
+        0.6,
+        0.72
+      ],
+      "speed": {
+        "cruise": 1.05,
+        "max": 3.0
+      },
+      "agility": 2.8,
+      "depth": [
+        0.4,
+        0.85
+      ],
+      "flee": true,
+      "flock": {
+        "radius": 2.0,
+        "separation": 0.5,
+        "wSep": 2.2,
+        "wAli": 1.0,
+        "wCoh": 0.8,
+        "wWander": 0.45
+      },
+      "swim": {
+        "freq": 3.0,
+        "amp": 0.08
+      },
+      "colors": {
+        "back": "#4FC8B8",
+        "belly": "#A8F0E4",
+        "accent": "#2C8A9A",
+        "accent2": "#C8FFF4",
+        "fin": "#7FD8D0"
+      },
+      "pattern": "plain",
+      "glow": 0.0,
+      "material": {
+        "roughness": 0.4,
+        "metalness": 0.1
+      },
+      "shape": {
+        "height": 0.3,
+        "width": 0.13,
+        "tail": 0.22,
+        "tailHeight": 0.3,
+        "tailFork": 0.5,
+        "dorsal": 0.12,
+        "dorsalRange": [
+          0.42,
+          0.58
+        ],
+        "anal": 0.08,
+        "analRange": [
+          0.6,
+          0.78
+        ],
+        "sweep": 0.1,
+        "segments": [
+          16,
+          10
+        ],
+        "finSegments": 0.6
+      },
+      "skin": {
+        "note": "scale はうろこの大きさ(体長比)、depth は凹凸、sparkle はきらめくうろこの割合、clearcoat はぬめり、iridescence は銀色の干渉色、iris は虹彩の色",
+        "scale": 0.032,
+        "depth": 0.08,
+        "sparkle": 0.7,
+        "clearcoat": 0.5,
+        "iridescence": 0.7,
+        "iris": "#5A6A6A",
+        "clearcoatRoughness": 0.2
+      }
+    },
+    {
+      "id": "gramma",
+      "name": "ロイヤルグラマ",
+      "behavior": "solo",
+      "count": 2,
+      "length": [
+        0.65,
+        0.8
+      ],
+      "speed": {
+        "cruise": 0.3,
+        "max": 1.1
+      },
+      "agility": 1.4,
+      "depth": [
+        0.0,
+        0.2
+      ],
+      "flee": false,
+      "flock": {
+        "radius": 3.5,
+        "separation": 1.5,
+        "wSep": 1.6,
+        "wAli": 0.5,
+        "wCoh": 0.35,
+        "wWander": 0.8
+      },
+      "swim": {
+        "freq": 1.6,
+        "amp": 0.06
+      },
+      "colors": {
+        "back": "#8A2FD0",
+        "belly": "#A040E0",
+        "accent": "#120A18",
+        "accent2": "#FFC81E",
+        "fin": "#8A2FD0"
+      },
+      "pattern": "gramma",
+      "glow": 0.0,
+      "material": {
+        "roughness": 0.4,
+        "metalness": 0.0
+      },
+      "shape": {
+        "height": 0.36,
+        "width": 0.11,
+        "tail": 0.24,
+        "tailHeight": 0.36,
+        "tailFork": 0.05,
+        "dorsal": 0.12,
+        "dorsalRange": [
+          0.4,
+          0.78
+        ],
+        "anal": 0.14,
+        "analRange": [
+          0.3,
+          0.86
+        ],
+        "sweep": 0.25,
+        "segments": [
+          22,
+          12
+        ],
+        "finSegments": 0.8
+      },
+      "skin": {
+        "note": "scale はうろこの大きさ(体長比)、depth は凹凸、sparkle はきらめくうろこの割合、clearcoat はぬめり、iridescence は銀色の干渉色、iris は虹彩の色",
+        "scale": 0.02,
+        "depth": 0.08,
+        "sparkle": 0.3,
+        "clearcoat": 0.5,
+        "iridescence": 0.08,
+        "iris": "#E0B030",
+        "clearcoatRoughness": 0.2
+      },
+      "home": [
+        -3.6,
+        1.5,
+        -3.2,
+        1.8
+      ]
+    }
+  ]
+}

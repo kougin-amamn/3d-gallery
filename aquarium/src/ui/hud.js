@@ -1,7 +1,8 @@
 // 最小限の操作バー。操作したときだけ表示し、しばらく触らないと消える。
-export function createHud({ onFeed, onTime, onQuality }) {
+export function createHud({ onFeed, onTime, onQuality, onTank }) {
   const hud = document.getElementById('hud');
   const timeButtons = [...hud.querySelectorAll('[data-group="time"] button')];
+  const tankButtons = [...hud.querySelectorAll('[data-group="tank"] button')];
   const quality = hud.querySelector('[data-act="quality"]');
   const feedBtn = hud.querySelector('[data-act="feed"]');
   let hideTimer = 0;
@@ -29,6 +30,7 @@ export function createHud({ onFeed, onTime, onQuality }) {
   feedBtn.addEventListener('click', feed);
 
   for (const b of timeButtons) b.addEventListener('click', () => onTime(b.dataset.value));
+  for (const b of tankButtons) b.addEventListener('click', () => onTank(b.dataset.value));
   quality.addEventListener('change', () => onQuality(quality.value));
 
   hud.querySelector('[data-act="fullscreen"]').addEventListener('click', () => {
@@ -46,6 +48,9 @@ export function createHud({ onFeed, onTime, onQuality }) {
 
   return {
     show,
+    setTank(id) {
+      for (const b of tankButtons) b.setAttribute('aria-checked', String(b.dataset.value === id));
+    },
     setTime(name) {
       for (const b of timeButtons) b.setAttribute('aria-checked', String(b.dataset.value === name));
     },

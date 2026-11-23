@@ -17,14 +17,14 @@ export function createWaterUniforms(scene) {
   };
 }
 
-const NUM_KEYS = ['sunIntensity', 'ambient', 'fogDensity', 'rays', 'caustics', 'exposure', 'bloom', 'snowGlow'];
+const NUM_KEYS = ['sunIntensity', 'ambient', 'fogDensity', 'rays', 'caustics', 'exposure', 'bloom', 'snowGlow', 'reefGlow'];
 const COLOR_KEYS = ['sunColor', 'shallow', 'deep'];
 const VEC_KEYS = ['sunDir', 'absorb'];
 const GRADE_KEYS = ['contrast', 'saturation', 'warmth', 'vignette', 'grain'];
 
 function toState(p) {
   const s = { grade: {} };
-  for (const k of NUM_KEYS) s[k] = p[k];
+  for (const k of NUM_KEYS) s[k] = p[k] ?? 0;   // 書いていない値は 0(淡水には reefGlow が無い)
   for (const k of COLOR_KEYS) s[k] = new THREE.Color(p[k]);
   for (const k of VEC_KEYS) s[k] = new THREE.Vector3(...p[k]);
   for (const k of GRADE_KEYS) s.grade[k] = p.grade[k];

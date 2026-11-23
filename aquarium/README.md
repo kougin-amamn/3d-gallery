@@ -27,6 +27,8 @@ python3 -m http.server 8000
 
 ## URLパラメータ
 
+- `?tank=marine` で海水(サンゴ礁)の水槽、`?tank=freshwater` で淡水。操作バーの「淡水 / 海水」でも切り替えられ、選んだ水槽は次に開いたときも残ります。海水のデータは `data/marine/`、水槽の一覧は `data/tanks.json`。
+
 | パラメータ | 例 | 内容 |
 | --- | --- | --- |
 | `time` | `?time=night` | 開始時の時間帯(morning / day / night) |

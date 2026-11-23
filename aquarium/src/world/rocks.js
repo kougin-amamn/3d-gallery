@@ -52,6 +52,12 @@ function makeRock(def, style) {
     const groove = Math.pow(1 - Math.abs(Math.sin(w * style.grain)), 2.5) * (0.45 + 0.55 * smoothstep(-0.3, 0.4, noise3(v.x * 2 - o, v.y * 1.2, v.z * 2)));
     const len = v.length() || 1;
     v.multiplyScalar(1 - groove * style.grainDepth / len);
+    // 小さな穴(ライブロック)。pits が 0 の岩には無い
+    let pit = 0;
+    if (style.pits) {
+      pit = smoothstep(0.42, 0.62, noise3(v.x * style.pitScale + o, v.y * style.pitScale, v.z * style.pitScale - o));
+      v.multiplyScalar(1 - pit * style.pits);
+    }
     // 細かい凹凸
     const fine = fbm3(v.x * 6 - o, v.y * 6, v.z * 6 + o, 2);
     v.multiplyScalar(1 + fine * 0.025);
@@ -59,7 +65,7 @@ function makeRock(def, style) {
     if (v.y < -0.3) v.y = -0.3 + (v.y + 0.3) * 0.15;
     v.multiply(stretch);
     pos.setXYZ(i, v.x, v.y, v.z);
-    shade[i] = Math.min(1, groove * 1.4 + Math.max(0, -big) * 0.8);
+    shade[i] = Math.min(1, groove * 1.4 + Math.max(0, -big) * 0.8 + pit * 1.2);
     vein[i] = smoothstep(0.06, 0.0, Math.abs(noise3(v.x * 1.2 + o * 2, v.y * 3.0, v.z * 1.2)));
   }
   geo.computeVertexNormals();
@@ -77,6 +83,12 @@ function makeRock(def, style) {
     c.lerpColors(stoneB, stoneA, t);
     c.lerp(veinC, vein[i] * 0.5);
     c.multiplyScalar(1 - shade[i] * 0.45);
+    // 石灰藻(海水のライブロック): 向きに関係なく、ところどころをピンクや紫で覆う
+    if (C.encrust) {
+      const e1 = smoothstep(0.45, 0.62, noise3(v.x * 4.5 + o, v.y * 4.5, v.z * 4.5) * 0.5 + 0.5) * smoothstep(0.3, 0.6, noise3(v.x * 1.1 - o, v.y * 1.1, v.z * 1.1) * 0.5 + 0.5);
+      const e2 = noise3(v.x * 0.9 - o, v.y * 0.9, v.z * 0.9) * 0.5 + 0.5;
+      c.lerp(new THREE.Color(C.encrust[e2 < 0.5 ? 0 : 1]), e1 * style.encrust);
+    }
     // 苔: 上を向いた面の、ところどころだけ
     const mossAmt = smoothstep(0.45, 0.85, ny) * smoothstep(0.45, 0.7, noise3(v.x * 3 - o, v.y * 3, v.z * 3) * 0.5 + 0.5);
     c.lerp(moss, mossAmt * style.moss);
@@ -89,7 +101,7 @@ function makeRock(def, style) {
 }
 
 // 流木: 太い枝(scene.json の points)を少しねじ曲げ、そこから細い枝と小枝を生やし、根元に根の切り株を付ける
-function branchTube(curve, r0, style, seed, tipTaper = 0.95) {
+export function branchTube(curve, r0, style, seed, tipTaper = 0.95) {
   const len = curve.getLength();
   const tubular = Math.max(8, Math.round(len * style.segPerUnit));
   const radial = r0 > 0.2 ? 10 : r0 > 0.08 ? 7 : 5;
@@ -224,14 +236,17 @@ export function createRocks(scene3d, cfg, uniforms, shaders, sandHeight) {
   rocks.castShadow = rocks.receiveShadow = true;
   scene3d.add(rocks);
 
-  const dw = makeDriftwood(cfg.wood, H.wood, sandHeight);
-  const woodGeos = dw.geos;
-  obstacles.push(...dw.obstacles);
-  const woodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: H.wood.roughness, metalness: 0 });
-  patchUnderwater(woodMat, { shared: uniforms, shaders, key: 'wood' });
-  const wood = new THREE.Mesh(mergeGeometries(woodGeos), woodMat);
-  wood.castShadow = wood.receiveShadow = true;
-  scene3d.add(wood);
+  // 流木(海水の水槽には無い)
+  let wood = null;
+  if (cfg.wood?.length) {
+    const dw = makeDriftwood(cfg.wood, H.wood, sandHeight);
+    obstacles.push(...dw.obstacles);
+    const woodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: H.wood.roughness, metalness: 0 });
+    patchUnderwater(woodMat, { shared: uniforms, shaders, key: 'wood' });
+    wood = new THREE.Mesh(mergeGeometries(dw.geos), woodMat);
+    wood.castShadow = wood.receiveShadow = true;
+    scene3d.add(wood);
+  }
 
   return { rocks, wood, obstacles };
 }

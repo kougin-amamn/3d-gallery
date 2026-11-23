@@ -23,11 +23,13 @@ export class School {
       0,
       b.min.z + (0.3 + rng() * 0.5) * (b.max.z - b.min.z)
     );
+    if (spec.home) center.set(spec.home[0], 0, spec.home[2]);   // 住みかのある魚は、そこから泳ぎ出す
+    const spread = spec.home ? spec.home[3] : 1;
     for (let i = 0; i < spec.count; i++) {
       const p = new THREE.Vector3(
-        center.x + (rng() - 0.5) * 6,
+        center.x + (rng() - 0.5) * 6 * Math.min(1, spread),
         0,
-        center.z + (rng() - 0.5) * 4
+        center.z + (rng() - 0.5) * 4 * Math.min(1, spread)
       );
       p.x = clamp(p.x, b.min.x + 1, b.max.x - 1);
       p.z = clamp(p.z, b.min.z + 1, Math.min(b.max.z, spec.zMax ?? Infinity) - 1);
@@ -109,13 +111,16 @@ export class School {
 
       // ---- 単独の大型魚: 目的地を巡回 ----
       if (spec.behavior === 'solo') {
-        if (!a.target || a.target.distanceTo(a.p) < 2.5) {
+        const home = spec.home;   // [x, y, z, 半径]: この近くから離れない(クマノミとイソギンチャク)
+        if (!a.target || a.target.distanceTo(a.p) < (home ? 0.35 : 2.5)) {
           const r = this.rng;
-          a.target = new THREE.Vector3(
-            THREE.MathUtils.lerp(b.min.x + 3, b.max.x - 3, r()),
-            THREE.MathUtils.lerp(depthMin, depthMax, r()),
-            THREE.MathUtils.lerp(b.min.z + 2, b.max.z - 2, r())
-          );
+          a.target = home
+            ? new THREE.Vector3(home[0] + (r() - 0.5) * 2 * home[3], home[1] + r() * home[3] * 0.8, home[2] + (r() - 0.5) * 2 * home[3])
+            : new THREE.Vector3(
+              THREE.MathUtils.lerp(b.min.x + 3, b.max.x - 3, r()),
+              THREE.MathUtils.lerp(depthMin, depthMax, r()),
+              THREE.MathUtils.lerp(b.min.z + 2, b.max.z - 2, r())
+            );
         }
         _v.subVectors(a.target, a.p).normalize();
         desired.addScaledVector(_v, 1.3);

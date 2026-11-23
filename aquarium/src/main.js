@@ -5,6 +5,7 @@ import { createQuality } from './core/quality.js';
 import { createWaterUniforms, createLighting } from './world/lighting.js';
 import { createEnvironment } from './world/environment.js';
 import { makeSandHeight, createTerrain, createPebbles } from './world/terrain.js';
+import { createReef } from './world/reef.js';
 import { createRocks } from './world/rocks.js';
 import { createPlants } from './world/plants.js';
 import { createSurface, createRays, createBubbles, createSnow } from './world/water.js';
@@ -32,16 +33,29 @@ function fail(err) {
   document.getElementById('loading').classList.add('done');
 }
 
+const TANK_KEY = 'aquarium.tank';
+
 async function boot() {
   const canvas = document.getElementById('view');
   if (!canvas.getContext('webgl2')) {
     throw new Error('このブラウザはWebGL2に対応していないため表示できません。最新のChrome / Safari / Firefox / Edgeでお試しください。');
   }
 
+  // ---- 水槽の種類(淡水 / 海水)。URL の ?tank= → 前回の選択 → 既定 の順に決める ----
+  const tanksCfg = await loadJSON('./data/tanks.json');
+  let saved = null;
+  try { saved = localStorage.getItem(TANK_KEY); } catch (e) { /* 保存できなくても動く */ }
+  const tank = tanksCfg.tanks.find((x) => x.id === params.get('tank'))
+    || tanksCfg.tanks.find((x) => x.id === saved)
+    || tanksCfg.tanks.find((x) => x.id === tanksCfg.default);
+  try { localStorage.setItem(TANK_KEY, tank.id); } catch (e) { /* 同上 */ }
+  document.body.dataset.tank = tank.id;
+  document.querySelector('.title-sub').textContent = tank.title;
+
   const [sceneCfg, speciesData, palettes, qualityCfg, shaders] = await Promise.all([
-    loadJSON('./data/scene.json'),
-    loadJSON('./data/species.json'),
-    loadJSON('./data/palettes.json'),
+    loadJSON(`./data/${tank.files.scene}`),
+    loadJSON(`./data/${tank.files.species}`),
+    loadJSON(`./data/${tank.files.palettes}`),
     loadJSON('./data/quality.json'),
     loadShaders('./src/shaders', SHADERS),
   ]);
@@ -71,6 +85,8 @@ async function boot() {
   const sandHeight = makeSandHeight(sceneCfg);
   createTerrain(scene3d, sceneCfg, palettes, uniforms, shaders, sandHeight);
   const rocks = createRocks(scene3d, sceneCfg, uniforms, shaders, sandHeight);
+  const reef = createReef(scene3d, sceneCfg, uniforms, shaders, sandHeight);
+  rocks.obstacles.push(...reef.obstacles);
   const pebbles = createPebbles(scene3d, sceneCfg, uniforms, shaders, sandHeight, rocks.obstacles.slice(0, sceneCfg.rocks.length));
   const plants = createPlants(scene3d, sceneCfg, palettes, uniforms, shaders, sandHeight, rocks.obstacles);
   createSurface(scene3d, sceneCfg, uniforms, shaders);
@@ -96,6 +112,7 @@ async function boot() {
     post.bloom.strength = s.bloom;
     rays.uniform.value = s.rays;
     snow.glow.value = s.snowGlow;
+    reef.glow.value = s.reefGlow;
     const g = post.grade.uniforms;
     g.uContrast.value = s.grade.contrast;
     g.uSaturation.value = s.grade.saturation;
@@ -151,7 +168,17 @@ async function boot() {
     onFeed: feedAt,
     onTime: (name) => { lighting.setPreset(name); hud.setTime(name); },
     onQuality: (m) => quality.setMode(m),
+    onTank: (id) => {
+      if (id === tank.id) return;
+      // 水槽はまるごと作り直すので、時間帯と画質を引き継いでページを読み直す
+      const u = new URL(location.href);
+      u.searchParams.set('tank', id);
+      u.searchParams.set('time', lighting.name);
+      if (quality.mode !== 'auto') u.searchParams.set('quality', quality.mode);
+      location.href = u.toString();
+    },
   });
+  hud.setTank(tank.id);
   hud.setTime(lighting.name);
   quality.onChange((mode, tier) => hud.setQuality(mode, tier));
   quality.start();
@@ -167,7 +194,7 @@ async function boot() {
   // 自動テスト・スクリーンショット用
   let frozen = false;
   window.__aquarium = {
-    renderer, scene: scene3d, camera: view.camera, lighting, fish, food, shrimp, quality, feed: feedAt,
+    renderer, scene: scene3d, camera: view.camera, lighting, fish, food, shrimp, quality, feed: feedAt, tank: tank.id, reef,
     // 確認用: 各種を1匹ずつ横に並べてカメラを寄せる
     lineup() {
       frozen = true;

@@ -9,6 +9,8 @@ const BLADE = {
   sword:  { width: 0.36, segs: 8, outline: (t) => Math.sin(Math.PI * (0.12 + 0.88 * t)) * (1 - t * 0.2), cup: 0.05, height: [1.4, 2.6], flex: [0.12, 0.25], arch: [0.4, 1.1], twist: [-0.5, 0.5] },
   // 赤い有茎草(ロタラなど): 細い茎に小さな葉が段々に付き、先端ほど赤い
   stem:   { width: 0.03, segs: 20, outline: () => 1, cup: 0.0, height: [2.0, 3.6], flex: [0.1, 0.22], arch: [0.05, 0.25], twist: [-0.3, 0.3], stem: true },
+  // イソギンチャクの触手: 太く短く、先が丸い。筒に近い断面(cup 大)を束ねて1株にする
+  tentacle: { tube: true, radial: 4, width: 0.085, segs: 4, cup: 0, height: [0.3, 0.52], flex: [0.18, 0.3], arch: [0.05, 0.2], twist: [-0.2, 0.2], tuft: 9, tilt: 0.45 },
   carpet: { width: 0.06, segs: 2, outline: (t) => 1 - t * 0.85, cup: 0.0, height: [0.16, 0.36], flex: [0.08, 0.16], arch: [0.02, 0.08], twist: [-0.6, 0.6], tuft: 7 },
 };
 
@@ -57,6 +59,7 @@ function stemGeometry(b, baseColor, tipColor) {
 function bladeGeometry(kind, baseColor, tipColor) {
   const b = BLADE[kind];
   if (b.stem) return stemGeometry(b, baseColor, tipColor);
+  if (b.tube) return tuftOf(tubeGeometry(b, baseColor, tipColor), b);
   const positions = [], colors = [], uvs = [], indices = [];
   const c = new THREE.Color();
   // 平らな葉(cup が 0)は中央の列が要らないので、幅方向を2列にして三角形を半分にする
@@ -84,13 +87,16 @@ function bladeGeometry(kind, baseColor, tipColor) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  if (!b.tuft) return geo;
+  return b.tuft ? tuftOf(geo, b) : geo;
+}
 
-  // 小さな草は数枚を放射状に束ねて1株にする
+/** 小さな草や触手は、数本を放射状に束ねて1株にする */
+function tuftOf(geo, b) {
+  if (!b.tuft) return geo;
   const parts = [];
   for (let k = 0; k < b.tuft; k++) {
     const g = geo.clone();
-    const tilt = 0.25 + (k % 3) * 0.18;
+    const tilt = (0.25 + (k % 3) * 0.18) * (b.tilt ?? 1);
     g.rotateX(tilt);
     g.scale(1, 0.7 + ((k * 0.37) % 0.6), 1);
     g.rotateY((k / b.tuft) * Math.PI * 2 + k * 0.4);
@@ -99,9 +105,47 @@ function bladeGeometry(kind, baseColor, tipColor) {
   return mergeGeometries(parts);
 }
 
+/** イソギンチャクの触手: 細い筒。先端はふくらんで丸く、色が淡く光る */
+function tubeGeometry(b, baseColor, tipColor) {
+  const radial = b.radial ?? 5;
+  const positions = [], colors = [], uvs = [], indices = [];
+  const c = new THREE.Color();
+  const rings = b.segs + 2;
+  for (let i = 0; i <= rings; i++) {
+    const t = Math.min(1, i / b.segs);
+    // 先端の玉: 最後の2輪で太らせてから閉じる
+    let w = b.width * 0.5 * (1 - t * 0.25);
+    if (i === b.segs) w *= 1.25;
+    if (i === b.segs + 1) w *= 0.95;
+    if (i === rings) w = 0.0001;
+    const y = i <= b.segs ? t : 1 + (i - b.segs) * b.width * 0.35;
+    c.lerpColors(baseColor, tipColor, Math.pow(t, 1.6));
+    if (i >= b.segs) c.copy(tipColor).multiplyScalar(1.15);
+    for (let k = 0; k <= radial; k++) {
+      const a = (k / radial) * Math.PI * 2;
+      positions.push(Math.cos(a) * w, y, Math.sin(a) * w);
+      colors.push(c.r, c.g, c.b);
+      uvs.push(k / radial, t);
+    }
+  }
+  for (let i = 0; i < rings; i++) {
+    for (let k = 0; k < radial; k++) {
+      const a = i * (radial + 1) + k, d = a + radial + 1;
+      indices.push(a, d, a + 1, a + 1, d, d + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function createPlants(scene3d, cfg, palettes, uniforms, shaders, sandHeight, obstacles) {
   const currentDir = new THREE.Vector2(...cfg.currentDir).normalize();
-  const groupsByType = { ribbon: [], sword: [], stem: [], carpet: [] };
+  const groupsByType = { ribbon: [], sword: [], stem: [], carpet: [], tentacle: [] };
   for (const g of cfg.plants) groupsByType[g.type]?.push(g);
 
   const meshes = [];
@@ -177,7 +221,7 @@ export function createPlants(scene3d, cfg, palettes, uniforms, shaders, sandHeig
     const lerp = (r, v) => r[0] + (r[1] - r[0]) * v;
     for (let i = 0; i < count; i++) {
       const it = items[i];
-      const hScale = type === 'carpet' ? 1 : 0.55 + 0.45 * it.density;
+      const hScale = type === 'carpet' || type === 'tentacle' ? 0.75 + 0.25 * it.density : 0.55 + 0.45 * it.density;
       const h = lerp(b.height, rng()) * hScale;
       e.set((rng() - 0.5) * 0.25, rng() * Math.PI * 2, (rng() - 0.5) * 0.25);
       q.setFromEuler(e);

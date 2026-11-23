@@ -121,7 +121,7 @@ a.hud-btn { color: var(--ink); text-decoration: none; }
 .hud-seg { display: inline-flex; background: rgba(0, 0, 0, 0.18); border-radius: 999px; padding: 2px; }
 .hud-seg button {
   height: 32px; min-width: 40px; padding: 0 12px; border-radius: 999px;
-  font-size: 13px; color: var(--ink-quiet);
+  font-size: 13px; color: var(--ink-quiet); white-space: nowrap;
   transition: background .25s ease, color .25s ease;
 }
 .hud-seg button[aria-checked="true"] { background: rgba(127, 216, 224, 0.22); color: var(--ink); }
@@ -139,8 +139,9 @@ a.hud-btn { color: var(--ink); text-decoration: none; }
 @media (max-width: 480px) {
   .hud-btn span:not(.sr-only) { display: none; }
   .hud-btn { width: 36px; padding: 0; justify-content: center; }
-  .hud-seg button { min-width: 34px; padding: 0 8px; }
-  .hud-select select { padding: 0 10px; }
+  .hud-seg button { min-width: 30px; padding: 0 6px; font-size: 12px; }
+  .hud-select select { padding: 0 8px; font-size: 12px; }
+  .hud-sep { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

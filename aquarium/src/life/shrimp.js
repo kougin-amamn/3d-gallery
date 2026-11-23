@@ -102,7 +102,7 @@ export function createShrimp(scene3d, cfg, rocks, uniforms, shaders) {
   const items = [];
   let guard = 0;
   while (items.length < sc.count && guard++ < 2000) {
-    const onWood = items.length < sc.onWood;
+    const onWood = rocks.wood && items.length < sc.onWood;   // 流木が無い水槽では岩の上だけ
     let x, z;
     if (onWood) {
       const c = woodCurves[Math.floor(rng() * woodCurves.length)];

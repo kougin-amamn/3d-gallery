@@ -1,0 +1,8 @@
+{
+  "note": "水槽の種類。files は読み込むデータ(このファイルからの相対パス)。切り替えはページを読み直して行う",
+  "default": "freshwater",
+  "tanks": [
+    { "id": "freshwater", "label": "淡水", "title": "静かな水槽", "files": { "scene": "scene.json", "species": "species.json", "palettes": "palettes.json" } },
+    { "id": "marine", "label": "海水", "title": "サンゴ礁の水槽", "files": { "scene": "marine/scene.json", "species": "marine/species.json", "palettes": "marine/palettes.json" } }
+  ]
+}

@@ -72,6 +72,45 @@
     body = mix(body, uAccent2, red * 0.95);
     body = mix(body, uAccent, line);
     fishGlow = line;
+  } else if (uPattern == 9) {
+    // カクレクマノミ: 橙の体に、黒い縁取りの白い帯が3本(頭・胴・尾の付け根)
+    body = mix(uBelly, uBack, smoothstep(-0.45, 0.4, yn));
+    float wb = 0.0, eb = 0.0;
+    // 帯の中心と幅。少し前へ傾け、波打たせる
+    for (int k = 0; k < 3; k++) {
+      float cx = k == 0 ? 0.31 : (k == 1 ? 0.02 : -0.2);
+      float hw = k == 0 ? 0.035 : (k == 1 ? 0.05 : 0.028);
+      float x = lp.x - cx - (k == 1 ? 0.035 * (1.0 - 4.0 * yn * yn) : 0.0);
+      wb = max(wb, smoothstep(hw + 0.006, hw - 0.006, abs(x)));
+      eb = max(eb, smoothstep(hw + 0.022, hw + 0.012, abs(x)) * (1.0 - smoothstep(hw + 0.004, hw - 0.004, abs(x))));
+    }
+    body = mix(body, uAccent, eb);          // 黒い縁取り
+    body = mix(body, uAccent2, wb);         // 白い帯
+  } else if (uPattern == 10) {
+    // ナンヨウハギ: 鮮やかな青。背中から尾へ伸びる黒いパレット形と、黄色い尾
+    body = mix(uBelly, uBack, smoothstep(-0.4, 0.3, yn));
+    vec2 q = vec2(lp.x, yn);
+    // 目の後ろから背中を通って尾の付け根へ流れる黒い帯と、胴の中の青い楕円の抜け
+    // 目の後ろから背中を通って尾の付け根へ下りる太い黒帯(パレットの柄)と、胴の中の青い楕円を囲む輪
+    float yc = 0.24 - smoothstep(0.1, -0.3, q.x) * 0.26;
+    float band = smoothstep(0.1, 0.06, abs(q.y - yc)) * smoothstep(0.36, 0.26, q.x) * smoothstep(uTailX - 0.02, uTailX + 0.06, q.x);
+    float ring = abs(length((q - vec2(0.03, -0.02)) * vec2(1.0, 1.7)) - 0.17);
+    float loop = smoothstep(0.06, 0.035, ring) * smoothstep(0.3, 0.12, q.x) * smoothstep(-0.3, -0.12, q.x) * step(-0.02, q.y);
+    body = mix(body, uAccent, max(band, loop) * 0.95);
+    float tail = smoothstep(uTailX + 0.03, uTailX - 0.04, lp.x);
+    body = mix(body, uAccent2, tail);
+  } else if (uPattern == 11) {
+    // ロイヤルグラマ: 前半が紫、後半が黄色。境目はにじむ
+    float k = smoothstep(0.06, -0.08, lp.x + yn * 0.05);
+    body = mix(uBack, uAccent2, k);
+    // 目を通る黒い細い線
+    float line = smoothstep(0.012, 0.0, abs(lp.y - uEye.y - (lp.x - uEye.x) * 0.6)) * smoothstep(uEye.x + 0.07, uEye.x + 0.01, lp.x) * smoothstep(uEye.x - 0.06, uEye.x, lp.x);
+    body = mix(body, uAccent, line * 0.85);
+  } else if (uPattern == 12) {
+    // キイロハギ: 明るい黄色一色。尾の付け根に白いとげ
+    body = mix(uBelly, uBack, smoothstep(-0.4, 0.4, yn));
+    float spine = smoothstep(0.03, 0.01, length(vec2(lp.x - (uTailX + 0.05), yn * uBodyH + 0.0)));
+    body = mix(body, uAccent2, spine);
   }
 
   // ヒレ: 体色に寄せつつ明るく
@@ -88,6 +127,10 @@
   body = mix(body, fin, vFin);
   if (uPattern == 2) body = mix(body, uAccent, vFin * smoothstep(0.04, 0.0, abs(lp.x + 0.12)) * 0.6);
   if (uPattern == 7) body = mix(body, uAccent2, vFin * smoothstep(0.1, 0.4, yn) * 0.55);
+  // ヒレの外側ほど 1(背びれ・尻びれは体の縁から、尾びれは付け根から測る)
+  float finEdge0 = clamp(lp.x < uTailX ? (uTailX - lp.x) / 0.26 : (abs(yn) - 0.45) / 0.65, 0.0, 1.0);
+  if (uPattern == 9) body = mix(body, uAccent, step(0.5, vFin) * smoothstep(0.55, 0.85, finEdge0) * 0.9);
+  if (uPattern == 10) body = mix(body, lp.x < uTailX ? uAccent2 : uAccent, step(0.5, vFin) * (lp.x < uTailX ? 0.9 : smoothstep(0.45, 0.8, finEdge0) * 0.85));
 
   // ---- 肌(うろこ・えらぶた・目)。uSkin.x が 0 の種は今までどおり ----
   float bodyMask = 1.0 - step(0.5, vFin);

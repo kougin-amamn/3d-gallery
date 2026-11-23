@@ -192,6 +192,7 @@ export function buildFishGeometry(shape) {
 
   // 目の位置(体の前寄り、やや上)
   const se = 0.09;
-  const eye = new THREE.Vector3(x0 - se * bodyLen, centerY(se) + H * 0.12, Math.max(0.018, H * 0.075));
+  // 目の大きさは体高に比例(eyeSize で種ごとに調整。円盤形の魚は体高が大きいので小さめにする)
+  const eye = new THREE.Vector3(x0 - se * bodyLen, centerY(se) + H * 0.12, Math.max(0.018, H * 0.075 * (shape.eyeSize ?? 1)));
   return { geometry: geo, eye, bodyH: H };
 }
