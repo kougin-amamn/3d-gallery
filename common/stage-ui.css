@@ -37,7 +37,8 @@
 .sui-back svg { width: 18px; height: 18px; }
 .sui-title { margin: 0; display: flex; flex-direction: column; line-height: 1.1; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); min-width: 0; }
 .sui-title small { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--sui-accent); font-weight: 700; }
-.sui-title span { font-size: clamp(17px, 2.6vw, 22px); font-weight: 700; letter-spacing: .02em; }
+.sui-title span { font-size: clamp(17px, 2.6vw, 22px); font-weight: 700; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sui-title small { white-space: nowrap; }
 /* 明るい背景の作品(tone: 'light')。板とボタンは暗いガラスのまま、背景に直接のる文字だけ濃くする */
 .sui--light .sui-title { color: var(--sui-dark-ink, #1d1a17); text-shadow: 0 1px 10px rgba(255, 255, 255, 0.55); }
 .sui--light .sui-title small { color: var(--sui-accent-ink, var(--sui-accent)); }
@@ -73,6 +74,9 @@
   position: relative; z-index: 1; flex: none; border: 0; background: transparent; border-radius: 20px;
   padding: 0 15px; font-size: 13.5px; letter-spacing: .04em; color: var(--sui-sub); white-space: nowrap; transition: color .2s;
 }
+.sui-nav .sui-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: 1px; box-shadow: 0 0 6px var(--c); }
+.sui-nav button.is-sub { font-size: 12.5px; }
+.sui-nav button.is-sub::before { content: "·"; margin-right: 6px; opacity: .5; }
 .sui-nav button:hover { color: var(--sui-ink); }
 .sui-nav button[aria-checked="true"] { color: #121316; font-weight: 700; }
 .sui-nav-ind {
@@ -87,7 +91,15 @@
   width: min(340px, calc(100vw - 2 * var(--sui-gutter)));
   padding: 12px 15px; border-radius: 14px; transition: opacity .5s var(--sui-ease);
 }
+.sui-caption small { display: block; font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--sui-accent); margin-bottom: 3px; }
+.sui-caption small:empty { display: none; }
 .sui-caption b { display: block; font-size: 13.5px; letter-spacing: .06em; margin-bottom: 5px; }
+.sui-caption b i { font-style: normal; font-weight: 400; font-size: 11px; letter-spacing: .12em; color: var(--sui-sub); margin-left: 6px; }
+.sui-caption dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 6px 0 8px; font-size: 12px; }
+.sui-caption dl:empty { display: none; }
+.sui-caption dt { color: var(--sui-sub); }
+.sui-caption dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.sui-caption dd small { display: inline; font-size: 10px; margin-left: 2px; color: var(--sui-sub); letter-spacing: 0; text-transform: none; }
 .sui-caption p { margin: 0; font-size: 12.5px; line-height: 1.75; color: rgba(244, 245, 247, 0.82); }
 .sui.is-panel .sui-caption { opacity: 0; pointer-events: none; }
 .sui-gear {
@@ -108,6 +120,8 @@
 .sui-act svg { width: 18px; height: 18px; flex: none; }
 .sui-act:active { transform: scale(.96); }
 .sui-act.is-primary { background: var(--sui-accent); color: #121316; border-color: transparent; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); }
+.sui-act.is-icon { width: 48px; padding: 0; justify-content: center; }
+.sui-act.is-icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .sui-act[aria-pressed="true"] { background: var(--sui-ink); color: #121316; border-color: transparent; }
 
 /* ---- 設定パネル ---- */
@@ -187,7 +201,9 @@
   .sui.is-panel .sui-mid { opacity: 0; pointer-events: none; }   /* シートを開いている間は帯を隠す */
   .sui-caption { left: 8px; right: 8px; width: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); padding: 10px 13px; }
   .has-nav .sui-caption { bottom: calc(env(safe-area-inset-bottom, 0px) + 134px); }
-  .sui-caption p { font-size: 12px; }
+  .sui-caption p { font-size: 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sui-caption dl { gap: 2px 12px; font-size: 11.5px; margin: 4px 0 6px; }
+  .sui-act.is-icon { width: 44px; min-height: 44px; }
   .sui-intro .sui-wide { display: none; }
   .sui-keys { display: none; }
 }

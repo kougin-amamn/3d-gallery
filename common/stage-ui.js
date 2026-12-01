@@ -11,7 +11,8 @@
 // });
 // ui.action('run') → <button>、ui.setAction('run', { label, icon, pressed })、ui.set('bg', i)、ui.note('quality', '今は高')
 // 見る場所を切り替える作品だけ: nav: { label: '視点', items: [{ id, label }], value: id, onChange: (id) => {} }
-//   ui.setNav(items, id) で並びを入れ替え、ui.navSet(id) で選択だけ変える
+//   項目には color(点の色)と cls も付けられる。ui.setNav(items, id) で並びを入れ替え、ui.navSet(id) で選択だけ変える
+// actions の iconOnly: true … 丸いアイコンだけのボタン。sections の { type: 'custom', el } … 作品が作った要素
 // ui.caption('題', '説明') … 下に小さな説明の板(空文字で消す)。ui.status … 右上に作品が自由に使う枠
 // ui.dragStart() / ui.dragEnd() … 3Dをドラッグしている間、操作を薄くする
 
@@ -26,6 +27,9 @@ const ICONS = {
   explode: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
   expand: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   flip: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2M20 4v4h-4M4 20v-4h4"/>',
+  pause: '<rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/>',
+  rewind: '<path fill="currentColor" d="M11 6.5v11L3.5 12zM20.5 6.5v11L13 12z"/>',
+  forward: '<path fill="currentColor" d="M13 6.5v11l7.5-5.5zM3.5 6.5v11L11 12z"/>',
   hide: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',
 };
 const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
@@ -81,8 +85,9 @@ export function createStageUI(opt) {
   bar.append(gear, mid);
   const acts = el('div', 'sui-actions');
   for (const a of opt.actions ?? []) {
-    const b = el('button', 'sui-act ' + (a.primary ? 'is-primary' : 'sui-glass'), `${a.icon ? svg(a.icon) : ''}<span>${esc(a.label)}</span>`);
+    const b = el('button', 'sui-act ' + (a.primary ? 'is-primary' : 'sui-glass') + (a.iconOnly ? ' is-icon' : ''), `${a.icon ? svg(a.icon) : ''}<span>${esc(a.label)}</span>`);
     b.type = 'button'; b.id = a.id; if (a.title) b.title = a.title;
+    if (a.iconOnly) b.setAttribute('aria-label', a.label);
     if (a.toggle) b.setAttribute('aria-pressed', 'false');
     if (a.onClick) b.addEventListener('click', a.onClick);
     acts.appendChild(b); actions.set(a.id, b);
@@ -116,7 +121,8 @@ export function createStageUI(opt) {
     if (!nav) return;
     nav.replaceChildren(navInd);
     navBtns = list.map((it, i) => {
-      const b = el('button', null, esc(it.label)); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('role', 'radio');
+      const b = el('button', it.cls ?? null, `${it.color ? `<i class="sui-dot" style="--c:${esc(it.color)}"></i>` : ''}${esc(it.label)}`);
+      b.type = 'button'; b.dataset.id = it.id; b.setAttribute('role', 'radio');
       b.addEventListener('click', () => { navSet(it.id); opt.nav.onChange?.(it.id); });
       b.addEventListener('keydown', (e) => {
         const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -131,7 +137,8 @@ export function createStageUI(opt) {
 
   // ---- 下の説明の板 ----
   const cap = el('div', 'sui-caption sui-glass'); cap.hidden = true;
-  cap.innerHTML = '<b></b><p></p>';
+  cap.innerHTML = '<small></small><b></b><dl></dl><p></p>';
+  let capKey = '';
   root.appendChild(cap);
   document.body.appendChild(root);
 
@@ -140,6 +147,11 @@ export function createStageUI(opt) {
     const box = el('div', 'sui-item');
     const id = 'sui-' + it.id;
     box.innerHTML = `<div class="sui-item-head"><b id="${id}-l">${esc(it.label)}</b>${it.en ? `<i>${esc(it.en)}</i>` : ''}<span class="sui-note" id="${id}-n"></span></div>`;
+    if (it.type === 'custom') {   // 作品が自分で作った要素を入れる(日時の入力など)
+      box.appendChild(it.el);
+      items.set(it.id, { set: it.set ?? (() => {}), note: box.querySelector('.sui-note') });
+      return box;
+    }
     if (it.type === 'toggle') {
       const sw = el('button', 'sui-switch', `<span class="track"></span><span class="txt"></span>`);
       sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-labelledby', id + '-l');
@@ -212,9 +224,15 @@ export function createStageUI(opt) {
     set: (id, v) => items.get(id)?.set(v),
     status,
     setNav, navSet,
-    caption(title, text) {
-      cap.hidden = !title && !text;
-      cap.querySelector('b').textContent = title ?? ''; cap.querySelector('p').textContent = text ?? '';
+    // caption('題', '説明') か caption({ kicker, title, en, facts: '<dt>..</dt><dd>..</dd>', text })。同じ内容なら何もしない
+    caption(a, b) {
+      const o = typeof a === 'object' && a ? a : { title: a, text: b };
+      const key = JSON.stringify(o); if (key === capKey) return; capKey = key;
+      cap.hidden = !o.title && !o.text;
+      cap.querySelector('small').textContent = o.kicker ?? '';
+      cap.querySelector('b').innerHTML = esc(o.title ?? '') + (o.en ? ` <i>${esc(o.en)}</i>` : '');
+      cap.querySelector('dl').innerHTML = o.facts ?? '';
+      cap.querySelector('p').textContent = o.text ?? '';
     },
     note: (id, text) => { const x = items.get(id); if (x) x.note.textContent = text; },
     open: () => setOpen(true), close: () => setOpen(false),

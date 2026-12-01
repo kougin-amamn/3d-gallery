@@ -180,7 +180,7 @@ async function boot() {
     rig.markInput();
   };
   const hud = createHud({
-    bodies: data.bodies, theme, clock,
+    bodies: data.bodies, theme, clock, canvas,
     onSelect: goTo,
     onScale: (v) => setScale(v),
     onToggle: (key, on) => {
