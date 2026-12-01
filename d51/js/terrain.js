@@ -145,6 +145,21 @@ export class Terrain {
     const poleG = new THREE.CylinderGeometry(0.12, 0.17, T.poleHeight, 10); poleG.translate(0, T.poleHeight / 2, 0);
     const armG = new THREE.BoxGeometry(0.1, 0.1, 1.5); armG.translate(0, T.poleHeight - 0.5, 0);
     const insG = new THREE.CylinderGeometry(0.05, 0.05, 0.16, 8); const insMat = new THREE.MeshStandardMaterial({ color: '#d9d6cc', roughness: 0.4 });
+    // カメラのすぐ前に来た電柱は、網目状に抜いて透かす(視点を回したときに画面をふさがない)
+    const fadeNear = (m) => {
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.uFadeNear = { value: T.poleFadeNear ?? 0 };
+        sh.vertexShader = 'varying vec3 vPWorld;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vPWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = 'varying vec3 vPWorld; uniform float uFadeNear;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          if (uFadeNear > 0.0) {
+            float keep = smoothstep(uFadeNear * 0.35, uFadeNear, distance(vPWorld, cameraPosition));
+            float th = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            if (th > keep) discard;
+          }`);
+      };
+      m.customProgramCacheKey = () => 'poleFade';
+    };
+    fadeNear(poleMat); fadeNear(insMat);
     const P = T.poleSpacing, xs = []; for (let x = T.poleRange[0]; x <= T.poleRange[1]; x += P) xs.push(x);
     const wireZ = [-0.6, 0, 0.6];
     const wireMat = new THREE.LineBasicMaterial({ color: T.colors.wire });
@@ -242,8 +257,20 @@ export class Terrain {
     this.season = { tint: { value: new THREE.Color(1, 1, 1) }, autumn: { value: 0 }, snow: { value: 0 }, slope: { value: new THREE.Vector2(0.72, 0.92) } };
     this.mat.onBeforeCompile = (sh3) => {
       sh3.uniforms.uTint = this.season.tint; sh3.uniforms.uAutumn = this.season.autumn; sh3.uniforms.uSnow = this.season.snow; sh3.uniforms.uSlope = this.season.slope;
-      sh3.fragmentShader = 'uniform vec3 uTint; uniform float uAutumn; uniform float uSnow; uniform vec2 uSlope;\n' + sh3.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      const GP = T.groundPatches ?? { scale: [9, 38], amount: 0, dry: 0 };
+      sh3.uniforms.uPatch = { value: new THREE.Vector4(GP.scale[0], GP.scale[1], GP.amount, GP.dry) };
+      sh3.uniforms.uDry = { value: new THREE.Color(T.colors.dryGrass) };
+      sh3.vertexShader = 'varying vec2 vGXZ;\n' + sh3.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vGXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh3.fragmentShader = `varying vec2 vGXZ; uniform vec4 uPatch; uniform vec3 uDry;
+        float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float pNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(pHash(i), pHash(i + vec2(1, 0)), f.x), mix(pHash(i + vec2(0, 1)), pHash(i + vec2(1, 1)), f.x), f.y); }
+        ` + 'uniform vec3 uTint; uniform float uAutumn; uniform float uSnow; uniform vec2 uSlope;\n' + sh3.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {
+          // 草の濃淡: 小さな斑で明暗、大きな斑で枯れ草色が混ざる(一色の平らな地面に見えないように)
+          float pa = pNoise(vGXZ / uPatch.x), pb = pNoise(vGXZ / uPatch.y + 7.3);
+          diffuseColor.rgb *= 1.0 + (pa - 0.5) * 2.0 * uPatch.z;
+          diffuseColor.rgb = mix(diffuseColor.rgb, uDry * (0.8 + 0.4 * pa), smoothstep(0.55, 0.85, pb) * uPatch.w);
           diffuseColor.rgb *= uTint;
           float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum * 2.0, lum * 1.05, lum * 0.4), uAutumn);   // 紅葉・枯れ色

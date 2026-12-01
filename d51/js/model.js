@@ -37,7 +37,8 @@ export function noiseTexture(seed, amount, size = 256) {
 function speckleTexture(seed, base, spread, size = 256) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   const ctx = c.getContext('2d', { willReadFrequently: true });
-  const img = ctx.createImageData(size, size); const r = rng(seed); const col = new THREE.Color(base);
+  const img = ctx.createImageData(size, size); const r = rng(seed);
+  const col = new THREE.Color(base).convertLinearToSRGB();   // キャンバスには sRGB の値で書く(線形のまま書くと暗く沈む)
   // 石の粒: 小さなセルごとに明るさを変える
   const cell = 6, n = size / cell, lum = []; for (let i = 0; i < n * n; i++) lum.push(1 + (r() - 0.5) * spread);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -67,14 +68,14 @@ export function checkerTexture(size = 128) {
 }
 
 // ナンバープレート(黒地・金枠・金文字)
-export function makePlate(text) {
+export function makePlate(text, S = { bg: '#0c0c0d', frame: '#e6c47a', text: '#e8c77e' }) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const draw = (t) => {
     const g = c.getContext('2d');
-    g.fillStyle = '#0c0c0d'; g.fillRect(0, 0, 1024, 256);
-    g.strokeStyle = '#e6c47a'; g.lineWidth = 14; g.strokeRect(16, 16, 992, 224);
-    g.fillStyle = '#e8c77e'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = S.bg; g.fillRect(0, 0, 1024, 256);
+    g.strokeStyle = S.frame; g.lineWidth = 14; g.strokeRect(16, 16, 992, 224);
+    g.fillStyle = S.text; g.textAlign = 'center'; g.textBaseline = 'middle';
     let fs = 190; g.font = `600 ${fs}px Oswald, "Arial Narrow", sans-serif`;
     const spaced = t.split('').join(String.fromCharCode(8202));
     while (g.measureText(spaced).width > 900 && fs > 60) { fs -= 6; g.font = `600 ${fs}px Oswald, "Arial Narrow", sans-serif`; }
@@ -87,7 +88,10 @@ export function makePlate(text) {
 
 // ---------- 形 ----------
 // 角の丸い箱: 細かく割った箱の頂点を「内側の箱 + 法線 × 半径」へ動かす(平らな面は平らなまま)
-export function roundBox(sx, sy, sz, r, m = 6) {
+let GEO = { roundSegments: 3, cylSegments: [[0.3, 48], [0.1, 32], [0.03, 18], [0, 12]] };
+export function setGeometryDetail(g) { if (g) GEO = { ...GEO, ...g }; }
+
+export function roundBox(sx, sy, sz, r, m = GEO.roundSegments) {
   const g = new THREE.BoxGeometry(sx, sy, sz, 2 * m, 2 * m, 2 * m);
   const h = [sx / 2, sy / 2, sz / 2]; r = Math.min(r, h[0] - 1e-3, h[1] - 1e-3, h[2] - 1e-3);
   const p = g.attributes.position, nrm = g.attributes.normal;
@@ -106,7 +110,7 @@ export function roundBox(sx, sy, sz, r, m = 6) {
 
 function cylGeo(p) {
   const r2 = p.r2 ?? p.r, rm = Math.max(p.r, r2), h = p.len / 2;
-  const seg = p.seg ?? (rm > 0.3 ? 72 : rm > 0.1 ? 40 : rm > 0.03 ? 20 : 12);
+  const seg = p.seg ?? GEO.cylSegments.find(([r0]) => rm > r0 || r0 === 0)[1];
   const b = Math.min(0.012, Math.min(p.r, r2) * 0.15, p.len * 0.25);
   let g;
   if (b < 0.002) g = new THREE.CylinderGeometry(p.r, r2, p.len, seg);
@@ -382,7 +386,7 @@ export function buildTrack(cfg, M) {
   sl.receiveShadow = true; sl.castShadow = false;
   const sleepers = new THREE.Group(); sleepers.userData.dynamic = true; sleepers.add(sl); g.add(sleepers);
   const ballastTex = speckleTexture(11, cfg.materials.ballast.color, 0.55);
-  M.ballast.map = ballastTex; ballastTex.repeat.set(1.6, 1.6);
+  M.ballast.map = ballastTex; M.ballast.color.set('#ffffff'); ballastTex.repeat.set(1.6, 1.6); ballastTex.anisotropy = 8;   // 浅い角度で縞が出ないように
   const bp = { plane: 'zy', pts: [[-1.45, -0.16], [-2.2, -0.45], [2.2, -0.45], [1.45, -0.16]], range: [t.to_x, t.from_x], bevel: 0 };
   const ballast = new THREE.Mesh(extrudeGeo(bp), M.ballast); ballast.receiveShadow = true; g.add(ballast);
   // 地面は背景(terrain.js)が受け持つ
@@ -393,7 +397,46 @@ export function buildTrack(cfg, M) {
   };
 }
 
+/**
+ * 塗装の汚れ(シェーダーで足す): 下回りほど土ぼこりで白っぽく粗く、上を向いた面はすすで暗く粗く、
+ * 大きな色むら。土ぼこりの所はクリアコート(薄い艶)も弱くなる。値は materials.*.grime
+ */
+function addGrime(m, G) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uDust = { value: new THREE.Color(G.dust) };
+    sh.uniforms.uGrime = { value: new THREE.Vector4(G.dustHeight[0], G.dustHeight[1], G.dustAmount, G.soot) };
+    sh.uniforms.uVar = { value: G.variation };
+    sh.vertexShader = 'varying vec3 vWPos; varying vec3 vWNrm;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+      vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+      vWNrm = normalize(mat3(modelMatrix) * objectNormal);`);
+    sh.fragmentShader = `varying vec3 vWPos; varying vec3 vWNrm; uniform vec3 uDust; uniform vec4 uGrime; uniform float uVar;
+      float gHash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float gNoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(gHash(i), gHash(i + vec3(1,0,0)), f.x), mix(gHash(i + vec3(0,1,0)), gHash(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(gHash(i + vec3(0,0,1)), gHash(i + vec3(1,0,1)), f.x), mix(gHash(i + vec3(0,1,1)), gHash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      float gDust = 0.0, gSoot = 0.0;
+      ` + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          float n1 = gNoise(vWPos * 1.7), n2 = gNoise(vWPos * 0.35 + 3.1);
+          gDust = smoothstep(uGrime.y, uGrime.x, vWPos.y) * uGrime.z * (0.55 + 0.9 * n1);
+          gSoot = smoothstep(0.55, 0.95, vWNrm.y) * uGrime.w * (0.6 + 0.8 * n2);
+          diffuseColor.rgb *= 1.0 + (n2 - 0.5) * uVar;
+          diffuseColor.rgb = mix(diffuseColor.rgb, uDust, clamp(gDust, 0.0, 1.0));
+          diffuseColor.rgb *= 1.0 - gSoot * 0.35;
+        }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor + gDust * 0.25 + gSoot * 0.15, 0.04, 1.0);`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+          material.clearcoat *= 1.0 - clamp(gDust * 1.6 + gSoot, 0.0, 0.9);
+        #endif`);
+  };
+  m.customProgramCacheKey = () => 'grime';
+}
+
 export function makeMaterials(cfg) {
+  setGeometryDetail(cfg.geometry);
   const M = {}; let seed = 1;
   for (const [k, v] of Object.entries(cfg.materials)) {
     const opt = {
@@ -406,6 +449,7 @@ export function makeMaterials(cfg) {
       const nt = noiseTexture(seed++ * 97, v.rough_var); nt.repeat.set(2, 2);
       m.roughnessMap = nt;
     }
+    if (v.grime) addGrime(m, v.grime);
     if (v.pattern === 'checker') { const ct = checkerTexture(); ct.repeat.set(8, 8); m.bumpMap = ct; m.bumpScale = 1.5; }
     if (k === 'coal') m.flatShading = true;
     if (v.opacity !== undefined) { m.transparent = true; m.opacity = v.opacity; m.depthWrite = false; }

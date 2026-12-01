@@ -10,27 +10,6 @@ import { Scenery } from './scenery.js';
 const $ = (id) => document.getElementById(id);
 const status = $('status');
 
-// 金属に映す専用の環境: 暗い部屋 + 光の板
-function makeEnv(renderer) {
-  const s = new THREE.Scene();
-  s.add(new THREE.Mesh(new THREE.BoxGeometry(40, 20, 40), new THREE.MeshBasicMaterial({ color: 0x232529, side: THREE.BackSide })));
-  const panel = (w, h, k, pos, look) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k * 0.97), side: THREE.DoubleSide }));
-    m.position.set(...pos); m.lookAt(...look); s.add(m);
-  };
-  panel(20, 8, 3.0, [0, 9.5, 0], [0, 0, 0]);       // 天井の大きな柔らかい光
-  for (const z of [-3, 0, 3]) panel(26, 0.6, 7.0, [0, 9.3, z], [0, 0, z]); // 天井の細い蛍光灯(ボイラーに線状の映り込み)
-  panel(7, 9, 6.0, [14, 4, -12], [0, 1, 0]);        // 左前方のキー(縦長のソフトボックス)
-  panel(2, 9, 9.0, [16, 4, 6], [0, 1, 0]);          // 右前方の細いストリップ
-  panel(10, 3, 2.0, [-16, 4, 10], [0, 1, 0]);       // 右後方のリム
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0x9a9c9f })); // 白い台の照り返し
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -6; s.add(floor);
-  const pm = new THREE.PMREMGenerator(renderer);
-  const tex = pm.fromScene(s, 0.03).texture; pm.dispose();
-  s.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
-  return tex;
-}
-
 async function main() {
   const cfg = await (await fetch('data/d51.json')).json();
   try { await Promise.race([document.fonts.load('600 120px Oswald'), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* 代替フォントで続行 */ }
@@ -39,47 +18,48 @@ async function main() {
   const canvas = $('c');
   // 画面密度の高い端末(スマホ)では MSAA を使わない(解像度が高いのでギザギザが目立たず、負荷は大きい)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, R.dprStart));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = R.toneMapping === 'ACES' ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
   renderer.toneMappingExposure = R.exposure;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(R.background);
-  scene.fog = new THREE.Fog(R.background, R.fog[0], R.fog[1]);
-  scene.environment = makeEnv(renderer); scene.environmentIntensity = R.envIntensity;
+  // 空・霧・映り込み(環境)は背景(scenery.js)が選んだ時間帯に合わせて作る
 
   const M = makeMaterials(cfg);
-  const plate = makePlate(cfg.numbers[0]);
-  plate.mat = new THREE.MeshStandardMaterial({ map: plate.tex, roughness: 0.3, metalness: 0.45, name: 'plate' });
+  const plate = makePlate(cfg.numbers[0], cfg.plate);
+  plate.mat = new THREE.MeshStandardMaterial({ map: plate.tex, roughness: cfg.plate.roughness, metalness: cfg.plate.metalness, name: 'plate' });
   const loco = buildD51(cfg, M, plate); scene.add(loco.root);
   const track = buildTrack(cfg, M); scene.add(track.group);
 
   const L = cfg.light;
   const sun = new THREE.DirectionalLight(L.color, L.intensity);
-  const tgt = new THREE.Object3D(); tgt.position.set(-10, 0, 0); scene.add(tgt); sun.target = tgt;
-  sun.position.set(-10 + L.dir[0], L.dir[1], L.dir[2]);
-  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 8, bottom: -8, near: 1, far: 60 });
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
+  const SH = cfg.shadow;
+  const tgt = new THREE.Object3D(); tgt.position.set(...SH.target); scene.add(tgt); sun.target = tgt;
+  sun.position.set(SH.target[0] + L.dir[0], L.dir[1], L.dir[2]);
+  Object.assign(sun.shadow.camera, SH.camera);
+  sun.shadow.mapSize.set(SH.mapSize, SH.mapSize);
+  sun.shadow.bias = SH.bias; sun.shadow.normalBias = SH.normalBias; sun.shadow.radius = SH.radius;
   sun.castShadow = true; scene.add(sun);
 
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 3000);
+  const V = cfg.view;
+  const camera = new THREE.PerspectiveCamera(V.fovStart, 1, 0.1, 3000);
   const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.minDistance = 2.5; controls.maxDistance = 60; controls.maxPolarAngle = 88 * Math.PI / 180;
+  controls.enableDamping = true; controls.dampingFactor = V.damping;
+  controls.minDistance = V.minDistance; controls.maxDistance = V.maxDistance; controls.maxPolarAngle = V.maxPolarDeg * Math.PI / 180;
   // 1本指/左ドラッグ=回転、2本指=拡大と移動、右ドラッグ=移動
-  controls.enablePan = true; controls.screenSpacePanning = true; controls.rotateSpeed = 0.8; controls.zoomSpeed = 0.9;
+  controls.enablePan = true; controls.screenSpacePanning = true; controls.rotateSpeed = V.rotateSpeed; controls.zoomSpeed = V.zoomSpeed;
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   // 注視点が線路から離れすぎないようにする
   controls.addEventListener('change', () => {
-    const t = controls.target; t.x = Math.min(6, Math.max(-24, t.x)); t.y = Math.min(6, Math.max(0, t.y)); t.z = Math.min(6, Math.max(-6, t.z));
+    const t = controls.target, B = V.targetBox;
+    t.x = Math.min(B.x[1], Math.max(B.x[0], t.x)); t.y = Math.min(B.y[1], Math.max(B.y[0], t.y)); t.z = Math.min(B.z[1], Math.max(B.z[0], t.z));
   });
 
   // 視点: ドラッグで自由に動かす。「視点を戻す」で最初の位置へ
   let tween = null, lodFrame = 0;
-  const home = cfg.camera;
+  const home = V.home;
   function setView(_name, instant) {
     resize();
     const to = { p: new THREE.Vector3(...home.pos), t: new THREE.Vector3(...home.target), f: home.fov };
@@ -205,7 +185,7 @@ async function main() {
 
   function step(dt) {
     if (tween) {
-      tween.t = Math.min(1, tween.t + dt / 0.9); const e = 1 - Math.pow(1 - tween.t, 3);
+      tween.t = Math.min(1, tween.t + dt / V.tweenSeconds); const e = 1 - Math.pow(1 - tween.t, 3);
       camera.position.lerpVectors(tween.from.p, tween.to.p, e); controls.target.lerpVectors(tween.from.t, tween.to.t, e);
       camera.fov = tween.from.f + (tween.to.f - tween.from.f) * e; camera.updateProjectionMatrix();
       if (tween.t >= 1) tween = null;

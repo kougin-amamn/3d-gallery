@@ -1,4811 +1,4926 @@
 {
- "meta": {
-  "title": "D51 蒸気機関車",
-  "units": "m",
-  "axes": "x=前, y=上, z=右",
-  "source": "ユーザー提供の写真2枚から比率を読み取り(寸法は公表値の概数)"
- },
- "numbers": [
-  "D51 498"
- ],
- "render": {
-  "exposure": 1.05,
-  "toneMapping": "Neutral",
-  "envIntensity": 1.25,
-  "background": "#dfe1e4",
-  "fog": [
-   40,
-   120
-  ]
- },
- "light": {
-  "color": "#fff4e6",
-  "intensity": 2.2,
-  "dir": [
-   9,
-   14,
-   -7
-  ]
- },
- "track": {
-  "gauge": 1.067,
-  "from_x": 1100,
-  "to_x": -1120,
-  "sleeperStep": 0.62,
-  "sleeperRange": [
-   -330,
-   300
-  ]
- },
- "wheelZ": 0.565,
- "wheelWidth": 0.13,
- "rods": {
-  "crank": 0.33,
-  "mainRod": 3.2,
-  "cylY": 1.08,
-  "couplingZ": 0.78,
-  "mainZ": 0.87,
-  "gearZ": 0.97,
-  "cylRearX": -2.5,
-  "linkPivot": [
-   -4.95,
-   1.3
+  "meta": {
+    "title": "D51 蒸気機関車",
+    "units": "m",
+    "axes": "x=前, y=上, z=右",
+    "source": "ユーザー提供の写真2枚から比率を読み取り(寸法は公表値の概数)"
+  },
+  "numbers": [
+    "D51 498"
   ],
-  "valveTop": [
-   -2.55,
-   1.6
-  ],
-  "returnCrank": 0.18
- },
- "run": {
-  "speed": 11.0
- },
- "materials": {
-  "paint": {
-   "color": "#191b19",
-   "roughness": 0.62,
-   "metalness": 0.18,
-   "rough_var": 0.14
-  },
-  "smokebox": {
-   "color": "#171917",
-   "roughness": 0.7,
-   "metalness": 0.15,
-   "rough_var": 0.18
-  },
-  "checker": {
-   "color": "#1a1c1b",
-   "roughness": 0.58,
-   "metalness": 0.35,
-   "pattern": "checker"
-  },
-  "chrome": {
-   "color": "#f2f3f5",
-   "roughness": 0.05,
-   "metalness": 1.0
-  },
-  "bulb": {
-   "color": "#ffffff",
-   "roughness": 0.2,
-   "metalness": 0.0,
-   "emissive": "#fff3d0",
-   "emissiveIntensity": 2.0
-  },
-  "dark": {
-   "color": "#0a0a0b",
-   "roughness": 0.9,
-   "metalness": 0.0
-  },
-  "steel": {
-   "color": "#1b1d1b",
-   "roughness": 0.55,
-   "metalness": 0.3
-  },
-  "tire": {
-   "color": "#1b1d1b",
-   "roughness": 0.6,
-   "metalness": 0.25
-  },
-  "darkSteel": {
-   "color": "#1b1d1b",
-   "roughness": 0.6,
-   "metalness": 0.25
-  },
-  "brass": {
-   "color": "#f2cf87",
-   "roughness": 0.18,
-   "metalness": 1.0
-  },
-  "copper": {
-   "color": "#c0703f",
-   "roughness": 0.35,
-   "metalness": 1.0
-  },
-  "red": {
-   "color": "#9b1f1a",
-   "roughness": 0.5,
-   "metalness": 0.05
-  },
-  "lens": {
-   "color": "#e8eef2",
-   "roughness": 0.02,
-   "metalness": 0.0,
-   "opacity": 0.35
-  },
-  "redLens": {
-   "color": "#c0201a",
-   "roughness": 0.15,
-   "metalness": 0.0,
-   "emissive": "#ff2a1a",
-   "emissiveIntensity": 0.35
-  },
-  "coal": {
-   "color": "#151517",
-   "roughness": 0.55,
-   "metalness": 0.25
-  },
-  "rubber": {
-   "color": "#1b1b1c",
-   "roughness": 0.85,
-   "metalness": 0.0
-  },
-  "glass": {
-   "color": "#20262c",
-   "roughness": 0.05,
-   "metalness": 0.0,
-   "opacity": 0.45
-  },
-  "rail": {
-   "color": "#6f6c68",
-   "roughness": 0.4,
-   "metalness": 0.85
-  },
-  "sleeper": {
-   "color": "#b9b6b0",
-   "roughness": 0.92,
-   "metalness": 0.0
-  },
-  "ballast": {
-   "color": "#8e8a84",
-   "roughness": 1.0,
-   "metalness": 0.0
-  },
-  "ground": {
-   "color": "#cfd1d4",
-   "roughness": 1.0,
-   "metalness": 0.0
-  }
- },
- "sound": {
-  "master": 0.85,
-  "hiss": 0.012,
-  "railJoint": 25,
-  "clickVolume": 0.3,
-  "pump": 0.35,
-  "pumpInterval": 2.4,
-  "blow": 0.12,
-  "roar": {
-   "level": 0.225,
-   "low": 1.0,
-   "mid": 0.4
-  },
-  "chuff": {
-   "volume": 0.9,
-   "low": 1.0,
-   "mid": 0.45,
-   "high": 0.1,
-   "thump": 0.18,
-   "decay": 0.075,
-   "accent": 1.35
-  },
-  "whistle": {
-   "volume": 0.42,
-   "chimes": [
-    [
-     375,
-     0.71
+  "render": {
+    "exposure": 1.05,
+    "toneMapping": "Neutral",
+    "envIntensity": 1.25,
+    "background": "#dfe1e4",
+    "fog": [
+      40,
+      120
     ],
-    [
-     455,
-     1.0
-    ],
-    [
-     600,
-     0.5
-    ],
-    [
-     620,
-     0.64
-    ],
-    [
-     755,
-     0.65
+    "dprStart": 1.5
+  },
+  "light": {
+    "color": "#fff4e6",
+    "intensity": 2.2,
+    "dir": [
+      9,
+      14,
+      -7
     ]
-   ],
-   "attack": 0.15,
-   "startPitch": 0.96,
-   "drift": 1.03,
-   "endPitch": 0.95,
-   "release": 0.12,
-   "bright": 2.0,
-   "breath": 0.18,
-   "hiss": 0.04,
-   "air": 0.9,
-   "tap": 2.6,
-   "depart": 2.2,
-   "maxLen": 8
-  }
- },
- "effects": {
-  "headlight": {
-   "pos": [
-    -0.515,
-    3.62,
-    0
-   ],
-   "color": "#ffe6b8",
-   "intensity": 160,
-   "angle": 0.32,
-   "penumbra": 0.6,
-   "tilt": 3,
-   "glowSize": 1.1,
-   "beamLength": 9,
-   "beamOpacity": 0.16,
-   "bulbOn": 8,
-   "bulbOff": 0.6
   },
-  "steam": {
-   "maxParticles": 300,
-   "windFactor": 0.45,
-   "idleWind": -0.25,
-   "litColor": "#f4f4f2",
-   "shadeColor": "#9a9ca0",
-   "emitters": [
-    {
-     "name": "chimney",
-     "pos": [
-      -1.6,
-      3.98,
-      0
-     ],
-     "vel": [
-      0,
-      2.2,
-      0
-     ],
-     "spread": 0.6,
-     "jitter": 0.18,
-     "size": [
-      0.5,
-      3.4
-     ],
-     "life": 3.6,
-     "runSize": [
-      0.9,
-      7.0
-     ],
-     "runLife": 4.5,
-     "alpha": 0.5,
-     "runAlpha": 0.93,
-     "shade": 0.62,
-     "runShade": 0.22,
-     "runRate": 24,
-     "idleRate": 6,
-     "runBoost": 2.0,
-     "drag": 0.7,
-     "rise": 0.35
-    },
-    {
-     "name": "whistle",
-     "gate": "whistle",
-     "pos": [
-      -8.5,
-      3.62,
-      0.3
-     ],
-     "vel": [
-      0,
-      5.5,
-      0
-     ],
-     "spread": 0.6,
-     "jitter": 0.04,
-     "size": [
-      0.12,
-      1.7
-     ],
-     "life": 1.4,
-     "alpha": 0.78,
-     "shade": 1.12,
-     "runRate": 60,
-     "idleRate": 60,
-     "drag": 1.4,
-     "rise": 0.5
-    },
-    {
-     "name": "drain",
-     "pos": [
-      -0.95,
-      0.5,
-      1.08
-     ],
-     "mirror": true,
-     "vel": [
-      2.4,
-      0.4,
+  "track": {
+    "gauge": 1.067,
+    "from_x": 1100,
+    "to_x": -1120,
+    "sleeperStep": 0.62,
+    "sleeperRange": [
+      -330,
+      300
+    ]
+  },
+  "wheelZ": 0.565,
+  "wheelWidth": 0.13,
+  "rods": {
+    "crank": 0.33,
+    "mainRod": 3.2,
+    "cylY": 1.08,
+    "couplingZ": 0.78,
+    "mainZ": 0.87,
+    "gearZ": 0.97,
+    "cylRearX": -2.5,
+    "linkPivot": [
+      -4.95,
       1.3
-     ],
-     "spread": 0.8,
-     "jitter": 0.08,
-     "size": [
-      0.25,
+    ],
+    "valveTop": [
+      -2.55,
       1.6
-     ],
-     "life": 1.3,
-     "alpha": 0.55,
-     "shade": 1.0,
-     "runRate": 30,
-     "idleRate": 1.5,
-     "pulse": true,
-     "drag": 1.6,
-     "rise": 0.6
+    ],
+    "returnCrank": 0.18
+  },
+  "run": {
+    "speed": 11.0
+  },
+  "materials": {
+    "paint": {
+      "color": "#16171a",
+      "roughness": 0.74,
+      "metalness": 0.12,
+      "rough_var": 0.22,
+      "clearcoat": 0.35,
+      "clearcoatRoughness": 0.42,
+      "grime": {
+        "dust": "#5e5346",
+        "dustHeight": [
+          0.25,
+          1.5
+        ],
+        "dustAmount": 0.5,
+        "soot": 0.25,
+        "variation": 0.18
+      }
     },
-    {
-     "name": "safety",
-     "pos": [
-      -8.25,
-      3.56,
-      0.12
-     ],
-     "mirror": true,
-     "vel": [
-      0,
-      2.6,
+    "smokebox": {
+      "color": "#171917",
+      "roughness": 0.82,
+      "metalness": 0.15,
+      "rough_var": 0.25,
+      "clearcoat": 0.15,
+      "clearcoatRoughness": 0.6,
+      "grime": {
+        "dust": "#5e5346",
+        "dustHeight": [
+          0.25,
+          1.5
+        ],
+        "dustAmount": 0.35,
+        "soot": 0.45,
+        "variation": 0.2
+      }
+    },
+    "checker": {
+      "color": "#1a1c1b",
+      "roughness": 0.58,
+      "metalness": 0.35,
+      "pattern": "checker"
+    },
+    "chrome": {
+      "color": "#f2f3f5",
+      "roughness": 0.05,
+      "metalness": 1.0
+    },
+    "bulb": {
+      "color": "#ffffff",
+      "roughness": 0.2,
+      "metalness": 0.0,
+      "emissive": "#fff3d0",
+      "emissiveIntensity": 2.0
+    },
+    "dark": {
+      "color": "#0a0a0b",
+      "roughness": 0.9,
+      "metalness": 0.0
+    },
+    "steel": {
+      "color": "#1b1d1b",
+      "roughness": 0.55,
+      "metalness": 0.3
+    },
+    "tire": {
+      "color": "#1b1d1b",
+      "roughness": 0.6,
+      "metalness": 0.25
+    },
+    "darkSteel": {
+      "color": "#1b1d1b",
+      "roughness": 0.6,
+      "metalness": 0.25
+    },
+    "brass": {
+      "color": "#f2cf87",
+      "roughness": 0.18,
+      "metalness": 1.0
+    },
+    "copper": {
+      "color": "#c0703f",
+      "roughness": 0.35,
+      "metalness": 1.0
+    },
+    "red": {
+      "color": "#9b1f1a",
+      "roughness": 0.5,
+      "metalness": 0.05
+    },
+    "lens": {
+      "color": "#e8eef2",
+      "roughness": 0.02,
+      "metalness": 0.0,
+      "opacity": 0.35
+    },
+    "redLens": {
+      "color": "#c0201a",
+      "roughness": 0.15,
+      "metalness": 0.0,
+      "emissive": "#ff2a1a",
+      "emissiveIntensity": 0.35
+    },
+    "coal": {
+      "color": "#151517",
+      "roughness": 0.55,
+      "metalness": 0.25
+    },
+    "rubber": {
+      "color": "#1b1b1c",
+      "roughness": 0.85,
+      "metalness": 0.0
+    },
+    "glass": {
+      "color": "#20262c",
+      "roughness": 0.05,
+      "metalness": 0.0,
+      "opacity": 0.45
+    },
+    "rail": {
+      "color": "#6f6c68",
+      "roughness": 0.4,
+      "metalness": 0.85
+    },
+    "sleeper": {
+      "color": "#a19c93",
+      "roughness": 0.95,
+      "metalness": 0.0
+    },
+    "ballast": {
+      "color": "#8a857c",
+      "roughness": 1.0,
+      "metalness": 0.0
+    },
+    "ground": {
+      "color": "#cfd1d4",
+      "roughness": 1.0,
+      "metalness": 0.0
+    }
+  },
+  "sound": {
+    "master": 0.85,
+    "hiss": 0.012,
+    "railJoint": 25,
+    "clickVolume": 0.3,
+    "pump": 0.35,
+    "pumpInterval": 2.4,
+    "blow": 0.12,
+    "roar": {
+      "level": 0.225,
+      "low": 1.0,
+      "mid": 0.4
+    },
+    "chuff": {
+      "volume": 0.9,
+      "low": 1.0,
+      "mid": 0.45,
+      "high": 0.1,
+      "thump": 0.18,
+      "decay": 0.075,
+      "accent": 1.35
+    },
+    "whistle": {
+      "volume": 0.42,
+      "chimes": [
+        [
+          375,
+          0.71
+        ],
+        [
+          455,
+          1.0
+        ],
+        [
+          600,
+          0.5
+        ],
+        [
+          620,
+          0.64
+        ],
+        [
+          755,
+          0.65
+        ]
+      ],
+      "attack": 0.15,
+      "startPitch": 0.96,
+      "drift": 1.03,
+      "endPitch": 0.95,
+      "release": 0.12,
+      "bright": 2.0,
+      "breath": 0.18,
+      "hiss": 0.04,
+      "air": 0.9,
+      "tap": 2.6,
+      "depart": 2.2,
+      "maxLen": 8
+    }
+  },
+  "effects": {
+    "headlight": {
+      "pos": [
+        -0.515,
+        3.62,
+        0
+      ],
+      "color": "#ffe6b8",
+      "intensity": 160,
+      "angle": 0.32,
+      "penumbra": 0.6,
+      "tilt": 3,
+      "glowSize": 1.1,
+      "beamLength": 9,
+      "beamOpacity": 0.16,
+      "bulbOn": 8,
+      "bulbOff": 0.6
+    },
+    "steam": {
+      "maxParticles": 300,
+      "windFactor": 0.45,
+      "idleWind": -0.25,
+      "litColor": "#f4f4f2",
+      "shadeColor": "#9a9ca0",
+      "emitters": [
+        {
+          "name": "chimney",
+          "pos": [
+            -1.6,
+            3.98,
+            0
+          ],
+          "vel": [
+            0,
+            2.2,
+            0
+          ],
+          "spread": 0.6,
+          "jitter": 0.18,
+          "size": [
+            0.5,
+            3.4
+          ],
+          "life": 3.6,
+          "runSize": [
+            0.9,
+            7.0
+          ],
+          "runLife": 4.5,
+          "alpha": 0.5,
+          "runAlpha": 0.93,
+          "shade": 0.62,
+          "runShade": 0.22,
+          "runRate": 24,
+          "idleRate": 6,
+          "runBoost": 2.0,
+          "drag": 0.7,
+          "rise": 0.35
+        },
+        {
+          "name": "whistle",
+          "gate": "whistle",
+          "pos": [
+            -8.5,
+            3.62,
+            0.3
+          ],
+          "vel": [
+            0,
+            5.5,
+            0
+          ],
+          "spread": 0.6,
+          "jitter": 0.04,
+          "size": [
+            0.12,
+            1.7
+          ],
+          "life": 1.4,
+          "alpha": 0.78,
+          "shade": 1.12,
+          "runRate": 60,
+          "idleRate": 60,
+          "drag": 1.4,
+          "rise": 0.5
+        },
+        {
+          "name": "drain",
+          "pos": [
+            -0.95,
+            0.5,
+            1.08
+          ],
+          "mirror": true,
+          "vel": [
+            2.4,
+            0.4,
+            1.3
+          ],
+          "spread": 0.8,
+          "jitter": 0.08,
+          "size": [
+            0.25,
+            1.6
+          ],
+          "life": 1.3,
+          "alpha": 0.55,
+          "shade": 1.0,
+          "runRate": 30,
+          "idleRate": 1.5,
+          "pulse": true,
+          "drag": 1.6,
+          "rise": 0.6
+        },
+        {
+          "name": "safety",
+          "pos": [
+            -8.25,
+            3.56,
+            0.12
+          ],
+          "mirror": true,
+          "vel": [
+            0,
+            2.6,
+            0
+          ],
+          "spread": 0.4,
+          "jitter": 0.05,
+          "size": [
+            0.12,
+            1.2
+          ],
+          "life": 2.0,
+          "alpha": 0.35,
+          "shade": 1.05,
+          "runRate": 2,
+          "idleRate": 5,
+          "drag": 1.2,
+          "rise": 0.4
+        },
+        {
+          "name": "airpump",
+          "pos": [
+            -9.05,
+            2.5,
+            -1.2
+          ],
+          "vel": [
+            0,
+            0.9,
+            -0.4
+          ],
+          "spread": 0.4,
+          "jitter": 0.05,
+          "size": [
+            0.12,
+            0.8
+          ],
+          "life": 1.6,
+          "alpha": 0.3,
+          "shade": 1.0,
+          "runRate": 1,
+          "idleRate": 2.5,
+          "drag": 1.5,
+          "rise": 0.3
+        }
+      ]
+    }
+  },
+  "scenery": {
+    "firePos": [
+      -10.4,
+      2.3,
       0
-     ],
-     "spread": 0.4,
-     "jitter": 0.05,
-     "size": [
-      0.12,
-      1.2
-     ],
-     "life": 2.0,
-     "alpha": 0.35,
-     "shade": 1.05,
-     "runRate": 2,
-     "idleRate": 5,
-     "drag": 1.2,
-     "rise": 0.4
+    ],
+    "fillPos": [
+      12,
+      9,
+      -14
+    ],
+    "leafTranslucency": 0.35,
+    "defaultSeason": "夏",
+    "snow": {
+      "count": 9000,
+      "box": [
+        70,
+        32,
+        70
+      ],
+      "floorY": -0.45,
+      "size": 0.09,
+      "color": "#ffffff",
+      "opacity": 0.95
+    },
+    "seasons": {
+      "春": {
+        "tint": [
+          1.06,
+          1.1,
+          0.95
+        ],
+        "autumn": 0.0,
+        "snow": 0.0,
+        "bare": false,
+        "evergreenSnow": 0,
+        "cherryRich": true,
+        "trackSnow": 0,
+        "leaf": {
+          "cherry": "#ef9fbb",
+          "zelkova": "#8fbf52",
+          "ginkgo": "#a8cc5c",
+          "cedar": "#3c5a30",
+          "pine": "#3f5f33"
+        }
+      },
+      "夏": {
+        "tint": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "autumn": 0.0,
+        "snow": 0.0,
+        "bare": false,
+        "evergreenSnow": 0,
+        "trackSnow": 0,
+        "leaf": {
+          "cherry": "#4f7a33",
+          "zelkova": "#467a2e",
+          "ginkgo": "#5c8a35",
+          "cedar": "#2c4526",
+          "pine": "#34502b"
+        }
+      },
+      "秋": {
+        "tint": [
+          1.0,
+          0.97,
+          0.92
+        ],
+        "autumn": 0.6,
+        "snow": 0.0,
+        "bare": false,
+        "evergreenSnow": 0,
+        "trackSnow": 0,
+        "leaf": {
+          "cherry": "#b5462e",
+          "zelkova": "#c8702a",
+          "ginkgo": "#ecc42c",
+          "cedar": "#3a4a28",
+          "pine": "#34502b"
+        }
+      },
+      "冬": {
+        "tint": [
+          0.95,
+          0.95,
+          0.97
+        ],
+        "autumn": 0.4,
+        "snow": 1.0,
+        "snowSlope": [
+          0.45,
+          0.78
+        ],
+        "bare": true,
+        "evergreenSnow": 0.5,
+        "snowfall": true,
+        "snowfallAmount": 1.0,
+        "trackSnow": 0.85,
+        "leaf": {
+          "cedar": "#3a4f35",
+          "pine": "#3c5637"
+        }
+      }
+    },
+    "terrain": {
+      "size": 3000,
+      "segments": 120,
+      "centerX": -10,
+      "floorY": -0.45,
+      "valleyHalf": 38,
+      "valleyVar": 45,
+      "valleyLength": 650,
+      "endSlope": 0.7,
+      "riseEnd": 480,
+      "nearSideStretch": 0.7,
+      "baseHeight": 10,
+      "peakHeight": 190,
+      "farBoost": 110,
+      "smallBumps": 0.8,
+      "forestStart": 55,
+      "grassTile": 7,
+      "shoulderLength": 2240,
+      "shoulderWidth": 8,
+      "poleSpacing": 40,
+      "poleRange": [
+        -420,
+        220
+      ],
+      "poleZ": 5.5,
+      "poleHeight": 8.5,
+      "wireSag": 0.45,
+      "colors": {
+        "grass": "#6f8a3a",
+        "dryGrass": "#8c8a4a",
+        "forest": "#26401f",
+        "forestLight": "#3b5a2a",
+        "rock": "#7a776b",
+        "pole": "#a19d94",
+        "wire": "#2b2b2b",
+        "bark": "#5b4636",
+        "leaf": "#4f7a33",
+        "barkBy": {
+          "cherry": "#5a3d33",
+          "zelkova": "#7a7266",
+          "ginkgo": "#6d655a",
+          "cedar": "#6b4a36",
+          "pine": "#6e4b38"
+        }
+      },
+      "streetTrees": {
+        "seed": 1,
+        "springSeed": 263,
+        "springWeights": {
+          "cherry": 14
+        },
+        "tile": 220,
+        "shift": 60,
+        "cardDensity": 260,
+        "offset": 9,
+        "offsetJitter": 4,
+        "secondRow": 0.18,
+        "secondRowOffset": 7,
+        "gapSmall": [
+          4,
+          8
+        ],
+        "gapMid": [
+          10,
+          20
+        ],
+        "gapLarge": [
+          30,
+          60
+        ],
+        "clusterSame": 0.75,
+        "species": [
+          {
+            "name": "cherry",
+            "weight": 3,
+            "height": [
+              6,
+              9
+            ]
+          },
+          {
+            "name": "zelkova",
+            "weight": 2,
+            "height": [
+              10,
+              14
+            ]
+          },
+          {
+            "name": "ginkgo",
+            "weight": 2,
+            "height": [
+              10,
+              14
+            ]
+          },
+          {
+            "name": "cedar",
+            "weight": 2,
+            "height": [
+              14,
+              19
+            ]
+          },
+          {
+            "name": "pine",
+            "weight": 1.5,
+            "height": [
+              7,
+              10
+            ]
+          }
+        ]
+      },
+      "poleFadeNear": 7.0,
+      "groundPatches": {
+        "note": "地面の草の濃淡(大小2つの大きさの斑)",
+        "scale": [
+          9,
+          38
+        ],
+        "amount": 0.22,
+        "dry": 0.35
+      }
+    },
+    "presets": {
+      "青空": {
+        "headlight": false,
+        "clouds": {
+          "cover": 0.62,
+          "alpha": 0.95,
+          "lit": "#ffffff",
+          "shade": "#9ba7ba"
+        },
+        "top": "#2f73d1",
+        "horizon": "#bcd8f0",
+        "ground": "#5d6b3c",
+        "sunColor": "#fff2dc",
+        "sunIntensity": 3.0,
+        "sunDir": [
+          0.45,
+          0.75,
+          -0.5
+        ],
+        "sunDisk": 1.5,
+        "env": 1.0,
+        "exposure": 1.0,
+        "fog": [
+          250,
+          1700
+        ],
+        "groundBounce": 0.8,
+        "hemi": 0.0,
+        "hemiSky": "#bcd8f0",
+        "hemiGround": "#4a5530",
+        "snowLight": 1.0,
+        "fill": 0.0,
+        "fillColor": "#ffffff",
+        "fire": 0.0,
+        "stars": false,
+        "headlightBoost": 1,
+        "beamBoost": 1,
+        "smokeLight": 1.0,
+        "leafTranslucency": 0.35
+      },
+      "夕暮れ": {
+        "headlight": true,
+        "clouds": {
+          "cover": 0.6,
+          "alpha": 0.95,
+          "lit": "#ffb58a",
+          "shade": "#4f425c"
+        },
+        "top": "#253264",
+        "horizon": "#f2a25c",
+        "ground": "#4d4634",
+        "sunColor": "#ffb36b",
+        "sunIntensity": 2.4,
+        "sunDir": [
+          0.75,
+          0.18,
+          -0.6
+        ],
+        "sunDisk": 2.0,
+        "env": 0.75,
+        "exposure": 1.08,
+        "fog": [
+          200,
+          1400
+        ],
+        "groundBounce": 0.6,
+        "hemi": 0.25,
+        "hemiSky": "#f2a25c",
+        "hemiGround": "#3a3426",
+        "snowLight": 0.85,
+        "fill": 0.3,
+        "fillColor": "#ffd2a8",
+        "fire": 1.5,
+        "stars": false,
+        "headlightBoost": 2,
+        "beamBoost": 1.8,
+        "smokeLight": 0.8,
+        "leafTranslucency": 0.25
+      },
+      "夜": {
+        "headlight": true,
+        "clouds": {
+          "cover": 0.55,
+          "alpha": 0.9,
+          "lit": "#33415f",
+          "shade": "#10141f"
+        },
+        "top": "#050b1c",
+        "horizon": "#1a2747",
+        "ground": "#1e2328",
+        "sunColor": "#a9bfff",
+        "sunIntensity": 1.6,
+        "sunDir": [
+          -0.3,
+          0.8,
+          -0.5
+        ],
+        "sunDisk": 0.8,
+        "env": 0.5,
+        "exposure": 1.2,
+        "fog": [
+          120,
+          1100
+        ],
+        "groundBounce": 0.5,
+        "hemi": 0.35,
+        "hemiSky": "#5a74b8",
+        "hemiGround": "#1c2026",
+        "snowLight": 0.6,
+        "fill": 0.8,
+        "fillColor": "#c8d6ff",
+        "fire": 4.0,
+        "stars": true,
+        "headlightBoost": 2,
+        "beamBoost": 2.0,
+        "smokeLight": 0.6,
+        "leafTranslucency": 0.04
+      }
+    },
+    "sunDistance": 25
+  },
+  "quality": {
+    "fpsActive": 60,
+    "fpsIdle": 30,
+    "mobileStart": 1,
+    "levels": [
+      {
+        "name": "高",
+        "dpr": 2.0,
+        "shadow": 2048,
+        "shadowEvery": 1,
+        "steam": 1.0,
+        "treeFull": 70
+      },
+      {
+        "name": "中",
+        "dpr": 1.5,
+        "shadow": 2048,
+        "shadowEvery": 2,
+        "steam": 0.8,
+        "treeFull": 60
+      },
+      {
+        "name": "低",
+        "dpr": 1.15,
+        "shadow": 1024,
+        "shadowEvery": 3,
+        "steam": 0.6,
+        "treeFull": 25
+      },
+      {
+        "name": "最低",
+        "dpr": 0.9,
+        "shadow": 0,
+        "shadowEvery": 0,
+        "steam": 0.4,
+        "treeFull": 0
+      }
+    ]
+  },
+  "gyro": {
+    "gain": 1.0,
+    "yawSign": 1,
+    "pitchSign": 1,
+    "smooth": 10
+  },
+  "parts": [
+    {
+      "name": "frontBeam",
+      "type": "box",
+      "pos": [
+        -0.15,
+        1.0,
+        0
+      ],
+      "size": [
+        0.3,
+        0.42,
+        2.7
+      ],
+      "mat": "paint"
     },
     {
-     "name": "airpump",
-     "pos": [
-      -9.05,
-      2.5,
-      -1.2
-     ],
-     "vel": [
+      "name": "couplerPocket",
+      "type": "box",
+      "pos": [
+        0.03,
+        0.93,
+        0
+      ],
+      "size": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "couplerShank",
+      "type": "box",
+      "pos": [
+        0.16,
+        0.92,
+        0
+      ],
+      "size": [
+        0.26,
+        0.13,
+        0.16
+      ],
+      "mat": "darkSteel"
+    },
+    {
+      "name": "couplerHead",
+      "type": "roundbox",
+      "pos": [
+        0.33,
+        0.92,
+        0.02
+      ],
+      "size": [
+        0.16,
+        0.24,
+        0.3
+      ],
+      "radius": 0.04,
+      "mat": "darkSteel"
+    },
+    {
+      "name": "couplerKnuckle",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        0.38,
+        0.92,
+        -0.1
+      ],
+      "r": 0.06,
+      "len": 0.22,
+      "mat": "darkSteel"
+    },
+    {
+      "name": "frontRail",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        0.06,
+        1.42,
+        0
+      ],
+      "r": 0.018,
+      "len": 2.2,
+      "mat": "paint"
+    },
+    {
+      "name": "frontRailPost",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        0.06,
+        1.33,
+        0.75
+      ],
+      "r": 0.014,
+      "len": 0.18,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "markerHousing",
+      "type": "roundbox",
+      "pos": [
+        -0.02,
+        1.36,
+        0.62
+      ],
+      "size": [
+        0.12,
+        0.16,
+        0.14
+      ],
+      "radius": 0.03,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "markerLamp",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        0.045,
+        1.36,
+        0.62
+      ],
+      "r": 0.045,
+      "len": 0.02,
+      "mat": "redLens",
+      "mirror": true
+    },
+    {
+      "name": "frontStep",
+      "type": "box",
+      "pos": [
+        -0.05,
+        0.62,
+        1.15
+      ],
+      "size": [
+        0.22,
+        0.03,
+        0.3
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "frontStepHanger",
+      "type": "box",
+      "pos": [
+        -0.05,
+        0.71,
+        1.15
+      ],
+      "size": [
+        0.03,
+        0.2,
+        0.25
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "frontDeck",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          0.0,
+          1.21
+        ],
+        [
+          -0.12,
+          1.24
+        ],
+        [
+          -0.66,
+          1.55
+        ],
+        [
+          -0.66,
+          1.6
+        ],
+        [
+          -0.12,
+          1.29
+        ],
+        [
+          0.0,
+          1.27
+        ]
+      ],
+      "z": [
+        -1.3,
+        1.3
+      ],
+      "mat": "checker",
+      "bevel": 0.004
+    },
+    {
+      "name": "frameSide",
+      "type": "box",
+      "pos": [
+        -6.2,
+        0.95,
+        0.52
+      ],
+      "size": [
+        11.8,
+        0.62,
+        0.07
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "frameRear",
+      "type": "box",
+      "pos": [
+        -12.2,
+        1.05,
+        0
+      ],
+      "size": [
+        0.25,
+        0.4,
+        2.6
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "ashPan",
+      "type": "box",
+      "pos": [
+        -9.4,
+        1.05,
+        0
+      ],
+      "size": [
+        1.6,
+        0.5,
+        0.95
+      ],
+      "mat": "darkSteel"
+    },
+    {
+      "name": "trailingFrame",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -10.0,
+          1.28
+        ],
+        [
+          -11.75,
+          1.28
+        ],
+        [
+          -11.75,
+          0.85
+        ],
+        [
+          -11.2,
+          0.6
+        ],
+        [
+          -10.5,
+          0.6
+        ],
+        [
+          -10.0,
+          0.95
+        ]
+      ],
+      "holes": [
+        [
+          [
+            -10.55,
+            0.8
+          ],
+          [
+            -11.15,
+            0.8
+          ],
+          [
+            -11.15,
+            1.12
+          ],
+          [
+            -10.55,
+            1.12
+          ]
+        ]
+      ],
+      "z": [
+        0.7,
+        0.76
+      ],
+      "mat": "red",
+      "mirror": true
+    },
+    {
+      "name": "trailingFrameX",
+      "type": "box",
+      "pos": [
+        -10.9,
+        1.08,
+        0
+      ],
+      "size": [
+        0.25,
+        0.3,
+        1.2
+      ],
+      "mat": "red"
+    },
+    {
+      "name": "cylinder",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -1.85,
+        1.08,
+        1.0
+      ],
+      "r": 0.36,
+      "len": 1.3,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "cylinderCoverF",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -1.18,
+        1.08,
+        1.0
+      ],
+      "r": 0.33,
+      "len": 0.06,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "steamChest",
+      "type": "roundbox",
+      "pos": [
+        -1.85,
+        1.6,
+        0.98
+      ],
+      "size": [
+        1.22,
+        0.42,
+        0.5
+      ],
+      "radius": 0.08,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "saddle",
+      "type": "box",
+      "pos": [
+        -1.85,
+        1.5,
+        0
+      ],
+      "size": [
+        1.25,
+        0.7,
+        1.5
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "guideBar",
+      "type": "box",
+      "pos": [
+        -3.15,
+        1.2,
+        0.98
+      ],
+      "size": [
+        1.3,
+        0.05,
+        0.07
+      ],
+      "mat": "steel",
+      "mirror": true
+    },
+    {
+      "name": "guideBarL",
+      "type": "box",
+      "pos": [
+        -3.15,
+        0.96,
+        0.98
+      ],
+      "size": [
+        1.3,
+        0.05,
+        0.07
+      ],
+      "mat": "steel",
+      "mirror": true
+    },
+    {
+      "name": "guideYoke",
+      "type": "box",
+      "pos": [
+        -3.85,
+        1.25,
+        0.8
+      ],
+      "size": [
+        0.12,
+        0.7,
+        0.5
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "smokebox",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -1.575,
+        2.45,
+        0
+      ],
+      "r": 0.88,
+      "len": 2.05,
+      "mat": "smokebox"
+    },
+    {
+      "name": "smokeboxRing",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -0.58,
+        2.45,
+        0
+      ],
+      "r": 0.9,
+      "len": 0.06,
+      "mat": "smokebox"
+    },
+    {
+      "name": "smokeboxDoor",
+      "type": "lathe",
+      "axis": "x",
+      "pos": [
+        -0.57,
+        2.45,
+        0
+      ],
+      "prof": [
+        [
+          0.81,
+          -0.02
+        ],
+        [
+          0.81,
+          0.0
+        ],
+        [
+          0.78,
+          0.025
+        ],
+        [
+          0.6,
+          0.065
+        ],
+        [
+          0.3,
+          0.085
+        ],
+        [
+          0.0,
+          0.09
+        ]
+      ],
+      "mat": "smokebox"
+    },
+    {
+      "name": "doorHub",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -0.47,
+        2.33,
+        0
+      ],
+      "r": 0.05,
+      "len": 0.05,
+      "mat": "brass"
+    },
+    {
+      "name": "frontPlate",
+      "type": "plate",
+      "pos": [
+        -0.488,
+        2.92,
+        0
+      ],
+      "w": 0.74,
+      "h": 0.19,
+      "face": "+x"
+    },
+    {
+      "name": "boiler",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -5.65,
+        2.45,
+        0
+      ],
+      "r": 0.86,
+      "r2": 0.9,
+      "len": 6.1,
+      "mat": "paint"
+    },
+    {
+      "name": "boilerBand",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -3.2,
+        2.45,
+        0
+      ],
+      "r": 0.885,
+      "len": 0.04,
+      "mat": "paint",
+      "array": {
+        "n": 5,
+        "step": [
+          -1.2,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "firebox",
+      "type": "roundbox",
+      "pos": [
+        -9.35,
+        2.35,
+        0
+      ],
+      "size": [
+        1.4,
+        1.75,
+        1.85
+      ],
+      "radius": 0.45,
+      "mat": "paint"
+    },
+    {
+      "name": "chimneyBase",
+      "type": "roundbox",
+      "pos": [
+        -1.6,
+        3.28,
+        0
+      ],
+      "size": [
+        0.85,
+        0.14,
+        0.7
+      ],
+      "radius": 0.06,
+      "mat": "smokebox"
+    },
+    {
+      "name": "chimney",
+      "type": "lathe",
+      "axis": "y",
+      "pos": [
+        -1.6,
+        3.3,
+        0
+      ],
+      "prof": [
+        [
+          0.29,
+          0.0
+        ],
+        [
+          0.31,
+          0.54
+        ],
+        [
+          0.345,
+          0.56
+        ],
+        [
+          0.345,
+          0.66
+        ],
+        [
+          0.27,
+          0.66
+        ],
+        [
+          0.27,
+          0.35
+        ]
+      ],
+      "mat": "smokebox"
+    },
+    {
+      "name": "chimneyInside",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -1.6,
+        3.66,
+        0
+      ],
+      "r": 0.27,
+      "len": 0.02,
+      "mat": "dark"
+    },
+    {
+      "name": "feedHeater",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -0.82,
+        3.42,
+        0
+      ],
+      "r": 0.21,
+      "len": 1.3,
+      "mat": "paint"
+    },
+    {
+      "name": "feedHeaterCap",
+      "type": "lathe",
+      "axis": "z",
+      "pos": [
+        -0.82,
+        3.42,
+        0.65
+      ],
+      "prof": [
+        [
+          0.21,
+          0.0
+        ],
+        [
+          0.2,
+          0.04
+        ],
+        [
+          0.15,
+          0.08
+        ],
+        [
+          0.0,
+          0.095
+        ]
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "feedHeaterBand",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -0.82,
+        3.42,
+        0.6
+      ],
+      "r": 0.215,
+      "len": 0.04,
+      "mat": "brass",
+      "mirror": true
+    },
+    {
+      "name": "feedHeaterStand",
+      "type": "box",
+      "pos": [
+        -0.82,
+        3.27,
+        0
+      ],
+      "size": [
+        0.3,
+        0.12,
+        0.9
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "headlight",
+      "type": "lathe",
+      "axis": "x",
+      "pos": [
+        -0.86,
+        3.62,
+        0
+      ],
+      "prof": [
+        [
+          0.0,
+          -0.02
+        ],
+        [
+          0.12,
+          0.0
+        ],
+        [
+          0.17,
+          0.06
+        ],
+        [
+          0.175,
+          0.28
+        ],
+        [
+          0.19,
+          0.3
+        ],
+        [
+          0.19,
+          0.33
+        ],
+        [
+          0.155,
+          0.33
+        ]
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "headlightReflector",
+      "type": "lathe",
+      "axis": "x",
+      "pos": [
+        -0.86,
+        3.62,
+        0
+      ],
+      "prof": [
+        [
+          0.155,
+          0.32
+        ],
+        [
+          0.1,
+          0.27
+        ],
+        [
+          0.03,
+          0.24
+        ],
+        [
+          0.0,
+          0.235
+        ]
+      ],
+      "mat": "chrome"
+    },
+    {
+      "name": "headlightLens",
+      "type": "lathe",
+      "axis": "x",
+      "pos": [
+        -0.86,
+        3.62,
+        0
+      ],
+      "prof": [
+        [
+          0.158,
+          0.32
+        ],
+        [
+          0.12,
+          0.335
+        ],
+        [
+          0.0,
+          0.345
+        ]
+      ],
+      "mat": "lens"
+    },
+    {
+      "name": "headlightBulb",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -0.6,
+        3.62,
+        0
+      ],
+      "r": 0.03,
+      "len": 0.04,
+      "mat": "bulb"
+    },
+    {
+      "name": "headlightBase",
+      "type": "roundbox",
+      "pos": [
+        -0.76,
+        3.48,
+        0
+      ],
+      "size": [
+        0.28,
+        0.12,
+        0.24
+      ],
+      "radius": 0.03,
+      "mat": "paint"
+    },
+    {
+      "name": "generator",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -2.45,
+        3.38,
+        0.32
+      ],
+      "r": 0.12,
+      "len": 0.45,
+      "mat": "paint"
+    },
+    {
+      "name": "sandDome",
+      "type": "roundbox",
+      "pos": [
+        -4.35,
+        3.24,
+        0
+      ],
+      "size": [
+        1.45,
+        0.86,
+        0.98
+      ],
+      "radius": 0.38,
+      "mat": "paint"
+    },
+    {
+      "name": "steamDome",
+      "type": "roundbox",
+      "pos": [
+        -5.6,
+        3.2,
+        0
+      ],
+      "size": [
+        1.15,
+        0.8,
+        0.92
+      ],
+      "radius": 0.3,
+      "mat": "paint"
+    },
+    {
+      "name": "domeBand",
+      "type": "box",
+      "pos": [
+        -4.98,
+        3.18,
+        0
+      ],
+      "size": [
+        0.1,
+        0.7,
+        0.86
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "safetyValve",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -8.25,
+        3.38,
+        0.12
+      ],
+      "r": 0.06,
+      "len": 0.26,
+      "mat": "brass",
+      "mirror": true
+    },
+    {
+      "name": "whistle",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -8.5,
+        3.42,
+        0.3
+      ],
+      "r": 0.05,
+      "len": 0.32,
+      "mat": "brass"
+    },
+    {
+      "name": "checkValve",
+      "type": "roundbox",
+      "pos": [
+        -3.0,
+        3.25,
+        0
+      ],
+      "size": [
+        0.4,
+        0.18,
+        0.4
+      ],
+      "radius": 0.06,
+      "mat": "paint"
+    },
+    {
+      "name": "deflector",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -0.32,
+          2.05
+        ],
+        [
+          -0.62,
+          1.62
+        ],
+        [
+          -2.75,
+          1.62
+        ],
+        [
+          -2.75,
+          3.42
+        ],
+        [
+          -0.32,
+          3.42
+        ]
+      ],
+      "holes": [
+        [
+          [
+            -0.62,
+            2.12
+          ],
+          [
+            -0.86,
+            2.12
+          ],
+          [
+            -0.86,
+            2.24
+          ],
+          [
+            -0.62,
+            2.24
+          ]
+        ],
+        [
+          [
+            -0.62,
+            2.42
+          ],
+          [
+            -0.86,
+            2.42
+          ],
+          [
+            -0.86,
+            2.54
+          ],
+          [
+            -0.62,
+            2.54
+          ]
+        ]
+      ],
+      "z": [
+        1.3,
+        1.335
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "deflectorLip",
+      "type": "box",
+      "pos": [
+        -0.34,
+        2.74,
+        1.29
+      ],
+      "size": [
+        0.03,
+        1.36,
+        0.08
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "deflectorStay",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -1.3,
+        3.05,
+        1.08
+      ],
+      "r": 0.022,
+      "len": 0.45,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "deflectorStay2",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -2.3,
+        3.05,
+        1.08
+      ],
+      "r": 0.022,
+      "len": 0.45,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "runningBracket",
+      "type": "box",
+      "pos": [
+        -3.6,
+        1.4,
+        1.0
+      ],
+      "size": [
+        0.06,
+        0.3,
+        0.06
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "array": {
+        "n": 5,
+        "step": [
+          -1.5,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "handrail",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -4.6,
+        2.9,
+        0.98
+      ],
+      "r": 0.018,
+      "len": 7.4,
+      "mat": "steel",
+      "mirror": true
+    },
+    {
+      "name": "handrailStanchion",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -1.2,
+        2.9,
+        0.87
+      ],
+      "r": 0.012,
+      "len": 0.22,
+      "mat": "steel",
+      "mirror": true,
+      "array": {
+        "n": 6,
+        "step": [
+          -1.4,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "pipeCopper",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -5.2,
+        2.2,
+        0.9
+      ],
+      "r": 0.022,
+      "len": 6.0,
+      "mat": "copper",
+      "mirror": true
+    },
+    {
+      "name": "pipeCopper2",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -5.7,
+        2.05,
+        0.82
+      ],
+      "r": 0.016,
+      "len": 5.4,
+      "mat": "copper",
+      "mirror": true
+    },
+    {
+      "name": "sandPipe",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -4.6,
+        2.3,
+        0.94
+      ],
+      "r": 0.018,
+      "len": 1.2,
+      "mat": "paint",
+      "mirror": true,
+      "rot": [
+        0,
+        0,
+        12
+      ],
+      "array": {
+        "n": 3,
+        "step": [
+          -0.75,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "ladder",
+      "type": "box",
+      "pos": [
+        -6.7,
+        2.4,
+        -1.0
+      ],
+      "size": [
+        0.05,
+        1.5,
+        0.04
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "ladderRail2",
+      "type": "box",
+      "pos": [
+        -6.4,
+        2.4,
+        -1.0
+      ],
+      "size": [
+        0.05,
+        1.5,
+        0.04
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "ladderRung",
+      "type": "box",
+      "pos": [
+        -6.55,
+        1.85,
+        -1.0
+      ],
+      "size": [
+        0.3,
+        0.025,
+        0.025
+      ],
+      "mat": "paint",
+      "array": {
+        "n": 5,
+        "step": [
+          0,
+          0.26,
+          0
+        ]
+      }
+    },
+    {
+      "name": "airPump",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -9.05,
+        1.88,
+        -1.2
+      ],
+      "r": 0.17,
+      "len": 0.95,
+      "mat": "paint",
+      "array": {
+        "n": 2,
+        "step": [
+          0.42,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "airPumpCap",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -9.05,
+        2.39,
+        -1.2
+      ],
+      "r": 0.19,
+      "len": 0.06,
+      "mat": "paint",
+      "array": {
+        "n": 2,
+        "step": [
+          0.42,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "feedPump",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -9.0,
+        1.84,
+        1.2
+      ],
+      "r": 0.15,
+      "len": 0.85,
+      "mat": "paint"
+    },
+    {
+      "name": "airTank",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -7.0,
+        1.35,
+        -1.12
+      ],
+      "r": 0.18,
+      "len": 2.2,
+      "mat": "paint"
+    },
+    {
+      "name": "cabSide",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -10.0,
+          1.42
+        ],
+        [
+          -12.25,
+          1.42
+        ],
+        [
+          -12.25,
+          3.6
+        ],
+        [
+          -10.0,
+          3.6
+        ]
+      ],
+      "holes": [
+        [
+          [
+            -10.3,
+            2.72
+          ],
+          [
+            -10.95,
+            2.72
+          ],
+          [
+            -10.95,
+            3.38
+          ],
+          [
+            -10.3,
+            3.38
+          ]
+        ],
+        [
+          [
+            -11.35,
+            2.72
+          ],
+          [
+            -11.95,
+            2.72
+          ],
+          [
+            -11.95,
+            3.38
+          ],
+          [
+            -11.35,
+            3.38
+          ]
+        ]
+      ],
+      "z": [
+        1.36,
+        1.4
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "cabFront",
+      "type": "extrude",
+      "plane": "zy",
+      "pts": [
+        [
+          -1.4,
+          1.42
+        ],
+        [
+          1.4,
+          1.42
+        ],
+        [
+          1.4,
+          3.6
+        ],
+        [
+          -1.4,
+          3.6
+        ]
+      ],
+      "holes": [
+        [
+          [
+            0.72,
+            2.95
+          ],
+          [
+            1.22,
+            2.95
+          ],
+          [
+            1.22,
+            3.42
+          ],
+          [
+            0.72,
+            3.42
+          ]
+        ],
+        [
+          [
+            -1.22,
+            2.95
+          ],
+          [
+            -0.72,
+            2.95
+          ],
+          [
+            -0.72,
+            3.42
+          ],
+          [
+            -1.22,
+            3.42
+          ]
+        ]
+      ],
+      "range": [
+        -10.06,
+        -10.0
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "cabRoof",
+      "type": "extrude",
+      "plane": "zy",
+      "pts": [
+        [
+          -1.48,
+          3.6
+        ],
+        [
+          -1.332,
+          3.657
+        ],
+        [
+          -1.184,
+          3.708
+        ],
+        [
+          -1.036,
+          3.753
+        ],
+        [
+          -0.888,
+          3.7920000000000003
+        ],
+        [
+          -0.74,
+          3.825
+        ],
+        [
+          -0.5920000000000001,
+          3.8520000000000003
+        ],
+        [
+          -0.44399999999999995,
+          3.873
+        ],
+        [
+          -0.29600000000000004,
+          3.888
+        ],
+        [
+          -0.14800000000000013,
+          3.8970000000000002
+        ],
+        [
+          0.0,
+          3.9
+        ],
+        [
+          0.1479999999999999,
+          3.8970000000000002
+        ],
+        [
+          0.2959999999999998,
+          3.888
+        ],
+        [
+          0.44399999999999995,
+          3.873
+        ],
+        [
+          0.5920000000000001,
+          3.8520000000000003
+        ],
+        [
+          0.7399999999999998,
+          3.825
+        ],
+        [
+          0.8879999999999999,
+          3.7920000000000003
+        ],
+        [
+          1.036,
+          3.753
+        ],
+        [
+          1.1839999999999997,
+          3.708
+        ],
+        [
+          1.3319999999999999,
+          3.657
+        ],
+        [
+          1.48,
+          3.6
+        ],
+        [
+          1.48,
+          3.555
+        ],
+        [
+          1.3319999999999999,
+          3.612
+        ],
+        [
+          1.1839999999999997,
+          3.6630000000000003
+        ],
+        [
+          1.036,
+          3.708
+        ],
+        [
+          0.8879999999999999,
+          3.7470000000000003
+        ],
+        [
+          0.7399999999999998,
+          3.7800000000000002
+        ],
+        [
+          0.5920000000000001,
+          3.8070000000000004
+        ],
+        [
+          0.44399999999999995,
+          3.8280000000000003
+        ],
+        [
+          0.2959999999999998,
+          3.843
+        ],
+        [
+          0.1479999999999999,
+          3.8520000000000003
+        ],
+        [
+          0.0,
+          3.855
+        ],
+        [
+          -0.14800000000000013,
+          3.8520000000000003
+        ],
+        [
+          -0.29600000000000004,
+          3.843
+        ],
+        [
+          -0.44399999999999995,
+          3.8280000000000003
+        ],
+        [
+          -0.5920000000000001,
+          3.8070000000000004
+        ],
+        [
+          -0.74,
+          3.7800000000000002
+        ],
+        [
+          -0.888,
+          3.7470000000000003
+        ],
+        [
+          -1.036,
+          3.708
+        ],
+        [
+          -1.184,
+          3.6630000000000003
+        ],
+        [
+          -1.332,
+          3.612
+        ],
+        [
+          -1.48,
+          3.555
+        ]
+      ],
+      "range": [
+        -12.4,
+        -9.92
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "cabRoofVent",
+      "type": "roundbox",
+      "pos": [
+        -11.1,
+        3.92,
+        0
+      ],
+      "size": [
+        1.1,
+        0.12,
+        0.7
+      ],
+      "radius": 0.04,
+      "mat": "paint"
+    },
+    {
+      "name": "cabFloor",
+      "type": "box",
+      "pos": [
+        -11.12,
+        1.42,
+        0
+      ],
+      "size": [
+        2.25,
+        0.06,
+        2.8
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "cabInterior",
+      "type": "box",
+      "pos": [
+        -10.4,
+        2.7,
+        0
+      ],
+      "size": [
+        0.5,
+        1.9,
+        2.6
+      ],
+      "mat": "dark"
+    },
+    {
+      "name": "cabPlate",
+      "type": "plate",
+      "pos": [
+        -10.62,
+        2.45,
+        1.405
+      ],
+      "w": 0.78,
+      "h": 0.2,
+      "face": "+z",
+      "mirror": true
+    },
+    {
+      "name": "cabStep",
+      "type": "box",
+      "pos": [
+        -12.0,
+        1.2,
+        1.38
+      ],
+      "size": [
+        0.35,
+        0.03,
+        0.22
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "cabHandle",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -12.27,
+        2.6,
+        1.3
+      ],
+      "r": 0.018,
+      "len": 1.4,
+      "mat": "steel",
+      "mirror": true
+    },
+    {
+      "name": "cabVisor",
+      "type": "box",
+      "pos": [
+        -10.62,
+        3.42,
+        1.43
+      ],
+      "size": [
+        0.7,
+        0.025,
+        0.1
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "tenderBody",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -12.75,
+          1.3
+        ],
+        [
+          -20.0,
+          1.3
+        ],
+        [
+          -20.0,
+          3.38
+        ],
+        [
+          -14.0,
+          3.38
+        ],
+        [
+          -13.45,
+          2.95
+        ],
+        [
+          -12.75,
+          2.95
+        ]
+      ],
+      "z": [
+        -1.4,
+        1.4
+      ],
+      "mat": "paint",
+      "bevel": 0.03
+    },
+    {
+      "name": "tenderCoal",
+      "type": "coal",
+      "pos": [
+        -15.2,
+        3.38,
+        0
+      ],
+      "size": [
+        3.2,
+        0.35,
+        2.55
+      ],
+      "mat": "coal"
+    },
+    {
+      "name": "tenderTopRail",
+      "type": "box",
+      "pos": [
+        -17.0,
+        3.42,
+        1.37
+      ],
+      "size": [
+        6.0,
+        0.08,
+        0.06
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "tenderHatch",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -18.6,
+        3.42,
+        0
+      ],
+      "r": 0.28,
+      "len": 0.08,
+      "mat": "paint"
+    },
+    {
+      "name": "tenderFrame",
+      "type": "box",
+      "pos": [
+        -16.35,
+        1.17,
+        0
+      ],
+      "size": [
+        7.5,
+        0.28,
+        2.6
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "tenderRearBeam",
+      "type": "box",
+      "pos": [
+        -20.1,
+        1.0,
+        0
+      ],
+      "size": [
+        0.25,
+        0.4,
+        2.6
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "tenderCoupler",
+      "type": "box",
+      "pos": [
+        -20.35,
+        0.92,
+        0
+      ],
+      "size": [
+        0.36,
+        0.2,
+        0.26
+      ],
+      "mat": "darkSteel"
+    },
+    {
+      "name": "tenderLadder",
+      "type": "box",
+      "pos": [
+        -20.03,
+        2.3,
+        0.9
+      ],
+      "size": [
+        0.04,
+        1.9,
+        0.04
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "tenderTailLamp",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -20.05,
+        3.0,
+        1.05
+      ],
+      "r": 0.08,
+      "len": 0.12,
+      "mat": "redLens",
+      "mirror": true
+    },
+    {
+      "name": "tenderToolBox",
+      "type": "box",
+      "pos": [
+        -13.2,
+        3.1,
+        0.95
+      ],
+      "size": [
+        0.6,
+        0.3,
+        0.45
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "bogieSide",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -15.75,
+          0.52
+        ],
+        [
+          -13.25,
+          0.52
+        ],
+        [
+          -13.45,
+          0.8
+        ],
+        [
+          -15.55,
+          0.8
+        ]
+      ],
+      "holes": [
+        [
+          [
+            -14.95,
+            0.58
+          ],
+          [
+            -14.05,
+            0.58
+          ],
+          [
+            -14.15,
+            0.74
+          ],
+          [
+            -14.85,
+            0.74
+          ]
+        ]
+      ],
+      "z": [
+        0.74,
+        0.8
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "bogieBox",
+      "type": "box",
+      "pos": [
+        -15.3,
+        0.43,
+        0.78
+      ],
+      "size": [
+        0.28,
+        0.3,
+        0.14
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "array": {
+        "n": 2,
+        "step": [
+          1.6,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "bogieSpring",
+      "type": "box",
+      "pos": [
+        -14.5,
+        0.82,
+        0.78
+      ],
+      "size": [
+        0.7,
+        0.12,
+        0.12
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "bogieBolster",
+      "type": "box",
+      "pos": [
+        -14.5,
+        0.85,
+        0
+      ],
+      "size": [
+        0.4,
+        0.25,
+        1.6
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "bogieSide",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -19.5,
+          0.52
+        ],
+        [
+          -17.0,
+          0.52
+        ],
+        [
+          -17.2,
+          0.8
+        ],
+        [
+          -19.3,
+          0.8
+        ]
+      ],
+      "holes": [
+        [
+          [
+            -18.7,
+            0.58
+          ],
+          [
+            -17.8,
+            0.58
+          ],
+          [
+            -17.9,
+            0.74
+          ],
+          [
+            -18.6,
+            0.74
+          ]
+        ]
+      ],
+      "z": [
+        0.74,
+        0.8
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "bogieBox",
+      "type": "box",
+      "pos": [
+        -19.05,
+        0.43,
+        0.78
+      ],
+      "size": [
+        0.28,
+        0.3,
+        0.14
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "array": {
+        "n": 2,
+        "step": [
+          1.6,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "bogieSpring",
+      "type": "box",
+      "pos": [
+        -18.25,
+        0.82,
+        0.78
+      ],
+      "size": [
+        0.7,
+        0.12,
+        0.12
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "bogieBolster",
+      "type": "box",
+      "pos": [
+        -18.25,
+        0.85,
+        0
+      ],
+      "size": [
+        0.4,
+        0.25,
+        1.6
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "runningBoard",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -2.75,
+          1.62
+        ],
+        [
+          -8.15,
+          1.62
+        ],
+        [
+          -8.45,
+          1.6
+        ],
+        [
+          -8.75,
+          1.5
+        ],
+        [
+          -9.0,
+          1.42
+        ],
+        [
+          -10.05,
+          1.42
+        ],
+        [
+          -10.05,
+          1.3699999999999999
+        ],
+        [
+          -9.0,
+          1.3699999999999999
+        ],
+        [
+          -8.75,
+          1.45
+        ],
+        [
+          -8.45,
+          1.55
+        ],
+        [
+          -8.15,
+          1.57
+        ],
+        [
+          -2.75,
+          1.57
+        ]
+      ],
+      "z": [
+        1.02,
+        1.42
+      ],
+      "mat": "checker",
+      "mirror": true,
+      "bevel": 0.004
+    },
+    {
+      "name": "runningSkirt",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -2.75,
+          1.6300000000000001
+        ],
+        [
+          -8.15,
+          1.6300000000000001
+        ],
+        [
+          -8.45,
+          1.61
+        ],
+        [
+          -8.75,
+          1.51
+        ],
+        [
+          -9.0,
+          1.43
+        ],
+        [
+          -10.05,
+          1.43
+        ],
+        [
+          -10.05,
+          1.26
+        ],
+        [
+          -9.0,
+          1.26
+        ],
+        [
+          -8.75,
+          1.34
+        ],
+        [
+          -8.45,
+          1.4400000000000002
+        ],
+        [
+          -8.15,
+          1.4600000000000002
+        ],
+        [
+          -2.75,
+          1.4600000000000002
+        ]
+      ],
+      "z": [
+        1.4,
+        1.435
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "bevel": 0.004
+    },
+    {
+      "name": "runningEdge",
+      "type": "tube",
+      "pts": [
+        [
+          -2.75,
+          1.6400000000000001,
+          1.44
+        ],
+        [
+          -8.15,
+          1.6400000000000001,
+          1.44
+        ],
+        [
+          -8.45,
+          1.62,
+          1.44
+        ],
+        [
+          -8.75,
+          1.52,
+          1.44
+        ],
+        [
+          -9.0,
+          1.44,
+          1.44
+        ],
+        [
+          -10.05,
+          1.44,
+          1.44
+        ]
+      ],
+      "r": 0.012,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "doorWheel",
+      "type": "torus",
+      "axis": "x",
+      "pos": [
+        -0.44,
+        2.33,
+        0
+      ],
+      "R": 0.14,
+      "tube": 0.014,
+      "mat": "brass"
+    },
+    {
+      "name": "doorSpoke",
+      "type": "box",
+      "pos": [
+        -0.44,
+        2.33,
+        0
+      ],
+      "size": [
+        0.02,
+        0.28,
+        0.022
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "mat": "brass"
+    },
+    {
+      "name": "doorSpoke",
+      "type": "box",
+      "pos": [
+        -0.44,
+        2.33,
+        0
+      ],
+      "size": [
+        0.02,
+        0.28,
+        0.022
+      ],
+      "rot": [
+        45,
+        0,
+        0
+      ],
+      "mat": "brass"
+    },
+    {
+      "name": "doorSpoke",
+      "type": "box",
+      "pos": [
+        -0.44,
+        2.33,
+        0
+      ],
+      "size": [
+        0.02,
+        0.28,
+        0.022
+      ],
+      "rot": [
+        90,
+        0,
+        0
+      ],
+      "mat": "brass"
+    },
+    {
+      "name": "doorSpoke",
+      "type": "box",
+      "pos": [
+        -0.44,
+        2.33,
+        0
+      ],
+      "size": [
+        0.02,
+        0.28,
+        0.022
+      ],
+      "rot": [
+        135,
+        0,
+        0
+      ],
+      "mat": "brass"
+    },
+    {
+      "name": "doorLeg",
+      "type": "tube",
+      "pts": [
+        [
+          -0.45,
+          2.33,
+          0
+        ],
+        [
+          -0.455,
+          2.0900000000000003,
+          0.07
+        ]
+      ],
+      "r": 0.014,
+      "mat": "brass"
+    },
+    {
+      "name": "doorLeg2",
+      "type": "tube",
+      "pts": [
+        [
+          -0.45,
+          2.33,
+          0
+        ],
+        [
+          -0.455,
+          2.0900000000000003,
+          -0.07
+        ]
+      ],
+      "r": 0.014,
+      "mat": "brass"
+    },
+    {
+      "name": "doorDogHandle",
+      "type": "tube",
+      "pts": [
+        [
+          -0.5,
+          2.7300000000000004,
+          -0.5
+        ],
+        [
+          -0.44,
+          2.7300000000000004,
+          -0.52
+        ],
+        [
+          -0.44,
+          2.7300000000000004,
+          -0.74
+        ],
+        [
+          -0.5,
+          2.7300000000000004,
+          -0.76
+        ]
+      ],
+      "r": 0.016,
+      "mat": "paint"
+    },
+    {
+      "name": "doorDogBase",
+      "type": "roundbox",
+      "pos": [
+        -0.5,
+        2.7300000000000004,
+        -0.79
+      ],
+      "size": [
+        0.06,
+        0.08,
+        0.1
+      ],
+      "radius": 0.02,
+      "mat": "smokebox"
+    },
+    {
+      "name": "doorDogHandle",
+      "type": "tube",
+      "pts": [
+        [
+          -0.5,
+          2.1500000000000004,
+          -0.5
+        ],
+        [
+          -0.44,
+          2.1500000000000004,
+          -0.52
+        ],
+        [
+          -0.44,
+          2.1500000000000004,
+          -0.74
+        ],
+        [
+          -0.5,
+          2.1500000000000004,
+          -0.76
+        ]
+      ],
+      "r": 0.016,
+      "mat": "paint"
+    },
+    {
+      "name": "doorDogBase",
+      "type": "roundbox",
+      "pos": [
+        -0.5,
+        2.1500000000000004,
+        -0.79
+      ],
+      "size": [
+        0.06,
+        0.08,
+        0.1
+      ],
+      "radius": 0.02,
+      "mat": "smokebox"
+    },
+    {
+      "name": "smokeboxBolts",
+      "type": "ring",
+      "axis": "x",
+      "pos": [
+        -0.5,
+        2.45,
+        0
+      ],
+      "R": 0.835,
+      "n": 32,
+      "r": 0.018,
+      "len": 0.03,
+      "mat": "smokebox"
+    },
+    {
+      "name": "doorRail",
+      "type": "tube",
+      "pts": [
+        [
+          -0.6,
+          3.000633378897004,
+          0.7863859625174321
+        ],
+        [
+          -0.6,
+          3.1288225099390856,
+          0.6788225099390857
+        ],
+        [
+          -0.6,
+          3.2363859625174323,
+          0.5506333788970043
+        ],
+        [
+          -0.6,
+          3.320055475555184,
+          0.40571353127107146
+        ],
+        [
+          -0.6,
+          3.377288793237506,
+          0.2484662832984199
+        ],
+        [
+          -0.6,
+          3.406346910168076,
+          0.0836695130377518
+        ],
+        [
+          -0.6,
+          3.406346910168076,
+          -0.0836695130377519
+        ],
+        [
+          -0.6,
+          3.377288793237506,
+          -0.24846628329842002
+        ],
+        [
+          -0.6,
+          3.320055475555184,
+          -0.40571353127107135
+        ],
+        [
+          -0.6,
+          3.2363859625174323,
+          -0.5506333788970043
+        ],
+        [
+          -0.6,
+          3.128822509939086,
+          -0.6788225099390855
+        ],
+        [
+          -0.6,
+          3.000633378897004,
+          -0.7863859625174322
+        ]
+      ],
+      "r": 0.016,
+      "mat": "steel"
+    },
+    {
+      "name": "hinge",
+      "type": "roundbox",
+      "pos": [
+        -0.5,
+        2.5,
+        0.66
+      ],
+      "size": [
+        0.06,
+        0.2,
+        0.06
+      ],
+      "radius": 0.02,
+      "mat": "smokebox"
+    },
+    {
+      "name": "frontGrab",
+      "type": "tube",
+      "pts": [
+        [
+          0.0,
+          0.85,
+          1.22
+        ],
+        [
+          0.14,
+          0.95,
+          1.28
+        ],
+        [
+          0.14,
+          1.4,
+          1.28
+        ],
+        [
+          0.0,
+          1.5,
+          1.22
+        ]
+      ],
+      "r": 0.016,
+      "mat": "paint",
+      "mirror": true,
+      "smooth": true
+    },
+    {
+      "name": "cornerRail",
+      "type": "tube",
+      "pts": [
+        [
+          -0.05,
+          1.27,
+          1.25
+        ],
+        [
+          -0.05,
+          2.25,
+          1.25
+        ],
+        [
+          -0.15,
+          2.32,
+          1.25
+        ],
+        [
+          -0.25,
+          2.25,
+          1.27
+        ]
+      ],
+      "r": 0.016,
+      "mat": "paint",
+      "mirror": true,
+      "smooth": true
+    },
+    {
+      "name": "airHose",
+      "type": "tube",
+      "pts": [
+        [
+          0.02,
+          0.92,
+          0.42
+        ],
+        [
+          0.18,
+          0.82,
+          0.44
+        ],
+        [
+          0.2,
+          0.62,
+          0.46
+        ],
+        [
+          0.14,
+          0.5,
+          0.46
+        ]
+      ],
+      "r": 0.028,
+      "mat": "rubber",
+      "smooth": true
+    },
+    {
+      "name": "airHose2",
+      "type": "tube",
+      "pts": [
+        [
+          0.02,
+          0.92,
+          -0.42
+        ],
+        [
+          0.18,
+          0.82,
+          -0.44
+        ],
+        [
+          0.2,
+          0.62,
+          -0.46
+        ],
+        [
+          0.14,
+          0.5,
+          -0.46
+        ]
+      ],
+      "r": 0.028,
+      "mat": "rubber",
+      "smooth": true
+    },
+    {
+      "name": "uncoupleLever",
+      "type": "tube",
+      "pts": [
+        [
+          0.04,
+          1.12,
+          -1.15
+        ],
+        [
+          0.12,
+          1.12,
+          -0.9
+        ],
+        [
+          0.12,
+          1.12,
+          0.0
+        ],
+        [
+          0.06,
+          0.98,
+          0.15
+        ]
+      ],
+      "r": 0.014,
+      "mat": "paint"
+    },
+    {
+      "name": "lampBracket",
+      "type": "box",
+      "pos": [
+        -0.02,
+        1.26,
+        0.62
+      ],
+      "size": [
+        0.1,
+        0.06,
+        0.16
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "deflectorTop",
+      "type": "box",
+      "pos": [
+        -1.53,
+        3.41,
+        1.27
+      ],
+      "size": [
+        2.42,
+        0.03,
+        0.09
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "deflectorBack",
+      "type": "box",
+      "pos": [
+        -2.74,
+        2.52,
+        1.27
+      ],
+      "size": [
+        0.03,
+        1.8,
+        0.08
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "cylBolts",
+      "type": "ring",
+      "axis": "x",
+      "pos": [
+        -1.15,
+        1.08,
+        1.0
+      ],
+      "R": 0.29,
+      "n": 14,
+      "r": 0.016,
+      "len": 0.03,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "tailRodCover",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -1.0,
+        1.08,
+        1.0
+      ],
+      "r": 0.085,
+      "r2": 0.1,
+      "len": 0.28,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "cylBand",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -1.55,
+        1.08,
+        1.0
+      ],
+      "r": 0.37,
+      "len": 0.04,
+      "mat": "paint",
+      "mirror": true,
+      "array": {
+        "n": 2,
+        "step": [
+          -0.6,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "steamPipeCover",
+      "type": "roundbox",
+      "pos": [
+        -2.25,
+        2.05,
+        0.88
+      ],
+      "size": [
+        0.55,
+        1.0,
+        0.36
+      ],
+      "radius": 0.08,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "drainCock",
+      "type": "tube",
+      "pts": [
+        [
+          -1.4,
+          0.74,
+          1.0
+        ],
+        [
+          -1.3,
+          0.6,
+          1.02
+        ],
+        [
+          -0.9,
+          0.55,
+          1.04
+        ]
+      ],
+      "r": 0.014,
+      "mat": "steel",
+      "mirror": true
+    },
+    {
+      "name": "drainCock2",
+      "type": "tube",
+      "pts": [
+        [
+          -2.3,
+          0.74,
+          1.0
+        ],
+        [
+          -2.25,
+          0.6,
+          1.02
+        ],
+        [
+          -1.0,
+          0.52,
+          1.06
+        ]
+      ],
+      "r": 0.014,
+      "mat": "steel",
+      "mirror": true
+    },
+    {
+      "name": "reverseRod",
+      "type": "tube",
+      "pts": [
+        [
+          -10.05,
+          1.3,
+          1.12
+        ],
+        [
+          -8.0,
+          1.38,
+          1.12
+        ],
+        [
+          -5.25,
+          1.45,
+          1.1
+        ]
+      ],
+      "r": 0.02,
+      "mat": "paint",
+      "mirror": false
+    },
+    {
+      "name": "liftArm",
+      "type": "box",
+      "pos": [
+        -5.15,
+        1.45,
+        1.06
+      ],
+      "size": [
+        0.32,
+        0.07,
+        0.05
+      ],
+      "mat": "steel",
+      "rot": [
+        0,
+        0,
+        -15
+      ]
+    },
+    {
+      "name": "liftArmL",
+      "type": "box",
+      "pos": [
+        -5.15,
+        1.45,
+        -1.06
+      ],
+      "size": [
+        0.32,
+        0.07,
+        0.05
+      ],
+      "mat": "steel",
+      "rot": [
+        0,
+        0,
+        -15
+      ]
+    },
+    {
+      "name": "linkBracket",
+      "type": "box",
+      "pos": [
+        -4.95,
+        1.3,
+        0.9
+      ],
+      "size": [
+        0.22,
+        0.32,
+        0.12
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "valveSpindleGuide",
+      "type": "box",
+      "pos": [
+        -2.6,
+        1.6,
+        0.97
+      ],
+      "size": [
+        0.24,
+        0.1,
+        0.1
+      ],
+      "mat": "steel",
+      "mirror": true
+    },
+    {
+      "name": "brakeShoe",
+      "type": "box",
+      "pos": [
+        -3.93,
+        0.455,
+        0.565
+      ],
+      "size": [
+        0.1,
+        0.36,
+        0.12
+      ],
+      "rot": [
+        0,
+        0,
+        20
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "brakeHanger",
+      "type": "tube",
+      "pts": [
+        [
+          -3.95,
+          0.62,
+          0.565
+        ],
+        [
+          -3.87,
+          0.95,
+          0.53
+        ]
+      ],
+      "r": 0.018,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "brakeBeam",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -3.99,
+        0.42,
+        0
+      ],
+      "r": 0.03,
+      "len": 1.22,
+      "mat": "paint"
+    },
+    {
+      "name": "brakeShoe",
+      "type": "box",
+      "pos": [
+        -5.4799999999999995,
+        0.455,
+        0.565
+      ],
+      "size": [
+        0.1,
+        0.36,
+        0.12
+      ],
+      "rot": [
+        0,
+        0,
+        20
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "brakeHanger",
+      "type": "tube",
+      "pts": [
+        [
+          -5.5,
+          0.62,
+          0.565
+        ],
+        [
+          -5.42,
+          0.95,
+          0.53
+        ]
+      ],
+      "r": 0.018,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "brakeBeam",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -5.54,
+        0.42,
+        0
+      ],
+      "r": 0.03,
+      "len": 1.22,
+      "mat": "paint"
+    },
+    {
+      "name": "brakeShoe",
+      "type": "box",
+      "pos": [
+        -7.029999999999999,
+        0.455,
+        0.565
+      ],
+      "size": [
+        0.1,
+        0.36,
+        0.12
+      ],
+      "rot": [
+        0,
+        0,
+        20
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "brakeHanger",
+      "type": "tube",
+      "pts": [
+        [
+          -7.05,
+          0.62,
+          0.565
+        ],
+        [
+          -6.97,
+          0.95,
+          0.53
+        ]
+      ],
+      "r": 0.018,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "brakeBeam",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -7.09,
+        0.42,
+        0
+      ],
+      "r": 0.03,
+      "len": 1.22,
+      "mat": "paint"
+    },
+    {
+      "name": "brakeShoe",
+      "type": "box",
+      "pos": [
+        -8.58,
+        0.455,
+        0.565
+      ],
+      "size": [
+        0.1,
+        0.36,
+        0.12
+      ],
+      "rot": [
+        0,
+        0,
+        20
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "brakeHanger",
+      "type": "tube",
+      "pts": [
+        [
+          -8.6,
+          0.62,
+          0.565
+        ],
+        [
+          -8.52,
+          0.95,
+          0.53
+        ]
+      ],
+      "r": 0.018,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "brakeBeam",
+      "type": "cyl",
+      "axis": "z",
+      "pos": [
+        -8.64,
+        0.42,
+        0
+      ],
+      "r": 0.03,
+      "len": 1.22,
+      "mat": "paint"
+    },
+    {
+      "name": "brakeCylinder",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -8.6,
+        0.85,
+        0.0
+      ],
+      "r": 0.17,
+      "len": 0.45,
+      "mat": "paint"
+    },
+    {
+      "name": "sandPipeRail",
+      "type": "tube",
+      "pts": [
+        [
+          -2.5,
+          1.55,
+          0.95
+        ],
+        [
+          -2.5300000000000002,
+          1.1,
+          0.75
+        ],
+        [
+          -2.5300000000000002,
+          0.3,
+          0.6
+        ],
+        [
+          -2.57,
+          0.12,
+          0.57
+        ]
+      ],
+      "r": 0.016,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "sandPipeRail",
+      "type": "tube",
+      "pts": [
+        [
+          -5.6,
+          1.55,
+          0.95
+        ],
+        [
+          -5.63,
+          1.1,
+          0.75
+        ],
+        [
+          -5.63,
+          0.3,
+          0.6
+        ],
+        [
+          -5.67,
+          0.12,
+          0.57
+        ]
+      ],
+      "r": 0.016,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "leafSpring",
+      "type": "box",
+      "pos": [
+        -3.25,
+        0.6,
+        0.47
+      ],
+      "size": [
+        0.85,
+        0.08,
+        0.09
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "leafSpring",
+      "type": "box",
+      "pos": [
+        -4.8,
+        0.6,
+        0.47
+      ],
+      "size": [
+        0.85,
+        0.08,
+        0.09
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "leafSpring",
+      "type": "box",
+      "pos": [
+        -6.35,
+        0.6,
+        0.47
+      ],
+      "size": [
+        0.85,
+        0.08,
+        0.09
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "leafSpring",
+      "type": "box",
+      "pos": [
+        -7.9,
+        0.6,
+        0.47
+      ],
+      "size": [
+        0.85,
+        0.08,
+        0.09
+      ],
+      "mat": "darkSteel",
+      "mirror": true
+    },
+    {
+      "name": "equalizer",
+      "type": "box",
+      "pos": [
+        -5.6,
+        0.58,
+        0.47
+      ],
+      "size": [
+        0.55,
+        0.06,
+        0.06
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "array": {
+        "n": 2,
+        "step": [
+          -1.55,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "washoutPlug",
+      "type": "cyl",
+      "axis": "y",
+      "pos": [
+        -3.4,
+        3.0700000000000003,
+        0.62
+      ],
+      "r": 0.04,
+      "len": 0.08,
+      "rot": [
+        45,
+        0,
+        0
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "array": {
+        "n": 6,
+        "step": [
+          -0.85,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "topCheck",
+      "type": "roundbox",
+      "pos": [
+        -3.05,
+        3.36,
+        0
+      ],
+      "size": [
+        0.3,
+        0.14,
+        0.5
+      ],
+      "radius": 0.05,
+      "mat": "paint"
+    },
+    {
+      "name": "checkPipe",
+      "type": "tube",
+      "pts": [
+        [
+          -3.05,
+          3.3658712103013535,
+          0.16149280523024528
+        ],
+        [
+          -3.05,
+          3.323914137330895,
+          0.318078733292872
+        ],
+        [
+          -3.05,
+          3.255403625519528,
+          0.46500000000000014
+        ],
+        [
+          -3.05,
+          3.16242133210065,
+          0.5977924770084816
+        ],
+        [
+          -3.05,
+          3.047792477008482,
+          0.7124213321006496
+        ],
+        [
+          -3.05,
+          2.915,
+          0.805403625519528
+        ],
+        [
+          -3.05,
+          2.7680787332928722,
+          0.8739141373308948
+        ],
+        [
+          -3.05,
+          2.6114928052302453,
+          0.9158712103013535
+        ]
+      ],
+      "r": 0.022,
+      "mat": "copper",
+      "mirror": true,
+      "smooth": true
+    },
+    {
+      "name": "cabPipe",
+      "type": "tube",
+      "pts": [
+        [
+          -7.7,
+          2.85,
+          0.86
+        ],
+        [
+          -7.8500000000000005,
+          2.4,
+          0.95
+        ],
+        [
+          -8.0,
+          1.8,
+          1.0
+        ],
+        [
+          -8.05,
+          1.5,
+          1.05
+        ]
+      ],
+      "r": 0.015,
+      "mat": "copper",
+      "mirror": true,
+      "smooth": true
+    },
+    {
+      "name": "cabPipe",
+      "type": "tube",
+      "pts": [
+        [
+          -8.0,
+          2.85,
+          0.88
+        ],
+        [
+          -8.15,
+          2.4,
+          0.95
+        ],
+        [
+          -8.3,
+          1.8,
+          1.0
+        ],
+        [
+          -8.35,
+          1.5,
+          1.05
+        ]
+      ],
+      "r": 0.015,
+      "mat": "copper",
+      "mirror": true,
+      "smooth": true
+    },
+    {
+      "name": "cabPipe",
+      "type": "tube",
+      "pts": [
+        [
+          -8.3,
+          2.85,
+          0.9
+        ],
+        [
+          -8.450000000000001,
+          2.4,
+          0.95
+        ],
+        [
+          -8.600000000000001,
+          1.8,
+          1.0
+        ],
+        [
+          -8.65,
+          1.5,
+          1.05
+        ]
+      ],
+      "r": 0.015,
+      "mat": "copper",
+      "mirror": true,
+      "smooth": true
+    },
+    {
+      "name": "injector",
+      "type": "roundbox",
+      "pos": [
+        -9.6,
+        1.25,
+        1.15
+      ],
+      "size": [
+        0.35,
+        0.3,
+        0.2
+      ],
+      "radius": 0.05,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "airPumpPipe",
+      "type": "tube",
+      "pts": [
+        [
+          -9.05,
+          2.4,
+          -1.2
+        ],
+        [
+          -9.05,
+          2.6,
+          -1.0
+        ],
+        [
+          -8.6,
+          2.75,
+          -0.88
+        ]
+      ],
+      "r": 0.025,
+      "mat": "paint",
+      "smooth": true
+    },
+    {
+      "name": "cabWindowFrame",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -10.995,
+          2.6750000000000003
+        ],
+        [
+          -10.255,
+          2.6750000000000003
+        ],
+        [
+          -10.255,
+          3.425
+        ],
+        [
+          -10.995,
+          3.425
+        ]
+      ],
+      "holes": [
+        [
+          [
+            -10.3,
+            2.72
+          ],
+          [
+            -10.95,
+            2.72
+          ],
+          [
+            -10.95,
+            3.38
+          ],
+          [
+            -10.3,
+            3.38
+          ]
+        ]
+      ],
+      "z": [
+        1.4,
+        1.425
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "bevel": 0.003
+    },
+    {
+      "name": "cabWindowFrame",
+      "type": "extrude",
+      "plane": "xy",
+      "pts": [
+        [
+          -11.995,
+          2.6750000000000003
+        ],
+        [
+          -11.305,
+          2.6750000000000003
+        ],
+        [
+          -11.305,
+          3.425
+        ],
+        [
+          -11.995,
+          3.425
+        ]
+      ],
+      "holes": [
+        [
+          [
+            -11.35,
+            2.72
+          ],
+          [
+            -11.95,
+            2.72
+          ],
+          [
+            -11.95,
+            3.38
+          ],
+          [
+            -11.35,
+            3.38
+          ]
+        ]
+      ],
+      "z": [
+        1.4,
+        1.425
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "bevel": 0.003
+    },
+    {
+      "name": "cabFrontGlass",
+      "type": "box",
+      "pos": [
+        -10.03,
+        3.185,
+        0.97
+      ],
+      "size": [
+        0.01,
+        0.47,
+        0.5
+      ],
+      "mat": "glass"
+    },
+    {
+      "name": "cabFrontGlass",
+      "type": "box",
+      "pos": [
+        -10.03,
+        3.185,
+        -0.97
+      ],
+      "size": [
+        0.01,
+        0.47,
+        0.5
+      ],
+      "mat": "glass"
+    },
+    {
+      "name": "cabGutter",
+      "type": "tube",
+      "pts": [
+        [
+          -9.92,
+          3.61,
+          1.47
+        ],
+        [
+          -12.4,
+          3.61,
+          1.47
+        ]
+      ],
+      "r": 0.015,
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "shedPlate",
+      "type": "box",
+      "pos": [
+        -11.1,
+        2.45,
+        1.405
+      ],
+      "size": [
+        0.14,
+        0.14,
+        0.02
+      ],
+      "mat": "brass",
+      "mirror": true
+    },
+    {
+      "name": "cabArmrest",
+      "type": "box",
+      "pos": [
+        -10.62,
+        2.7,
+        1.44
+      ],
+      "size": [
+        0.7,
+        0.04,
+        0.06
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "tenderSkirt",
+      "type": "box",
+      "pos": [
+        -16.4,
+        1.34,
+        1.405
+      ],
+      "size": [
+        7.25,
+        0.08,
+        0.03
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "tenderFrontGrab",
+      "type": "tube",
+      "pts": [
+        [
+          -12.8,
+          1.5,
+          1.43
+        ],
+        [
+          -12.8,
+          2.85,
+          1.43
+        ]
+      ],
+      "r": 0.016,
+      "mat": "steel",
+      "mirror": true
+    },
+    {
+      "name": "tenderRearGrab",
+      "type": "tube",
+      "pts": [
+        [
+          -20.06,
+          1.5,
+          1.2
+        ],
+        [
+          -20.12,
+          1.6,
+          1.25
+        ],
+        [
+          -20.12,
+          3.2,
+          1.25
+        ],
+        [
+          -20.06,
+          3.3,
+          1.2
+        ]
+      ],
+      "r": 0.016,
+      "mat": "steel",
+      "mirror": true,
+      "smooth": true
+    },
+    {
+      "name": "coalBoard",
+      "type": "box",
+      "pos": [
+        -16.9,
+        3.5,
+        0
+      ],
+      "size": [
+        0.05,
+        0.25,
+        2.6
+      ],
+      "mat": "paint"
+    },
+    {
+      "name": "tenderRearLight",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -20.06,
+        3.25,
+        0
+      ],
+      "r": 0.1,
+      "len": 0.12,
+      "mat": "paint"
+    },
+    {
+      "name": "tenderRearLens",
+      "type": "cyl",
+      "axis": "x",
+      "pos": [
+        -20.12,
+        3.25,
+        0
+      ],
+      "r": 0.08,
+      "len": 0.01,
+      "mat": "lens"
+    },
+    {
+      "name": "fallPlate",
+      "type": "box",
+      "pos": [
+        -12.5,
+        1.45,
+        0
+      ],
+      "size": [
+        0.55,
+        0.03,
+        1.3
+      ],
+      "mat": "darkSteel"
+    },
+    {
+      "name": "tenderRivets",
+      "type": "box",
+      "pos": [
+        -17.0,
+        3.25,
+        1.405
+      ],
+      "size": [
+        5.8,
+        0.015,
+        0.01
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "leadBox",
+      "type": "box",
+      "pos": [
+        -1.05,
+        0.43,
+        0.78
+      ],
+      "size": [
+        0.3,
+        0.3,
+        0.16
+      ],
+      "mat": "paint",
+      "mirror": true
+    },
+    {
+      "name": "trailBox",
+      "type": "box",
+      "pos": [
+        -10.85,
+        0.43,
+        0.8
+      ],
+      "size": [
+        0.34,
+        0.32,
+        0.16
+      ],
+      "mat": "red",
+      "mirror": true
+    },
+    {
+      "name": "driverBox",
+      "type": "box",
+      "pos": [
+        -3.25,
+        0.7,
+        0.5
+      ],
+      "size": [
+        0.3,
+        0.36,
+        0.1
+      ],
+      "mat": "paint",
+      "mirror": true,
+      "array": {
+        "n": 4,
+        "step": [
+          -1.55,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "wheels": [
+    {
+      "x": -1.05,
+      "d": 0.86,
+      "spokes": 10,
+      "kind": "lead"
+    },
+    {
+      "x": -3.25,
+      "d": 1.4,
+      "spokes": 16,
+      "kind": "driver",
+      "main": false
+    },
+    {
+      "x": -4.8,
+      "d": 1.4,
+      "spokes": 16,
+      "kind": "driver",
+      "main": false
+    },
+    {
+      "x": -6.35,
+      "d": 1.4,
+      "spokes": 16,
+      "kind": "driver",
+      "main": true
+    },
+    {
+      "x": -7.9,
+      "d": 1.4,
+      "spokes": 16,
+      "kind": "driver",
+      "main": false
+    },
+    {
+      "x": -10.85,
+      "d": 0.86,
+      "spokes": 10,
+      "kind": "trail"
+    },
+    {
+      "x": -13.7,
+      "d": 0.86,
+      "spokes": 0,
+      "kind": "tender"
+    },
+    {
+      "x": -15.3,
+      "d": 0.86,
+      "spokes": 0,
+      "kind": "tender"
+    },
+    {
+      "x": -17.45,
+      "d": 0.86,
+      "spokes": 0,
+      "kind": "tender"
+    },
+    {
+      "x": -19.05,
+      "d": 0.86,
+      "spokes": 0,
+      "kind": "tender"
+    }
+  ],
+  "view": {
+    "note": "視点。home は最初の位置(左前方の低め)、操作の範囲、触ったあと戻るまでの時間",
+    "home": {
+      "pos": [
+        9.0,
+        2.2,
+        -4.6
+      ],
+      "target": [
+        -6.5,
+        1.9,
+        0.4
+      ],
+      "fov": 38,
+      "portraitZoom": 0.55
+    },
+    "fovStart": 35,
+    "minDistance": 2.5,
+    "maxDistance": 60,
+    "maxPolarDeg": 88,
+    "rotateSpeed": 0.8,
+    "zoomSpeed": 0.9,
+    "damping": 0.08,
+    "targetBox": {
+      "x": [
+        -24,
+        6
+      ],
+      "y": [
+        0,
+        6
+      ],
+      "z": [
+        -6,
+        6
+      ]
+    },
+    "tweenSeconds": 0.9
+  },
+  "shadow": {
+    "note": "主光源の影。camera は影を描く範囲(機関車の周り)",
+    "mapSize": 2048,
+    "bias": -0.0004,
+    "normalBias": 0.02,
+    "radius": 3,
+    "camera": {
+      "left": -14,
+      "right": 14,
+      "top": 8,
+      "bottom": -8,
+      "near": 1,
+      "far": 60
+    },
+    "target": [
+      -10,
       0,
-      0.9,
-      -0.4
-     ],
-     "spread": 0.4,
-     "jitter": 0.05,
-     "size": [
-      0.12,
-      0.8
-     ],
-     "life": 1.6,
-     "alpha": 0.3,
-     "shade": 1.0,
-     "runRate": 1,
-     "idleRate": 2.5,
-     "drag": 1.5,
-     "rise": 0.3
-    }
-   ]
+      0
+    ],
+    "distance": 25
+  },
+  "plate": {
+    "note": "ナンバープレート(黒地・金枠・金文字)",
+    "roughness": 0.3,
+    "metalness": 0.45,
+    "bg": "#0c0c0d",
+    "frame": "#e6c47a",
+    "text": "#e8c77e"
+  },
+  "geometry": {
+    "note": "形の細かさ。roundSegments は角の丸い箱の角の分割、cylSegments は半径ごとの円周の分割",
+    "roundSegments": 3,
+    "cylSegments": [
+      [
+        0.3,
+        48
+      ],
+      [
+        0.1,
+        32
+      ],
+      [
+        0.03,
+        18
+      ],
+      [
+        0,
+        12
+      ]
+    ]
   }
- },
- "scenery": {
-  "firePos": [
-   -10.4,
-   2.3,
-   0
-  ],
-  "fillPos": [
-   12,
-   9,
-   -14
-  ],
-  "leafTranslucency": 0.35,
-  "defaultSeason": "夏",
-  "snow": {
-   "count": 9000,
-   "box": [
-    70,
-    32,
-    70
-   ],
-   "floorY": -0.45,
-   "size": 0.09,
-   "color": "#ffffff",
-   "opacity": 0.95
-  },
-  "seasons": {
-   "春": {
-    "tint": [
-     1.06,
-     1.1,
-     0.95
-    ],
-    "autumn": 0.0,
-    "snow": 0.0,
-    "bare": false,
-    "evergreenSnow": 0,
-    "cherryRich": true,
-    "trackSnow": 0,
-    "leaf": {
-     "cherry": "#ef9fbb",
-     "zelkova": "#8fbf52",
-     "ginkgo": "#a8cc5c",
-     "cedar": "#3c5a30",
-     "pine": "#3f5f33"
-    }
-   },
-   "夏": {
-    "tint": [
-     1.0,
-     1.0,
-     1.0
-    ],
-    "autumn": 0.0,
-    "snow": 0.0,
-    "bare": false,
-    "evergreenSnow": 0,
-    "trackSnow": 0,
-    "leaf": {
-     "cherry": "#4f7a33",
-     "zelkova": "#467a2e",
-     "ginkgo": "#5c8a35",
-     "cedar": "#2c4526",
-     "pine": "#34502b"
-    }
-   },
-   "秋": {
-    "tint": [
-     1.0,
-     0.97,
-     0.92
-    ],
-    "autumn": 0.6,
-    "snow": 0.0,
-    "bare": false,
-    "evergreenSnow": 0,
-    "trackSnow": 0,
-    "leaf": {
-     "cherry": "#b5462e",
-     "zelkova": "#c8702a",
-     "ginkgo": "#ecc42c",
-     "cedar": "#3a4a28",
-     "pine": "#34502b"
-    }
-   },
-   "冬": {
-    "tint": [
-     0.95,
-     0.95,
-     0.97
-    ],
-    "autumn": 0.4,
-    "snow": 1.0,
-    "snowSlope": [
-     0.45,
-     0.78
-    ],
-    "bare": true,
-    "evergreenSnow": 0.5,
-    "snowfall": true,
-    "snowfallAmount": 1.0,
-    "trackSnow": 0.85,
-    "leaf": {
-     "cedar": "#3a4f35",
-     "pine": "#3c5637"
-    }
-   }
-  },
-  "terrain": {
-   "size": 3000,
-   "segments": 160,
-   "centerX": -10,
-   "floorY": -0.45,
-   "valleyHalf": 38,
-   "valleyVar": 45,
-   "valleyLength": 650,
-   "endSlope": 0.7,
-   "riseEnd": 480,
-   "nearSideStretch": 0.7,
-   "baseHeight": 10,
-   "peakHeight": 190,
-   "farBoost": 110,
-   "smallBumps": 0.8,
-   "forestStart": 55,
-   "grassTile": 7,
-   "shoulderLength": 2240,
-   "shoulderWidth": 8,
-   "poleSpacing": 40,
-   "poleRange": [
-    -440,
-    240
-   ],
-   "poleZ": 5.5,
-   "poleHeight": 8.5,
-   "wireSag": 0.45,
-   "colors": {
-    "grass": "#6f8a3a",
-    "dryGrass": "#8c8a4a",
-    "forest": "#26401f",
-    "forestLight": "#3b5a2a",
-    "rock": "#7a776b",
-    "pole": "#a19d94",
-    "wire": "#2b2b2b",
-    "bark": "#5b4636",
-    "leaf": "#4f7a33",
-    "barkBy": {
-     "cherry": "#5a3d33",
-     "zelkova": "#7a7266",
-     "ginkgo": "#6d655a",
-     "cedar": "#6b4a36",
-     "pine": "#6e4b38"
-    }
-   },
-   "streetTrees": {
-    "seed": 1,
-    "springSeed": 263,
-    "springWeights": {
-     "cherry": 14
-    },
-    "tile": 220,
-    "shift": 60,
-    "cardDensity": 260,
-    "offset": 9,
-    "offsetJitter": 4,
-    "secondRow": 0.18,
-    "secondRowOffset": 7,
-    "gapSmall": [
-     4,
-     8
-    ],
-    "gapMid": [
-     10,
-     20
-    ],
-    "gapLarge": [
-     30,
-     60
-    ],
-    "clusterSame": 0.75,
-    "species": [
-     {
-      "name": "cherry",
-      "weight": 3,
-      "height": [
-       6,
-       9
-      ]
-     },
-     {
-      "name": "zelkova",
-      "weight": 2,
-      "height": [
-       10,
-       14
-      ]
-     },
-     {
-      "name": "ginkgo",
-      "weight": 2,
-      "height": [
-       10,
-       14
-      ]
-     },
-     {
-      "name": "cedar",
-      "weight": 2,
-      "height": [
-       14,
-       19
-      ]
-     },
-     {
-      "name": "pine",
-      "weight": 1.5,
-      "height": [
-       7,
-       10
-      ]
-     }
-    ]
-   }
-  },
-  "presets": {
-   "青空": {
-    "headlight": false,
-    "clouds": {
-     "cover": 0.62,
-     "alpha": 0.95,
-     "lit": "#ffffff",
-     "shade": "#9ba7ba"
-    },
-    "top": "#2f73d1",
-    "horizon": "#bcd8f0",
-    "ground": "#5d6b3c",
-    "sunColor": "#fff2dc",
-    "sunIntensity": 3.0,
-    "sunDir": [
-     0.45,
-     0.75,
-     -0.5
-    ],
-    "sunDisk": 1.5,
-    "env": 1.0,
-    "exposure": 1.0,
-    "fog": [
-     250,
-     1700
-    ],
-    "groundBounce": 0.8,
-    "hemi": 0.0,
-    "hemiSky": "#bcd8f0",
-    "hemiGround": "#4a5530",
-    "snowLight": 1.0,
-    "fill": 0.0,
-    "fillColor": "#ffffff",
-    "fire": 0.0,
-    "stars": false,
-    "headlightBoost": 1,
-    "beamBoost": 1,
-    "smokeLight": 1.0
-   },
-   "夕暮れ": {
-    "headlight": true,
-    "clouds": {
-     "cover": 0.6,
-     "alpha": 0.95,
-     "lit": "#ffb58a",
-     "shade": "#4f425c"
-    },
-    "top": "#253264",
-    "horizon": "#f2a25c",
-    "ground": "#4d4634",
-    "sunColor": "#ffb36b",
-    "sunIntensity": 2.4,
-    "sunDir": [
-     0.75,
-     0.18,
-     -0.6
-    ],
-    "sunDisk": 2.0,
-    "env": 0.75,
-    "exposure": 1.08,
-    "fog": [
-     200,
-     1400
-    ],
-    "groundBounce": 0.6,
-    "hemi": 0.25,
-    "hemiSky": "#f2a25c",
-    "hemiGround": "#3a3426",
-    "snowLight": 0.85,
-    "fill": 0.3,
-    "fillColor": "#ffd2a8",
-    "fire": 1.5,
-    "stars": false,
-    "headlightBoost": 2,
-    "beamBoost": 1.8,
-    "smokeLight": 0.8
-   },
-   "夜": {
-    "headlight": true,
-    "clouds": {
-     "cover": 0.55,
-     "alpha": 0.9,
-     "lit": "#33415f",
-     "shade": "#10141f"
-    },
-    "top": "#050b1c",
-    "horizon": "#1a2747",
-    "ground": "#1e2328",
-    "sunColor": "#a9bfff",
-    "sunIntensity": 1.6,
-    "sunDir": [
-     -0.3,
-     0.8,
-     -0.5
-    ],
-    "sunDisk": 0.8,
-    "env": 0.5,
-    "exposure": 1.8,
-    "fog": [
-     120,
-     1100
-    ],
-    "groundBounce": 0.5,
-    "hemi": 0.7,
-    "hemiSky": "#5a74b8",
-    "hemiGround": "#1c2026",
-    "snowLight": 0.6,
-    "fill": 0.8,
-    "fillColor": "#c8d6ff",
-    "fire": 4.0,
-    "stars": true,
-    "headlightBoost": 2,
-    "beamBoost": 2.0,
-    "smokeLight": 0.6
-   }
-  }
- },
- "quality": {
-  "fpsActive": 60,
-  "fpsIdle": 30,
-  "mobileStart": 1,
-  "levels": [
-   {
-    "name": "高",
-    "dpr": 2.0,
-    "shadow": 2048,
-    "shadowEvery": 1,
-    "steam": 1.0,
-    "treeFull": 9999
-   },
-   {
-    "name": "中",
-    "dpr": 1.5,
-    "shadow": 2048,
-    "shadowEvery": 2,
-    "steam": 0.8,
-    "treeFull": 60
-   },
-   {
-    "name": "低",
-    "dpr": 1.15,
-    "shadow": 1024,
-    "shadowEvery": 3,
-    "steam": 0.6,
-    "treeFull": 25
-   },
-   {
-    "name": "最低",
-    "dpr": 0.9,
-    "shadow": 0,
-    "shadowEvery": 0,
-    "steam": 0.4,
-    "treeFull": 0
-   }
-  ]
- },
- "gyro": {
-  "gain": 1.0,
-  "yawSign": 1,
-  "pitchSign": 1,
-  "smooth": 10
- },
- "camera": {
-  "pos": [
-   10.03,
-   5.29,
-   -2.15
-  ],
-  "target": [
-   -5.0,
-   2.6,
-   0.5
-  ],
-  "fov": 40,
-  "portraitZoom": 1.0
- },
- "parts": [
-  {
-   "name": "frontBeam",
-   "type": "box",
-   "pos": [
-    -0.15,
-    1.0,
-    0
-   ],
-   "size": [
-    0.3,
-    0.42,
-    2.7
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "couplerPocket",
-   "type": "box",
-   "pos": [
-    0.03,
-    0.93,
-    0
-   ],
-   "size": [
-    0.1,
-    0.3,
-    0.5
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "couplerShank",
-   "type": "box",
-   "pos": [
-    0.16,
-    0.92,
-    0
-   ],
-   "size": [
-    0.26,
-    0.13,
-    0.16
-   ],
-   "mat": "darkSteel"
-  },
-  {
-   "name": "couplerHead",
-   "type": "roundbox",
-   "pos": [
-    0.33,
-    0.92,
-    0.02
-   ],
-   "size": [
-    0.16,
-    0.24,
-    0.3
-   ],
-   "radius": 0.04,
-   "mat": "darkSteel"
-  },
-  {
-   "name": "couplerKnuckle",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    0.38,
-    0.92,
-    -0.1
-   ],
-   "r": 0.06,
-   "len": 0.22,
-   "mat": "darkSteel"
-  },
-  {
-   "name": "frontRail",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    0.06,
-    1.42,
-    0
-   ],
-   "r": 0.018,
-   "len": 2.2,
-   "mat": "paint"
-  },
-  {
-   "name": "frontRailPost",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    0.06,
-    1.33,
-    0.75
-   ],
-   "r": 0.014,
-   "len": 0.18,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "markerHousing",
-   "type": "roundbox",
-   "pos": [
-    -0.02,
-    1.36,
-    0.62
-   ],
-   "size": [
-    0.12,
-    0.16,
-    0.14
-   ],
-   "radius": 0.03,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "markerLamp",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    0.045,
-    1.36,
-    0.62
-   ],
-   "r": 0.045,
-   "len": 0.02,
-   "mat": "redLens",
-   "mirror": true
-  },
-  {
-   "name": "frontStep",
-   "type": "box",
-   "pos": [
-    -0.05,
-    0.62,
-    1.15
-   ],
-   "size": [
-    0.22,
-    0.03,
-    0.3
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "frontStepHanger",
-   "type": "box",
-   "pos": [
-    -0.05,
-    0.71,
-    1.15
-   ],
-   "size": [
-    0.03,
-    0.2,
-    0.25
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "frontDeck",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     0.0,
-     1.21
-    ],
-    [
-     -0.12,
-     1.24
-    ],
-    [
-     -0.66,
-     1.55
-    ],
-    [
-     -0.66,
-     1.6
-    ],
-    [
-     -0.12,
-     1.29
-    ],
-    [
-     0.0,
-     1.27
-    ]
-   ],
-   "z": [
-    -1.3,
-    1.3
-   ],
-   "mat": "checker",
-   "bevel": 0.004
-  },
-  {
-   "name": "frameSide",
-   "type": "box",
-   "pos": [
-    -6.2,
-    0.95,
-    0.52
-   ],
-   "size": [
-    11.8,
-    0.62,
-    0.07
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "frameRear",
-   "type": "box",
-   "pos": [
-    -12.2,
-    1.05,
-    0
-   ],
-   "size": [
-    0.25,
-    0.4,
-    2.6
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "ashPan",
-   "type": "box",
-   "pos": [
-    -9.4,
-    1.05,
-    0
-   ],
-   "size": [
-    1.6,
-    0.5,
-    0.95
-   ],
-   "mat": "darkSteel"
-  },
-  {
-   "name": "trailingFrame",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -10.0,
-     1.28
-    ],
-    [
-     -11.75,
-     1.28
-    ],
-    [
-     -11.75,
-     0.85
-    ],
-    [
-     -11.2,
-     0.6
-    ],
-    [
-     -10.5,
-     0.6
-    ],
-    [
-     -10.0,
-     0.95
-    ]
-   ],
-   "holes": [
-    [
-     [
-      -10.55,
-      0.8
-     ],
-     [
-      -11.15,
-      0.8
-     ],
-     [
-      -11.15,
-      1.12
-     ],
-     [
-      -10.55,
-      1.12
-     ]
-    ]
-   ],
-   "z": [
-    0.7,
-    0.76
-   ],
-   "mat": "red",
-   "mirror": true
-  },
-  {
-   "name": "trailingFrameX",
-   "type": "box",
-   "pos": [
-    -10.9,
-    1.08,
-    0
-   ],
-   "size": [
-    0.25,
-    0.3,
-    1.2
-   ],
-   "mat": "red"
-  },
-  {
-   "name": "cylinder",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -1.85,
-    1.08,
-    1.0
-   ],
-   "r": 0.36,
-   "len": 1.3,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "cylinderCoverF",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -1.18,
-    1.08,
-    1.0
-   ],
-   "r": 0.33,
-   "len": 0.06,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "steamChest",
-   "type": "roundbox",
-   "pos": [
-    -1.85,
-    1.6,
-    0.98
-   ],
-   "size": [
-    1.22,
-    0.42,
-    0.5
-   ],
-   "radius": 0.08,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "saddle",
-   "type": "box",
-   "pos": [
-    -1.85,
-    1.5,
-    0
-   ],
-   "size": [
-    1.25,
-    0.7,
-    1.5
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "guideBar",
-   "type": "box",
-   "pos": [
-    -3.15,
-    1.2,
-    0.98
-   ],
-   "size": [
-    1.3,
-    0.05,
-    0.07
-   ],
-   "mat": "steel",
-   "mirror": true
-  },
-  {
-   "name": "guideBarL",
-   "type": "box",
-   "pos": [
-    -3.15,
-    0.96,
-    0.98
-   ],
-   "size": [
-    1.3,
-    0.05,
-    0.07
-   ],
-   "mat": "steel",
-   "mirror": true
-  },
-  {
-   "name": "guideYoke",
-   "type": "box",
-   "pos": [
-    -3.85,
-    1.25,
-    0.8
-   ],
-   "size": [
-    0.12,
-    0.7,
-    0.5
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "smokebox",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -1.575,
-    2.45,
-    0
-   ],
-   "r": 0.88,
-   "len": 2.05,
-   "mat": "smokebox"
-  },
-  {
-   "name": "smokeboxRing",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -0.58,
-    2.45,
-    0
-   ],
-   "r": 0.9,
-   "len": 0.06,
-   "mat": "smokebox"
-  },
-  {
-   "name": "smokeboxDoor",
-   "type": "lathe",
-   "axis": "x",
-   "pos": [
-    -0.57,
-    2.45,
-    0
-   ],
-   "prof": [
-    [
-     0.81,
-     -0.02
-    ],
-    [
-     0.81,
-     0.0
-    ],
-    [
-     0.78,
-     0.025
-    ],
-    [
-     0.6,
-     0.065
-    ],
-    [
-     0.3,
-     0.085
-    ],
-    [
-     0.0,
-     0.09
-    ]
-   ],
-   "mat": "smokebox"
-  },
-  {
-   "name": "doorHub",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -0.47,
-    2.33,
-    0
-   ],
-   "r": 0.05,
-   "len": 0.05,
-   "mat": "brass"
-  },
-  {
-   "name": "frontPlate",
-   "type": "plate",
-   "pos": [
-    -0.488,
-    2.92,
-    0
-   ],
-   "w": 0.74,
-   "h": 0.19,
-   "face": "+x"
-  },
-  {
-   "name": "boiler",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -5.65,
-    2.45,
-    0
-   ],
-   "r": 0.86,
-   "r2": 0.9,
-   "len": 6.1,
-   "mat": "paint"
-  },
-  {
-   "name": "boilerBand",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -3.2,
-    2.45,
-    0
-   ],
-   "r": 0.885,
-   "len": 0.04,
-   "mat": "paint",
-   "array": {
-    "n": 5,
-    "step": [
-     -1.2,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "firebox",
-   "type": "roundbox",
-   "pos": [
-    -9.35,
-    2.35,
-    0
-   ],
-   "size": [
-    1.4,
-    1.75,
-    1.85
-   ],
-   "radius": 0.45,
-   "mat": "paint"
-  },
-  {
-   "name": "chimneyBase",
-   "type": "roundbox",
-   "pos": [
-    -1.6,
-    3.28,
-    0
-   ],
-   "size": [
-    0.85,
-    0.14,
-    0.7
-   ],
-   "radius": 0.06,
-   "mat": "smokebox"
-  },
-  {
-   "name": "chimney",
-   "type": "lathe",
-   "axis": "y",
-   "pos": [
-    -1.6,
-    3.3,
-    0
-   ],
-   "prof": [
-    [
-     0.29,
-     0.0
-    ],
-    [
-     0.31,
-     0.54
-    ],
-    [
-     0.345,
-     0.56
-    ],
-    [
-     0.345,
-     0.66
-    ],
-    [
-     0.27,
-     0.66
-    ],
-    [
-     0.27,
-     0.35
-    ]
-   ],
-   "mat": "smokebox"
-  },
-  {
-   "name": "chimneyInside",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -1.6,
-    3.66,
-    0
-   ],
-   "r": 0.27,
-   "len": 0.02,
-   "mat": "dark"
-  },
-  {
-   "name": "feedHeater",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -0.82,
-    3.42,
-    0
-   ],
-   "r": 0.21,
-   "len": 1.3,
-   "mat": "paint"
-  },
-  {
-   "name": "feedHeaterCap",
-   "type": "lathe",
-   "axis": "z",
-   "pos": [
-    -0.82,
-    3.42,
-    0.65
-   ],
-   "prof": [
-    [
-     0.21,
-     0.0
-    ],
-    [
-     0.2,
-     0.04
-    ],
-    [
-     0.15,
-     0.08
-    ],
-    [
-     0.0,
-     0.095
-    ]
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "feedHeaterBand",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -0.82,
-    3.42,
-    0.6
-   ],
-   "r": 0.215,
-   "len": 0.04,
-   "mat": "brass",
-   "mirror": true
-  },
-  {
-   "name": "feedHeaterStand",
-   "type": "box",
-   "pos": [
-    -0.82,
-    3.27,
-    0
-   ],
-   "size": [
-    0.3,
-    0.12,
-    0.9
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "headlight",
-   "type": "lathe",
-   "axis": "x",
-   "pos": [
-    -0.86,
-    3.62,
-    0
-   ],
-   "prof": [
-    [
-     0.0,
-     -0.02
-    ],
-    [
-     0.12,
-     0.0
-    ],
-    [
-     0.17,
-     0.06
-    ],
-    [
-     0.175,
-     0.28
-    ],
-    [
-     0.19,
-     0.3
-    ],
-    [
-     0.19,
-     0.33
-    ],
-    [
-     0.155,
-     0.33
-    ]
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "headlightReflector",
-   "type": "lathe",
-   "axis": "x",
-   "pos": [
-    -0.86,
-    3.62,
-    0
-   ],
-   "prof": [
-    [
-     0.155,
-     0.32
-    ],
-    [
-     0.1,
-     0.27
-    ],
-    [
-     0.03,
-     0.24
-    ],
-    [
-     0.0,
-     0.235
-    ]
-   ],
-   "mat": "chrome"
-  },
-  {
-   "name": "headlightLens",
-   "type": "lathe",
-   "axis": "x",
-   "pos": [
-    -0.86,
-    3.62,
-    0
-   ],
-   "prof": [
-    [
-     0.158,
-     0.32
-    ],
-    [
-     0.12,
-     0.335
-    ],
-    [
-     0.0,
-     0.345
-    ]
-   ],
-   "mat": "lens"
-  },
-  {
-   "name": "headlightBulb",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -0.6,
-    3.62,
-    0
-   ],
-   "r": 0.03,
-   "len": 0.04,
-   "mat": "bulb"
-  },
-  {
-   "name": "headlightBase",
-   "type": "roundbox",
-   "pos": [
-    -0.76,
-    3.48,
-    0
-   ],
-   "size": [
-    0.28,
-    0.12,
-    0.24
-   ],
-   "radius": 0.03,
-   "mat": "paint"
-  },
-  {
-   "name": "generator",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -2.45,
-    3.38,
-    0.32
-   ],
-   "r": 0.12,
-   "len": 0.45,
-   "mat": "paint"
-  },
-  {
-   "name": "sandDome",
-   "type": "roundbox",
-   "pos": [
-    -4.35,
-    3.24,
-    0
-   ],
-   "size": [
-    1.45,
-    0.86,
-    0.98
-   ],
-   "radius": 0.38,
-   "mat": "paint"
-  },
-  {
-   "name": "steamDome",
-   "type": "roundbox",
-   "pos": [
-    -5.6,
-    3.2,
-    0
-   ],
-   "size": [
-    1.15,
-    0.8,
-    0.92
-   ],
-   "radius": 0.3,
-   "mat": "paint"
-  },
-  {
-   "name": "domeBand",
-   "type": "box",
-   "pos": [
-    -4.98,
-    3.18,
-    0
-   ],
-   "size": [
-    0.1,
-    0.7,
-    0.86
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "safetyValve",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -8.25,
-    3.38,
-    0.12
-   ],
-   "r": 0.06,
-   "len": 0.26,
-   "mat": "brass",
-   "mirror": true
-  },
-  {
-   "name": "whistle",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -8.5,
-    3.42,
-    0.3
-   ],
-   "r": 0.05,
-   "len": 0.32,
-   "mat": "brass"
-  },
-  {
-   "name": "checkValve",
-   "type": "roundbox",
-   "pos": [
-    -3.0,
-    3.25,
-    0
-   ],
-   "size": [
-    0.4,
-    0.18,
-    0.4
-   ],
-   "radius": 0.06,
-   "mat": "paint"
-  },
-  {
-   "name": "deflector",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -0.32,
-     2.05
-    ],
-    [
-     -0.62,
-     1.62
-    ],
-    [
-     -2.75,
-     1.62
-    ],
-    [
-     -2.75,
-     3.42
-    ],
-    [
-     -0.32,
-     3.42
-    ]
-   ],
-   "holes": [
-    [
-     [
-      -0.62,
-      2.12
-     ],
-     [
-      -0.86,
-      2.12
-     ],
-     [
-      -0.86,
-      2.24
-     ],
-     [
-      -0.62,
-      2.24
-     ]
-    ],
-    [
-     [
-      -0.62,
-      2.42
-     ],
-     [
-      -0.86,
-      2.42
-     ],
-     [
-      -0.86,
-      2.54
-     ],
-     [
-      -0.62,
-      2.54
-     ]
-    ]
-   ],
-   "z": [
-    1.3,
-    1.335
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "deflectorLip",
-   "type": "box",
-   "pos": [
-    -0.34,
-    2.74,
-    1.29
-   ],
-   "size": [
-    0.03,
-    1.36,
-    0.08
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "deflectorStay",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -1.3,
-    3.05,
-    1.08
-   ],
-   "r": 0.022,
-   "len": 0.45,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "deflectorStay2",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -2.3,
-    3.05,
-    1.08
-   ],
-   "r": 0.022,
-   "len": 0.45,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "runningBracket",
-   "type": "box",
-   "pos": [
-    -3.6,
-    1.4,
-    1.0
-   ],
-   "size": [
-    0.06,
-    0.3,
-    0.06
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "array": {
-    "n": 5,
-    "step": [
-     -1.5,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "handrail",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -4.6,
-    2.9,
-    0.98
-   ],
-   "r": 0.018,
-   "len": 7.4,
-   "mat": "steel",
-   "mirror": true
-  },
-  {
-   "name": "handrailStanchion",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -1.2,
-    2.9,
-    0.87
-   ],
-   "r": 0.012,
-   "len": 0.22,
-   "mat": "steel",
-   "mirror": true,
-   "array": {
-    "n": 6,
-    "step": [
-     -1.4,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "pipeCopper",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -5.2,
-    2.2,
-    0.9
-   ],
-   "r": 0.022,
-   "len": 6.0,
-   "mat": "copper",
-   "mirror": true
-  },
-  {
-   "name": "pipeCopper2",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -5.7,
-    2.05,
-    0.82
-   ],
-   "r": 0.016,
-   "len": 5.4,
-   "mat": "copper",
-   "mirror": true
-  },
-  {
-   "name": "sandPipe",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -4.6,
-    2.3,
-    0.94
-   ],
-   "r": 0.018,
-   "len": 1.2,
-   "mat": "paint",
-   "mirror": true,
-   "rot": [
-    0,
-    0,
-    12
-   ],
-   "array": {
-    "n": 3,
-    "step": [
-     -0.75,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "ladder",
-   "type": "box",
-   "pos": [
-    -6.7,
-    2.4,
-    -1.0
-   ],
-   "size": [
-    0.05,
-    1.5,
-    0.04
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "ladderRail2",
-   "type": "box",
-   "pos": [
-    -6.4,
-    2.4,
-    -1.0
-   ],
-   "size": [
-    0.05,
-    1.5,
-    0.04
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "ladderRung",
-   "type": "box",
-   "pos": [
-    -6.55,
-    1.85,
-    -1.0
-   ],
-   "size": [
-    0.3,
-    0.025,
-    0.025
-   ],
-   "mat": "paint",
-   "array": {
-    "n": 5,
-    "step": [
-     0,
-     0.26,
-     0
-    ]
-   }
-  },
-  {
-   "name": "airPump",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -9.05,
-    1.88,
-    -1.2
-   ],
-   "r": 0.17,
-   "len": 0.95,
-   "mat": "paint",
-   "array": {
-    "n": 2,
-    "step": [
-     0.42,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "airPumpCap",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -9.05,
-    2.39,
-    -1.2
-   ],
-   "r": 0.19,
-   "len": 0.06,
-   "mat": "paint",
-   "array": {
-    "n": 2,
-    "step": [
-     0.42,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "feedPump",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -9.0,
-    1.84,
-    1.2
-   ],
-   "r": 0.15,
-   "len": 0.85,
-   "mat": "paint"
-  },
-  {
-   "name": "airTank",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -7.0,
-    1.35,
-    -1.12
-   ],
-   "r": 0.18,
-   "len": 2.2,
-   "mat": "paint"
-  },
-  {
-   "name": "cabSide",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -10.0,
-     1.42
-    ],
-    [
-     -12.25,
-     1.42
-    ],
-    [
-     -12.25,
-     3.6
-    ],
-    [
-     -10.0,
-     3.6
-    ]
-   ],
-   "holes": [
-    [
-     [
-      -10.3,
-      2.72
-     ],
-     [
-      -10.95,
-      2.72
-     ],
-     [
-      -10.95,
-      3.38
-     ],
-     [
-      -10.3,
-      3.38
-     ]
-    ],
-    [
-     [
-      -11.35,
-      2.72
-     ],
-     [
-      -11.95,
-      2.72
-     ],
-     [
-      -11.95,
-      3.38
-     ],
-     [
-      -11.35,
-      3.38
-     ]
-    ]
-   ],
-   "z": [
-    1.36,
-    1.4
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "cabFront",
-   "type": "extrude",
-   "plane": "zy",
-   "pts": [
-    [
-     -1.4,
-     1.42
-    ],
-    [
-     1.4,
-     1.42
-    ],
-    [
-     1.4,
-     3.6
-    ],
-    [
-     -1.4,
-     3.6
-    ]
-   ],
-   "holes": [
-    [
-     [
-      0.72,
-      2.95
-     ],
-     [
-      1.22,
-      2.95
-     ],
-     [
-      1.22,
-      3.42
-     ],
-     [
-      0.72,
-      3.42
-     ]
-    ],
-    [
-     [
-      -1.22,
-      2.95
-     ],
-     [
-      -0.72,
-      2.95
-     ],
-     [
-      -0.72,
-      3.42
-     ],
-     [
-      -1.22,
-      3.42
-     ]
-    ]
-   ],
-   "range": [
-    -10.06,
-    -10.0
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "cabRoof",
-   "type": "extrude",
-   "plane": "zy",
-   "pts": [
-    [
-     -1.48,
-     3.6
-    ],
-    [
-     -1.332,
-     3.657
-    ],
-    [
-     -1.184,
-     3.708
-    ],
-    [
-     -1.036,
-     3.753
-    ],
-    [
-     -0.888,
-     3.7920000000000003
-    ],
-    [
-     -0.74,
-     3.825
-    ],
-    [
-     -0.5920000000000001,
-     3.8520000000000003
-    ],
-    [
-     -0.44399999999999995,
-     3.873
-    ],
-    [
-     -0.29600000000000004,
-     3.888
-    ],
-    [
-     -0.14800000000000013,
-     3.8970000000000002
-    ],
-    [
-     0.0,
-     3.9
-    ],
-    [
-     0.1479999999999999,
-     3.8970000000000002
-    ],
-    [
-     0.2959999999999998,
-     3.888
-    ],
-    [
-     0.44399999999999995,
-     3.873
-    ],
-    [
-     0.5920000000000001,
-     3.8520000000000003
-    ],
-    [
-     0.7399999999999998,
-     3.825
-    ],
-    [
-     0.8879999999999999,
-     3.7920000000000003
-    ],
-    [
-     1.036,
-     3.753
-    ],
-    [
-     1.1839999999999997,
-     3.708
-    ],
-    [
-     1.3319999999999999,
-     3.657
-    ],
-    [
-     1.48,
-     3.6
-    ],
-    [
-     1.48,
-     3.555
-    ],
-    [
-     1.3319999999999999,
-     3.612
-    ],
-    [
-     1.1839999999999997,
-     3.6630000000000003
-    ],
-    [
-     1.036,
-     3.708
-    ],
-    [
-     0.8879999999999999,
-     3.7470000000000003
-    ],
-    [
-     0.7399999999999998,
-     3.7800000000000002
-    ],
-    [
-     0.5920000000000001,
-     3.8070000000000004
-    ],
-    [
-     0.44399999999999995,
-     3.8280000000000003
-    ],
-    [
-     0.2959999999999998,
-     3.843
-    ],
-    [
-     0.1479999999999999,
-     3.8520000000000003
-    ],
-    [
-     0.0,
-     3.855
-    ],
-    [
-     -0.14800000000000013,
-     3.8520000000000003
-    ],
-    [
-     -0.29600000000000004,
-     3.843
-    ],
-    [
-     -0.44399999999999995,
-     3.8280000000000003
-    ],
-    [
-     -0.5920000000000001,
-     3.8070000000000004
-    ],
-    [
-     -0.74,
-     3.7800000000000002
-    ],
-    [
-     -0.888,
-     3.7470000000000003
-    ],
-    [
-     -1.036,
-     3.708
-    ],
-    [
-     -1.184,
-     3.6630000000000003
-    ],
-    [
-     -1.332,
-     3.612
-    ],
-    [
-     -1.48,
-     3.555
-    ]
-   ],
-   "range": [
-    -12.4,
-    -9.92
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "cabRoofVent",
-   "type": "roundbox",
-   "pos": [
-    -11.1,
-    3.92,
-    0
-   ],
-   "size": [
-    1.1,
-    0.12,
-    0.7
-   ],
-   "radius": 0.04,
-   "mat": "paint"
-  },
-  {
-   "name": "cabFloor",
-   "type": "box",
-   "pos": [
-    -11.12,
-    1.42,
-    0
-   ],
-   "size": [
-    2.25,
-    0.06,
-    2.8
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "cabInterior",
-   "type": "box",
-   "pos": [
-    -10.4,
-    2.7,
-    0
-   ],
-   "size": [
-    0.5,
-    1.9,
-    2.6
-   ],
-   "mat": "dark"
-  },
-  {
-   "name": "cabPlate",
-   "type": "plate",
-   "pos": [
-    -10.62,
-    2.45,
-    1.405
-   ],
-   "w": 0.78,
-   "h": 0.2,
-   "face": "+z",
-   "mirror": true
-  },
-  {
-   "name": "cabStep",
-   "type": "box",
-   "pos": [
-    -12.0,
-    1.2,
-    1.38
-   ],
-   "size": [
-    0.35,
-    0.03,
-    0.22
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "cabHandle",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -12.27,
-    2.6,
-    1.3
-   ],
-   "r": 0.018,
-   "len": 1.4,
-   "mat": "steel",
-   "mirror": true
-  },
-  {
-   "name": "cabVisor",
-   "type": "box",
-   "pos": [
-    -10.62,
-    3.42,
-    1.43
-   ],
-   "size": [
-    0.7,
-    0.025,
-    0.1
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "tenderBody",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -12.75,
-     1.3
-    ],
-    [
-     -20.0,
-     1.3
-    ],
-    [
-     -20.0,
-     3.38
-    ],
-    [
-     -14.0,
-     3.38
-    ],
-    [
-     -13.45,
-     2.95
-    ],
-    [
-     -12.75,
-     2.95
-    ]
-   ],
-   "z": [
-    -1.4,
-    1.4
-   ],
-   "mat": "paint",
-   "bevel": 0.03
-  },
-  {
-   "name": "tenderCoal",
-   "type": "coal",
-   "pos": [
-    -15.2,
-    3.38,
-    0
-   ],
-   "size": [
-    3.2,
-    0.35,
-    2.55
-   ],
-   "mat": "coal"
-  },
-  {
-   "name": "tenderTopRail",
-   "type": "box",
-   "pos": [
-    -17.0,
-    3.42,
-    1.37
-   ],
-   "size": [
-    6.0,
-    0.08,
-    0.06
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "tenderHatch",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -18.6,
-    3.42,
-    0
-   ],
-   "r": 0.28,
-   "len": 0.08,
-   "mat": "paint"
-  },
-  {
-   "name": "tenderFrame",
-   "type": "box",
-   "pos": [
-    -16.35,
-    1.17,
-    0
-   ],
-   "size": [
-    7.5,
-    0.28,
-    2.6
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "tenderRearBeam",
-   "type": "box",
-   "pos": [
-    -20.1,
-    1.0,
-    0
-   ],
-   "size": [
-    0.25,
-    0.4,
-    2.6
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "tenderCoupler",
-   "type": "box",
-   "pos": [
-    -20.35,
-    0.92,
-    0
-   ],
-   "size": [
-    0.36,
-    0.2,
-    0.26
-   ],
-   "mat": "darkSteel"
-  },
-  {
-   "name": "tenderLadder",
-   "type": "box",
-   "pos": [
-    -20.03,
-    2.3,
-    0.9
-   ],
-   "size": [
-    0.04,
-    1.9,
-    0.04
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "tenderTailLamp",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -20.05,
-    3.0,
-    1.05
-   ],
-   "r": 0.08,
-   "len": 0.12,
-   "mat": "redLens",
-   "mirror": true
-  },
-  {
-   "name": "tenderToolBox",
-   "type": "box",
-   "pos": [
-    -13.2,
-    3.1,
-    0.95
-   ],
-   "size": [
-    0.6,
-    0.3,
-    0.45
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "bogieSide",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -15.75,
-     0.52
-    ],
-    [
-     -13.25,
-     0.52
-    ],
-    [
-     -13.45,
-     0.8
-    ],
-    [
-     -15.55,
-     0.8
-    ]
-   ],
-   "holes": [
-    [
-     [
-      -14.95,
-      0.58
-     ],
-     [
-      -14.05,
-      0.58
-     ],
-     [
-      -14.15,
-      0.74
-     ],
-     [
-      -14.85,
-      0.74
-     ]
-    ]
-   ],
-   "z": [
-    0.74,
-    0.8
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "bogieBox",
-   "type": "box",
-   "pos": [
-    -15.3,
-    0.43,
-    0.78
-   ],
-   "size": [
-    0.28,
-    0.3,
-    0.14
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "array": {
-    "n": 2,
-    "step": [
-     1.6,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "bogieSpring",
-   "type": "box",
-   "pos": [
-    -14.5,
-    0.82,
-    0.78
-   ],
-   "size": [
-    0.7,
-    0.12,
-    0.12
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "bogieBolster",
-   "type": "box",
-   "pos": [
-    -14.5,
-    0.85,
-    0
-   ],
-   "size": [
-    0.4,
-    0.25,
-    1.6
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "bogieSide",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -19.5,
-     0.52
-    ],
-    [
-     -17.0,
-     0.52
-    ],
-    [
-     -17.2,
-     0.8
-    ],
-    [
-     -19.3,
-     0.8
-    ]
-   ],
-   "holes": [
-    [
-     [
-      -18.7,
-      0.58
-     ],
-     [
-      -17.8,
-      0.58
-     ],
-     [
-      -17.9,
-      0.74
-     ],
-     [
-      -18.6,
-      0.74
-     ]
-    ]
-   ],
-   "z": [
-    0.74,
-    0.8
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "bogieBox",
-   "type": "box",
-   "pos": [
-    -19.05,
-    0.43,
-    0.78
-   ],
-   "size": [
-    0.28,
-    0.3,
-    0.14
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "array": {
-    "n": 2,
-    "step": [
-     1.6,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "bogieSpring",
-   "type": "box",
-   "pos": [
-    -18.25,
-    0.82,
-    0.78
-   ],
-   "size": [
-    0.7,
-    0.12,
-    0.12
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "bogieBolster",
-   "type": "box",
-   "pos": [
-    -18.25,
-    0.85,
-    0
-   ],
-   "size": [
-    0.4,
-    0.25,
-    1.6
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "runningBoard",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -2.75,
-     1.62
-    ],
-    [
-     -8.15,
-     1.62
-    ],
-    [
-     -8.45,
-     1.6
-    ],
-    [
-     -8.75,
-     1.5
-    ],
-    [
-     -9.0,
-     1.42
-    ],
-    [
-     -10.05,
-     1.42
-    ],
-    [
-     -10.05,
-     1.3699999999999999
-    ],
-    [
-     -9.0,
-     1.3699999999999999
-    ],
-    [
-     -8.75,
-     1.45
-    ],
-    [
-     -8.45,
-     1.55
-    ],
-    [
-     -8.15,
-     1.57
-    ],
-    [
-     -2.75,
-     1.57
-    ]
-   ],
-   "z": [
-    1.02,
-    1.42
-   ],
-   "mat": "checker",
-   "mirror": true,
-   "bevel": 0.004
-  },
-  {
-   "name": "runningSkirt",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -2.75,
-     1.6300000000000001
-    ],
-    [
-     -8.15,
-     1.6300000000000001
-    ],
-    [
-     -8.45,
-     1.61
-    ],
-    [
-     -8.75,
-     1.51
-    ],
-    [
-     -9.0,
-     1.43
-    ],
-    [
-     -10.05,
-     1.43
-    ],
-    [
-     -10.05,
-     1.26
-    ],
-    [
-     -9.0,
-     1.26
-    ],
-    [
-     -8.75,
-     1.34
-    ],
-    [
-     -8.45,
-     1.4400000000000002
-    ],
-    [
-     -8.15,
-     1.4600000000000002
-    ],
-    [
-     -2.75,
-     1.4600000000000002
-    ]
-   ],
-   "z": [
-    1.4,
-    1.435
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "bevel": 0.004
-  },
-  {
-   "name": "runningEdge",
-   "type": "tube",
-   "pts": [
-    [
-     -2.75,
-     1.6400000000000001,
-     1.44
-    ],
-    [
-     -8.15,
-     1.6400000000000001,
-     1.44
-    ],
-    [
-     -8.45,
-     1.62,
-     1.44
-    ],
-    [
-     -8.75,
-     1.52,
-     1.44
-    ],
-    [
-     -9.0,
-     1.44,
-     1.44
-    ],
-    [
-     -10.05,
-     1.44,
-     1.44
-    ]
-   ],
-   "r": 0.012,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "doorWheel",
-   "type": "torus",
-   "axis": "x",
-   "pos": [
-    -0.44,
-    2.33,
-    0
-   ],
-   "R": 0.14,
-   "tube": 0.014,
-   "mat": "brass"
-  },
-  {
-   "name": "doorSpoke",
-   "type": "box",
-   "pos": [
-    -0.44,
-    2.33,
-    0
-   ],
-   "size": [
-    0.02,
-    0.28,
-    0.022
-   ],
-   "rot": [
-    0,
-    0,
-    0
-   ],
-   "mat": "brass"
-  },
-  {
-   "name": "doorSpoke",
-   "type": "box",
-   "pos": [
-    -0.44,
-    2.33,
-    0
-   ],
-   "size": [
-    0.02,
-    0.28,
-    0.022
-   ],
-   "rot": [
-    45,
-    0,
-    0
-   ],
-   "mat": "brass"
-  },
-  {
-   "name": "doorSpoke",
-   "type": "box",
-   "pos": [
-    -0.44,
-    2.33,
-    0
-   ],
-   "size": [
-    0.02,
-    0.28,
-    0.022
-   ],
-   "rot": [
-    90,
-    0,
-    0
-   ],
-   "mat": "brass"
-  },
-  {
-   "name": "doorSpoke",
-   "type": "box",
-   "pos": [
-    -0.44,
-    2.33,
-    0
-   ],
-   "size": [
-    0.02,
-    0.28,
-    0.022
-   ],
-   "rot": [
-    135,
-    0,
-    0
-   ],
-   "mat": "brass"
-  },
-  {
-   "name": "doorLeg",
-   "type": "tube",
-   "pts": [
-    [
-     -0.45,
-     2.33,
-     0
-    ],
-    [
-     -0.455,
-     2.0900000000000003,
-     0.07
-    ]
-   ],
-   "r": 0.014,
-   "mat": "brass"
-  },
-  {
-   "name": "doorLeg2",
-   "type": "tube",
-   "pts": [
-    [
-     -0.45,
-     2.33,
-     0
-    ],
-    [
-     -0.455,
-     2.0900000000000003,
-     -0.07
-    ]
-   ],
-   "r": 0.014,
-   "mat": "brass"
-  },
-  {
-   "name": "doorDogHandle",
-   "type": "tube",
-   "pts": [
-    [
-     -0.5,
-     2.7300000000000004,
-     -0.5
-    ],
-    [
-     -0.44,
-     2.7300000000000004,
-     -0.52
-    ],
-    [
-     -0.44,
-     2.7300000000000004,
-     -0.74
-    ],
-    [
-     -0.5,
-     2.7300000000000004,
-     -0.76
-    ]
-   ],
-   "r": 0.016,
-   "mat": "paint"
-  },
-  {
-   "name": "doorDogBase",
-   "type": "roundbox",
-   "pos": [
-    -0.5,
-    2.7300000000000004,
-    -0.79
-   ],
-   "size": [
-    0.06,
-    0.08,
-    0.1
-   ],
-   "radius": 0.02,
-   "mat": "smokebox"
-  },
-  {
-   "name": "doorDogHandle",
-   "type": "tube",
-   "pts": [
-    [
-     -0.5,
-     2.1500000000000004,
-     -0.5
-    ],
-    [
-     -0.44,
-     2.1500000000000004,
-     -0.52
-    ],
-    [
-     -0.44,
-     2.1500000000000004,
-     -0.74
-    ],
-    [
-     -0.5,
-     2.1500000000000004,
-     -0.76
-    ]
-   ],
-   "r": 0.016,
-   "mat": "paint"
-  },
-  {
-   "name": "doorDogBase",
-   "type": "roundbox",
-   "pos": [
-    -0.5,
-    2.1500000000000004,
-    -0.79
-   ],
-   "size": [
-    0.06,
-    0.08,
-    0.1
-   ],
-   "radius": 0.02,
-   "mat": "smokebox"
-  },
-  {
-   "name": "smokeboxBolts",
-   "type": "ring",
-   "axis": "x",
-   "pos": [
-    -0.5,
-    2.45,
-    0
-   ],
-   "R": 0.835,
-   "n": 32,
-   "r": 0.018,
-   "len": 0.03,
-   "mat": "smokebox"
-  },
-  {
-   "name": "doorRail",
-   "type": "tube",
-   "pts": [
-    [
-     -0.6,
-     3.000633378897004,
-     0.7863859625174321
-    ],
-    [
-     -0.6,
-     3.1288225099390856,
-     0.6788225099390857
-    ],
-    [
-     -0.6,
-     3.2363859625174323,
-     0.5506333788970043
-    ],
-    [
-     -0.6,
-     3.320055475555184,
-     0.40571353127107146
-    ],
-    [
-     -0.6,
-     3.377288793237506,
-     0.2484662832984199
-    ],
-    [
-     -0.6,
-     3.406346910168076,
-     0.0836695130377518
-    ],
-    [
-     -0.6,
-     3.406346910168076,
-     -0.0836695130377519
-    ],
-    [
-     -0.6,
-     3.377288793237506,
-     -0.24846628329842002
-    ],
-    [
-     -0.6,
-     3.320055475555184,
-     -0.40571353127107135
-    ],
-    [
-     -0.6,
-     3.2363859625174323,
-     -0.5506333788970043
-    ],
-    [
-     -0.6,
-     3.128822509939086,
-     -0.6788225099390855
-    ],
-    [
-     -0.6,
-     3.000633378897004,
-     -0.7863859625174322
-    ]
-   ],
-   "r": 0.016,
-   "mat": "steel"
-  },
-  {
-   "name": "hinge",
-   "type": "roundbox",
-   "pos": [
-    -0.5,
-    2.5,
-    0.66
-   ],
-   "size": [
-    0.06,
-    0.2,
-    0.06
-   ],
-   "radius": 0.02,
-   "mat": "smokebox"
-  },
-  {
-   "name": "frontGrab",
-   "type": "tube",
-   "pts": [
-    [
-     0.0,
-     0.85,
-     1.22
-    ],
-    [
-     0.14,
-     0.95,
-     1.28
-    ],
-    [
-     0.14,
-     1.4,
-     1.28
-    ],
-    [
-     0.0,
-     1.5,
-     1.22
-    ]
-   ],
-   "r": 0.016,
-   "mat": "paint",
-   "mirror": true,
-   "smooth": true
-  },
-  {
-   "name": "cornerRail",
-   "type": "tube",
-   "pts": [
-    [
-     -0.05,
-     1.27,
-     1.25
-    ],
-    [
-     -0.05,
-     2.25,
-     1.25
-    ],
-    [
-     -0.15,
-     2.32,
-     1.25
-    ],
-    [
-     -0.25,
-     2.25,
-     1.27
-    ]
-   ],
-   "r": 0.016,
-   "mat": "paint",
-   "mirror": true,
-   "smooth": true
-  },
-  {
-   "name": "airHose",
-   "type": "tube",
-   "pts": [
-    [
-     0.02,
-     0.92,
-     0.42
-    ],
-    [
-     0.18,
-     0.82,
-     0.44
-    ],
-    [
-     0.2,
-     0.62,
-     0.46
-    ],
-    [
-     0.14,
-     0.5,
-     0.46
-    ]
-   ],
-   "r": 0.028,
-   "mat": "rubber",
-   "smooth": true
-  },
-  {
-   "name": "airHose2",
-   "type": "tube",
-   "pts": [
-    [
-     0.02,
-     0.92,
-     -0.42
-    ],
-    [
-     0.18,
-     0.82,
-     -0.44
-    ],
-    [
-     0.2,
-     0.62,
-     -0.46
-    ],
-    [
-     0.14,
-     0.5,
-     -0.46
-    ]
-   ],
-   "r": 0.028,
-   "mat": "rubber",
-   "smooth": true
-  },
-  {
-   "name": "uncoupleLever",
-   "type": "tube",
-   "pts": [
-    [
-     0.04,
-     1.12,
-     -1.15
-    ],
-    [
-     0.12,
-     1.12,
-     -0.9
-    ],
-    [
-     0.12,
-     1.12,
-     0.0
-    ],
-    [
-     0.06,
-     0.98,
-     0.15
-    ]
-   ],
-   "r": 0.014,
-   "mat": "paint"
-  },
-  {
-   "name": "lampBracket",
-   "type": "box",
-   "pos": [
-    -0.02,
-    1.26,
-    0.62
-   ],
-   "size": [
-    0.1,
-    0.06,
-    0.16
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "deflectorTop",
-   "type": "box",
-   "pos": [
-    -1.53,
-    3.41,
-    1.27
-   ],
-   "size": [
-    2.42,
-    0.03,
-    0.09
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "deflectorBack",
-   "type": "box",
-   "pos": [
-    -2.74,
-    2.52,
-    1.27
-   ],
-   "size": [
-    0.03,
-    1.8,
-    0.08
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "cylBolts",
-   "type": "ring",
-   "axis": "x",
-   "pos": [
-    -1.15,
-    1.08,
-    1.0
-   ],
-   "R": 0.29,
-   "n": 14,
-   "r": 0.016,
-   "len": 0.03,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "tailRodCover",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -1.0,
-    1.08,
-    1.0
-   ],
-   "r": 0.085,
-   "r2": 0.1,
-   "len": 0.28,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "cylBand",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -1.55,
-    1.08,
-    1.0
-   ],
-   "r": 0.37,
-   "len": 0.04,
-   "mat": "paint",
-   "mirror": true,
-   "array": {
-    "n": 2,
-    "step": [
-     -0.6,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "steamPipeCover",
-   "type": "roundbox",
-   "pos": [
-    -2.25,
-    2.05,
-    0.88
-   ],
-   "size": [
-    0.55,
-    1.0,
-    0.36
-   ],
-   "radius": 0.08,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "drainCock",
-   "type": "tube",
-   "pts": [
-    [
-     -1.4,
-     0.74,
-     1.0
-    ],
-    [
-     -1.3,
-     0.6,
-     1.02
-    ],
-    [
-     -0.9,
-     0.55,
-     1.04
-    ]
-   ],
-   "r": 0.014,
-   "mat": "steel",
-   "mirror": true
-  },
-  {
-   "name": "drainCock2",
-   "type": "tube",
-   "pts": [
-    [
-     -2.3,
-     0.74,
-     1.0
-    ],
-    [
-     -2.25,
-     0.6,
-     1.02
-    ],
-    [
-     -1.0,
-     0.52,
-     1.06
-    ]
-   ],
-   "r": 0.014,
-   "mat": "steel",
-   "mirror": true
-  },
-  {
-   "name": "reverseRod",
-   "type": "tube",
-   "pts": [
-    [
-     -10.05,
-     1.3,
-     1.12
-    ],
-    [
-     -8.0,
-     1.38,
-     1.12
-    ],
-    [
-     -5.25,
-     1.45,
-     1.1
-    ]
-   ],
-   "r": 0.02,
-   "mat": "paint",
-   "mirror": false
-  },
-  {
-   "name": "liftArm",
-   "type": "box",
-   "pos": [
-    -5.15,
-    1.45,
-    1.06
-   ],
-   "size": [
-    0.32,
-    0.07,
-    0.05
-   ],
-   "mat": "steel",
-   "rot": [
-    0,
-    0,
-    -15
-   ]
-  },
-  {
-   "name": "liftArmL",
-   "type": "box",
-   "pos": [
-    -5.15,
-    1.45,
-    -1.06
-   ],
-   "size": [
-    0.32,
-    0.07,
-    0.05
-   ],
-   "mat": "steel",
-   "rot": [
-    0,
-    0,
-    -15
-   ]
-  },
-  {
-   "name": "linkBracket",
-   "type": "box",
-   "pos": [
-    -4.95,
-    1.3,
-    0.9
-   ],
-   "size": [
-    0.22,
-    0.32,
-    0.12
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "valveSpindleGuide",
-   "type": "box",
-   "pos": [
-    -2.6,
-    1.6,
-    0.97
-   ],
-   "size": [
-    0.24,
-    0.1,
-    0.1
-   ],
-   "mat": "steel",
-   "mirror": true
-  },
-  {
-   "name": "brakeShoe",
-   "type": "box",
-   "pos": [
-    -3.93,
-    0.455,
-    0.565
-   ],
-   "size": [
-    0.1,
-    0.36,
-    0.12
-   ],
-   "rot": [
-    0,
-    0,
-    20
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "brakeHanger",
-   "type": "tube",
-   "pts": [
-    [
-     -3.95,
-     0.62,
-     0.565
-    ],
-    [
-     -3.87,
-     0.95,
-     0.53
-    ]
-   ],
-   "r": 0.018,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "brakeBeam",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -3.99,
-    0.42,
-    0
-   ],
-   "r": 0.03,
-   "len": 1.22,
-   "mat": "paint"
-  },
-  {
-   "name": "brakeShoe",
-   "type": "box",
-   "pos": [
-    -5.4799999999999995,
-    0.455,
-    0.565
-   ],
-   "size": [
-    0.1,
-    0.36,
-    0.12
-   ],
-   "rot": [
-    0,
-    0,
-    20
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "brakeHanger",
-   "type": "tube",
-   "pts": [
-    [
-     -5.5,
-     0.62,
-     0.565
-    ],
-    [
-     -5.42,
-     0.95,
-     0.53
-    ]
-   ],
-   "r": 0.018,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "brakeBeam",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -5.54,
-    0.42,
-    0
-   ],
-   "r": 0.03,
-   "len": 1.22,
-   "mat": "paint"
-  },
-  {
-   "name": "brakeShoe",
-   "type": "box",
-   "pos": [
-    -7.029999999999999,
-    0.455,
-    0.565
-   ],
-   "size": [
-    0.1,
-    0.36,
-    0.12
-   ],
-   "rot": [
-    0,
-    0,
-    20
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "brakeHanger",
-   "type": "tube",
-   "pts": [
-    [
-     -7.05,
-     0.62,
-     0.565
-    ],
-    [
-     -6.97,
-     0.95,
-     0.53
-    ]
-   ],
-   "r": 0.018,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "brakeBeam",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -7.09,
-    0.42,
-    0
-   ],
-   "r": 0.03,
-   "len": 1.22,
-   "mat": "paint"
-  },
-  {
-   "name": "brakeShoe",
-   "type": "box",
-   "pos": [
-    -8.58,
-    0.455,
-    0.565
-   ],
-   "size": [
-    0.1,
-    0.36,
-    0.12
-   ],
-   "rot": [
-    0,
-    0,
-    20
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "brakeHanger",
-   "type": "tube",
-   "pts": [
-    [
-     -8.6,
-     0.62,
-     0.565
-    ],
-    [
-     -8.52,
-     0.95,
-     0.53
-    ]
-   ],
-   "r": 0.018,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "brakeBeam",
-   "type": "cyl",
-   "axis": "z",
-   "pos": [
-    -8.64,
-    0.42,
-    0
-   ],
-   "r": 0.03,
-   "len": 1.22,
-   "mat": "paint"
-  },
-  {
-   "name": "brakeCylinder",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -8.6,
-    0.85,
-    0.0
-   ],
-   "r": 0.17,
-   "len": 0.45,
-   "mat": "paint"
-  },
-  {
-   "name": "sandPipeRail",
-   "type": "tube",
-   "pts": [
-    [
-     -2.5,
-     1.55,
-     0.95
-    ],
-    [
-     -2.5300000000000002,
-     1.1,
-     0.75
-    ],
-    [
-     -2.5300000000000002,
-     0.3,
-     0.6
-    ],
-    [
-     -2.57,
-     0.12,
-     0.57
-    ]
-   ],
-   "r": 0.016,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "sandPipeRail",
-   "type": "tube",
-   "pts": [
-    [
-     -5.6,
-     1.55,
-     0.95
-    ],
-    [
-     -5.63,
-     1.1,
-     0.75
-    ],
-    [
-     -5.63,
-     0.3,
-     0.6
-    ],
-    [
-     -5.67,
-     0.12,
-     0.57
-    ]
-   ],
-   "r": 0.016,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "leafSpring",
-   "type": "box",
-   "pos": [
-    -3.25,
-    0.6,
-    0.47
-   ],
-   "size": [
-    0.85,
-    0.08,
-    0.09
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "leafSpring",
-   "type": "box",
-   "pos": [
-    -4.8,
-    0.6,
-    0.47
-   ],
-   "size": [
-    0.85,
-    0.08,
-    0.09
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "leafSpring",
-   "type": "box",
-   "pos": [
-    -6.35,
-    0.6,
-    0.47
-   ],
-   "size": [
-    0.85,
-    0.08,
-    0.09
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "leafSpring",
-   "type": "box",
-   "pos": [
-    -7.9,
-    0.6,
-    0.47
-   ],
-   "size": [
-    0.85,
-    0.08,
-    0.09
-   ],
-   "mat": "darkSteel",
-   "mirror": true
-  },
-  {
-   "name": "equalizer",
-   "type": "box",
-   "pos": [
-    -5.6,
-    0.58,
-    0.47
-   ],
-   "size": [
-    0.55,
-    0.06,
-    0.06
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "array": {
-    "n": 2,
-    "step": [
-     -1.55,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "washoutPlug",
-   "type": "cyl",
-   "axis": "y",
-   "pos": [
-    -3.4,
-    3.0700000000000003,
-    0.62
-   ],
-   "r": 0.04,
-   "len": 0.08,
-   "rot": [
-    45,
-    0,
-    0
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "array": {
-    "n": 6,
-    "step": [
-     -0.85,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "name": "topCheck",
-   "type": "roundbox",
-   "pos": [
-    -3.05,
-    3.36,
-    0
-   ],
-   "size": [
-    0.3,
-    0.14,
-    0.5
-   ],
-   "radius": 0.05,
-   "mat": "paint"
-  },
-  {
-   "name": "checkPipe",
-   "type": "tube",
-   "pts": [
-    [
-     -3.05,
-     3.3658712103013535,
-     0.16149280523024528
-    ],
-    [
-     -3.05,
-     3.323914137330895,
-     0.318078733292872
-    ],
-    [
-     -3.05,
-     3.255403625519528,
-     0.46500000000000014
-    ],
-    [
-     -3.05,
-     3.16242133210065,
-     0.5977924770084816
-    ],
-    [
-     -3.05,
-     3.047792477008482,
-     0.7124213321006496
-    ],
-    [
-     -3.05,
-     2.915,
-     0.805403625519528
-    ],
-    [
-     -3.05,
-     2.7680787332928722,
-     0.8739141373308948
-    ],
-    [
-     -3.05,
-     2.6114928052302453,
-     0.9158712103013535
-    ]
-   ],
-   "r": 0.022,
-   "mat": "copper",
-   "mirror": true,
-   "smooth": true
-  },
-  {
-   "name": "cabPipe",
-   "type": "tube",
-   "pts": [
-    [
-     -7.7,
-     2.85,
-     0.86
-    ],
-    [
-     -7.8500000000000005,
-     2.4,
-     0.95
-    ],
-    [
-     -8.0,
-     1.8,
-     1.0
-    ],
-    [
-     -8.05,
-     1.5,
-     1.05
-    ]
-   ],
-   "r": 0.015,
-   "mat": "copper",
-   "mirror": true,
-   "smooth": true
-  },
-  {
-   "name": "cabPipe",
-   "type": "tube",
-   "pts": [
-    [
-     -8.0,
-     2.85,
-     0.88
-    ],
-    [
-     -8.15,
-     2.4,
-     0.95
-    ],
-    [
-     -8.3,
-     1.8,
-     1.0
-    ],
-    [
-     -8.35,
-     1.5,
-     1.05
-    ]
-   ],
-   "r": 0.015,
-   "mat": "copper",
-   "mirror": true,
-   "smooth": true
-  },
-  {
-   "name": "cabPipe",
-   "type": "tube",
-   "pts": [
-    [
-     -8.3,
-     2.85,
-     0.9
-    ],
-    [
-     -8.450000000000001,
-     2.4,
-     0.95
-    ],
-    [
-     -8.600000000000001,
-     1.8,
-     1.0
-    ],
-    [
-     -8.65,
-     1.5,
-     1.05
-    ]
-   ],
-   "r": 0.015,
-   "mat": "copper",
-   "mirror": true,
-   "smooth": true
-  },
-  {
-   "name": "injector",
-   "type": "roundbox",
-   "pos": [
-    -9.6,
-    1.25,
-    1.15
-   ],
-   "size": [
-    0.35,
-    0.3,
-    0.2
-   ],
-   "radius": 0.05,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "airPumpPipe",
-   "type": "tube",
-   "pts": [
-    [
-     -9.05,
-     2.4,
-     -1.2
-    ],
-    [
-     -9.05,
-     2.6,
-     -1.0
-    ],
-    [
-     -8.6,
-     2.75,
-     -0.88
-    ]
-   ],
-   "r": 0.025,
-   "mat": "paint",
-   "smooth": true
-  },
-  {
-   "name": "cabWindowFrame",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -10.995,
-     2.6750000000000003
-    ],
-    [
-     -10.255,
-     2.6750000000000003
-    ],
-    [
-     -10.255,
-     3.425
-    ],
-    [
-     -10.995,
-     3.425
-    ]
-   ],
-   "holes": [
-    [
-     [
-      -10.3,
-      2.72
-     ],
-     [
-      -10.95,
-      2.72
-     ],
-     [
-      -10.95,
-      3.38
-     ],
-     [
-      -10.3,
-      3.38
-     ]
-    ]
-   ],
-   "z": [
-    1.4,
-    1.425
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "bevel": 0.003
-  },
-  {
-   "name": "cabWindowFrame",
-   "type": "extrude",
-   "plane": "xy",
-   "pts": [
-    [
-     -11.995,
-     2.6750000000000003
-    ],
-    [
-     -11.305,
-     2.6750000000000003
-    ],
-    [
-     -11.305,
-     3.425
-    ],
-    [
-     -11.995,
-     3.425
-    ]
-   ],
-   "holes": [
-    [
-     [
-      -11.35,
-      2.72
-     ],
-     [
-      -11.95,
-      2.72
-     ],
-     [
-      -11.95,
-      3.38
-     ],
-     [
-      -11.35,
-      3.38
-     ]
-    ]
-   ],
-   "z": [
-    1.4,
-    1.425
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "bevel": 0.003
-  },
-  {
-   "name": "cabFrontGlass",
-   "type": "box",
-   "pos": [
-    -10.03,
-    3.185,
-    0.97
-   ],
-   "size": [
-    0.01,
-    0.47,
-    0.5
-   ],
-   "mat": "glass"
-  },
-  {
-   "name": "cabFrontGlass",
-   "type": "box",
-   "pos": [
-    -10.03,
-    3.185,
-    -0.97
-   ],
-   "size": [
-    0.01,
-    0.47,
-    0.5
-   ],
-   "mat": "glass"
-  },
-  {
-   "name": "cabGutter",
-   "type": "tube",
-   "pts": [
-    [
-     -9.92,
-     3.61,
-     1.47
-    ],
-    [
-     -12.4,
-     3.61,
-     1.47
-    ]
-   ],
-   "r": 0.015,
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "shedPlate",
-   "type": "box",
-   "pos": [
-    -11.1,
-    2.45,
-    1.405
-   ],
-   "size": [
-    0.14,
-    0.14,
-    0.02
-   ],
-   "mat": "brass",
-   "mirror": true
-  },
-  {
-   "name": "cabArmrest",
-   "type": "box",
-   "pos": [
-    -10.62,
-    2.7,
-    1.44
-   ],
-   "size": [
-    0.7,
-    0.04,
-    0.06
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "tenderSkirt",
-   "type": "box",
-   "pos": [
-    -16.4,
-    1.34,
-    1.405
-   ],
-   "size": [
-    7.25,
-    0.08,
-    0.03
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "tenderFrontGrab",
-   "type": "tube",
-   "pts": [
-    [
-     -12.8,
-     1.5,
-     1.43
-    ],
-    [
-     -12.8,
-     2.85,
-     1.43
-    ]
-   ],
-   "r": 0.016,
-   "mat": "steel",
-   "mirror": true
-  },
-  {
-   "name": "tenderRearGrab",
-   "type": "tube",
-   "pts": [
-    [
-     -20.06,
-     1.5,
-     1.2
-    ],
-    [
-     -20.12,
-     1.6,
-     1.25
-    ],
-    [
-     -20.12,
-     3.2,
-     1.25
-    ],
-    [
-     -20.06,
-     3.3,
-     1.2
-    ]
-   ],
-   "r": 0.016,
-   "mat": "steel",
-   "mirror": true,
-   "smooth": true
-  },
-  {
-   "name": "coalBoard",
-   "type": "box",
-   "pos": [
-    -16.9,
-    3.5,
-    0
-   ],
-   "size": [
-    0.05,
-    0.25,
-    2.6
-   ],
-   "mat": "paint"
-  },
-  {
-   "name": "tenderRearLight",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -20.06,
-    3.25,
-    0
-   ],
-   "r": 0.1,
-   "len": 0.12,
-   "mat": "paint"
-  },
-  {
-   "name": "tenderRearLens",
-   "type": "cyl",
-   "axis": "x",
-   "pos": [
-    -20.12,
-    3.25,
-    0
-   ],
-   "r": 0.08,
-   "len": 0.01,
-   "mat": "lens"
-  },
-  {
-   "name": "fallPlate",
-   "type": "box",
-   "pos": [
-    -12.5,
-    1.45,
-    0
-   ],
-   "size": [
-    0.55,
-    0.03,
-    1.3
-   ],
-   "mat": "darkSteel"
-  },
-  {
-   "name": "tenderRivets",
-   "type": "box",
-   "pos": [
-    -17.0,
-    3.25,
-    1.405
-   ],
-   "size": [
-    5.8,
-    0.015,
-    0.01
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "leadBox",
-   "type": "box",
-   "pos": [
-    -1.05,
-    0.43,
-    0.78
-   ],
-   "size": [
-    0.3,
-    0.3,
-    0.16
-   ],
-   "mat": "paint",
-   "mirror": true
-  },
-  {
-   "name": "trailBox",
-   "type": "box",
-   "pos": [
-    -10.85,
-    0.43,
-    0.8
-   ],
-   "size": [
-    0.34,
-    0.32,
-    0.16
-   ],
-   "mat": "red",
-   "mirror": true
-  },
-  {
-   "name": "driverBox",
-   "type": "box",
-   "pos": [
-    -3.25,
-    0.7,
-    0.5
-   ],
-   "size": [
-    0.3,
-    0.36,
-    0.1
-   ],
-   "mat": "paint",
-   "mirror": true,
-   "array": {
-    "n": 4,
-    "step": [
-     -1.55,
-     0,
-     0
-    ]
-   }
-  }
- ],
- "wheels": [
-  {
-   "x": -1.05,
-   "d": 0.86,
-   "spokes": 10,
-   "kind": "lead"
-  },
-  {
-   "x": -3.25,
-   "d": 1.4,
-   "spokes": 16,
-   "kind": "driver",
-   "main": false
-  },
-  {
-   "x": -4.8,
-   "d": 1.4,
-   "spokes": 16,
-   "kind": "driver",
-   "main": false
-  },
-  {
-   "x": -6.35,
-   "d": 1.4,
-   "spokes": 16,
-   "kind": "driver",
-   "main": true
-  },
-  {
-   "x": -7.9,
-   "d": 1.4,
-   "spokes": 16,
-   "kind": "driver",
-   "main": false
-  },
-  {
-   "x": -10.85,
-   "d": 0.86,
-   "spokes": 10,
-   "kind": "trail"
-  },
-  {
-   "x": -13.7,
-   "d": 0.86,
-   "spokes": 0,
-   "kind": "tender"
-  },
-  {
-   "x": -15.3,
-   "d": 0.86,
-   "spokes": 0,
-   "kind": "tender"
-  },
-  {
-   "x": -17.45,
-   "d": 0.86,
-   "spokes": 0,
-   "kind": "tender"
-  },
-  {
-   "x": -19.05,
-   "d": 0.86,
-   "spokes": 0,
-   "kind": "tender"
-  }
- ]
 }

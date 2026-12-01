@@ -102,7 +102,7 @@ export class Scenery {
     this.scene.fog = new THREE.Fog(p.horizon, p.fog[0], p.fog[1]);
     // 日差し(月明かり)
     this.sun.color.set(p.sunColor); this.sun.intensity = p.sunIntensity;
-    this.sun.position.copy(this.sun.target.position).add(new THREE.Vector3(...p.sunDir).normalize().multiplyScalar(25));
+    this.sun.position.copy(this.sun.target.position).add(new THREE.Vector3(...p.sunDir).normalize().multiplyScalar(this.cfg.sunDistance ?? 25));
     // 映り込み
     const old = this.scene.environment; this.scene.environment = this.makeEnv(p); old?.dispose();
     this.scene.environmentIntensity = p.env;
@@ -139,7 +139,7 @@ export class Scenery {
     this.skyMat.uniforms.uTime.value = t;
     this._sd ??= new THREE.Vector3(); this._sc ??= new THREE.Color();
     this._sd.copy(this.sun.position).sub(this.sun.target.position).normalize();
-    this._sc.copy(this.sun.color).multiplyScalar(this.sun.intensity * this.cfg.leafTranslucency);
+    this._sc.copy(this.sun.color).multiplyScalar(this.sun.intensity * (this.cfg.presets[this.current]?.leafTranslucency ?? this.cfg.leafTranslucency));   // 逆光の透け: 夜の月明かりではほとんど透けない
     this.terrain.tick(t, camera, this._sd, this._sc);
     this.snow.update(t, dist, camera, target, heightPx);
   }
