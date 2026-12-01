@@ -10,6 +10,9 @@
 //   tone: 'light', accentInk: '#8a5a00',   // 背景が明るい作品だけ。題と説明が濃い色になる
 // });
 // ui.action('run') → <button>、ui.setAction('run', { label, icon, pressed })、ui.set('bg', i)、ui.note('quality', '今は高')
+// 見る場所を切り替える作品だけ: nav: { label: '視点', items: [{ id, label }], value: id, onChange: (id) => {} }
+//   ui.setNav(items, id) で並びを入れ替え、ui.navSet(id) で選択だけ変える
+// ui.caption('題', '説明') … 下に小さな説明の板(空文字で消す)。ui.status … 右上に作品が自由に使う枠
 // ui.dragStart() / ui.dragEnd() … 3Dをドラッグしている間、操作を薄くする
 
 const ICONS = {
@@ -22,6 +25,7 @@ const ICONS = {
   open: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 11h16v8H4zM4 11l2-5h12l2 5M10 11v3h4v-3"/>',
   explode: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
   expand: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  flip: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2M20 4v4h-4M4 20v-4h4"/>',
   hide: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',
 };
 const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
@@ -39,6 +43,7 @@ export function createStageUI(opt) {
   const head = el('header', 'sui-head');
   head.innerHTML = `<a class="sui-back sui-glass" href="${esc(opt.back ?? '../')}" aria-label="作品一覧へ戻る" title="作品一覧へ戻る">${svg('back')}</a>
     <h1 class="sui-title">${opt.en ? `<small>${esc(opt.en)}</small>` : ''}<span>${esc(opt.title)}</span></h1>`;
+  const status = el('div', 'sui-status'); head.appendChild(status);
   let intro = null;
   if (opt.intro) {
     intro = el('p', 'sui-intro', `<span class="sui-wide">${esc(opt.intro.wide ?? '')}</span><span class="sui-narrow">${esc(opt.intro.narrow ?? opt.intro.wide ?? '')}</span>`);
@@ -72,7 +77,8 @@ export function createStageUI(opt) {
   const gear = el('button', 'sui-gear sui-glass', svg('gear'));
   gear.type = 'button'; gear.setAttribute('aria-label', '設定'); gear.title = '設定 (S)';
   gear.setAttribute('aria-expanded', 'false'); gear.setAttribute('aria-controls', 'sui-panel');
-  bar.append(gear, el('div', 'sui-spacer'));
+  const mid = el('div', 'sui-mid');
+  bar.append(gear, mid);
   const acts = el('div', 'sui-actions');
   for (const a of opt.actions ?? []) {
     const b = el('button', 'sui-act ' + (a.primary ? 'is-primary' : 'sui-glass'), `${a.icon ? svg(a.icon) : ''}<span>${esc(a.label)}</span>`);
@@ -83,6 +89,50 @@ export function createStageUI(opt) {
   }
   bar.appendChild(acts);
   root.appendChild(bar);
+
+  // ---- 見る場所の切り替え(下の中央) ----
+  let nav = null;
+  if (opt.nav) {
+    root.classList.add('has-nav');
+    nav = el('div', 'sui-nav sui-glass'); nav.setAttribute('role', 'radiogroup'); nav.setAttribute('aria-label', opt.nav.label ?? '視点');
+    mid.appendChild(nav);
+  }
+  let navBtns = [], navCur = null;
+  const navInd = el('span', 'sui-nav-ind');
+  function navPlace() {
+    const b = navBtns.find((x) => x.dataset.id === navCur);
+    navInd.style.opacity = b ? '1' : '0';
+    if (!b || !b.offsetWidth) return;
+    navInd.style.width = b.offsetWidth + 'px'; navInd.style.transform = `translateX(${b.offsetLeft}px)`;
+    const l = b.offsetLeft - nav.scrollLeft, r = l + b.offsetWidth;   // 見えていなければ寄せる
+    if (l < 0 || r > nav.clientWidth) nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+  }
+  function navSet(id) {
+    navCur = id;
+    for (const b of navBtns) { const on = b.dataset.id === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!navBtns.some((x) => x.dataset.id === id) && b === navBtns[0]) ? 0 : -1; }
+    navPlace();
+  }
+  function setNav(list, id) {
+    if (!nav) return;
+    nav.replaceChildren(navInd);
+    navBtns = list.map((it, i) => {
+      const b = el('button', null, esc(it.label)); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('role', 'radio');
+      b.addEventListener('click', () => { navSet(it.id); opt.nav.onChange?.(it.id); });
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return; e.preventDefault();
+        const n = navBtns[(i + d + navBtns.length) % navBtns.length]; n.focus(); n.click();
+      });
+      nav.appendChild(b); return b;
+    });
+    navSet(id ?? navCur);
+  }
+  if (nav) setNav(opt.nav.items, opt.nav.value);
+
+  // ---- 下の説明の板 ----
+  const cap = el('div', 'sui-caption sui-glass'); cap.hidden = true;
+  cap.innerHTML = '<b></b><p></p>';
+  root.appendChild(cap);
   document.body.appendChild(root);
 
   // ---- 設定の項目 ----
@@ -125,6 +175,7 @@ export function createStageUI(opt) {
   // ---- 開け閉め・隠す ----
   function setOpen(open) {
     panel.classList.toggle('is-open', open); gear.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('is-panel', open);
     if (open) { setHidden(false); requestAnimationFrame(() => items.forEach((x) => x.place?.())); }
   }
   function setHidden(h) { root.classList.toggle('is-hidden', h); if (h) setOpen(false); }
@@ -135,7 +186,7 @@ export function createStageUI(opt) {
     else if (e.key === 's' || e.key === 'S') { setOpen(!panel.classList.contains('is-open')); }
     else if (e.key === 'h' || e.key === 'H') { setHidden(!root.classList.contains('is-hidden')); }
   });
-  addEventListener('resize', () => items.forEach((x) => x.place?.()));
+  addEventListener('resize', () => { items.forEach((x) => x.place?.()); if (nav) navPlace(); });
 
   // ---- 触っていないと消える ----
   const idleMs = (opt.idleSeconds ?? 4) * 1000;
@@ -159,6 +210,12 @@ export function createStageUI(opt) {
       if (pressed != null) b.setAttribute('aria-pressed', String(!!pressed));
     },
     set: (id, v) => items.get(id)?.set(v),
+    status,
+    setNav, navSet,
+    caption(title, text) {
+      cap.hidden = !title && !text;
+      cap.querySelector('b').textContent = title ?? ''; cap.querySelector('p').textContent = text ?? '';
+    },
     note: (id, text) => { const x = items.get(id); if (x) x.note.textContent = text; },
     open: () => setOpen(true), close: () => setOpen(false),
     dragStart() { root.classList.add('is-dragging'); setOpen(false); },

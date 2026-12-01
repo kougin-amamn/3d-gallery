@@ -27,7 +27,7 @@
 .sui-head {
   position: absolute; top: 0; left: 0; right: 0;
   padding: calc(env(safe-area-inset-top, 0px) + 14px) max(var(--sui-gutter), env(safe-area-inset-right, 0px)) 0 max(var(--sui-gutter), env(safe-area-inset-left, 0px));
-  display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center;
+  display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; align-items: center;
   transition: opacity .5s var(--sui-ease);
 }
 .sui-back {
@@ -42,8 +42,10 @@
 .sui--light .sui-title { color: var(--sui-dark-ink, #1d1a17); text-shadow: 0 1px 10px rgba(255, 255, 255, 0.55); }
 .sui--light .sui-title small { color: var(--sui-accent-ink, var(--sui-accent)); }
 .sui--light .sui-intro { color: rgba(29, 26, 23, 0.86); text-shadow: 0 1px 8px rgba(255, 255, 255, 0.7); }
+.sui-status { grid-column: 3; grid-row: 1; pointer-events: auto; text-align: right; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
+.sui-status:empty { display: none; }
 .sui-intro {
-  grid-column: 2; margin: 8px 0 0; max-width: 46ch; font-size: 13px; line-height: 1.6;
+  grid-column: 2 / 4; margin: 8px 0 0; max-width: 46ch; font-size: 13px; line-height: 1.6;
   color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
   transition: opacity .8s var(--sui-ease);
 }
@@ -53,11 +55,41 @@
 .sui-bar {
   position: absolute; left: 0; right: 0; bottom: 0;
   padding: 0 max(var(--sui-gutter), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(var(--sui-gutter), env(safe-area-inset-left, 0px));
-  display: flex; align-items: flex-end; gap: 10px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "gear mid acts"; align-items: end; gap: 10px;
   transition: opacity .5s var(--sui-ease);
 }
 .sui-bar > * { pointer-events: auto; }
-.sui-spacer { flex: 1; pointer-events: none; }
+.sui-gear { grid-area: gear; }
+.sui-mid { grid-area: mid; min-width: 0; display: flex; justify-content: center; pointer-events: none; }
+.sui-actions { grid-area: acts; }
+
+/* 見る場所の切り替え(視点・天体など): 下の中央の細い帯。選んだ所へ面が動く */
+.sui-nav {
+  pointer-events: auto; position: relative; display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  padding: 4px; border-radius: 24px; min-height: 48px; align-items: stretch;
+}
+.sui-nav::-webkit-scrollbar { display: none; }
+.sui-nav button {
+  position: relative; z-index: 1; flex: none; border: 0; background: transparent; border-radius: 20px;
+  padding: 0 15px; font-size: 13.5px; letter-spacing: .04em; color: var(--sui-sub); white-space: nowrap; transition: color .2s;
+}
+.sui-nav button:hover { color: var(--sui-ink); }
+.sui-nav button[aria-checked="true"] { color: #121316; font-weight: 700; }
+.sui-nav-ind {
+  position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 20px;
+  background: var(--sui-accent); transition: transform .3s var(--sui-ease), width .3s var(--sui-ease), opacity .2s;
+}
+
+/* 下の説明の板(見ている所の説明)。設定を開いている間と、触っていないときは消える */
+.sui-caption {
+  position: absolute; pointer-events: auto;
+  left: max(var(--sui-gutter), env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+  width: min(340px, calc(100vw - 2 * var(--sui-gutter)));
+  padding: 12px 15px; border-radius: 14px; transition: opacity .5s var(--sui-ease);
+}
+.sui-caption b { display: block; font-size: 13.5px; letter-spacing: .06em; margin-bottom: 5px; }
+.sui-caption p { margin: 0; font-size: 12.5px; line-height: 1.75; color: rgba(244, 245, 247, 0.82); }
+.sui.is-panel .sui-caption { opacity: 0; pointer-events: none; }
 .sui-gear {
   width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; padding: 0;
   transition: background .25s, color .25s, border-color .25s;
@@ -80,6 +112,7 @@
 
 /* ---- 設定パネル ---- */
 .sui-panel {
+  z-index: 3;
   position: absolute; pointer-events: auto;
   left: max(var(--sui-gutter), env(safe-area-inset-left, 0px));
   bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
@@ -130,10 +163,12 @@
 .sui-keys kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; padding: 1px 5px; border: 1px solid var(--sui-line); border-radius: 4px; }
 
 /* ---- 邪魔をしない: ドラッグ中は薄く、触らないと消える ---- */
-.sui.is-dragging .sui-bar, .sui.is-dragging .sui-head { opacity: .15; }
-.sui.is-idle .sui-head, .sui.is-idle .sui-actions { opacity: 0; pointer-events: none; }
+.sui.is-dragging .sui-bar, .sui.is-dragging .sui-head, .sui.is-dragging .sui-caption { opacity: .15; }
+.sui.is-idle .sui-head, .sui.is-idle .sui-actions, .sui.is-idle .sui-mid, .sui.is-idle .sui-caption { opacity: 0; pointer-events: none; }
+.sui.is-idle .sui-nav { pointer-events: none; }
+.sui-mid { transition: opacity .5s var(--sui-ease); }
 .sui.is-idle .sui-gear { opacity: .35; }
-.sui.is-hidden .sui-head, .sui.is-hidden .sui-bar { opacity: 0; pointer-events: none; }
+.sui.is-hidden .sui-head, .sui.is-hidden .sui-bar, .sui.is-hidden .sui-caption { opacity: 0; pointer-events: none; }
 .sui.is-hidden .sui-bar > * { pointer-events: none; }
 
 /* ---- スマホ: パネルは下からのシート ---- */
@@ -144,10 +179,19 @@
     max-height: calc(100dvh - 120px); border-radius: 20px;
   }
   .sui-act { padding: 0 14px 0 12px; font-size: 13.5px; }
+  /* 切り替えの帯は、歯車と操作の上の段に全幅で */
+  .sui-bar { grid-template-columns: auto 1fr auto; grid-template-areas: "mid mid mid" "gear . acts"; }
+  .sui-mid { justify-content: flex-start; }
+  .sui-nav { width: 100%; }
+  .sui-nav button { flex: 1 0 auto; padding: 0 12px; font-size: 13px; }
+  .sui.is-panel .sui-mid { opacity: 0; pointer-events: none; }   /* シートを開いている間は帯を隠す */
+  .sui-caption { left: 8px; right: 8px; width: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); padding: 10px 13px; }
+  .has-nav .sui-caption { bottom: calc(env(safe-area-inset-bottom, 0px) + 134px); }
+  .sui-caption p { font-size: 12px; }
   .sui-intro .sui-wide { display: none; }
   .sui-keys { display: none; }
 }
 @media (min-width: 601px) { .sui-intro .sui-narrow { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .sui-panel, .sui-seg-ind, .sui-gear svg, .sui-head, .sui-bar, .sui-intro { transition: none; }
+  .sui-panel, .sui-seg-ind, .sui-nav-ind, .sui-gear svg, .sui-head, .sui-bar, .sui-mid, .sui-caption, .sui-intro { transition: none; }
 }

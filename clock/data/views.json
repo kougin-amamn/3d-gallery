@@ -206,5 +206,17 @@
         "transmission": false
       }
     }
+  },
+  "ui": {
+    "title": "機械式時計",
+    "en": "Mechanical Watch",
+    "accent": "#E6B464",
+    "intro": {
+      "wide": "手巻きムーブメントを表と裏から。下の帯で見る場所を選び、「分解」で部品を広げて名前を確かめられます。ドラッグで回転、ホイールで拡大。",
+      "narrow": "下の帯で見る場所を選ぶ・ドラッグで回転"
+    },
+    "introSeconds": 8,
+    "idleSeconds": 5,
+    "spec": "28,800 振動/時 · 4 Hz"
   }
 }

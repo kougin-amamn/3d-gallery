@@ -14,6 +14,8 @@ import { buildMovement } from './parts/movement.js';
 import { buildCase, buildDial, buildStrap } from './parts/watch.js';
 import { trainAngles, moonAgeDays } from './mech/train.js';
 
+import { createStageUI } from '../../common/stage-ui.js';
+
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
@@ -132,10 +134,28 @@ async function main() {
   }
   addEventListener('resize', resize);
 
+  // ---------- 操作と設定(3d-gallery 共通の Stage UI) ----------
+  const U = viewCfg.ui;
+  const navItems = (s) => viewCfg.views.filter((v) => !v.hidden && v.side === s).map((v) => ({ id: v.id, label: v.label }));
+  const ui = createStageUI({
+    title: U.title, en: U.en, accent: U.accent, back: '../',
+    intro: { ...U.intro, seconds: U.introSeconds }, idleSeconds: U.idleSeconds,
+    nav: { label: '視点', items: navItems('front'), value: viewCfg.default, onChange: (id) => setView(id) },
+    actions: [
+      { id: 'flip', label: '裏を見る', icon: 'flip', title: '表と裏 (F)', onClick: () => setView(side === 'front' ? 'caseback' : 'dial') },
+      { id: 'explode', label: '分解', icon: 'explode', primary: true, toggle: true, title: '分解表示 (E)', onClick: () => setExploded(explodeTarget === 0) },
+    ],
+    sections: [{ en: 'Time', items: [{ id: 'speed', label: '速さ', en: 'Speed', options: viewCfg.speeds.map((s) => s.label), value: 0, onChange: (i) => setSpeed(viewCfg.speeds[i].id) }] }],
+  });
+  ui.status.innerHTML = `<div class="readout" aria-live="off"><span class="time" id="time">--:--:--</span><span class="spec"></span></div>`;
+  ui.status.querySelector('.spec').textContent = U.spec;
+  controls.addEventListener('start', () => ui.dragStart());
+  controls.addEventListener('end', () => ui.dragEnd());
+
   // ---------- 分解の状態(視点より先に用意する) ----------
   let explodeTarget = params.has('explode') ? 1 : 0;
   let explode = explodeTarget;
-  const explodeBtn = $('explode');
+  const showExplodeBtn = (on) => ui.setAction('explode', { label: on ? '組み立てる' : '分解', pressed: on });
 
   // ---------- 視点 ----------
   const views = Object.fromEntries(viewCfg.views.map((v) => [v.id, v]));
@@ -149,13 +169,13 @@ async function main() {
   function setSide(s) {
     side = s;
     flipTarget = s === 'front' ? 1 : 0;
-    for (const b of document.querySelectorAll('#sides button')) b.setAttribute('aria-pressed', String(b.dataset.side === s));
-    for (const b of document.querySelectorAll('#views button')) b.hidden = views[b.dataset.id].side !== s;
+    ui.setNav(navItems(s), currentView);
+    ui.setAction('flip', { label: s === 'front' ? '裏を見る' : '表を見る' });
   }
   function setView(id, instant = false) {
     const v = views[id];
     if (!v) return;
-    if (v.side === 'front' && explodeTarget) { explodeTarget = 0; explodeBtn.setAttribute('aria-pressed', 'false'); }
+    if (v.side === 'front' && explodeTarget) { explodeTarget = 0; showExplodeBtn(false); }
     currentView = id;
     setSide(v.side || 'back');
     if (instant) { flipT = flipTarget; applyFlip(); }
@@ -168,29 +188,10 @@ async function main() {
     } else {
       fly = { t: 0, fromT: controls.target.clone(), fromC: camera.position.clone(), toT, toC };
     }
-    $('info-title').textContent = v.title;
-    $('info-text').textContent = v.text;
-    for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
-  }
-  const viewBar = $('views');
-  for (const v of viewCfg.views) {
-    if (v.hidden) continue;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.id = v.id;
-    b.textContent = v.label;
-    b.addEventListener('click', () => setView(v.id));
-    viewBar.append(b);
+    ui.caption(v.title, v.text);
+    ui.navSet(id);
   }
   controls.addEventListener('start', () => { fly = null; });
-  for (const [s, label, first] of [['front', '表', 'dial'], ['back', '裏', 'caseback']]) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.side = s;
-    b.textContent = label;
-    b.addEventListener('click', () => setView(first));
-    $('sides').append(b);
-  }
   function applyFlip() {
     const k = flipT * flipT * (3 - 2 * flipT);
     flip.rotation.z = Math.PI * k;
@@ -207,21 +208,12 @@ async function main() {
   let simT = params.has('t') ? Number(params.get('t')) : nowSeconds();
   let speed = 1;
   let paused = params.has('pause');
-  const speedBar = $('speeds');
   function setSpeed(id) {
     const s = viewCfg.speeds.find((x) => x.id === id);
     if (!s) return;
     speed = s.value;
     if (speed === 1 && !params.has('t')) simT = nowSeconds();
-    for (const b of speedBar.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
-  }
-  for (const s of viewCfg.speeds) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.id = s.id;
-    b.textContent = s.label;
-    b.addEventListener('click', () => setSpeed(s.id));
-    speedBar.append(b);
+    ui.set('speed', viewCfg.speeds.indexOf(s));
   }
   setSpeed('1');
 
@@ -238,12 +230,11 @@ async function main() {
   // 分解はケースを外し、裏側を上にして行う
   function setExploded(on) {
     explodeTarget = on ? 1 : 0;
-    explodeBtn.setAttribute('aria-pressed', String(on));
+    showExplodeBtn(on);
     if (on) { viewBeforeExplode = currentView; setView('exploded'); }
     else setView(viewBeforeExplode && viewBeforeExplode !== 'exploded' ? viewBeforeExplode : 'overview');
   }
-  explodeBtn.addEventListener('click', () => setExploded(explodeTarget === 0));
-  explodeBtn.setAttribute('aria-pressed', String(explodeTarget === 1));
+  showExplodeBtn(explodeTarget === 1);
 
   // ---------- 部品の名札と、クリックで説明 ----------
   const parts = partCfg.parts;
@@ -262,8 +253,7 @@ async function main() {
   function showPart(id) {
     const p = parts[id];
     if (!p) return;
-    $('info-title').textContent = `${p.name}  ${p.en}`;
-    $('info-text').textContent = p.text;
+    ui.caption(`${p.name}  ${p.en}`, p.text);
     for (const l of labels) l.el.classList.toggle('on', l.id === id);
   }
   const ray = new THREE.Raycaster();
@@ -379,9 +369,9 @@ async function main() {
     setSpeed,
     setExploded,
     showPart,
-    explodeNow(on = true) { explodeTarget = explode = on ? 1 : 0; movement.setExplode(explode); explodeBtn.setAttribute('aria-pressed', String(on)); },
+    explodeNow(on = true) { explodeTarget = explode = on ? 1 : 0; movement.setExplode(explode); showExplodeBtn(on); },
     get side() { return side; },
-    camera, controls, renderer, scene, movement, viewWorld,
+    camera, controls, renderer, scene, movement, viewWorld, ui,
   };
 }
 

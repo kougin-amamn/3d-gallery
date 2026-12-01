@@ -29,30 +29,10 @@ button { font: inherit; color: inherit; }
 .error-title { font-size: 15px; margin: 0 0 8px; }
 .error-message { color: var(--quiet); margin: 0; max-width: 40em; }
 
-.top { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); pointer-events: none; z-index: 5; }
-.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; pointer-events: auto; }
-.back { align-self: center; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); text-decoration: none; transition: border-color .2s; }
-.back:hover { border-color: var(--gold); }
-.back svg { width: 16px; height: 16px; }
-.brand-en { font-family: var(--font-serif); font-style: italic; font-size: 22px; letter-spacing: 0.02em; color: var(--gold); }
-.brand-ja { font-size: 12px; letter-spacing: 0.2em; color: var(--quiet); }
-.badge { font-size: 10px; letter-spacing: 0.14em; padding: 2px 8px; border: 1px solid rgba(230, 180, 100, 0.4); border-radius: 999px; color: var(--gold); }
-.readout { text-align: right; pointer-events: auto; }
-.time { display: block; font-family: var(--font-num); font-size: 22px; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
-.spec { font-size: 11px; color: var(--quiet); letter-spacing: 0.08em; }
-
-.info { position: fixed; left: max(20px, env(safe-area-inset-left, 0px)); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: min(330px, calc(100vw - 40px));
-  padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 4; }
-.info h2 { margin: 0 0 6px; font-size: 14px; font-weight: 500; letter-spacing: 0.08em; }
-.info p { margin: 0; line-height: 1.75; color: #CFC6BA; font-size: 12.5px; }
-
-.bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
-  padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); z-index: 5; }
-.seg { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.seg button { border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; cursor: pointer; font-size: 12.5px; letter-spacing: 0.06em; color: var(--quiet); transition: color .2s, background .2s; }
-.seg button:hover { color: var(--ink); }
-.seg button[aria-pressed="true"] { background: rgba(230, 180, 100, 0.16); color: var(--gold); }
+/* 右上の時刻(Stage UI の status 枠に入れる) */
+.readout .time { display: block; font-family: var(--font-num); font-size: 20px; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.readout .spec { font-size: 11px; color: var(--quiet); letter-spacing: 0.08em; }
+.sui-title small { font-family: var(--font-serif); font-style: italic; font-size: 14px; letter-spacing: 0.04em; text-transform: none; font-weight: 500; }
 
 .labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .6s ease; }
 .labels.show { opacity: 1; }
@@ -64,11 +44,7 @@ button { font: inherit; color: inherit; }
 .label:hover .ja, .label.on .ja { color: var(--gold); }
 
 @media (max-width: 640px) {
-  .brand-en { font-size: 18px; }
-  .time { font-size: 17px; }
-  .spec { display: none; }
-  .info { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); padding: 11px 13px; }
-  .info p { font-size: 12px; }
-  .seg button { padding: 7px 10px; }
+  .readout .time { font-size: 16px; }
+  .readout .spec { display: none; }
   .label .en { display: none; }
 }
