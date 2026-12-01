@@ -1,0 +1,149 @@
+/* Stage UI: 3d-gallery 共通の操作と設定。映像を邪魔しないことを第一に。設計は docs/design/stage-ui.md */
+.sui {
+  --sui-accent: #f2cf87;
+  --sui-ink: #f4f5f7;
+  --sui-sub: rgba(244, 245, 247, 0.62);
+  --sui-glass: rgba(14, 16, 20, 0.56);
+  --sui-glass-strong: rgba(14, 16, 20, 0.74);
+  --sui-line: rgba(255, 255, 255, 0.14);
+  --sui-gutter: 16px;
+  --sui-ease: cubic-bezier(.2, .7, .2, 1);
+  position: fixed; inset: 0; pointer-events: none; z-index: 20;
+  font-family: "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Sans", sans-serif;
+  color: var(--sui-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.sui * { box-sizing: border-box; }
+.sui button { font: inherit; color: inherit; cursor: pointer; }
+.sui :focus-visible { outline: 2px solid var(--sui-accent); outline-offset: 3px; }
+.sui-glass {
+  background: var(--sui-glass);
+  border: 1px solid var(--sui-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 24px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* ---- 左上: 戻る + 作品名 + 最初だけの説明文 ---- */
+.sui-head {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) max(var(--sui-gutter), env(safe-area-inset-right, 0px)) 0 max(var(--sui-gutter), env(safe-area-inset-left, 0px));
+  display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center;
+  transition: opacity .5s var(--sui-ease);
+}
+.sui-back {
+  pointer-events: auto; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; text-decoration: none; color: var(--sui-ink);
+}
+.sui-back svg { width: 18px; height: 18px; }
+.sui-title { margin: 0; display: flex; flex-direction: column; line-height: 1.1; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); min-width: 0; }
+.sui-title small { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--sui-accent); font-weight: 700; }
+.sui-title span { font-size: clamp(17px, 2.6vw, 22px); font-weight: 700; letter-spacing: .02em; }
+.sui-intro {
+  grid-column: 2; margin: 8px 0 0; max-width: 46ch; font-size: 13px; line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  transition: opacity .8s var(--sui-ease);
+}
+.sui-intro.is-gone { opacity: 0; }
+
+/* ---- 下: 歯車(左)と遊ぶ操作(右) ---- */
+.sui-bar {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 0 max(var(--sui-gutter), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(var(--sui-gutter), env(safe-area-inset-left, 0px));
+  display: flex; align-items: flex-end; gap: 10px;
+  transition: opacity .5s var(--sui-ease);
+}
+.sui-bar > * { pointer-events: auto; }
+.sui-spacer { flex: 1; pointer-events: none; }
+.sui-gear {
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  transition: background .25s, color .25s, border-color .25s;
+}
+.sui-gear svg { width: 22px; height: 22px; transition: transform .45s var(--sui-ease); }
+.sui-gear[aria-expanded="true"] { background: var(--sui-accent); color: #121316; border-color: transparent; }
+.sui-gear[aria-expanded="true"] svg { transform: rotate(60deg); }
+.sui-actions { display: flex; gap: 8px; }
+.sui-act {
+  min-height: 48px; padding: 0 18px 0 14px; border-radius: 24px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 700; letter-spacing: .04em; white-space: nowrap;
+  transition: transform .12s, background .2s, color .2s;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.sui-act svg { width: 18px; height: 18px; flex: none; }
+.sui-act:active { transform: scale(.96); }
+.sui-act.is-primary { background: var(--sui-accent); color: #121316; border-color: transparent; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); }
+.sui-act[aria-pressed="true"] { background: var(--sui-ink); color: #121316; border-color: transparent; }
+
+/* ---- 設定パネル ---- */
+.sui-panel {
+  position: absolute; pointer-events: auto;
+  left: max(var(--sui-gutter), env(safe-area-inset-left, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  width: min(400px, calc(100vw - 2 * var(--sui-gutter)));
+  max-height: calc(100dvh - 140px); overflow: auto; overscroll-behavior: contain;
+  border-radius: 18px; padding: 6px 16px 14px;
+  background: var(--sui-glass-strong);
+  transform-origin: 24px calc(100% + 40px);
+  transition: opacity .22s var(--sui-ease), transform .28s var(--sui-ease), visibility 0s linear .28s;
+  opacity: 0; transform: translateY(8px) scale(.97); visibility: hidden;
+}
+.sui-panel.is-open { opacity: 1; transform: none; visibility: visible; transition: opacity .22s var(--sui-ease), transform .28s var(--sui-ease), visibility 0s; }
+.sui-panel h2 {
+  margin: 10px 0 4px; display: flex; align-items: baseline; justify-content: space-between;
+  font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--sui-accent);
+}
+.sui-item { padding: 10px 0; border-top: 1px solid var(--sui-line); display: grid; gap: 8px; }
+.sui-item:first-of-type { border-top: 0; }
+.sui-item-head { display: flex; align-items: baseline; gap: 10px; }
+.sui-item-head b { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.sui-item-head i { font-style: normal; font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--sui-sub); }
+.sui-item-head .sui-note { margin-left: auto; font-size: 11px; color: var(--sui-sub); font-variant-numeric: tabular-nums; }
+
+/* 選択肢: 選んだ所へアクセント色の面がすっと動く */
+.sui-seg { position: relative; display: flex; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--sui-line); }
+.sui-seg button {
+  position: relative; z-index: 1; flex: 1 1 0; min-width: 0; min-height: 38px; padding: 0 6px;
+  border: 0; border-radius: 9px; background: transparent; font-size: 13.5px; color: var(--sui-sub);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s;
+}
+.sui-seg button[aria-checked="true"] { color: #121316; font-weight: 700; }
+.sui-seg-ind {
+  position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 9px;
+  background: var(--sui-accent); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  transition: transform .3s var(--sui-ease), width .3s var(--sui-ease);
+}
+/* オンオフ */
+.sui-switch { justify-self: start; display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 4px 0; min-height: 38px; font-size: 13px; color: var(--sui-sub); }
+.sui-switch .track { width: 44px; height: 26px; border-radius: 13px; background: rgba(255, 255, 255, 0.16); position: relative; transition: background .25s; }
+.sui-switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .25s var(--sui-ease); }
+.sui-switch[aria-checked="true"] .track { background: var(--sui-accent); }
+.sui-switch[aria-checked="true"] .track::after { transform: translateX(18px); }
+.sui-switch[aria-checked="true"] { color: var(--sui-ink); }
+.sui-foot { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--sui-line); }
+.sui-foot button { flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid var(--sui-line); background: rgba(255, 255, 255, 0.05); font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.sui-foot svg { width: 16px; height: 16px; }
+.sui-keys { margin: 10px 0 0; font-size: 11px; color: var(--sui-sub); }
+.sui-keys kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; padding: 1px 5px; border: 1px solid var(--sui-line); border-radius: 4px; }
+
+/* ---- 邪魔をしない: ドラッグ中は薄く、触らないと消える ---- */
+.sui.is-dragging .sui-bar, .sui.is-dragging .sui-head { opacity: .15; }
+.sui.is-idle .sui-head, .sui.is-idle .sui-actions { opacity: 0; pointer-events: none; }
+.sui.is-idle .sui-gear { opacity: .35; }
+.sui.is-hidden .sui-head, .sui.is-hidden .sui-bar { opacity: 0; pointer-events: none; }
+.sui.is-hidden .sui-bar > * { pointer-events: none; }
+
+/* ---- スマホ: パネルは下からのシート ---- */
+@media (max-width: 600px) {
+  .sui { --sui-gutter: 14px; }
+  .sui-panel {
+    left: 8px; right: 8px; width: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+    max-height: calc(100dvh - 120px); border-radius: 20px;
+  }
+  .sui-act { padding: 0 14px 0 12px; font-size: 13.5px; }
+  .sui-intro .sui-wide { display: none; }
+  .sui-keys { display: none; }
+}
+@media (min-width: 601px) { .sui-intro .sui-narrow { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sui-panel, .sui-seg-ind, .sui-gear svg, .sui-head, .sui-bar, .sui-intro { transition: none; }
+}

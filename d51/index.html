@@ -6,82 +6,27 @@
 <title>D51 3Dモデル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../common/stage-ui.css">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 屋外の線路を走る、黒い蒸気機関車。主役は機関車
    IDEA: 山あいの線路と並木。時間帯(青空・夕暮れ・夜)と季節を切り替える
    PICTURE: 画面いっぱいの3Dの機関車と景色
    COLOUR and TYPE: つや消しの黒い車体、真鍮の金をアクセントに1色。Zen Kaku Gothic New
-   LAYOUT: 上に小さな題、下に操作ボタンの帯。600px未満でボタンは折り返し */
+   LAYOUT: 操作と設定は共通の Stage UI(../common/stage-ui.*)。左上に題、右下に走行と汽笛、左下の歯車で設定 */
 :root{color-scheme:light dark;--bg:#dfe1e4;--ink:#16171a;--sub:#4a4d53;--gold:#b48a2c;--btn:rgba(255,255,255,.88);--btnb:rgba(22,23,26,.14)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-header{position:fixed;top:0;left:0;right:0;padding:14px max(4vw,16px) 0;pointer-events:none}
-h1{margin:0;font-size:clamp(22px,4vw,32px);line-height:1.05;font-weight:700;letter-spacing:.01em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
-h1 span{font-family:Oswald,sans-serif;font-weight:600;color:#f2cf87}
-header p{margin:6px 0 0;font-size:13px;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.5);max-width:46ch}
-/* 作品一覧へ戻るボタン */
-.back{pointer-events:auto;display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:50%;background:rgba(12,14,18,.45);color:#fff;text-decoration:none;font:400 24px/1 system-ui,sans-serif;vertical-align:middle;text-shadow:none}
-.back:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-/* 操作: 右下に走行と汽笛(親指の届く位置)、左下の歯車で設定パネル。ドラッグ中は薄くして3Dを見せる */
-.glass{background:rgba(16,18,22,.58);color:#fff;border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.dock{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:0 max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none;transition:opacity .35s ease}
-.dock>*{pointer-events:auto}
-.spacer{flex:1}
-button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.round{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0}
-.round[aria-expanded=true]{background:rgba(242,207,135,.9);color:var(--ink);border-color:transparent}
-.act{min-height:48px;padding:0 18px;border-radius:24px;font-size:15px;font-weight:700}
-.act.primary{background:#f2cf87;color:var(--ink);border:0;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.act.primary[aria-pressed=true]{background:#fff}
-#whistle{touch-action:none;-webkit-user-select:none;user-select:none}
-#whistle[aria-pressed=true]{background:rgba(255,255,255,.92);color:var(--ink)}
-#panel{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(76px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 32px));padding:12px 14px;border-radius:16px;display:grid;gap:10px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-#panel[hidden]{display:none}
-.row{display:flex;align-items:center;gap:10px;min-width:0}
-.lab{flex:none;width:5.2em;white-space:nowrap;font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,.72)}
-.seg{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.seg button{min-height:36px;min-width:44px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;font-size:14px}
-.seg button[aria-checked=true]{background:#f2cf87;color:var(--ink);border-color:transparent;font-weight:700}
-.switch{min-height:36px;min-width:64px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;font-size:14px}
-.switch[aria-pressed=true]{background:#f2cf87;color:var(--ink);border-color:transparent;font-weight:700}
-.note{font-size:12px;color:rgba(255,255,255,.65);margin-left:auto}
-#intro{transition:opacity .8s ease}
-#intro.quiet{opacity:0}
-.hint-narrow{display:none}
-body.dragging .dock,body.dragging header{opacity:.15}
-body.dragging .dock:hover{opacity:1}
 #status[hidden],#toast[hidden]{display:none}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));max-width:min(92vw,520px);padding:10px 16px;border-radius:12px;background:rgba(22,23,26,.88);color:#fff;font-size:14px;line-height:1.5;text-align:center;pointer-events:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));max-width:min(92vw,520px);padding:10px 16px;border-radius:12px;background:rgba(22,23,26,.88);color:#fff;font-size:14px;line-height:1.5;text-align:center;pointer-events:none}
 #status{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;font-size:15px;color:var(--sub);padding:24px;text-align:center}
-@media(max-width:600px){.hint-wide{display:none}.hint-narrow{display:inline}.act{padding:0 14px;font-size:14px}.lab{width:4.6em}.seg button{padding:0 9px}}
-@media(prefers-reduced-motion:reduce){.dock,#intro{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="D51蒸気機関車の3Dモデル。ドラッグで回転、ピンチで拡大"></canvas>
-<header>
-  <h1><a class="back" href="../" title="作品一覧へ戻る" aria-label="作品一覧へ戻る">‹</a><span>D51</span> 蒸気機関車</h1>
-  <p id="intro">写真から比率と部品の配置を読み取り、コードだけで組み立てたD51です。<span class="hint-wide">1本指のドラッグで回転、2本指で拡大と移動(マウスは右ドラッグで移動、ホイールで拡大)。</span><span class="hint-narrow">ドラッグで回転・2本指で拡大と移動</span></p>
-</header>
 <div id="status">読み込み中…</div>
 <div id="toast" role="status" hidden></div>
-<section id="panel" class="glass" aria-label="設定" hidden>
-  <div class="row"><span class="lab" id="lab-bg">背景</span><div class="seg" id="seg-bg" role="radiogroup" aria-labelledby="lab-bg"></div></div>
-  <div class="row"><span class="lab" id="lab-season">季節</span><div class="seg" id="seg-season" role="radiogroup" aria-labelledby="lab-season"></div></div>
-  <div class="row"><span class="lab" id="lab-quality">画質</span><div class="seg" id="seg-quality" role="radiogroup" aria-labelledby="lab-quality"></div></div>
-  <div class="row"><span class="lab" id="lab-gyro">ジャイロ</span><button id="gyro" class="switch" type="button" aria-pressed="false" aria-labelledby="lab-gyro">OFF</button><span class="note" id="q-now"></span></div>
-</section>
-<nav class="dock" aria-label="操作">
-  <button id="settings" class="glass round" type="button" aria-expanded="false" aria-controls="panel" aria-label="設定" title="設定(背景・季節・画質・ジャイロ)">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.5h4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
-  </button>
-  <div class="spacer"></div>
-  <button id="whistle" class="glass act" type="button" aria-pressed="false" title="押している間鳴ります">汽笛</button>
-  <button id="run" class="act primary" type="button" aria-pressed="false">▶ 走らせる</button>
-</nav>
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/three.module.min.js",

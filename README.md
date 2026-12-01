@@ -17,6 +17,7 @@ aquarium/             静かな水槽(詳しくは aquarium/README.md)
 clock/                機械式時計(詳しくは clock/README.md)
 treasure/             宝箱(詳しくは treasure/README.md)
 d51/                  D51 蒸気機関車(詳しくは d51/README.md)
+common/               全作品共通の操作UI(stage-ui.js / stage-ui.css)
 ```
 
 各作品のページ左上(水槽は操作バーの左端)に、一覧へ戻るリンクがあります。

@@ -4924,7 +4924,15 @@
     ]
   },
   "ui": {
-    "note": "画面の操作まわり",
-    "introSeconds": 7
+    "note": "画面の操作まわり(共通の Stage UI に渡す)",
+    "title": "D51 蒸気機関車",
+    "en": "Steam Locomotive",
+    "accent": "#F2CF87",
+    "intro": {
+      "wide": "写真から比率と部品の配置を読み取り、コードだけで組み立てたD51です。1本指のドラッグで回転、2本指で拡大と移動(マウスは右ドラッグで移動、ホイールで拡大)。",
+      "narrow": "ドラッグで回転・2本指で拡大と移動"
+    },
+    "introSeconds": 7,
+    "idleSeconds": 4
   }
 }

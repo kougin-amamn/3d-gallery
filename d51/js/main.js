@@ -6,24 +6,36 @@ import { Headlight, Steam } from './effects.js';
 import { LocoSound } from './sound.js';
 import { GyroView } from './gyro.js';
 import { Scenery } from './scenery.js';
+import { createStageUI } from '../../common/stage-ui.js';
 
 const $ = (id) => document.getElementById(id);
-
-/** 選択肢を全部並べ、1回押せば選べる部品(押すたびに次へ進む方式をやめた) */
-function segmented(el, labels, onPick) {
-  const btns = labels.map((label, i) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = label;
-    b.addEventListener('click', () => onPick(i));
-    el.appendChild(b); return b;
-  });
-  return (i) => btns.forEach((b, k) => b.setAttribute('aria-checked', String(k === i)));
-}
 const status = $('status');
 
 async function main() {
   const cfg = await (await fetch('data/d51.json')).json();
   try { await Promise.race([document.fonts.load('600 120px Oswald'), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* 代替フォントで続行 */ }
+
+  // 操作と設定(3d-gallery 共通の Stage UI)。選んだときの処理は下で作る関数を呼ぶ
+  const seasonNames = Object.keys(cfg.scenery.seasons);
+  const qModes = ['自動', ...cfg.quality.levels.map((l) => l.name)];
+  const ui = createStageUI({
+    title: cfg.ui.title, en: cfg.ui.en, accent: cfg.ui.accent, back: '../',
+    intro: { ...cfg.ui.intro, seconds: cfg.ui.introSeconds }, idleSeconds: cfg.ui.idleSeconds,
+    actions: [
+      { id: 'whistle', label: '汽笛', icon: 'whistle', title: '押している間鳴ります' },
+      { id: 'run', label: '走らせる', icon: 'play', primary: true, toggle: true },
+    ],
+    sections: [
+      { en: 'Scene', items: [
+        { id: 'bg', label: '背景', en: 'Sky', options: Object.keys(cfg.scenery.presets), value: 0, onChange: (i) => pickBg(i) },
+        { id: 'season', label: '季節', en: 'Season', options: seasonNames, value: seasonNames.indexOf(cfg.scenery.defaultSeason), onChange: (i) => pickSeason(i) },
+      ] },
+      { en: 'Display', items: [
+        { id: 'quality', label: '画質', en: 'Quality', options: qModes, value: 0, onChange: (i) => pickQuality(i) },
+        { id: 'gyro', type: 'toggle', label: 'ジャイロ', en: 'Tilt to look', value: false, onChange: (on) => pickGyro(on) },
+      ] },
+    ],
+  });
 
   const R = cfg.render;
   const canvas = $('c');
@@ -82,33 +94,25 @@ async function main() {
 
   // ジャイロ: 傾けると視点が回る
   const gyro = new GyroView(camera, controls, cfg.gyro);
-  const gBtn = $('gyro'), toast = $('toast');
+  const toast = $('toast');
   let toastT = 0;
   const say = (msg) => { toast.textContent = msg; toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toast.hidden = true; }, 5000); };
-  const showGyro = () => { gBtn.textContent = gyro.on ? 'ON' : 'OFF'; gBtn.setAttribute('aria-pressed', gyro.on); };
-  gBtn.addEventListener('click', async () => {
-    if (gyro.on) { gyro.disable(); showGyro(); return; }
-    gBtn.textContent = '…';
+  const showGyro = () => { ui.set('gyro', gyro.on); ui.note('gyro', ''); };
+  async function pickGyro(on) {
+    if (!on) { gyro.disable(); showGyro(); return; }
+    ui.note('gyro', '準備中…');
     const err = await gyro.enable();
     if (err) say(err); else { tween = null; say('スマホを傾けると視点が回ります。ドラッグした位置が新しい基準になります'); }
     showGyro();
-  });
+  }
   showGyro();
   controls.addEventListener('start', () => { tween = null; }); // 触ったら戻す動きを止める
   setView(null, true);
 
-  // 設定パネル: 歯車で開け閉め。3Dを触る・Esc で閉じる
-  const panel = $('panel'), setBtn = $('settings');
-  function setPanel(open) { panel.hidden = !open; setBtn.setAttribute('aria-expanded', String(open)); }
-  setBtn.addEventListener('click', () => setPanel(panel.hidden));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') setPanel(false); });
-  // 説明文は最初だけ出し、しばらくしたら消す(3Dの邪魔をしない)
-  setTimeout(() => $('intro').classList.add('quiet'), cfg.ui?.introSeconds * 1000 || 7000);
-
   // 走行
   let running = false, dist = 0, paused = false; const speed = cfg.run.speed;
-  const runBtn = $('run');
-  const setRun = (on) => { running = on; runBtn.textContent = on ? '■ 止める' : '▶ 走らせる'; runBtn.setAttribute('aria-pressed', on); renderer.shadowMap.needsUpdate = true; };
+  const runBtn = ui.action('run');
+  const setRun = (on) => { running = on; ui.setAction('run', { label: on ? '止める' : '走らせる', icon: on ? 'stop' : 'play', pressed: on }); renderer.shadowMap.needsUpdate = true; };
   runBtn.addEventListener('click', () => { if (!running && sound.on) sound.whistle(cfg.sound.whistle.depart); setRun(!running); });
 
   // 効果: 前照灯と蒸気(独立して切り替え)
@@ -120,20 +124,20 @@ async function main() {
   const scenery = new Scenery(renderer, scene, cfg.scenery, sun, M, headlight);
   const lit0 = steam.mat.uniforms.litColor.value.clone(), shade0 = steam.mat.uniforms.shadeColor.value.clone();
   let bgIdx = 0;
-  const markBg = segmented($('seg-bg'), scenery.names, (i) => { bgIdx = i; showBg(); });
+  function pickBg(i) { bgIdx = i; showBg(); }
   const showBg = () => {
     const n = scenery.names[bgIdx]; scenery.apply(n);
     headlight.set(cfg.scenery.presets[n].headlight);   // 昼は消灯(光の計算ごと外す)、夕暮れ・夜は点灯
     const k = cfg.scenery.presets[n].smokeLight;   // 暗い背景では煙も暗く
     steam.mat.uniforms.litColor.value.copy(lit0).multiplyScalar(k); steam.mat.uniforms.shadeColor.value.copy(shade0).multiplyScalar(k);
-    markBg(bgIdx);
+    ui.set('bg', bgIdx);
   };
   showBg();
 
   // 季節
-  const seasonNames = Object.keys(cfg.scenery.seasons); let seIdx = seasonNames.indexOf(cfg.scenery.defaultSeason);
-  const showSeason = () => { scenery.applySeason(seasonNames[seIdx]); markSeason(seIdx); };
-  const markSeason = segmented($('seg-season'), seasonNames, (i) => { seIdx = i; showSeason(); });
+  let seIdx = seasonNames.indexOf(cfg.scenery.defaultSeason);
+  const showSeason = () => { scenery.applySeason(seasonNames[seIdx]); ui.set('season', seIdx); };
+  function pickSeason(i) { seIdx = i; showSeason(); }
   showSeason();
   const R0 = cfg.wheels.find((w) => w.kind === 'driver').d / 2;
   let clock = 0;
@@ -149,7 +153,7 @@ async function main() {
   };
   for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => { startSound(); }, { capture: true });
   // 汽笛: 押している間鳴る。短く押したときは一定の長さ鳴らす
-  const wBtn = $('whistle'); let wh = null, wDown = 0;
+  const wBtn = ui.action('whistle'); let wh = null, wDown = 0;
   wBtn.addEventListener('pointerdown', async (e) => {
     e.preventDefault(); wBtn.setPointerCapture?.(e.pointerId); wDown = performance.now();
     if (!sound.on && !(await startSound())) return;
@@ -179,9 +183,8 @@ async function main() {
 
   // 画質: 自動(重いと段階的に下げる)か手動。解像度・影・煙の量を変える
   const Q = cfg.quality, coarse = matchMedia('(pointer: coarse)').matches;
-  const modes = ['自動', ...Q.levels.map((l) => l.name)];
+  const modes = qModes;
   let qMode = 0, qLevel = coarse ? Q.mobileStart : 0, shadowFrame = 0;
-  const qNow = $('q-now');
   function applyQuality() {
     const L = Q.levels[qLevel];
     renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); resize();
@@ -189,16 +192,16 @@ async function main() {
     if (L.shadow > 0 && sun.shadow.mapSize.x !== L.shadow) { sun.shadow.mapSize.set(L.shadow, L.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     steam.rateScale = L.steam; scenery.setSnowAmount(L.steam); scenery.terrain.lodDirty = true;
     renderer.shadowMap.needsUpdate = true;
-    markQuality(qMode); qNow.textContent = qMode === 0 ? '今は「' + L.name + '」' : '';
+    ui.set('quality', qMode); ui.note('quality', qMode === 0 ? '今は ' + L.name : '');
   }
-  const markQuality = segmented($('seg-quality'), modes, (i) => {
+  function pickQuality(i) {
     qMode = i;
     if (qMode > 0) qLevel = qMode - 1; else qLevel = coarse ? Q.mobileStart : 0;
     slowT = 0; applyQuality();
-  });
+  }
   let dragging = false, ema = 1000 / Q.fpsActive, slowT = 0;
-  controls.addEventListener('start', () => { dragging = true; document.body.classList.add('dragging'); setPanel(false); });
-  controls.addEventListener('end', () => { dragging = false; document.body.classList.remove('dragging'); });
+  controls.addEventListener('start', () => { dragging = true; ui.dragStart(); });
+  controls.addEventListener('end', () => { dragging = false; ui.dragEnd(); });
   applyQuality();
 
   function step(dt) {
