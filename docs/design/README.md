@@ -8,6 +8,7 @@
 | 太陽系ビューア | [solar-system.md](solar-system.md) | `solar-system/` |
 | 機械式時計 | [clock.md](clock.md) | `clock/` |
 | 宝箱 | [treasure.md](treasure.md) | `treasure/` |
+| D51 蒸気機関車 | [d51.md](d51.md) | `d51/` |
 
 ## 運用
 

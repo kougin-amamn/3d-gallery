@@ -6,6 +6,22 @@
   },
   "works": [
     {
+      "id": "d51",
+      "title": "D51 蒸気機関車",
+      "en": "D51 Steam Locomotive",
+      "href": "./d51/",
+      "thumb": "./assets/thumbs/d51.jpg",
+      "accent": "#F2CF87",
+      "description": "写真から比率と部品の配置を読み取り、コードだけで組み立てたD51。足回り・配管・除煙板まで再現し、線路を走らせて汽笛を鳴らせます。背景と季節の切り替えも。",
+      "features": [
+        "足回り・ロッド・配管まで細部入り",
+        "走行アニメーションと汽笛",
+        "背景・季節・ジャイロの切り替え"
+      ],
+      "controls": "ドラッグで回転・2本指で拡大・ボタンで走行と汽笛",
+      "version": "v1.0"
+    },
+    {
       "id": "treasure",
       "title": "宝箱",
       "en": "Treasure Chest",
