@@ -38,6 +38,10 @@
 .sui-title { margin: 0; display: flex; flex-direction: column; line-height: 1.1; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); min-width: 0; }
 .sui-title small { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--sui-accent); font-weight: 700; }
 .sui-title span { font-size: clamp(17px, 2.6vw, 22px); font-weight: 700; letter-spacing: .02em; }
+/* 明るい背景の作品(tone: 'light')。板とボタンは暗いガラスのまま、背景に直接のる文字だけ濃くする */
+.sui--light .sui-title { color: var(--sui-dark-ink, #1d1a17); text-shadow: 0 1px 10px rgba(255, 255, 255, 0.55); }
+.sui--light .sui-title small { color: var(--sui-accent-ink, var(--sui-accent)); }
+.sui--light .sui-intro { color: rgba(29, 26, 23, 0.86); text-shadow: 0 1px 8px rgba(255, 255, 255, 0.7); }
 .sui-intro {
   grid-column: 2; margin: 8px 0 0; max-width: 46ch; font-size: 13px; line-height: 1.6;
   color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);

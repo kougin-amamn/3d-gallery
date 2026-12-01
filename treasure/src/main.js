@@ -8,6 +8,7 @@ import { buildChest } from './chest/build.js';
 import { createStudio, contactShadow, createMetalEnv } from './look/studio.js';
 import { buildTreasure, launch, retract, stepTreasure } from './fx/treasure.js';
 import { createGrounds } from './look/ground.js';
+import { createStageUI } from '../../common/stage-ui.js';
 
 async function loadJSON(url) {
   const r = await fetch(url);
@@ -66,22 +67,27 @@ async function main() {
   const grounds = createGrounds(scene, gcfg, studio);
   let padR = scn.pedestal.radius - 0.08;     // 金貨が転がってよい半径
   const STORE = 'treasure.ground';
+  const gIndex = (id) => Math.max(0, gcfg.grounds.findIndex((g) => g.id === id));
   function setGround(id) {
     const def = grounds.set(id);
     padR = def.pedestal ? scn.pedestal.radius - 0.08 : grounds.radius * 0.62;
     renderer.shadowMap.needsUpdate = true;
-    for (const b of document.querySelectorAll('#grounds button')) b.setAttribute('aria-pressed', String(b.dataset.id === def.id));
+    ui?.set('ground', gIndex(def.id));
     try { localStorage.setItem(STORE, def.id); } catch (e) { /* 保存できなくても動く */ }
     return def.id;
   }
+
+  // ---------- 操作と設定(3d-gallery 共通の Stage UI) ----------
+  let ui = null;
+  ui = createStageUI({
+    title: scn.ui.title, en: scn.ui.en, accent: scn.ui.accent, accentInk: scn.ui.accentInk, tone: scn.ui.tone, back: '../',
+    intro: { ...scn.ui.intro, seconds: scn.ui.introSeconds }, idleSeconds: scn.ui.idleSeconds,
+    actions: [{ id: 'openBtn', label: '開ける', icon: 'open', primary: true, toggle: true, title: '開ける (Space)', onClick: () => toggle() }],
+    sections: [{ en: 'Scene', items: [{ id: 'ground', label: '地面', en: 'Ground', options: gcfg.grounds.map((g) => g.label), value: 0, onChange: (i) => setGround(gcfg.grounds[i].id) }] }],
+  });
+  controls.addEventListener('start', () => ui.dragStart());
+  controls.addEventListener('end', () => ui.dragEnd());
   {
-    const nav = $('#grounds');
-    for (const d of gcfg.grounds) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.dataset.id = d.id; b.textContent = d.label;
-      b.addEventListener('click', () => setGround(d.id));
-      nav.appendChild(b);
-    }
     let first = params.get('ground');
     if (!first) { try { first = localStorage.getItem(STORE); } catch (e) { first = null; } }
     setGround(first || gcfg.default);
@@ -128,7 +134,7 @@ async function main() {
   };
 
   function setHint() {
-    $('#hint').textContent = st.open ? 'もう一度タップで閉じる' : 'タップして開ける';
+    ui.setAction('openBtn', { label: st.open ? '閉じる' : '開ける', pressed: st.open });
   }
   function open() {
     if (st.open) return;
@@ -285,9 +291,9 @@ async function main() {
     canvas.style.cursor = hitChest(e) ? 'pointer' : '';
   });
   addEventListener('keydown', (e) => {
+    if (e.target.closest?.('button, a, input')) return;   // ボタン上の Enter はボタンに任せる
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
   });
-  $('#hint').addEventListener('click', toggle);
 
   // ---------- ループ ----------
   const clock = new THREE.Clock();
@@ -342,7 +348,7 @@ async function main() {
 
   // 確認用の入口
   window.__chest = {
-    ready: true, st, open, close, toggle, camera, controls, renderer, scene, built, tr, dispose, setGround, grounds,
+    ready: true, ui, st, open, close, toggle, camera, controls, renderer, scene, built, tr, dispose, setGround, grounds,
     /** 時間を進める(スクリーンショット用) */
     advance(sec, fps = 60) { const n = Math.round(sec * fps); for (let i = 0; i < n; i++) step(1 / fps); },
     pause(v = true) { st.paused = v; },

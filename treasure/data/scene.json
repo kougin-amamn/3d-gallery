@@ -215,5 +215,18 @@
         "intensity": 2.4
       }
     ]
+  },
+  "ui": {
+    "title": "宝箱",
+    "en": "Treasure Chest",
+    "accent": "#F2B640",
+    "intro": {
+      "wide": "宝箱をタップするとフタが開いて、金貨と宝石があふれ出します。ドラッグで回転、ホイールや2本指で拡大。",
+      "narrow": "タップで開く・ドラッグで回転"
+    },
+    "introSeconds": 7,
+    "idleSeconds": 4,
+    "tone": "light",
+    "accentInk": "#A8650C"
   }
 }

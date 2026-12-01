@@ -12,65 +12,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sky); 
 body { font-family: 'M PLUS Rounded 1c', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 
-.top {
-  position: fixed; top: 0; left: 0; right: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 18px) max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
-  pointer-events: none;
-  display: flex; align-items: center; gap: 14px;
-}
-.back {
-  pointer-events: auto; flex: none;
-  display: grid; place-items: center; width: 40px; height: 40px;
-  color: var(--ink); background: var(--cream);
-  border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 var(--ink);
-}
-.back svg { width: 18px; height: 18px; }
-.back:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-.logo {
-  margin: 0; font-family: 'Dela Gothic One', 'M PLUS Rounded 1c', sans-serif; font-weight: 400;
-  font-size: clamp(26px, 5vw, 40px); letter-spacing: 0.06em; line-height: 1;
-  color: var(--gold);
-  -webkit-text-stroke: 2px var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 0 4px 0 var(--ink);
-  display: flex; align-items: baseline; gap: 12px;
-}
-.logo span {
-  font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 0.42em; letter-spacing: 0.2em;
-  color: var(--ink); -webkit-text-stroke: 0; text-shadow: none;
-}
-
-.grounds {
-  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 18px); right: max(16px, env(safe-area-inset-right, 0px));
-  display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 32px);
-}
-.grounds button {
-  font: 800 13px/1 'M PLUS Rounded 1c', sans-serif; letter-spacing: 0.04em;
-  color: var(--ink); background: var(--cream);
-  border: 2.5px solid var(--ink); border-radius: 999px; padding: 8px 12px;
-  box-shadow: 0 3px 0 var(--ink); cursor: pointer; white-space: nowrap;
-}
-.grounds button[aria-pressed="true"] { background: var(--gold); }
-.grounds button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-.grounds button:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
-@media (max-width: 640px) {
-  .grounds { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); left: 16px; right: 16px; max-width: none; justify-content: center; }
-  .grounds button { font-size: 12px; padding: 7px 10px; }
-}
-
-.hint {
-  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%);
-  font: 800 16px/1 'M PLUS Rounded 1c', sans-serif; letter-spacing: 0.08em;
-  color: var(--ink); background: var(--cream);
-  border: 3px solid var(--ink); border-radius: 999px; padding: 14px 26px;
-  box-shadow: 0 5px 0 var(--ink);
-  cursor: pointer; white-space: nowrap;
-  animation: bob 1.8s ease-in-out infinite;
-}
-.hint:active { transform: translateX(-50%) translateY(4px); box-shadow: 0 1px 0 var(--ink); animation: none; }
-.hint:focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; }
-@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
-
 .loading {
   position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
   background: var(--sky); font-weight: 800; letter-spacing: 0.08em; z-index: 5;
@@ -91,4 +32,3 @@ body { font-family: 'M PLUS Rounded 1c', system-ui, sans-serif; -webkit-tap-high
 .error-title { margin: 0 0 6px; font-weight: 800; }
 .error-message { margin: 0; font-size: 14px; }
 
-@media (prefers-reduced-motion: reduce) { .hint { animation: none; } }

@@ -7,6 +7,7 @@
 //   actions: [{ id: 'run', label: '走らせる', icon: 'play', primary: true }],
 //   sections: [{ en: 'Scene', items: [{ id: 'bg', label: '背景', en: 'Sky', options: ['青空', '夕暮れ'], value: 0, onChange: (i) => {} }] }],
 //   fullscreen: true, idleSeconds: 4,
+//   tone: 'light', accentInk: '#8a5a00',   // 背景が明るい作品だけ。題と説明が濃い色になる
 // });
 // ui.action('run') → <button>、ui.setAction('run', { label, icon, pressed })、ui.set('bg', i)、ui.note('quality', '今は高')
 // ui.dragStart() / ui.dragEnd() … 3Dをドラッグしている間、操作を薄くする
@@ -30,6 +31,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export function createStageUI(opt) {
   const root = el('div', 'sui');
   if (opt.accent) root.style.setProperty('--sui-accent', opt.accent);
+  if (opt.accentInk) root.style.setProperty('--sui-accent-ink', opt.accentInk);
+  if (opt.tone === 'light') root.classList.add('sui--light');   // 明るい背景の作品: 題と説明を濃い色にする
   const items = new Map(), actions = new Map();
 
   // ---- 左上 ----
@@ -139,10 +142,13 @@ export function createStageUI(opt) {
   let idleT = 0;
   const wake = () => {
     root.classList.remove('is-idle'); clearTimeout(idleT);
+    if (!touched) return;
     idleT = setTimeout(() => { if (!panel.classList.contains('is-open')) root.classList.add('is-idle'); }, idleMs);
   };
-  for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(ev, wake, { passive: true });
-  wake();
+  // 一度も触っていないうちは消さない(最初に来た人が操作を見つけられるように)
+  let touched = false;
+  const onUse = () => { touched = true; wake(); };
+  for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(ev, onUse, { passive: true });
 
   return {
     root,
