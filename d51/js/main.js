@@ -8,6 +8,17 @@ import { GyroView } from './gyro.js';
 import { Scenery } from './scenery.js';
 
 const $ = (id) => document.getElementById(id);
+
+/** 選択肢を全部並べ、1回押せば選べる部品(押すたびに次へ進む方式をやめた) */
+function segmented(el, labels, onPick) {
+  const btns = labels.map((label, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = label;
+    b.addEventListener('click', () => onPick(i));
+    el.appendChild(b); return b;
+  });
+  return (i) => btns.forEach((b, k) => b.setAttribute('aria-checked', String(k === i)));
+}
 const status = $('status');
 
 async function main() {
@@ -74,10 +85,10 @@ async function main() {
   const gBtn = $('gyro'), toast = $('toast');
   let toastT = 0;
   const say = (msg) => { toast.textContent = msg; toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toast.hidden = true; }, 5000); };
-  const showGyro = () => { gBtn.textContent = 'ジャイロ' + (gyro.on ? ' ON' : ' OFF'); gBtn.setAttribute('aria-pressed', gyro.on); };
+  const showGyro = () => { gBtn.textContent = gyro.on ? 'ON' : 'OFF'; gBtn.setAttribute('aria-pressed', gyro.on); };
   gBtn.addEventListener('click', async () => {
     if (gyro.on) { gyro.disable(); showGyro(); return; }
-    gBtn.textContent = 'ジャイロ…';
+    gBtn.textContent = '…';
     const err = await gyro.enable();
     if (err) say(err); else { tween = null; say('スマホを傾けると視点が回ります。ドラッグした位置が新しい基準になります'); }
     showGyro();
@@ -85,6 +96,14 @@ async function main() {
   showGyro();
   controls.addEventListener('start', () => { tween = null; }); // 触ったら戻す動きを止める
   setView(null, true);
+
+  // 設定パネル: 歯車で開け閉め。3Dを触る・Esc で閉じる
+  const panel = $('panel'), setBtn = $('settings');
+  function setPanel(open) { panel.hidden = !open; setBtn.setAttribute('aria-expanded', String(open)); }
+  setBtn.addEventListener('click', () => setPanel(panel.hidden));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') setPanel(false); });
+  // 説明文は最初だけ出し、しばらくしたら消す(3Dの邪魔をしない)
+  setTimeout(() => $('intro').classList.add('quiet'), cfg.ui?.introSeconds * 1000 || 7000);
 
   // 走行
   let running = false, dist = 0, paused = false; const speed = cfg.run.speed;
@@ -100,22 +119,21 @@ async function main() {
   // 背景(青空・夕暮れ・夜)
   const scenery = new Scenery(renderer, scene, cfg.scenery, sun, M, headlight);
   const lit0 = steam.mat.uniforms.litColor.value.clone(), shade0 = steam.mat.uniforms.shadeColor.value.clone();
-  let bgIdx = 0; const bgBtn = $('bg');
+  let bgIdx = 0;
+  const markBg = segmented($('seg-bg'), scenery.names, (i) => { bgIdx = i; showBg(); });
   const showBg = () => {
     const n = scenery.names[bgIdx]; scenery.apply(n);
     headlight.set(cfg.scenery.presets[n].headlight);   // 昼は消灯(光の計算ごと外す)、夕暮れ・夜は点灯
     const k = cfg.scenery.presets[n].smokeLight;   // 暗い背景では煙も暗く
     steam.mat.uniforms.litColor.value.copy(lit0).multiplyScalar(k); steam.mat.uniforms.shadeColor.value.copy(shade0).multiplyScalar(k);
-    bgBtn.textContent = '背景: ' + n;
+    markBg(bgIdx);
   };
-  bgBtn.addEventListener('click', () => { bgIdx = (bgIdx + 1) % scenery.names.length; showBg(); });
   showBg();
 
   // 季節
   const seasonNames = Object.keys(cfg.scenery.seasons); let seIdx = seasonNames.indexOf(cfg.scenery.defaultSeason);
-  const seBtn = $('season');
-  const showSeason = () => { scenery.applySeason(seasonNames[seIdx]); seBtn.textContent = '季節: ' + seasonNames[seIdx]; };
-  seBtn.addEventListener('click', () => { seIdx = (seIdx + 1) % seasonNames.length; showSeason(); });
+  const showSeason = () => { scenery.applySeason(seasonNames[seIdx]); markSeason(seIdx); };
+  const markSeason = segmented($('seg-season'), seasonNames, (i) => { seIdx = i; showSeason(); });
   showSeason();
   const R0 = cfg.wheels.find((w) => w.kind === 'driver').d / 2;
   let clock = 0;
@@ -163,7 +181,7 @@ async function main() {
   const Q = cfg.quality, coarse = matchMedia('(pointer: coarse)').matches;
   const modes = ['自動', ...Q.levels.map((l) => l.name)];
   let qMode = 0, qLevel = coarse ? Q.mobileStart : 0, shadowFrame = 0;
-  const qBtn = $('quality');
+  const qNow = $('q-now');
   function applyQuality() {
     const L = Q.levels[qLevel];
     renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); resize();
@@ -171,16 +189,16 @@ async function main() {
     if (L.shadow > 0 && sun.shadow.mapSize.x !== L.shadow) { sun.shadow.mapSize.set(L.shadow, L.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     steam.rateScale = L.steam; scenery.setSnowAmount(L.steam); scenery.terrain.lodDirty = true;
     renderer.shadowMap.needsUpdate = true;
-    qBtn.textContent = '画質: ' + (qMode === 0 ? '自動(' + L.name + ')' : L.name);
+    markQuality(qMode); qNow.textContent = qMode === 0 ? '今は「' + L.name + '」' : '';
   }
-  qBtn.addEventListener('click', () => {
-    qMode = (qMode + 1) % modes.length;
+  const markQuality = segmented($('seg-quality'), modes, (i) => {
+    qMode = i;
     if (qMode > 0) qLevel = qMode - 1; else qLevel = coarse ? Q.mobileStart : 0;
     slowT = 0; applyQuality();
   });
   let dragging = false, ema = 1000 / Q.fpsActive, slowT = 0;
-  controls.addEventListener('start', () => { dragging = true; });
-  controls.addEventListener('end', () => { dragging = false; });
+  controls.addEventListener('start', () => { dragging = true; document.body.classList.add('dragging'); setPanel(false); });
+  controls.addEventListener('end', () => { dragging = false; document.body.classList.remove('dragging'); });
   applyQuality();
 
   function step(dt) {

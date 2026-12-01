@@ -5,4 +5,4 @@
 - 調整値はすべて data/d51.json。設計の記録は 3d-gallery の docs/design/d51.md。
 - ジャイロは https で直接開いたときだけ使える(iPhone は許可が必要)。
 - ローカルで試すとき: フォルダで `python3 -m http.server` を実行し http://localhost:8000 を開く(file:// では data/d51.json を読めない)。
-- 重いとき: 下の「画質」ボタンで 低 / 最低 を選ぶ(自動でも重いと段階的に下がる)。値は data/d51.json の quality。
+- 重いとき: 左下の歯車(設定)を開き、画質で 低 / 最低 を選ぶ(自動でも重いと段階的に下がる)。値は data/d51.json の quality。
