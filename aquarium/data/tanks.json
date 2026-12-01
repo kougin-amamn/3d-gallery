@@ -2,7 +2,67 @@
   "note": "水槽の種類。files は読み込むデータ(このファイルからの相対パス)。切り替えはページを読み直して行う",
   "default": "freshwater",
   "tanks": [
-    { "id": "freshwater", "label": "淡水", "title": "静かな水槽", "files": { "scene": "scene.json", "species": "species.json", "palettes": "palettes.json" } },
-    { "id": "marine", "label": "海水", "title": "サンゴ礁の水槽", "files": { "scene": "marine/scene.json", "species": "marine/species.json", "palettes": "marine/palettes.json" } }
-  ]
+    {
+      "id": "freshwater",
+      "label": "淡水",
+      "title": "静かな水槽",
+      "files": {
+        "scene": "scene.json",
+        "species": "species.json",
+        "palettes": "palettes.json"
+      }
+    },
+    {
+      "id": "marine",
+      "label": "海水",
+      "title": "サンゴ礁の水槽",
+      "files": {
+        "scene": "marine/scene.json",
+        "species": "marine/species.json",
+        "palettes": "marine/palettes.json"
+      }
+    }
+  ],
+  "ui": {
+    "en": "Aquarium",
+    "accent": "#7FD8E0",
+    "intro": {
+      "wide": "水の中を、魚たちがゆっくり泳いでいます。ドラッグで見回し、ホイールで寄れます。「餌やり」で魚が集まってきます。",
+      "narrow": "ドラッグで見回す・餌やりで魚が集まる"
+    },
+    "introSeconds": 7,
+    "idleSeconds": 4,
+    "times": [
+      {
+        "id": "morning",
+        "label": "朝"
+      },
+      {
+        "id": "day",
+        "label": "昼"
+      },
+      {
+        "id": "night",
+        "label": "夜"
+      }
+    ],
+    "qualities": [
+      {
+        "id": "auto",
+        "label": "自動"
+      },
+      {
+        "id": "low",
+        "label": "低"
+      },
+      {
+        "id": "medium",
+        "label": "中"
+      },
+      {
+        "id": "high",
+        "label": "高"
+      }
+    ]
+  }
 }

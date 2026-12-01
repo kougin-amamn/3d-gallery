@@ -1,45 +1,37 @@
-// 最小限の操作バー。操作したときだけ表示し、しばらく触らないと消える。
-export function createHud({ onFeed, onTime, onQuality, onTank }) {
-  const hud = document.getElementById('hud');
-  const timeButtons = [...hud.querySelectorAll('[data-group="time"] button')];
-  const tankButtons = [...hud.querySelectorAll('[data-group="tank"] button')];
-  const quality = hud.querySelector('[data-act="quality"]');
-  const feedBtn = hud.querySelector('[data-act="feed"]');
-  let hideTimer = 0;
-  let hovering = false;
+// 操作と設定: 3d-gallery 共通の Stage UI(docs/design/stage-ui.md)に、水槽の項目を渡す。
+// 右下に「餌やり」、左下の歯車に 水槽(淡水/海水)・時間帯・画質。値と文言は data/tanks.json の ui。
+import { createStageUI } from '../../../common/stage-ui.js';
 
-  const show = () => {
-    hud.classList.add('show');
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { if (!hovering) hud.classList.remove('show'); }, 3500);
-  };
+export function createHud({ tanks, tank, controls, onFeed, onTime, onQuality, onTank }) {
+  const U = tanks.ui;
+  const TIER = { low: '低', medium: '中', high: '高' };
+  const ui = createStageUI({
+    title: tank.title, en: U.en, accent: U.accent, back: '../',
+    intro: { ...U.intro, seconds: U.introSeconds }, idleSeconds: U.idleSeconds,
+    actions: [{ id: 'feed', label: '餌やり', icon: 'food', primary: true, title: '餌やり (F)', onClick: () => feed() }],
+    sections: [
+      { en: 'Scene', items: [
+        { id: 'tank', label: '水槽', en: 'Tank', options: tanks.tanks.map((t) => t.label), value: tanks.tanks.indexOf(tank), onChange: (i) => onTank(tanks.tanks[i].id) },
+        { id: 'time', label: '時間帯', en: 'Light', options: U.times.map((t) => t.label), value: 0, onChange: (i) => onTime(U.times[i].id) },
+      ] },
+      { en: 'Display', items: [
+        { id: 'quality', label: '画質', en: 'Quality', options: U.qualities.map((q) => q.label), value: 0, onChange: (i) => onQuality(U.qualities[i].id) },
+      ] },
+    ],
+  });
+  controls.addEventListener('start', () => ui.dragStart());
+  controls.addEventListener('end', () => ui.dragEnd());
 
-  for (const ev of ['pointermove', 'pointerdown', 'keydown', 'touchstart']) {
-    window.addEventListener(ev, show, { passive: true });
-  }
-  hud.addEventListener('pointerenter', () => { hovering = true; });
-  hud.addEventListener('pointerleave', () => { hovering = false; show(); });
-  hud.addEventListener('focusin', show);
-
+  const feedBtn = ui.action('feed');
   const feed = () => {
     onFeed();
     feedBtn.classList.remove('pulse');
     void feedBtn.offsetWidth;
     feedBtn.classList.add('pulse');
   };
-  feedBtn.addEventListener('click', feed);
-
-  for (const b of timeButtons) b.addEventListener('click', () => onTime(b.dataset.value));
-  for (const b of tankButtons) b.addEventListener('click', () => onTank(b.dataset.value));
-  quality.addEventListener('change', () => onQuality(quality.value));
-
-  hud.querySelector('[data-act="fullscreen"]').addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen?.();
-    else document.documentElement.requestFullscreen?.().catch(() => {});
-  });
 
   window.addEventListener('keydown', (e) => {
-    if (e.target instanceof HTMLSelectElement) return;
+    if (e.target.closest?.('input, textarea, select')) return;
     if (e.key === 'f' || e.key === 'F') feed();
     if (e.key === '1') onTime('morning');
     if (e.key === '2') onTime('day');
@@ -47,17 +39,12 @@ export function createHud({ onFeed, onTime, onQuality, onTank }) {
   });
 
   return {
-    show,
-    setTank(id) {
-      for (const b of tankButtons) b.setAttribute('aria-checked', String(b.dataset.value === id));
-    },
-    setTime(name) {
-      for (const b of timeButtons) b.setAttribute('aria-checked', String(b.dataset.value === name));
-    },
+    ui,
+    setTank(id) { ui.set('tank', tanks.tanks.findIndex((t) => t.id === id)); },
+    setTime(name) { ui.set('time', U.times.findIndex((t) => t.id === name)); },
     setQuality(mode, tier) {
-      quality.value = mode;
-      const auto = quality.querySelector('option[value="auto"]');
-      auto.textContent = mode === 'auto' ? `画質 自動(${{ low: '低', medium: '中', high: '高' }[tier]})` : '画質 自動';
+      ui.set('quality', U.qualities.findIndex((q) => q.id === mode));
+      ui.note('quality', mode === 'auto' && TIER[tier] ? '今は ' + TIER[tier] : '');
     },
   };
 }

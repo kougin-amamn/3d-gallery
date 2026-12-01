@@ -50,7 +50,6 @@ async function boot() {
     || tanksCfg.tanks.find((x) => x.id === tanksCfg.default);
   try { localStorage.setItem(TANK_KEY, tank.id); } catch (e) { /* 同上 */ }
   document.body.dataset.tank = tank.id;
-  document.querySelector('.title-sub').textContent = tank.title;
 
   const [sceneCfg, speciesData, palettes, qualityCfg, shaders] = await Promise.all([
     loadJSON(`./data/${tank.files.scene}`),
@@ -165,6 +164,7 @@ async function boot() {
     food.feed(new THREE.Vector3(tgt.x + (Math.random() - 0.5) * 3, 0, tgt.z + (Math.random() - 0.5) * 2));
   };
   const hud = createHud({
+    tanks: tanksCfg, tank, controls: view.controls,
     onFeed: feedAt,
     onTime: (name) => { lighting.setPreset(name); hud.setTime(name); },
     onQuality: (m) => quality.setMode(m),
@@ -216,8 +216,6 @@ async function boot() {
   // シェーダーを先にコンパイルしておき、表示直後のカクつきを防ぐ
   renderer.compile(scene3d, view.camera);
   document.getElementById('loading').classList.add('done');
-  setTimeout(() => document.getElementById('title').classList.add('show'), 600);
-  setTimeout(() => document.getElementById('title').classList.remove('show'), 7000);
 
   // ---- メインループ ----
   const clock = new THREE.Clock();
