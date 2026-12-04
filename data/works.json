@@ -6,6 +6,22 @@
   },
   "works": [
     {
+      "id": "coaster",
+      "title": "ジェットコースター",
+      "en": "Midnight Coaster",
+      "href": "./coaster/",
+      "thumb": "./assets/thumbs/coaster.jpg",
+      "accent": "#FFC35A",
+      "description": "電飾に縁取られた夜の遊園地のジェットコースターに、先頭の座席から乗れます。巻き上げ、急降下、ループ、らせん、トンネルを抜けて駅へ。速さは高さから計算しています。",
+      "features": [
+        "先頭の座席・追いかける・外からの3つの視点",
+        "ループで上下が逆さまに、速さは高さから計算",
+        "観覧車とメリーゴーラウンドの回る夜景"
+      ],
+      "controls": "「乗る」で発車・ドラッグで見回す・下の帯で視点を切り替え",
+      "version": "v0.1"
+    },
+    {
       "id": "d51",
       "title": "D51 蒸気機関車",
       "en": "D51 Steam Locomotive",

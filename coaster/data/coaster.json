@@ -1,0 +1,949 @@
+{
+ "track": {
+  "step": 0.5,
+  "denseSteps": 60,
+  "points": [
+   [
+    30,
+    1.5,
+    0,
+    0,
+    "station"
+   ],
+   [
+    50,
+    1.5,
+    0,
+    0,
+    "station"
+   ],
+   [
+    70,
+    1.5,
+    0,
+    0,
+    "station"
+   ],
+   [
+    82,
+    2.6,
+    0,
+    0,
+    "lift"
+   ],
+   [
+    92,
+    8,
+    0,
+    0,
+    "lift"
+   ],
+   [
+    128,
+    29.5,
+    0,
+    0,
+    "lift"
+   ],
+   [
+    136,
+    32.4,
+    0,
+    0,
+    "lift"
+   ],
+   [
+    142,
+    32.7,
+    0,
+    0,
+    "lift"
+   ],
+   [
+    148,
+    31.2,
+    0,
+    0
+   ],
+   [
+    154,
+    24,
+    0,
+    0
+   ],
+   [
+    160,
+    13,
+    0,
+    0
+   ],
+   [
+    167,
+    5.2,
+    0,
+    0
+   ],
+   [
+    176,
+    3.1,
+    0,
+    0
+   ],
+   [
+    185,
+    3,
+    0,
+    0
+   ],
+   [
+    192.0,
+    3.0,
+    0.0,
+    0,
+    "loop"
+   ],
+   [
+    204.0,
+    3.4,
+    0.26,
+    0,
+    "loop"
+   ],
+   [
+    214.5,
+    7.86,
+    0.78,
+    0,
+    "loop"
+   ],
+   [
+    218.1,
+    15.15,
+    1.56,
+    0,
+    "loop"
+   ],
+   [
+    213.9,
+    23.25,
+    2.34,
+    0,
+    "loop"
+   ],
+   [
+    205.5,
+    26.22,
+    2.73,
+    0,
+    "loop"
+   ],
+   [
+    197.1,
+    23.25,
+    3.12,
+    0,
+    "loop"
+   ],
+   [
+    192.9,
+    15.15,
+    3.9,
+    0,
+    "loop"
+   ],
+   [
+    196.5,
+    7.86,
+    4.68,
+    0,
+    "loop"
+   ],
+   [
+    208.5,
+    3.4,
+    5.33,
+    0,
+    "loop"
+   ],
+   [
+    222.0,
+    3.0,
+    5.59,
+    0,
+    "loop"
+   ],
+   [
+    234,
+    6,
+    5.8,
+    0
+   ],
+   [
+    245,
+    16,
+    6,
+    0
+   ],
+   [
+    253,
+    18.5,
+    5.8,
+    0
+   ],
+   [
+    262,
+    15.5,
+    5.5,
+    0
+   ],
+   [
+    270,
+    6,
+    5.5,
+    0
+   ],
+   [
+    279,
+    3.2,
+    6.5,
+    0
+   ],
+   [
+    294,
+    3.6,
+    10,
+    0
+   ],
+   [
+    305,
+    4,
+    20,
+    0
+   ],
+   [
+    309,
+    4,
+    32,
+    0
+   ],
+   [
+    305,
+    4,
+    44,
+    0
+   ],
+   [
+    294,
+    3.6,
+    54,
+    0
+   ],
+   [
+    280,
+    3.1,
+    56,
+    0
+   ],
+   [
+    258,
+    6,
+    55,
+    0
+   ],
+   [
+    243,
+    12,
+    53,
+    0
+   ],
+   [
+    231,
+    13,
+    50,
+    0
+   ],
+   [
+    219,
+    11,
+    47,
+    0
+   ],
+   [
+    208,
+    6,
+    45,
+    0
+   ],
+   [
+    195,
+    4,
+    43,
+    0
+   ],
+   [
+    183,
+    8,
+    42,
+    0
+   ],
+   [
+    171,
+    4,
+    41,
+    0
+   ],
+   [
+    159,
+    7.5,
+    40,
+    0
+   ],
+   [
+    147,
+    4,
+    40,
+    0
+   ],
+   [
+    122,
+    4.5,
+    40,
+    0
+   ],
+   [
+    97,
+    7,
+    40,
+    0
+   ],
+   [
+    72,
+    9.5,
+    40,
+    0
+   ],
+   [
+    47,
+    10.3,
+    40,
+    0
+   ],
+   [
+    22,
+    10.3,
+    40,
+    0
+   ],
+   [
+    2,
+    10.3,
+    40,
+    0
+   ],
+   [
+    -20.0,
+    10.3,
+    40.0,
+    0,
+    "helix"
+   ],
+   [
+    -34.14,
+    9.69,
+    34.14,
+    0,
+    "helix"
+   ],
+   [
+    -40.0,
+    9.08,
+    20.0,
+    0,
+    "helix"
+   ],
+   [
+    -34.14,
+    8.48,
+    5.86,
+    0,
+    "helix"
+   ],
+   [
+    -20.0,
+    7.87,
+    0.0,
+    0,
+    "helix"
+   ],
+   [
+    -5.86,
+    7.26,
+    5.86,
+    0,
+    "helix"
+   ],
+   [
+    0.0,
+    6.65,
+    20.0,
+    0,
+    "helix"
+   ],
+   [
+    -5.86,
+    6.04,
+    34.14,
+    0,
+    "helix"
+   ],
+   [
+    -20.0,
+    5.43,
+    40.0,
+    0,
+    "helix"
+   ],
+   [
+    -34.14,
+    4.83,
+    34.14,
+    0,
+    "helix"
+   ],
+   [
+    -40.0,
+    4.22,
+    20.0,
+    0,
+    "helix"
+   ],
+   [
+    -34.14,
+    3.61,
+    5.86,
+    0,
+    "helix"
+   ],
+   [
+    -20.0,
+    3.0,
+    0.0,
+    0,
+    "helix"
+   ],
+   [
+    -6,
+    2.8,
+    0,
+    0,
+    "tunnel"
+   ],
+   [
+    8,
+    2.4,
+    0,
+    0,
+    "tunnel"
+   ],
+   [
+    17,
+    2,
+    0,
+    0,
+    "brake"
+   ],
+   [
+    24,
+    1.7,
+    0,
+    0,
+    "brake"
+   ]
+  ],
+  "transportTags": [
+   "loop"
+  ],
+  "smooth": {
+   "passes": 12,
+   "radius": 4
+  },
+  "bank": {
+   "max": 1.35,
+   "amount": 0.92,
+   "smooth": 9
+  }
+ },
+ "ride": {
+  "g": 9.81,
+  "rolling": 0.009,
+  "drag": 0.0005,
+  "cars": 3,
+  "carGap": 2.7,
+  "launchSpeed": 1.5,
+  "liftSpeed": 3.4,
+  "liftAccel": 1.2,
+  "brakeSpeed": 4.5,
+  "brakeDecel": 6,
+  "stationApproach": 26,
+  "stationDecel": 0.9,
+  "stationCreep": 0.6,
+  "minSpeed": 0.4,
+  "dwell": 4,
+  "startDelay": 0.6,
+  "driveSpeed": 3,
+  "slowScale": 0.6
+ },
+ "build": {
+  "gauge": 1.1,
+  "railHeight": 0.55,
+  "railRadius": 0.075,
+  "railColor": "#c9ccd2",
+  "spineDrop": 0.05,
+  "spineRadius": 0.2,
+  "spineColor": "#8e939c",
+  "ringEvery": 2,
+  "tieSpacing": 1.2,
+  "woodColor": "#d8d1c4",
+  "bentSpacing": 5,
+  "minBent": 1.2,
+  "bentHalfWidth": 1.0,
+  "bentSpread": 0.06,
+  "bentLevel": 3.2,
+  "postSize": 0.24,
+  "beamSize": 0.16,
+  "loopLegColor": "#8e939c",
+  "loopLegRadius": 0.35,
+  "bulbs": {
+   "spacing": 1.5,
+   "radius": 0.055,
+   "offset": 0.95,
+   "lift": 0.5,
+   "intensity": 2.6,
+   "chaseWave": 0.35,
+   "chaseSpeed": 7,
+   "chaseDepth": 0.45,
+   "colors": {
+    "default": "#ffd9a0",
+    "station": "#ffc35a",
+    "lift": "#fff2d6",
+    "loop": "#ff4a4a",
+    "helix": "#5aa8ff",
+    "tunnel": "#b46bff",
+    "brake": "#ffc35a"
+   }
+  },
+  "tunnel": {
+   "radius": 3.0,
+   "extend": 4,
+   "color": "#2a2730",
+   "rimColor": "#b46bff",
+   "rimIntensity": 3
+  },
+  "chainPitch": 0.35,
+  "station": {
+   "platformWidth": 4.2,
+   "roofHeight": 4.6,
+   "pillarSpacing": 6,
+   "deckColor": "#3a3540",
+   "roofColor": "#5b1f2a",
+   "trimColor": "#c9a55a",
+   "bulbColor": "#ffc35a",
+   "bulbIntensity": 3,
+   "signText": "MIDNIGHT COMET",
+   "signColor": "#ffcf6a",
+   "signWidth": 9,
+   "lightColor": "#ffd49a",
+   "lightIntensity": 30
+  }
+ },
+ "train": {
+  "cars": 3,
+  "length": 2.3,
+  "width": 1.5,
+  "floor": 0.75,
+  "rowPitch": 0.95,
+  "gap": 2.7,
+  "frontGap": 1.3,
+  "paint": "#c8142a",
+  "gold": "#e7c26a",
+  "seat": "#1b1b20",
+  "chassis": "#26272c",
+  "headlight": "#fff1d0",
+  "headlightIntensity": 60,
+  "seat_": [
+   0,
+   2.0,
+   -0.4
+  ]
+ },
+ "sky": {
+  "zenith": "#03050f",
+  "horizon": "#1a2244",
+  "cityGlow": "#5a3a3a",
+  "fog": "#0b1020",
+  "fogDensity": 0.0028,
+  "stars": 2600
+ },
+ "light": {
+  "sky": "#6a7cb0",
+  "ground": "#1a1614",
+  "hemi": 1.0,
+  "moonColor": "#9fb4ff",
+  "moon": 0.6,
+  "moonDir": [
+   -0.4,
+   0.8,
+   0.45
+  ]
+ },
+ "render": {
+  "exposure": 1.2,
+  "bloom": {
+   "strength": 0.85,
+   "radius": 0.45,
+   "threshold": 0.9
+  }
+ },
+ "park": {
+  "wheel": {
+   "x": 150,
+   "z": 24,
+   "yaw": 0,
+   "radius": 20,
+   "hub": 24,
+   "depth": 2.4,
+   "spokes": 16,
+   "cabins": 16,
+   "legSpread": 12,
+   "speed": 0.06,
+   "rimBulbs": 120,
+   "frameColor": "#d9dde6",
+   "cabinColors": [
+    "#e8455a",
+    "#f3b23b",
+    "#3fb6c9",
+    "#7c5ce0"
+   ],
+   "spokeColor": "#fff0d0",
+   "intensity": 3,
+   "lightColor": "#ff9fd8",
+   "lightIntensity": 60,
+   "glowColor": "#ff7ad0"
+  },
+  "carousel": {
+   "x": 100,
+   "z": 22,
+   "radius": 6,
+   "height": 4,
+   "roofHeight": 3,
+   "horses": 10,
+   "bulbs": 64,
+   "speed": 0.35,
+   "roofColors": [
+    "#c8142a",
+    "#f6ecd8"
+   ],
+   "baseColor": "#3a2a2a",
+   "centerColor": "#7a1c30",
+   "poleColor": "#e7c26a",
+   "horseColors": [
+    "#f6ecd8",
+    "#2a2a2e",
+    "#c08a5a"
+   ],
+   "bulbColor": "#ffd27a",
+   "intensity": 3,
+   "lightColor": "#ffc77a",
+   "lightIntensity": 40
+  },
+  "stalls": {
+   "bodyColor": "#3b3036",
+   "bulbColor": "#ffe2a8",
+   "intensity": 2.4,
+   "awnings": [
+    [
+     "#c8142a",
+     "#f6ecd8"
+    ],
+    [
+     "#1f6fb5",
+     "#f6ecd8"
+    ],
+    [
+     "#2d8a4e",
+     "#f6ecd8"
+    ],
+    [
+     "#e08a1e",
+     "#f6ecd8"
+    ]
+   ],
+   "glowColors": [
+    "#ffb46a",
+    "#7fd8ff",
+    "#ffd27a",
+    "#ff8fa8"
+   ],
+   "list": [
+    [
+     10,
+     -16,
+     0
+    ],
+    [
+     22,
+     -16,
+     0
+    ],
+    [
+     34,
+     -16,
+     0
+    ],
+    [
+     60,
+     -16,
+     0
+    ],
+    [
+     72,
+     -16,
+     0
+    ],
+    [
+     84,
+     -16,
+     0
+    ],
+    [
+     180,
+     -16,
+     0
+    ],
+    [
+     192,
+     -16,
+     0
+    ]
+   ]
+  },
+  "lamps": {
+   "height": 4.2,
+   "spacing": 16,
+   "color": "#ffd9a0",
+   "intensity": 2.6,
+   "poleColor": "#2a2c33",
+   "stringBulbs": 9,
+   "sag": 0.9,
+   "stringColors": [
+    "#ff6a6a",
+    "#ffd27a",
+    "#7fd8ff",
+    "#a0ff9a",
+    "#ff9be0"
+   ],
+   "paths": [
+    [
+     -60,
+     -10,
+     330,
+     -10
+    ],
+    [
+     80,
+     -10,
+     80,
+     30
+    ],
+    [
+     120,
+     30,
+     180,
+     30
+    ]
+   ]
+  },
+  "trees": {
+   "count": 160,
+   "color": "#13261d",
+   "clear": 7,
+   "area": [
+    -130,
+    -90,
+    380,
+    130
+   ],
+   "keepOut": [
+    [
+     150,
+     24,
+     26
+    ],
+    [
+     100,
+     22,
+     11
+    ],
+    [
+     60,
+     -12,
+     30
+    ]
+   ]
+  },
+  "ground": {
+   "area": [
+    -140,
+    -100,
+    390,
+    140
+   ],
+   "texSize": 2048,
+   "grass": "#18241b",
+   "gravel": "#3a3a3e",
+   "gravelWidth": 5,
+   "path": "#4a4650",
+   "pathWidth": 4,
+   "plazas": [
+    [
+     150,
+     24,
+     24
+    ],
+    [
+     100,
+     22,
+     10
+    ]
+   ],
+   "trackGlowStep": 3,
+   "trackGlow": 0.2,
+   "emissive": 0.35,
+   "outer": "#0c120e"
+  }
+ },
+ "sound": {
+  "volume": 0.7,
+  "wheel": 0.5,
+  "wind": 0.35,
+  "brake": 0.25,
+  "crowd": 0.025,
+  "chain": 0.5,
+  "chainPitch": 0.35,
+  "chainTone": 1800
+ },
+ "view": {
+  "blend": 0.9,
+  "outside": {
+   "fov": 45,
+   "home": [
+    235,
+    48,
+    125
+   ],
+   "target": [
+    150,
+    9,
+    22
+   ],
+   "minDistance": 15,
+   "maxDistance": 520,
+   "maxPolarDeg": 86
+  },
+  "ride": {
+   "fov": 72,
+   "fovBoost": 12,
+   "fovPerSpeed": 0.45,
+   "pitch": -0.03,
+   "shake": 0.012,
+   "lookSpeed": 2.4,
+   "lookYaw": 1.3,
+   "lookPitch": 0.7,
+   "lookReturn": 1.6
+  },
+  "chase": {
+   "fov": 60,
+   "back": 14,
+   "ahead": 8,
+   "up": 4.5,
+   "follow": 3.5
+  },
+  "vignette": {
+   "from": 10,
+   "to": 24,
+   "max": 0.85
+  }
+ },
+ "quality": {
+  "start": "medium",
+  "downFps": 40,
+  "upFps": 57,
+  "options": [
+   {
+    "id": "auto",
+    "label": "自動"
+   },
+   {
+    "id": "low",
+    "label": "低"
+   },
+   {
+    "id": "medium",
+    "label": "中"
+   },
+   {
+    "id": "high",
+    "label": "高"
+   }
+  ],
+  "levels": {
+   "low": {
+    "name": "低",
+    "dpr": 1,
+    "bloom": false,
+    "bulbs": 0.5,
+    "headlight": false
+   },
+   "medium": {
+    "name": "中",
+    "dpr": 1.5,
+    "bloom": true,
+    "bulbs": 1,
+    "headlight": false
+   },
+   "high": {
+    "name": "高",
+    "dpr": 2,
+    "bloom": true,
+    "bulbs": 1,
+    "headlight": true
+   }
+  }
+ },
+ "ui": {
+  "title": "ジェットコースター",
+  "en": "Midnight Coaster",
+  "accent": "#FFC35A",
+  "intro": {
+   "wide": "夜の遊園地のジェットコースターです。「乗る」で先頭の座席へ。巻き上げ、急降下、ループ、らせん、トンネルを抜けて駅へ戻ります。止まっている間はドラッグで遊園地を眺められます。",
+   "narrow": "「乗る」で先頭の座席へ・ドラッグで眺める"
+  },
+  "introSeconds": 8,
+  "idleSeconds": 4,
+  "views": [
+   {
+    "id": "ride",
+    "label": "乗る"
+   },
+   {
+    "id": "chase",
+    "label": "追いかける"
+   },
+   {
+    "id": "outside",
+    "label": "外から"
+   }
+  ],
+  "comfortNote": "酔いやすい方は、左下の歯車から「ゆっくり」「揺れなし」を選べます"
+ }
+}
