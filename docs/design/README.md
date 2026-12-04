@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 静かな水槽 | [aquarium.md](aquarium.md) | `aquarium/` |
 | 太陽系ビューア | [solar-system.md](solar-system.md) | `solar-system/` |
+| ジェットコースター | [coaster.md](coaster.md) | `coaster/`(作成予定) |
 | 機械式時計 | [clock.md](clock.md) | `clock/` |
 | 宝箱 | [treasure.md](treasure.md) | `treasure/` |
 | D51 蒸気機関車 | [d51.md](d51.md) | `d51/` |
