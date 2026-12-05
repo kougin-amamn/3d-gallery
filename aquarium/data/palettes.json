@@ -44,6 +44,18 @@
         "#D04A30",
         "#F08638"
       ]
+    },
+    "rotala": {
+      "base": "#335E22",
+      "tip": "#D2F270",
+      "tints": [
+        "#A4E055",
+        "#92D646",
+        "#B2E862",
+        "#86CC40",
+        "#BEEC70",
+        "#78C03C"
+      ]
     }
   },
   "default": "morning",
@@ -59,14 +71,14 @@
         0.22
       ],
       "ambient": 0.55,
-      "shallow": "#80D2CC",
-      "deep": "#0D3A4E",
+      "shallow": "#A6D6C2",
+      "deep": "#123A32",
       "absorb": [
-        0.048,
-        0.034,
-        0.03
+        0.0288,
+        0.0204,
+        0.018
       ],
-      "fogDensity": 1.0,
+      "fogDensity": 0.5,
       "rays": 1.0,
       "caustics": 1.25,
       "exposure": 1.05,
@@ -90,14 +102,14 @@
         0.1
       ],
       "ambient": 0.65,
-      "shallow": "#7FD8E0",
-      "deep": "#0B3A53",
+      "shallow": "#B0DCC8",
+      "deep": "#11392F",
       "absorb": [
-        0.044,
-        0.031,
-        0.027
+        0.0264,
+        0.0186,
+        0.0162
       ],
-      "fogDensity": 0.95,
+      "fogDensity": 0.45,
       "rays": 1.15,
       "caustics": 1.6,
       "exposure": 1.1,
@@ -121,14 +133,14 @@
         0.15
       ],
       "ambient": 0.4,
-      "shallow": "#2A6F8E",
-      "deep": "#041A2C",
+      "shallow": "#3E7A78",
+      "deep": "#071E22",
       "absorb": [
-        0.08,
-        0.048,
-        0.038
+        0.06,
+        0.036,
+        0.0285
       ],
-      "fogDensity": 0.95,
+      "fogDensity": 0.6,
       "rays": 0.45,
       "caustics": 0.6,
       "exposure": 1.15,

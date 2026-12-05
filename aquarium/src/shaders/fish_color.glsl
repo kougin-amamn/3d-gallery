@@ -65,11 +65,12 @@
     float black = smoothstep(0.66, 0.72, n2) * (1.0 - head);
     body = mix(body, uAccent, black * 0.9);
   } else if (uPattern == 8) {
-    // カーディナルテトラ: 青く光る側線と、頭から尾まで続く赤い腹
-    float line = smoothstep(0.08, 0.015, abs(yn - 0.07))
+    // カーディナルテトラ: 青く光る太めの側線と、頭から尾まで続く赤い腹
+    float line = smoothstep(0.11, 0.03, abs(yn - 0.09))
                * smoothstep(0.44, 0.32, lp.x) * smoothstep(-0.36, -0.22, lp.x);
-    float red = smoothstep(0.03, -0.12, yn) * smoothstep(0.42, 0.3, lp.x) * smoothstep(-0.38, -0.28, lp.x);
-    body = mix(body, uAccent2, red * 0.95);
+    // 赤は青い線のすぐ下から腹まで(白い帯を残さない)。腹の下端だけ少し淡く
+    float red = smoothstep(0.06, 0.0, yn) * smoothstep(0.44, 0.34, lp.x) * smoothstep(-0.38, -0.28, lp.x);
+    body = mix(body, uAccent2 * mix(0.85, 1.0, smoothstep(-0.45, -0.1, yn)), red * 0.97);
     body = mix(body, uAccent, line);
     fishGlow = line;
   } else if (uPattern == 9) {

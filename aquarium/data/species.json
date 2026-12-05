@@ -32,10 +32,10 @@
         "amp": 0.075
       },
       "colors": {
-        "back": "#3B4A5C",
+        "back": "#2E3A4A",
         "belly": "#D9DDE0",
-        "accent": "#3FDcff",
-        "accent2": "#FF2B1F",
+        "accent": "#3CC4FF",
+        "accent2": "#D4163C",
         "fin": "#DCE6EC"
       },
       "pattern": "cardinal",
@@ -45,7 +45,7 @@
         "metalness": 0.15
       },
       "shape": {
-        "height": 0.25,
+        "height": 0.23,
         "width": 0.13,
         "tail": 0.2,
         "tailHeight": 0.26,

@@ -193,8 +193,15 @@ async function boot() {
 
   // 自動テスト・スクリーンショット用
   let frozen = false;
+  let viewLocked = false;   // 確認用: カメラを固定して撮る
   window.__aquarium = {
     renderer, scene: scene3d, camera: view.camera, lighting, fish, food, shrimp, quality, feed: feedAt, tank: tank.id, reef,
+    // 確認用: カメラを決めた位置に固定する(魚と水草は動き続ける)
+    look(pos, target, fov) {
+      viewLocked = true;
+      view.camera.position.set(...pos); view.camera.lookAt(...target);
+      if (fov) { view.camera.fov = fov; view.camera.updateProjectionMatrix(); }
+    },
     // 確認用: 各種を1匹ずつ横に並べてカメラを寄せる
     lineup() {
       frozen = true;
@@ -231,7 +238,7 @@ async function boot() {
     post.grade.uniforms.uTime.value = t;
     if (lighting.update(dt)) env.refreshEnv();
     if (!frozen) {
-      view.update(dt);
+      if (!viewLocked) view.update(dt);
       food.update(dt, t);
       fish.update(dt, t, food);
       shrimp.update(dt, t);

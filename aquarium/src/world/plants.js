@@ -11,6 +11,9 @@ const BLADE = {
   stem:   { width: 0.03, segs: 20, outline: () => 1, cup: 0.0, height: [2.0, 3.6], flex: [0.1, 0.22], arch: [0.05, 0.25], twist: [-0.3, 0.3], stem: true },
   // イソギンチャクの触手: 太く短く、先が丸い。筒に近い断面(cup 大)を束ねて1株にする
   tentacle: { tube: true, radial: 4, width: 0.085, segs: 4, cup: 0, height: [0.3, 0.52], flex: [0.18, 0.3], arch: [0.05, 0.2], twist: [-0.2, 0.2], tuft: 9, tilt: 0.45 },
+  // 緑の有茎草(ロタラ類)の茎1本。高さ1に対して、葉の長さなどは高さに対する割合。株は等倍で大きさを変える
+  rotala: { rotala: true, uniform: true, height: [2.8, 6.2], flex: [0.05, 0.12], arch: [-0.05, 0.12], twist: [-0.2, 0.2],
+            nodes: 26, branches: 3, leaf: 0.064, leafW: 0.0115, stemW: 0.0045, mound: 0.25 },
   carpet: { width: 0.06, segs: 2, outline: (t) => 1 - t * 0.85, cup: 0.0, height: [0.16, 0.36], flex: [0.08, 0.16], arch: [0.02, 0.08], twist: [-0.6, 0.6], tuft: 7 },
 };
 
@@ -56,8 +59,90 @@ function stemGeometry(b, baseColor, tipColor) {
   return geo;
 }
 
+// 緑の有茎草(ロタラ類): 少し曲がった茎に、節ごとに向かい合う2枚の葉を90°ずつ回して付ける。
+// 中ほどから脇芽が数本伸び、茂みが詰まって見える。茎と脇芽の先は短い葉の房で丸く終わる。
+// 葉は2三角形のひし形を、中心線で少し折る。根元ほど暗く(茂みの中の影)、上ほど明るい。
+function rotalaGeometry(b, baseColor, tipColor) {
+  const positions = [], colors = [], indices = [];
+  const c = new THREE.Color(), leafCol = new THREE.Color(), dark = new THREE.Color();
+  const push = (p, col) => { positions.push(p[0], p[1], p[2]); colors.push(col.r, col.g, col.b); return positions.length / 3 - 1; };
+  const rnd = makeRng(b.seed ?? 5);
+
+  // 茎・脇芽の中心線(根元 p0、向き dir、長さ len、横へのうねり)
+  function shoot(p0, dir, len, nodes, startT, wob) {
+    const d = new THREE.Vector3(...dir).normalize();
+    const side = new THREE.Vector3(-d.z, 0, d.x); if (side.lengthSq() < 1e-6) side.set(1, 0, 0); side.normalize();
+    const pt = (u) => {
+      const w = Math.sin(u * Math.PI * 1.3 + wob) * len * 0.05 * u;
+      return new THREE.Vector3(p0[0], p0[1], p0[2]).addScaledVector(d, u * len).addScaledVector(side, w)
+        .add(new THREE.Vector3(0, u * u * len * 0.18 * (1 - Math.abs(d.y)), 0));   // 脇芽は上へ反る
+    };
+    // 茎(細い三角柱、4区切り)
+    const R = 3, segs = 4, base = positions.length / 3;
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs, p = pt(u), h = startT + (1 - startT) * u * (len / 1);
+      c.lerpColors(baseColor, tipColor, Math.min(1, p.y)).multiplyScalar(0.35 + 0.35 * Math.min(1, p.y));
+      for (let k = 0; k < R; k++) { const a = (k / R) * Math.PI * 2; push([p.x + Math.cos(a) * b.stemW, p.y, p.z + Math.sin(a) * b.stemW], c); }
+    }
+    for (let i = 0; i < segs; i++) for (let k = 0; k < R; k++) {
+      const a0 = base + i * R + k, d0 = base + i * R + (k + 1) % R;
+      indices.push(a0, a0 + R, d0, d0, a0 + R, d0 + R);
+    }
+    // 葉
+    for (let n = 0; n < nodes; n++) {
+      const u = (n + 0.6) / nodes;
+      const p = pt(u);
+      const y = Math.min(1, p.y);
+      const top = Math.max(0, (u - 0.8) / 0.2);
+      const len2 = b.leaf * (0.85 + 0.25 * Math.sin(Math.PI * u)) * (1 - top * 0.45);
+      const shade = 0.26 + 0.85 * Math.pow(y, 1.0);
+      leafCol.lerpColors(baseColor, tipColor, Math.pow(y, 1.3)).multiplyScalar(shade);
+      dark.copy(leafCol).multiplyScalar(0.6);
+      for (let k = 0; k < 2; k++) {
+        const a = k * Math.PI + n * (Math.PI / 2) + rnd() * 0.5;
+        leaf(p, a, len2, b.leafW * (1 - top * 0.3), 0.08 + 0.8 * top + rnd() * 0.25, leafCol, dark);
+      }
+    }
+    // 先の房
+    const tip = pt(1);
+    leafCol.copy(tipColor).multiplyScalar(0.7 + 0.45 * Math.min(1, tip.y)); dark.copy(leafCol).multiplyScalar(0.62);
+    for (let k = 0; k < 4; k++) leaf(tip, (k / 4) * Math.PI * 2 + rnd(), b.leaf * 0.5, b.leafW * 0.8, 1.0 + rnd() * 0.3, leafCol, dark);
+  }
+
+  // 葉1枚: 付け根 p から、向き a(水平の角度)、仰角 el で伸びる。先へ行くほど上へ反る
+  function leaf(p, a, len, w, el, col, dk) {
+    const dx = Math.cos(a), dz = Math.sin(a), px = -dz, pz = dx;
+    const ce = Math.cos(el), se = Math.sin(el);
+    const at = (u) => [p.x + dx * u * len * ce, p.y + u * len * se + u * u * len * 0.22, p.z + dz * u * len * ce];
+    const m = at(0.45), t = at(1);
+    const i0 = push([p.x, p.y, p.z], dk);
+    const iL = push([m[0] + px * w, m[1] - w * 0.35, m[2] + pz * w], col);
+    const iT = push(t, col);
+    const iR = push([m[0] - px * w, m[1] - w * 0.35, m[2] - pz * w], col);
+    indices.push(i0, iL, iT, i0, iT, iR);
+  }
+
+  shoot([0, 0, 0], [0, 1, 0], 1, b.nodes, 0, rnd() * 6);
+  for (let s = 0; s < b.branches; s++) {
+    const u = 0.32 + 0.45 * (s / Math.max(1, b.branches - 1)) + rnd() * 0.06;
+    const a = s * 2.4 + rnd();
+    const tilt = 0.75 + rnd() * 0.4;
+    const len = (1 - u) * (0.75 + rnd() * 0.3);
+    shoot([Math.sin(u * 4) * 0.02, u, 0], [Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt)],
+      len, Math.max(4, Math.round(b.nodes * len * 0.9)), u, rnd() * 6);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 function bladeGeometry(kind, baseColor, tipColor) {
   const b = BLADE[kind];
+  if (b.rotala) return rotalaGeometry(b, baseColor, tipColor);
   if (b.stem) return stemGeometry(b, baseColor, tipColor);
   if (b.tube) return tuftOf(tubeGeometry(b, baseColor, tipColor), b);
   const positions = [], colors = [], uvs = [], indices = [];
@@ -145,7 +230,7 @@ function tubeGeometry(b, baseColor, tipColor) {
 
 export function createPlants(scene3d, cfg, palettes, uniforms, shaders, sandHeight, obstacles) {
   const currentDir = new THREE.Vector2(...cfg.currentDir).normalize();
-  const groupsByType = { ribbon: [], sword: [], stem: [], carpet: [], tentacle: [] };
+  const groupsByType = { ribbon: [], sword: [], stem: [], rotala: [], carpet: [], tentacle: [] };
   for (const g of cfg.plants) groupsByType[g.type]?.push(g);
 
   const meshes = [];
@@ -221,12 +306,27 @@ export function createPlants(scene3d, cfg, palettes, uniforms, shaders, sandHeig
     const lerp = (r, v) => r[0] + (r[1] - r[0]) * v;
     for (let i = 0; i < count; i++) {
       const it = items[i];
-      const hScale = type === 'carpet' || type === 'tentacle' ? 0.75 + 0.25 * it.density : 0.55 + 0.45 * it.density;
+      const hScale = type === 'carpet' || type === 'tentacle' ? 0.75 + 0.25 * it.density
+        : b.mound != null ? 1 - b.mound * (1 - it.density) ** 1.5 + (rng() - 0.5) * 0.2   // 茂みは丸い頂(中心と外の差を小さく)
+        : 0.55 + 0.45 * it.density;
       const h = lerp(b.height, rng()) * hScale;
-      e.set((rng() - 0.5) * 0.25, rng() * Math.PI * 2, (rng() - 0.5) * 0.25);
-      q.setFromEuler(e);
-      const ws = 0.8 + rng() * 0.5;
-      m.compose(new THREE.Vector3(it.x, sandHeight(it.x, it.z) - 0.05, it.z), q, new THREE.Vector3(ws, h, ws));
+      let sc;
+      if (b.uniform) {
+        // 茂み: 株の中心から外へ傾ける(外側ほど大きく)。大きさは等倍
+        const g = it.g, cx = g.center?.[0] ?? it.x, cz = g.center?.[1] ?? it.z;
+        const ox = it.x - cx, oz = it.z - cz, r = Math.hypot(ox, oz) || 1e-3, k = 1 - it.density;
+        const lean = (0.08 + k * 0.42) * (g.lean ?? 1);
+        q.setFromAxisAngle(new THREE.Vector3(oz / r, 0, -ox / r), -lean);
+        q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng() * Math.PI * 2));
+        const hh = h * (g.height ?? 1);
+        sc = new THREE.Vector3(hh, hh, hh);
+      } else {
+        e.set((rng() - 0.5) * 0.25, rng() * Math.PI * 2, (rng() - 0.5) * 0.25);
+        q.setFromEuler(e);
+        const ws = 0.8 + rng() * 0.5;
+        sc = new THREE.Vector3(ws, h, ws);
+      }
+      m.compose(new THREE.Vector3(it.x, sandHeight(it.x, it.z) - 0.05, it.z), q, sc);
       mesh.setMatrixAt(i, m);
       col.copy(tints[Math.floor(rng() * tints.length)]).multiplyScalar(1.1 + (rng() - 0.5) * 0.3);
       mesh.setColorAt(i, col);
