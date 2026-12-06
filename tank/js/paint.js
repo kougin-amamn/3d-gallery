@@ -92,8 +92,8 @@ export function meshTexture() {
 export function ropeTexture() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 64;
   const x = c.getContext('2d');
-  x.fillStyle = '#5b5a54'; x.fillRect(0, 0, 64, 64);
-  x.strokeStyle = '#2b2a27'; x.lineWidth = 6;
+  x.fillStyle = '#9a9384'; x.fillRect(0, 0, 64, 64);   // 写真Dの灰色がかった鋼線の色
+  x.strokeStyle = '#59544a'; x.lineWidth = 6;
   for (let i = -64; i < 128; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 40, 64); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;

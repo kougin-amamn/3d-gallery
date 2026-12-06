@@ -192,28 +192,25 @@ export function buildHull(cfg) {
     dark.push(box(0.1, 0.14, 0.12, s * Wr.endX, Wr.endY, Rr.z - 0.04));
     dark.push(cyl(0.025, 0.16, s * Wr.endX, Wr.endY, Rr.z - 0.12, 0, 0, 8));
   }
-  // 牽引ワイヤー: 左の端から格子の上を渡り、中央で大きな輪を1つ作って交差し、右の端へ(写真D)
+  // 牽引ワイヤー2本(写真Dを拡大して読み取り): それぞれ外側の上の角の金具から格子の前を反対側へ渡り、
+  // 先の輪(アイ)で終わる。左から来た線の輪は格子の右寄りの横長の輪、右から来た線の輪は左寄りの縦長の輪で、
+  // 2つの輪は中央で重なってからむ。座標は背面から見た左右(vx: 右が +)で決め、戦車の X = -vx に直す
   const Wr = Rr.wire;
   const rope = new THREE.MeshStandardMaterial({ map: ropeTexture(), roughness: 0.75, metalness: 0.3 });
   rope.map.repeat.set(90, 1);
-  const pts = [];
   const zb = Rr.z - 0.09;
-  // 端から輪へ: 少したるんで斜めに下りる
-  const [lcx, lcy, lrx, lry] = Wr.loop, la0 = THREE.MathUtils.degToRad(Wr.startDeg);
-  const entry = new THREE.Vector3(lcx - Math.cos(la0) * lrx, Rr.grillY + lcy + Math.sin(la0) * lry, zb - 0.02);
-  pts.push(new THREE.Vector3(Wr.endX, Wr.endY, zb), new THREE.Vector3((Wr.endX + entry.x) / 2, (Wr.endY + entry.y) / 2 - Wr.sag, zb - 0.012));
-  // 輪: 背面から見て時計回り(戦車の座標では x が逆)に、上の左から一周と少し回る
-  const [cx, cyOff, rx, ry] = Wr.loop;
-  const cy = Rr.grillY + cyOff;
-  const a0 = THREE.MathUtils.degToRad(Wr.startDeg), sweep = THREE.MathUtils.degToRad(Wr.sweepDeg);
-  for (let i = 0; i <= 40; i++) {
-    const u = i / 40, a = a0 - sweep * u;
-    // 背面から見た右 = 戦車の -X
-    pts.push(new THREE.Vector3(cx - Math.cos(a) * rx, cy + Math.sin(a) * ry, zb - 0.02 - 0.05 * u));
+  for (const R of Wr.ropes) {
+    const P = (vx, y, z) => new THREE.Vector3(-vx, y, z);
+    const [cx, cyOff, rx, ry] = R.loop, cy = Rr.grillY + cyOff;
+    const aj = THREE.MathUtils.degToRad(R.joinDeg), dir = R.dir;    // dir: 輪を回る向き(+1 反時計・-1 時計)
+    const J = [cx + Math.cos(aj) * rx, cy + Math.sin(aj) * ry];
+    const pts = [P(R.anchor, Wr.endY, zb + 0.02), P((R.anchor + J[0]) / 2, (Wr.endY + J[1]) / 2 - Wr.sag, zb - R.z)];
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, ang = aj + dir * u * Math.PI * 2;
+      pts.push(P(cx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry, zb - R.z - 0.03 * Math.sin(u * Math.PI * 4)));   // 輪どうしが前後にからむ
+    }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, Wr.r, 7, false), rope));
   }
-  { const last = pts[pts.length - 1];
-    pts.push(new THREE.Vector3((last.x - Wr.endX) / 2, (last.y + Wr.endY) / 2 - Wr.sag, zb - 0.03), new THREE.Vector3(-Wr.endX, Wr.endY, zb)); }
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, Wr.r, 7, false), rope));
   // 格子の下: 下へ向かって内側に傾いた板(車体の形)。格子のすぐ下に番号、下の方に金具2つ、中央の下端にフック
   for (const k of [-1, 1]) olive.push(box(0.12, 0.06, 0.1, k * 0.35, Rr.lowBracketY, Rr.lowBracketZ));
   dark.push(new THREE.TorusGeometry(0.05, 0.015, 6, 10, Math.PI).rotateZ(Math.PI).translate(0, Rr.hookY, Rr.lowBracketZ + 0.06).toNonIndexed());
