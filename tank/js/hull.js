@@ -128,11 +128,16 @@ export function buildHull(cfg) {
   const big = new THREE.Mesh(new THREE.PlaneGeometry(Rr.grillW, Rr.grillH), louverMat);
   big.position.set(0, Rr.grillY, Rr.z - 0.012); big.rotation.y = Math.PI; g.add(big);
   camo.push(box(Rr.grillW + 0.1, 0.06, 0.12, 0, Rr.grillY + Rr.grillH / 2 + 0.03, Rr.z - 0.04));
+  // 上の縁の厚い張り出しと、中央の箱(写真D)
+  camo.push(box(H.width - 0.1, Rr.lip.h, Rr.lip.d, 0, Rr.lip.y, Rr.z - Rr.lip.d / 2 + 0.06));
+  camo.push(box(Rr.topBox[0], Rr.topBox[1], Rr.topBox[2], 0, Rr.lip.y + Rr.lip.h / 2 + Rr.topBox[1] / 2, Rr.z + 0.12));
+  boltRow(camo, [-H.width / 2 + 0.15, Rr.lip.y, Rr.z - Rr.lip.d + 0.05], [H.width / 2 - 0.15, Rr.lip.y, Rr.z - Rr.lip.d + 0.05], 14, 'z', 0.016);
   for (const s of [1, -1]) {
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(Rr.smallW, Rr.smallH), louverMat);
     sm.position.set(s * Rr.smallX, Rr.smallY, Rr.z - 0.012); sm.rotation.y = Math.PI; g.add(sm);
-    dark.push(box(0.2, 0.1, 0.06, s * Rr.lightX, Rr.lightY, Rr.z - 0.02));
-    lampGeo.push(new THREE.SphereGeometry(0.035, 10, 6).translate(s * Rr.lightX, Rr.lightY, Rr.z - 0.05));
+    camo.push(box(Rr.smallW + 0.08, 0.2, 0.12, s * Rr.smallX, Rr.lightY, Rr.z - 0.05));        // 灯火の箱(角の格子の下)
+    dark.push(box(0.2, 0.1, 0.03, s * Rr.lightX, Rr.lightY, Rr.z - 0.11));
+    lampGeo.push(new THREE.SphereGeometry(0.035, 10, 6).translate(s * (Rr.lightX - 0.05), Rr.lightY, Rr.z - 0.125), new THREE.SphereGeometry(0.035, 10, 6).translate(s * (Rr.lightX + 0.05), Rr.lightY, Rr.z - 0.125));
     dark.push(box(0.12, 0.12, 0.1, s * Rr.hookX, Rr.hookY, Rr.z - 0.04));
   }
   // 牽引ワイヤー: 後面を横切って8の字に巻く

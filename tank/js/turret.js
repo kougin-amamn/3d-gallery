@@ -31,24 +31,25 @@ function loft(outline, levels) {
       tri(A[i], A[j], B[j]); tri(A[i], B[j], B[i]);
     }
   }
-  // 上面(平らな屋根)
-  const top = rings[rings.length - 1];
-  const faces = THREE.ShapeUtils.triangulateShape(top.map((v) => new THREE.Vector2(v.x, -v.z)), []);
-  for (const [a, b, c] of faces) tri(top[a], top[c], top[b]);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
-  // 面の向きが外を向いているか確かめ、内向きなら裏返す(輪郭の回り方に依存しないように)
-  const nrm = g.attributes.normal, p = g.attributes.position;
+  // 側面が外を向いているか確かめ、内向きなら裏返す(輪郭の回り方に依存しないように)
+  let nrm = g.attributes.normal, p = g.attributes.position;
   let out = 0;
   for (let i = 0; i < p.count; i++) out += nrm.getX(i) * p.getX(i) + nrm.getZ(i) * p.getZ(i);
-  if (out < 0) {
-    for (let i = 0; i < p.count; i += 3) {   // 2番目と3番目の頂点を入れ替える
-      const ax = p.getX(i + 1), ay = p.getY(i + 1), az = p.getZ(i + 1);
-      p.setXYZ(i + 1, p.getX(i + 2), p.getY(i + 2), p.getZ(i + 2)); p.setXYZ(i + 2, ax, ay, az);
-    }
-    g.computeVertexNormals();
+  if (out < 0) for (let i = 0; i < pos.length; i += 9) for (let k = 0; k < 3; k++) { const a = pos[i + 3 + k]; pos[i + 3 + k] = pos[i + 6 + k]; pos[i + 6 + k] = a; }
+  // 上面(平らな屋根)。面は必ず上を向ける(側面の向きとは別に決める。逆だと上から見たとき透ける)
+  const top = rings[rings.length - 1];
+  const faces = THREE.ShapeUtils.triangulateShape(top.map((v) => new THREE.Vector2(v.x, -v.z)), []);
+  for (const [a, b, c] of faces) {
+    const n = new THREE.Vector3().subVectors(top[b], top[a]).cross(new THREE.Vector3().subVectors(top[c], top[a]));
+    n.y > 0 ? tri(top[a], top[b], top[c]) : tri(top[a], top[c], top[b]);
   }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.deleteAttribute('normal');   // 頂点が増えたので、古い法線を捨ててから計算し直す
+  g.computeVertexNormals();
+  p = g.attributes.position;
   const uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i); uv[i * 2 + 1] = p.getZ(i); }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
@@ -173,6 +174,11 @@ export function buildTurret(cfg) {
     for (let k = 0; k <= n; k++) { const u = k / n; rail(new THREE.Vector3(ax + (bx - ax) * u, B.y0, az + (bz - az) * u), new THREE.Vector3(ax + (bx - ax) * u, B.y1, az + (bz - az) * u)); }
   }
   olive.push(box(B.x * 2, 0.04, B.z0 - B.z1, 0, B.y0 - 0.02, (B.z0 + B.z1) / 2));
+  // かごを砲塔の後ろに留める金具と、斜めの支え(かごは車体から浮いている)
+  for (const sx of [-1, 1]) {
+    olive.push(box(0.12, B.y0 - 0.06, 0.12, sx * (B.x - 0.4), (B.y0 + 0.06) / 2, B.z0 - 0.06));
+    rail(new THREE.Vector3(sx * (B.x - 0.4), 0.12, B.z0 - 0.02), new THREE.Vector3(sx * (B.x - 0.3), B.y0 - 0.03, B.z1 + 0.1), 0.025);
+  }
   for (const s of [1, -1]) {   // 側面のかご
     const sb = T.sideBasket;
     const xo = s * sb.xOut, xi = s * sb.xIn;
