@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makePaint } from './paint.js';
+import { bolt, boltRow, handle } from './hull.js';
 
 const box = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => {
   const g = new THREE.BoxGeometry(w, h, d);
@@ -72,14 +73,37 @@ function clothBox(w, h, d) {
 export function buildTurret(cfg) {
   const T = cfg.turret, G = cfg.gun, P = cfg.paint;
   const turret = new THREE.Group(); turret.name = 'turret';
-  const camo = [], olive = [], dark = [], glass = [], cloth = [];
+  const camo = [], olive = [], dark = [], glass = [], cloth = [], seams = [];
 
   // ---- 本体(くさび形) ----
   const half = T.outline;   // 左半分(x ≥ 0)を前から後ろへ
   const outline = [...half.map(([x, z]) => [x, z]), ...half.slice().reverse().map(([x, z]) => [-x, z])];
   camo.push(loft(outline, T.levels));
   // 側面のモジュール装甲の板(少し出っ張る)と箱
-  for (const s of [1, -1]) for (const [z, len, y, h] of T.sidePanels) camo.push(box(0.05, h, len, s * (T.sideX + 0.02), y, z));
+  for (const s of [1, -1]) for (const [z, len, y, h] of T.sidePanels) {
+    const xo = s * (T.sideX + 0.045);
+    camo.push(box(0.05, h, len, s * (T.sideX + 0.02), y, z));
+    // 板の縁のボルト(上下に1列ずつ)と、板の中の縦の継ぎ目
+    const nb = Math.max(3, Math.round(len / 0.16));
+    boltRow(camo, [xo, y + h / 2 - 0.04, z - len / 2 + 0.05], [xo, y + h / 2 - 0.04, z + len / 2 - 0.05], nb, 'x', 0.016);
+    boltRow(camo, [xo, y - h / 2 + 0.04, z - len / 2 + 0.05], [xo, y - h / 2 + 0.04, z + len / 2 - 0.05], nb, 'x', 0.016);
+    for (let k = 1; k < Math.round(len / 0.45); k++) seams.push(box(0.006, h - 0.04, 0.012, xo - s * 0.002, y, z - len / 2 + k * len / Math.round(len / 0.45)));
+  }
+  // 側面の取っ手と、屋根の縁の手すり
+  for (const s of [1, -1]) {
+    for (const [z, y] of T.sideHandles) handle(olive, s * (T.sideX + 0.07), y, z, [s, 0, 0], 0.22);
+    for (const [z0, z1] of T.roofRails) {
+      const xr = s * (T.sideX - 0.2);
+      for (const z of [z0, z1]) olive.push(box(0.025, 0.07, 0.025, xr, T.roof + 0.035, z));
+      olive.push(box(0.025, 0.025, Math.abs(z1 - z0), xr, T.roof + 0.075, (z0 + z1) / 2));
+    }
+  }
+  // 屋根の継ぎ目とボルト
+  for (const [x0, z0, x1, z1] of T.roofSeams) {
+    const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+    seams.push(box(0.012, 0.006, len, (x0 + x1) / 2, T.roof + 0.003, (z0 + z1) / 2, 0, Math.atan2(dx, dz), 0));
+    boltRow(camo, [x0 + (dz / len) * 0.05, T.roof + 0.006, z0 - (dx / len) * 0.05], [x1 + (dz / len) * 0.05, T.roof + 0.006, z1 - (dx / len) * 0.05], Math.max(2, Math.round(len / 0.22)), 'y', 0.015);
+  }
   // ---- 上面の装備 ----
   const R = T.roof;
   const C = T.commander;
@@ -90,11 +114,16 @@ export function buildTurret(cfg) {
   olive.push(cyl(0.16, 0.18, S.baseH, 12).translate(S.x, R + S.baseH / 2, S.z));
   olive.push(box(S.w, S.h, S.d, S.x, R + S.baseH + S.h / 2, S.z));
   glass.push(box(S.w - 0.08, S.h * 0.42, 0.02, S.x, R + S.baseH + S.h * 0.55, S.z + S.d / 2 + 0.005));
+  olive.push(box(S.w + 0.04, 0.03, 0.12, S.x, R + S.baseH + S.h * 0.8, S.z + S.d / 2 + 0.05, -0.25, 0, 0));           // 窓のひさし
+  for (const sx of [-1, 1]) olive.push(box(0.025, S.h * 0.48, 0.05, S.x + sx * (S.w / 2 - 0.01), R + S.baseH + S.h * 0.55, S.z + S.d / 2 + 0.02));   // 窓の枠
+  boltRow(olive, [S.x - S.w / 2 + 0.05, R + S.baseH + 0.05, S.z + S.d / 2 + 0.008], [S.x + S.w / 2 - 0.05, R + S.baseH + 0.05, S.z + S.d / 2 + 0.008], 3, 'z', 0.014);
   // 砲手用視察照準装置(前に開口のある箱)
   const Gs = T.gunnerSight;
   olive.push(box(Gs.w, Gs.h, Gs.d, Gs.x, R + Gs.h / 2, Gs.z));
   olive.push(box(Gs.w + 0.06, 0.04, Gs.d + 0.12, Gs.x, R + Gs.h + 0.02, Gs.z + 0.04));
   dark.push(box(Gs.w - 0.1, Gs.h * 0.55, 0.03, Gs.x, R + Gs.h * 0.5, Gs.z + Gs.d / 2 + 0.01));
+  glass.push(box(Gs.w * 0.35, Gs.h * 0.4, 0.01, Gs.x - Gs.w * 0.18, R + Gs.h * 0.5, Gs.z + Gs.d / 2 + 0.028));
+  for (const sx of [-1, 1]) olive.push(box(0.03, Gs.h * 0.7, Gs.d * 0.5, Gs.x + sx * (Gs.w / 2 + 0.015), R + Gs.h * 0.5, Gs.z + Gs.d * 0.25));   // 横の扉
   // 砲手用ハッチ
   olive.push(cyl(0.32, 0.34, 0.06, 20).translate(T.gunnerHatch[0], R + 0.03, T.gunnerHatch[1]));
   // 12.7mm重機関銃(車長用ハッチの台座)
@@ -104,6 +133,10 @@ export function buildTurret(cfg) {
   dark.push(cyl(0.028, 0.028, M.barrel, 8).rotateX(Math.PI / 2).translate(M.x, R + M.postH + 0.14, M.z + 0.39 + M.barrel / 2));
   dark.push(cyl(0.045, 0.045, 0.22, 8).rotateX(Math.PI / 2).translate(M.x, R + M.postH + 0.14, M.z + 0.45));
   olive.push(box(0.26, 0.2, 0.2, M.x - 0.2, R + M.postH + 0.12, M.z + 0.05));   // 照準器の箱
+  glass.push(box(0.12, 0.08, 0.01, M.x - 0.2, R + M.postH + 0.14, M.z + 0.155));
+  for (const sx of [-1, 1]) dark.push(box(0.025, 0.1, 0.025, M.x + sx * 0.06, R + M.postH + 0.12, M.z - 0.27));     // 握り
+  dark.push(box(0.14, 0.02, 0.02, M.x, R + M.postH + 0.08, M.z - 0.27));
+  for (let i = 0; i < 6; i++) dark.push(cyl(0.034, 0.034, 0.02, 8).rotateX(Math.PI / 2).translate(M.x, R + M.postH + 0.14, M.z + 0.6 + i * 0.07));   // 銃身の放熱のふくらみ
   olive.push(box(0.18, 0.16, 0.3, M.x + 0.16, R + M.postH + 0.06, M.z + 0.02));   // 弾薬箱
   // 主砲の左上: 砲口照合装置と直接照準眼鏡。右下: 連装銃の口
   for (const [x, y, z, w, h, d] of T.frontBits) olive.push(box(w, h, d, x, y, z));
@@ -116,6 +149,11 @@ export function buildTurret(cfg) {
       tube.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(Math.PI / 2 - D.up, s * D.out + s * (i - (D.n - 1) / 2) * 0.12, 0, 'YXZ')));
       tube.translate(s * D.x, D.y + (i % 2) * 0.13, D.z - Math.floor(i / 2) * 0.05);
       olive.push(tube);
+      const cap = new THREE.CylinderGeometry(0.066, 0.066, 0.03, 10).toNonIndexed();
+      cap.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(Math.PI / 2 - D.up, s * D.out + s * (i - (D.n - 1) / 2) * 0.12, 0, 'YXZ')));
+      const dir = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(Math.PI / 2 - D.up, s * D.out + s * (i - (D.n - 1) / 2) * 0.12, 0, 'YXZ'));
+      cap.translate(s * D.x + dir.x * 0.15, D.y + (i % 2) * 0.13 + dir.y * 0.15, D.z - Math.floor(i / 2) * 0.05 + dir.z * 0.15);
+      dark.push(cap);
     }
     for (const [x, y, z] of T.laserDetectors) olive.push(box(0.12, 0.1, 0.1, s * x, y, z));
   }
@@ -146,6 +184,7 @@ export function buildTurret(cfg) {
   // アンテナ2本と環境センサ
   for (const [x, z] of T.antennas) {
     dark.push(cyl(0.05, 0.06, 0.12, 8).translate(x, B.y1 + 0.06, z));
+    for (let k = 0; k < 6; k++) dark.push(new THREE.TorusGeometry(0.03, 0.008, 4, 10).rotateX(Math.PI / 2).translate(x, B.y1 + 0.14 + k * 0.025, z).toNonIndexed());   // 根元のばね
     const a = cyl(0.008, 0.012, T.antennaH, 5); a.translate(0, T.antennaH / 2, 0);
     a.applyMatrix4(new THREE.Matrix4().makeRotationX(-T.antennaLean)); a.translate(x, B.y1 + 0.1, z);
     dark.push(a);
@@ -175,6 +214,7 @@ export function buildTurret(cfg) {
     dark: makePaint(P, { camo: false, color: P.dark, roughness: 0.55, grime: 0.4, metal: 0.4 }),
     gun: makePaint(P, { camo: false, color: P.gunGreen, roughness: 0.68, grime: 0.3 }),
     cloth: makePaint(P, { camo: false, color: P.cloth, roughness: 0.95, grime: 0.6 }),
+    seam: new THREE.MeshStandardMaterial({ color: '#262a23', roughness: 0.9, transparent: true, opacity: 0.7 }),
     glass: new THREE.MeshStandardMaterial({ color: T.glassColor, roughness: 0.15, metalness: 0.3, emissive: T.glassColor, emissiveIntensity: 0.15 }),
   };
   const add = (parent, list, m, name) => { if (!list.length) return; const mesh = new THREE.Mesh(mergeGeometries(list.map((x) => x.index ? x.toNonIndexed() : x)), m); mesh.name = name; mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); };
@@ -182,6 +222,7 @@ export function buildTurret(cfg) {
   add(turret, olive, mats.olive, 'turret-olive');
   add(turret, dark, mats.dark, 'turret-dark');
   add(turret, glass, mats.glass, 'turret-glass');
+  add(turret, seams, mats.seam, 'turret-seams');
   add(turret, bars, mats.olive, 'turret-baskets');
   add(gun, cloth, mats.cloth, 'gun-mantlet');
   add(gun, gunParts, mats.gun, 'gun');

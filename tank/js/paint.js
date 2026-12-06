@@ -73,13 +73,17 @@ export function louverTexture(n = 10) {
   return t;
 }
 
-// 網(前照灯の覆い)のテクスチャ
+// 網(前照灯の覆い)のテクスチャ: 菱形の網目。穴は透明(alphaTest で抜く)
 export function meshTexture() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 128;
   const x = c.getContext('2d');
-  x.fillStyle = '#16171a'; x.fillRect(0, 0, 128, 128);
-  x.fillStyle = '#c9cdd0';
-  for (let i = 0; i < 128; i += 16) for (let j = 0; j < 128; j += 16) { x.beginPath(); x.arc(i + 8 + ((j / 16) % 2) * 8 - 8, j + 8, 5, 0, Math.PI * 2); x.fill(); }
+  x.clearRect(0, 0, 128, 128);
+  x.strokeStyle = '#2b2d2b'; x.lineWidth = 3.2;
+  for (let i = -128; i <= 256; i += 16) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 128, 128); x.stroke();
+    x.beginPath(); x.moveTo(i, 128); x.lineTo(i + 128, 0); x.stroke();
+  }
+  x.strokeStyle = '#1b1c1b'; x.lineWidth = 6; x.strokeRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }

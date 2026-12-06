@@ -41,13 +41,23 @@ function sprocketGeometry(r, w, teeth) {
   return mergeGeometries(parts.map((g) => g.index ? g.toNonIndexed() : g));
 }
 
-// 履帯の板1枚(正面が +Z = 進む向き、外側が +Y)。端に連結具、中央に誘導の突起
+// 履帯の板1枚(正面が +Z = 進む向き、外側が -Y。並べるときに裏返す)。
+// 鋼の板と2本のピンの筒、両端の大きな連結具、内側の誘導の突起。ゴムのパッドは別の形(色が違う)
 function linkGeometry(L) {
   const p = [];
-  p.push(new THREE.BoxGeometry(L.width, L.thick, L.pitch * 0.86));
-  for (const s of [1, -1]) p.push(new THREE.BoxGeometry(0.07, L.thick + 0.04, L.pitch * 0.5).translate(s * (L.width / 2 - 0.02), 0.0, 0));   // 端の連結具
-  for (const s of [1, -1]) p.push(new THREE.BoxGeometry(0.05, 0.09, 0.08).translate(s * 0.06, -L.thick / 2 - 0.045, 0));            // 内側の突起
-  p.push(new THREE.BoxGeometry(L.width * 0.8, 0.025, 0.03).translate(0, L.thick / 2 + 0.012, 0));                                   // 外側のすべり止め
+  const w = L.width, th = L.thick, pc = L.pitch;
+  p.push(new THREE.BoxGeometry(w - 0.1, th * 0.6, pc * 0.78));                                                      // 板
+  for (const z of [-pc * 0.32, pc * 0.32]) { const c = new THREE.CylinderGeometry(th * 0.42, th * 0.42, w - 0.12, 8); c.rotateZ(Math.PI / 2); p.push(c.translate(0, 0, z)); }   // ピンの筒
+  for (const s of [1, -1]) {                                                                                          // 端の連結具(つなぎ目をまたぐ箱)
+    p.push(new THREE.BoxGeometry(L.connW, L.connH, L.connL).translate(s * (w / 2 - L.connW / 2 + 0.02), 0, pc / 2));
+    p.push(new THREE.CylinderGeometry(0.018, 0.018, 0.03, 6).rotateZ(Math.PI / 2).translate(s * (w / 2 + 0.03), 0, pc / 2));   // ボルトの頭
+  }
+  for (const s of [1, -1]) p.push(new THREE.BoxGeometry(0.045, L.hornH, 0.07).translate(s * 0.065, -th * 0.3 - L.hornH / 2, 0));   // 誘導の突起(内側)
+  return mergeGeometries(p.map((g) => g.index ? g.toNonIndexed() : g));
+}
+function padGeometry(L) {
+  const p = [];
+  for (const s of [1, -1]) p.push(new THREE.BoxGeometry((L.width - 0.16) / 2 - 0.02, 0.035, L.pitch * 0.62).translate(s * (L.width - 0.16) / 4, L.thick * 0.3 + 0.017, 0));
   return mergeGeometries(p.map((g) => g.toNonIndexed()));
 }
 
@@ -115,7 +125,9 @@ export function buildRunning(cfg) {
   };
   const links = new THREE.InstancedMesh(linkGeometry(R.link), steel, nLinks * 2);
   links.name = 'tracks'; links.castShadow = true; links.receiveShadow = true;
-  group.add(links);
+  const pads = new THREE.InstancedMesh(padGeometry(R.link), rubber, nLinks * 2);
+  pads.name = 'track-pads'; pads.receiveShadow = true;
+  group.add(links, pads);
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   const state = { off: [0, 0], rot: { road: [0, 0], idler: [0, 0], sprocket: [0, 0], return: [0, 0] } };
@@ -141,9 +153,10 @@ export function buildRunning(cfg) {
         // 板の +Y(外)が外向きになるよう、上下を合わせる
         m4.multiply(new THREE.Matrix4().makeRotationX(Math.PI));
         links.setMatrixAt(side * nLinks + i, m4);
+        pads.setMatrixAt(side * nLinks + i, m4);
       }
     }
-    links.instanceMatrix.needsUpdate = true;
+    links.instanceMatrix.needsUpdate = true; pads.instanceMatrix.needsUpdate = true;
   }
   place();
 
