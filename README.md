@@ -13,6 +13,7 @@ assets/
 data/
   works.json          作品の一覧(タイトル・説明・リンク・サムネイル)
 coaster/              ジェットコースター(詳しくは coaster/README.md)
+tank/                 10式戦車(詳しくは tank/README.md)
 solar-system/         太陽系ビューア(詳しくは solar-system/README.md)
 aquarium/             静かな水槽(詳しくは aquarium/README.md)
 clock/                機械式時計(詳しくは clock/README.md)

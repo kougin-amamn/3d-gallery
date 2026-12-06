@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>10式戦車 演習場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common/stage-ui.css">
+<style>
+/* VOICE: 霧の演習場に置かれた10式戦車。主役は車両の形と迷彩、砲塔と姿勢の動き
+   PICTURE: 曇りの柔らかい光、黒い土、霧の山
+   COLOUR and TYPE: 迷彩の明るい茶をアクセントに。数字は Oswald、文字は Zen Kaku Gothic New
+   LAYOUT: 操作と設定は共通の Stage UI。左上に題、右上に速さ、下の中央で視点、右下に「走る」と「砲塔を正面へ」、左下の歯車で姿勢と画質 */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #d9dcdd; color: #eef1f6; font: 15px/1.5 "Zen Kaku Gothic New", system-ui, sans-serif; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#status { position: fixed; inset: 0; display: grid; place-items: center; color: #4a4d50; letter-spacing: .08em; pointer-events: none; }
+#status[hidden], #toast[hidden] { display: none; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); max-width: min(92vw, 460px); padding: 10px 16px; border-radius: 12px; background: rgba(12, 14, 22, 0.86); font-size: 13.5px; text-align: center; pointer-events: none; }
+.readout { display: flex; align-items: baseline; gap: 5px; font-family: Oswald, "Zen Kaku Gothic New", sans-serif; }
+.readout[hidden] { display: none; }
+.readout .spd { font-size: 30px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: right; }
+.readout small { font-size: 12px; color: rgba(238, 241, 246, .7); }
+@media (max-width: 600px) { .readout .spd { font-size: 24px; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="演習場の10式戦車。地面をタップすると砲塔がその方向を向きます"></canvas>
+<div id="status">読み込み中…</div>
+<div id="toast" role="status" hidden></div>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
