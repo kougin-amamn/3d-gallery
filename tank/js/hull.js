@@ -91,9 +91,13 @@ export function buildHull(cfg) {
     boltRow(gray, [s * (F.x0 + 0.06), F.boltY[0], F.boltY[1]], [s * (F.x1 - 0.06), F.boltY[0], F.boltY[1]], 5, 'y', 0.02);
     const R = H.rearFender;
     gray.push(box(R.w, R.h, 0.05, s * R.x, R.y, R.z));
+    boltRow(gray, [s * (R.x - R.w / 2 + 0.06), R.y + R.h / 2 - 0.04, R.z - 0.03], [s * (R.x + R.w / 2 - 0.06), R.y + R.h / 2 - 0.04, R.z - 0.03], 4, 'z', 0.016);
   }
   // ---- 前照灯の箱(網で覆う)と、泥よけの上の灯火 ----
-  const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(H.amber).multiplyScalar(1.4) });
+  // 灯火のレンズ: 光らせない(昼の写真では点いていない)。つやのある樹脂の色だけ
+  const lampMat = new THREE.MeshStandardMaterial({ color: H.amber, roughness: 0.15, metalness: 0.0, emissive: H.amber, emissiveIntensity: 0.08 });
+  const redLens = new THREE.MeshStandardMaterial({ color: H.red, roughness: 0.15, emissive: H.red, emissiveIntensity: 0.05 });
+  const redGeo = [];
   const lampGeo = [];
   const grillGeo = [], glassGeo = [];
   for (const s of [1, -1]) {
@@ -128,16 +132,32 @@ export function buildHull(cfg) {
   const big = new THREE.Mesh(new THREE.PlaneGeometry(Rr.grillW, Rr.grillH), louverMat);
   big.position.set(0, Rr.grillY, Rr.z - 0.012); big.rotation.y = Math.PI; g.add(big);
   camo.push(box(Rr.grillW + 0.1, 0.06, 0.12, 0, Rr.grillY + Rr.grillH / 2 + 0.03, Rr.z - 0.04));
+  // 格子の枠と、4つに分ける縦の仕切り(写真D)
+  camo.push(box(Rr.grillW + 0.1, 0.05, 0.1, 0, Rr.grillY - Rr.grillH / 2 - 0.025, Rr.z - 0.04));
+  for (const k of [-1, 1]) camo.push(box(0.05, Rr.grillH + 0.08, 0.1, k * (Rr.grillW / 2 + 0.025), Rr.grillY, Rr.z - 0.04));
+  for (let k = 1; k < 4; k++) camo.push(box(0.035, Rr.grillH, 0.05, -Rr.grillW / 2 + (Rr.grillW * k) / 4, Rr.grillY, Rr.z - 0.03));
   // 上の縁の厚い張り出しと、中央の箱(写真D)
   camo.push(box(H.width - 0.1, Rr.lip.h, Rr.lip.d, 0, Rr.lip.y, Rr.z - Rr.lip.d / 2 + 0.06));
   camo.push(box(Rr.topBox[0], Rr.topBox[1], Rr.topBox[2], 0, Rr.lip.y + Rr.lip.h / 2 + Rr.topBox[1] / 2, Rr.z + 0.12));
   boltRow(camo, [-H.width / 2 + 0.15, Rr.lip.y, Rr.z - Rr.lip.d + 0.05], [H.width / 2 - 0.15, Rr.lip.y, Rr.z - Rr.lip.d + 0.05], 14, 'z', 0.016);
   for (const s of [1, -1]) {
-    const sm = new THREE.Mesh(new THREE.PlaneGeometry(Rr.smallW, Rr.smallH), louverMat);
-    sm.position.set(s * Rr.smallX, Rr.smallY, Rr.z - 0.012); sm.rotation.y = Math.PI; g.add(sm);
-    camo.push(box(Rr.smallW + 0.08, 0.2, 0.12, s * Rr.smallX, Rr.lightY, Rr.z - 0.05));        // 灯火の箱(角の格子の下)
-    dark.push(box(0.2, 0.1, 0.03, s * Rr.lightX, Rr.lightY, Rr.z - 0.11));
-    lampGeo.push(new THREE.SphereGeometry(0.035, 10, 6).translate(s * (Rr.lightX - 0.05), Rr.lightY, Rr.z - 0.125), new THREE.SphereGeometry(0.035, 10, 6).translate(s * (Rr.lightX + 0.05), Rr.lightY, Rr.z - 0.125));
+    // 履帯の上のダクト: 後ろへ出っ張った箱。後ろの面に横の羽板(写真D)
+    const D = Rr.duct;
+    const dz = Rr.z - D.depth / 2;
+    camo.push(box(D.w + 0.06, 0.04, D.depth, s * D.x, D.y + D.h / 2 + 0.02, dz));                 // 上の板
+    camo.push(box(D.w + 0.06, 0.04, D.depth, s * D.x, D.y - D.h / 2 - 0.02, dz));                 // 下の板
+    for (const k of [-1, 1]) camo.push(box(0.03, D.h + 0.08, D.depth, s * D.x + k * (D.w / 2 + 0.015), D.y, dz));   // 横の板
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(D.w, D.h), louverMat);
+    sm.position.set(s * D.x, D.y, Rr.z - D.depth + 0.03); sm.rotation.y = Math.PI; g.add(sm);
+    camo.push(box(D.coverW, D.coverH, 0.12, s * (D.x + D.w / 2 + D.coverW / 2 + 0.05), D.y + 0.02, Rr.z - 0.06));   // 外側の箱(ふた)
+    // 灯火の箱(ダクトの下): 黒い箱に四角いオレンジと赤のレンズ、横に丸い反射板
+    const Lb = Rr.lightBox;
+    dark.push(box(Lb.w, Lb.h, 0.1, s * D.x, Lb.y, Rr.z - 0.05));
+    const lx = s * (D.x - 0.04);
+    lampGeo.push(box(0.09, 0.06, 0.02, lx - s * 0.06, Lb.y, Rr.z - 0.105));
+    redGeo.push(box(0.09, 0.06, 0.02, lx + s * 0.04, Lb.y, Rr.z - 0.105));
+    redGeo.push(cyl(0.035, 0.015, s * (D.x + Lb.w / 2 - 0.06), Lb.y, Rr.z - 0.105, Math.PI / 2, 0, 14));
+    // 後ろの泥よけ: 灯火の箱の下に垂れる大きな板
     dark.push(box(0.12, 0.12, 0.1, s * Rr.hookX, Rr.hookY, Rr.z - 0.04));
   }
   // 牽引ワイヤー: 後面を横切って8の字に巻く
@@ -189,6 +209,7 @@ export function buildHull(cfg) {
   add(olive, mats.olive, 'hull-olive');
   add(grillGeo, mats.grill, 'hull-grill');
   add(glassGeo, mats.glass, 'hull-headlight');
-  g.add(new THREE.Mesh(mergeGeometries(lampGeo.map((x) => x.toNonIndexed())), lampMat));
+  g.add(new THREE.Mesh(mergeGeometries(lampGeo.map((x) => x.index ? x.toNonIndexed() : x)), lampMat));
+  g.add(new THREE.Mesh(mergeGeometries(redGeo.map((x) => x.index ? x.toNonIndexed() : x)), redLens));
   return { group: g, mats };
 }
