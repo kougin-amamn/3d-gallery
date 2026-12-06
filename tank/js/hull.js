@@ -125,58 +125,83 @@ export function buildHull(cfg) {
   olive.push(cyl(D.r, 0.06, D.x, D.y, D.z, 0, 0, 20));
   for (let i = -1; i <= 1; i++) dark.push(box(0.12, 0.05, 0.06, D.x + i * 0.14, D.y + 0.04, D.z + D.r + 0.04));
 
-  // ---- 後面: 中央の大きな格子、左右の角の小さな格子、灯火 ----
+  // ---- 後面(写真Dを拡大して読み取った形) ----
   const Rr = H.rear;
-  const louver = louverTexture(12);
-  const louverMat = new THREE.MeshStandardMaterial({ map: louver, roughness: 0.8, metalness: 0.2 });
+  const louverMat = new THREE.MeshStandardMaterial({ map: louverTexture(Rr.slats), roughness: 0.8, metalness: 0.2 });
+  const ductMat = new THREE.MeshStandardMaterial({ map: louverTexture(Rr.duct.slats), roughness: 0.8, metalness: 0.2 });
+  const gTop = Rr.grillY + Rr.grillH / 2, gBot = Rr.grillY - Rr.grillH / 2;
+  // 中央の格子: 縦の仕切り2本で3つに分かれる。厚い枠
   const big = new THREE.Mesh(new THREE.PlaneGeometry(Rr.grillW, Rr.grillH), louverMat);
   big.position.set(0, Rr.grillY, Rr.z - 0.012); big.rotation.y = Math.PI; g.add(big);
-  camo.push(box(Rr.grillW + 0.1, 0.06, 0.12, 0, Rr.grillY + Rr.grillH / 2 + 0.03, Rr.z - 0.04));
-  // 格子の枠と、4つに分ける縦の仕切り(写真D)
-  camo.push(box(Rr.grillW + 0.1, 0.05, 0.1, 0, Rr.grillY - Rr.grillH / 2 - 0.025, Rr.z - 0.04));
-  for (const k of [-1, 1]) camo.push(box(0.05, Rr.grillH + 0.08, 0.1, k * (Rr.grillW / 2 + 0.025), Rr.grillY, Rr.z - 0.04));
-  for (let k = 1; k < 4; k++) camo.push(box(0.035, Rr.grillH, 0.05, -Rr.grillW / 2 + (Rr.grillW * k) / 4, Rr.grillY, Rr.z - 0.03));
-  // 上の縁の厚い張り出しと、中央の箱(写真D)
-  camo.push(box(H.width - 0.1, Rr.lip.h, Rr.lip.d, 0, Rr.lip.y, Rr.z - Rr.lip.d / 2 + 0.06));
-  camo.push(box(Rr.topBox[0], Rr.topBox[1], Rr.topBox[2], 0, Rr.lip.y + Rr.lip.h / 2 + Rr.topBox[1] / 2, Rr.z + 0.12));
-  boltRow(camo, [-H.width / 2 + 0.15, Rr.lip.y, Rr.z - Rr.lip.d + 0.05], [H.width / 2 - 0.15, Rr.lip.y, Rr.z - Rr.lip.d + 0.05], 14, 'z', 0.016);
+  camo.push(box(Rr.grillW + 0.12, 0.06, 0.12, 0, gTop + 0.03, Rr.z - 0.04));
+  camo.push(box(Rr.grillW + 0.12, 0.06, 0.12, 0, gBot - 0.03, Rr.z - 0.04));
+  for (const k of [-1, 1]) camo.push(box(0.06, Rr.grillH + 0.12, 0.12, k * (Rr.grillW / 2 + 0.03), Rr.grillY, Rr.z - 0.04));
+  for (let k = 1; k < Rr.sections; k++) camo.push(box(0.05, Rr.grillH, 0.09, -Rr.grillW / 2 + (Rr.grillW * k) / Rr.sections, Rr.grillY, Rr.z - 0.04));
+  // 格子の上: 左右の厚い箱と、その間の小さなカメラ(レンズ付き)
+  const Tb = Rr.topBoxes;
+  for (const k of [-1, 1]) {
+    const cx = k * (Tb.gap / 2 + Tb.w / 2);
+    camo.push(box(Tb.w, Tb.h, Tb.d, cx, gTop + 0.06 + Tb.h / 2, Rr.z + Tb.d / 2 - 0.1));
+    camo.push(box(Tb.w, 0.03, Tb.d + 0.03, cx, gTop + 0.06 + Tb.h + 0.015, Rr.z + Tb.d / 2 - 0.1));      // 上の縁
+    boltRow(camo, [cx - Tb.w / 2 + 0.06, gTop + 0.06 + Tb.h - 0.04, Rr.z - 0.102], [cx + Tb.w / 2 - 0.06, gTop + 0.06 + Tb.h - 0.04, Rr.z - 0.102], 5, 'z', 0.014);
+  }
+  olive.push(box(0.16, 0.13, 0.16, 0, gTop + 0.06 + 0.065, Rr.z - 0.05));
+  glassGeo.push(cyl(0.035, 0.02, 0, gTop + 0.06 + 0.07, Rr.z - 0.135, Math.PI / 2, 0, 16));
   for (const s of [1, -1]) {
-    // 履帯の上のダクト: 後ろへ出っ張った箱。後ろの面に横の羽板(写真D)
+    // 履帯の上のダクト: 後ろへ出っ張った箱。後ろの面に羽板6枚。外側の横に無地の箱
     const D = Rr.duct;
     const dz = Rr.z - D.depth / 2;
-    camo.push(box(D.w + 0.06, 0.04, D.depth, s * D.x, D.y + D.h / 2 + 0.02, dz));                 // 上の板
-    camo.push(box(D.w + 0.06, 0.04, D.depth, s * D.x, D.y - D.h / 2 - 0.02, dz));                 // 下の板
-    for (const k of [-1, 1]) camo.push(box(0.03, D.h + 0.08, D.depth, s * D.x + k * (D.w / 2 + 0.015), D.y, dz));   // 横の板
-    const sm = new THREE.Mesh(new THREE.PlaneGeometry(D.w, D.h), louverMat);
+    camo.push(box(D.w + 0.06, 0.04, D.depth, s * D.x, D.y + D.h / 2 + 0.02, dz));
+    camo.push(box(D.w + 0.06, 0.04, D.depth, s * D.x, D.y - D.h / 2 - 0.02, dz));
+    for (const k of [-1, 1]) camo.push(box(0.03, D.h + 0.08, D.depth, s * D.x + k * (D.w / 2 + 0.015), D.y, dz));
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(D.w, D.h), ductMat);
     sm.position.set(s * D.x, D.y, Rr.z - D.depth + 0.03); sm.rotation.y = Math.PI; g.add(sm);
-    camo.push(box(D.coverW, D.coverH, 0.12, s * (D.x + D.w / 2 + D.coverW / 2 + 0.05), D.y + 0.02, Rr.z - 0.06));   // 外側の箱(ふた)
-    // 灯火の箱(ダクトの下): 黒い箱に四角いオレンジと赤のレンズ、横に丸い反射板
+    camo.push(box(D.coverW, D.coverH, 0.14, s * (D.x + D.w / 2 + D.coverW / 2 + 0.05), D.y, Rr.z - 0.07));
+    // 灯火: ダクトの下の棚に黒い板。外側から 四角いオレンジ・丸い赤・小さな暗い四角・丸いふた
     const Lb = Rr.lightBox;
-    dark.push(box(Lb.w, Lb.h, 0.1, s * D.x, Lb.y, Rr.z - 0.05));
-    const lx = s * (D.x - 0.04);
-    lampGeo.push(box(0.09, 0.06, 0.02, lx - s * 0.06, Lb.y, Rr.z - 0.105));
-    redGeo.push(box(0.09, 0.06, 0.02, lx + s * 0.04, Lb.y, Rr.z - 0.105));
-    redGeo.push(cyl(0.035, 0.015, s * (D.x + Lb.w / 2 - 0.06), Lb.y, Rr.z - 0.105, Math.PI / 2, 0, 14));
-    // 後ろの泥よけ: 灯火の箱の下に垂れる大きな板
-    dark.push(box(0.12, 0.12, 0.1, s * Rr.hookX, Rr.hookY, Rr.z - 0.04));
+    olive.push(box(Lb.w + 0.08, 0.03, 0.16, s * D.x, Lb.y - Lb.h / 2 - 0.02, Rr.z - 0.06));               // 棚
+    dark.push(box(Lb.w, Lb.h, 0.06, s * D.x, Lb.y, Rr.z - 0.04));
+    const x0 = s * (D.x + Lb.w / 2 - 0.07);                                                                // 外側の端
+    lampGeo.push(box(0.1, 0.055, 0.02, x0, Lb.y, Rr.z - 0.075));
+    redGeo.push(cyl(0.03, 0.02, x0 - s * 0.1, Lb.y, Rr.z - 0.075, Math.PI / 2, 0, 14));
+    dark.push(box(0.08, 0.05, 0.02, x0 - s * 0.19, Lb.y, Rr.z - 0.075));
+    olive.push(cyl(0.035, 0.03, x0 - s * 0.29, Lb.y, Rr.z - 0.08, Math.PI / 2, 0, 14));
+    // 泥よけ: 灯火と同じくらいの幅の大きな板。内側に穴のあるつまみ
+    const F = H.rearFender;
+    gray.push(box(F.w, F.h, 0.04, s * D.x, Lb.y - Lb.h / 2 - 0.04 - F.h / 2, Rr.z - 0.08));
+    boltRow(gray, [s * (D.x - F.w / 2 + 0.05), Lb.y - Lb.h / 2 - 0.08, Rr.z - 0.105], [s * (D.x + F.w / 2 - 0.05), Lb.y - Lb.h / 2 - 0.08, Rr.z - 0.105], 4, 'z', 0.014);
+    olive.push(box(0.05, 0.14, 0.1, s * (D.x - F.w / 2 - 0.05), Lb.y - Lb.h / 2 - 0.1, Rr.z - 0.06));
+    // ワイヤーの端を留める金具(背面の外側の角、格子の上端の高さ)
+    const Wr = Rr.wire;
+    dark.push(box(0.1, 0.14, 0.12, s * Wr.endX, Wr.endY, Rr.z - 0.04));
+    dark.push(cyl(0.025, 0.16, s * Wr.endX, Wr.endY, Rr.z - 0.12, 0, 0, 8));
   }
-  // 牽引ワイヤー: 後面を横切って8の字に巻く
+  // 牽引ワイヤー: 左の端から格子の上を渡り、中央で大きな輪を1つ作って交差し、右の端へ(写真D)
+  const Wr = Rr.wire;
   const rope = new THREE.MeshStandardMaterial({ map: ropeTexture(), roughness: 0.75, metalness: 0.3 });
-  rope.map.repeat.set(60, 1);
-  const curve = new THREE.CatmullRomCurve3((() => {
-    const pts = [];
-    for (let i = 0; i <= 48; i++) {
-      const t = (i / 48) * Math.PI * 2;
-      const den = 1 + Math.sin(t) ** 2;
-      pts.push(new THREE.Vector3(Rr.ropeW * Math.cos(t) / den, Rr.ropeY + Rr.ropeH * Math.sin(t) * Math.cos(t) / den * 2, Rr.z - 0.07 - 0.02 * Math.sin(t)));
-    }
-    return pts;
-  })(), true);
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.03, 6, true), rope));
-  for (const s of [1, -1]) {
-    const end = new THREE.CatmullRomCurve3([new THREE.Vector3(s * Rr.ropeW * 0.95, Rr.ropeY, Rr.z - 0.08), new THREE.Vector3(s * (Rr.ropeW + 0.25), Rr.ropeY + 0.06, Rr.z - 0.09), new THREE.Vector3(s * Rr.hookX, Rr.hookY, Rr.z - 0.08)]);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(end, 16, 0.03, 6, false), rope));
+  rope.map.repeat.set(90, 1);
+  const pts = [];
+  const zb = Rr.z - 0.09;
+  // 端から輪へ: 少したるんで斜めに下りる
+  const [lcx, lcy, lrx, lry] = Wr.loop, la0 = THREE.MathUtils.degToRad(Wr.startDeg);
+  const entry = new THREE.Vector3(lcx - Math.cos(la0) * lrx, Rr.grillY + lcy + Math.sin(la0) * lry, zb - 0.02);
+  pts.push(new THREE.Vector3(Wr.endX, Wr.endY, zb), new THREE.Vector3((Wr.endX + entry.x) / 2, (Wr.endY + entry.y) / 2 - Wr.sag, zb - 0.012));
+  // 輪: 背面から見て時計回り(戦車の座標では x が逆)に、上の左から一周と少し回る
+  const [cx, cyOff, rx, ry] = Wr.loop;
+  const cy = Rr.grillY + cyOff;
+  const a0 = THREE.MathUtils.degToRad(Wr.startDeg), sweep = THREE.MathUtils.degToRad(Wr.sweepDeg);
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40, a = a0 - sweep * u;
+    // 背面から見た右 = 戦車の -X
+    pts.push(new THREE.Vector3(cx - Math.cos(a) * rx, cy + Math.sin(a) * ry, zb - 0.02 - 0.05 * u));
   }
+  { const last = pts[pts.length - 1];
+    pts.push(new THREE.Vector3((last.x - Wr.endX) / 2, (last.y + Wr.endY) / 2 - Wr.sag, zb - 0.03), new THREE.Vector3(-Wr.endX, Wr.endY, zb)); }
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, Wr.r, 7, false), rope));
+  // 格子の下: 下へ向かって内側に傾いた板(車体の形)。格子のすぐ下に番号、下の方に金具2つ、中央の下端にフック
+  for (const k of [-1, 1]) olive.push(box(0.12, 0.06, 0.1, k * 0.35, Rr.lowBracketY, Rr.lowBracketZ));
+  dark.push(new THREE.TorusGeometry(0.05, 0.015, 6, 10, Math.PI).rotateZ(Math.PI).translate(0, Rr.hookY, Rr.lowBracketZ + 0.06).toNonIndexed());
+
   // 機関室の上面(推定): 格子の板2枚
   const deckMat = new THREE.MeshStandardMaterial({ map: louverTexture(16), roughness: 0.85, metalness: 0.15 });
   for (const s of [1, -1]) {
@@ -190,7 +215,7 @@ export function buildHull(cfg) {
   const nf = new THREE.Mesh(new THREE.PlaneGeometry(H.numberW, H.numberW / 8), numMat);
   nf.position.set(...H.numberFront); nf.rotation.x = -H.lowerFrontAngle; g.add(nf);
   const nb = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.125), new THREE.MeshBasicMaterial({ map: numberTexture(cfg.marking.number, ''), transparent: true, color: 0xb8b8b2, depthWrite: false }));
-  nb.position.set(0, Rr.numberY, Rr.z - 0.015); nb.rotation.y = Math.PI; g.add(nb);
+  nb.position.set(0, Rr.numberY, Rr.numberZ); nb.rotation.y = Math.PI; nb.rotateX(H.rearSlope); g.add(nb);   // 傾いた板に沿わせる
 
   // ---- まとめて描く ----
   const mats = {

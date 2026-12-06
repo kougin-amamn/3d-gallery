@@ -2,7 +2,7 @@
 // 座標: 砲塔の回る中心の、車体の上面の高さが原点。前が +Z、左が +X。寸法は data/tank.json の turret / gun。
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makePaint } from './paint.js';
+import { makePaint, perforatedTexture } from './paint.js';
 import { bolt, boltRow, handle } from './hull.js';
 
 const box = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => {
@@ -167,11 +167,20 @@ export function buildTurret(cfg) {
   };
   const B = T.basket;
   const corners = [[B.x, B.z0], [B.x, B.z1], [-B.x, B.z1], [-B.x, B.z0]];
-  for (const yy of [B.y0, B.y0 + (B.y1 - B.y0) * 0.5, B.y1]) for (let i = 0; i < 3; i++) rail(new THREE.Vector3(corners[i][0], yy, corners[i][1]), new THREE.Vector3(corners[i + 1][0], yy, corners[i + 1][1]), 0.02);
+  const yMesh = B.y0 + (B.y1 - B.y0) * B.meshFrac;
+  // 横の枠: 下・網の上の縁・一番上の手すり(写真D)
+  for (const yy of [B.y0, yMesh, B.y1]) for (let i = 0; i < 3; i++) rail(new THREE.Vector3(corners[i][0], yy, corners[i][1]), new THREE.Vector3(corners[i + 1][0], yy, corners[i + 1][1]), yy === B.y1 ? 0.024 : 0.02);
+  // 柱(太め、間隔は広い)と、網の板(下の6割ほど)
+  const meshGeo = [];
   for (let i = 0; i < 3; i++) {
     const [ax, az] = corners[i], [bx, bz] = corners[i + 1];
-    const len = Math.hypot(bx - ax, bz - az), n = Math.round(len / B.pitch);
-    for (let k = 0; k <= n; k++) { const u = k / n; rail(new THREE.Vector3(ax + (bx - ax) * u, B.y0, az + (bz - az) * u), new THREE.Vector3(ax + (bx - ax) * u, B.y1, az + (bz - az) * u)); }
+    const len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / B.pitch));
+    for (let k = 0; k <= n; k++) { const u = k / n; rail(new THREE.Vector3(ax + (bx - ax) * u, B.y0, az + (bz - az) * u), new THREE.Vector3(ax + (bx - ax) * u, B.y1, az + (bz - az) * u), 0.022); }
+    const pl = new THREE.PlaneGeometry(len, yMesh - B.y0);
+    const uv = pl.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * len / 0.12, uv.getY(k) * (yMesh - B.y0) / 0.12);
+    pl.rotateY(Math.atan2(bx - ax, bz - az) - Math.PI / 2);
+    pl.translate((ax + bx) / 2, (B.y0 + yMesh) / 2, (az + bz) / 2);
+    meshGeo.push(pl.toNonIndexed());
   }
   olive.push(box(B.x * 2, 0.04, B.z0 - B.z1, 0, B.y0 - 0.02, (B.z0 + B.z1) / 2));
   // かごを砲塔の後ろに留める金具と、斜めの支え(かごは車体から浮いている)
@@ -230,6 +239,9 @@ export function buildTurret(cfg) {
   add(turret, glass, mats.glass, 'turret-glass');
   add(turret, seams, mats.seam, 'turret-seams');
   add(turret, bars, mats.olive, 'turret-baskets');
+  const perf = makePaint(P, { camo: false, color: P.green, roughness: 0.75 });
+  perf.alphaMap = perforatedTexture(); perf.alphaTest = 0.5; perf.side = THREE.DoubleSide;
+  add(turret, meshGeo, perf, 'turret-basket-mesh');
   add(gun, cloth, mats.cloth, 'gun-mantlet');
   add(gun, gunParts, mats.gun, 'gun');
   add(gun, gunDark, mats.dark, 'gun-dark');
