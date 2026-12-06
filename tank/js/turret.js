@@ -82,8 +82,8 @@ export function buildTurret(cfg) {
   camo.push(loft(outline, T.levels));
   // 側面のモジュール装甲の板(少し出っ張る)と箱
   for (const s of [1, -1]) for (const [z, len, y, h] of T.sidePanels) {
-    const xo = s * (T.sideX + 0.045);
-    camo.push(box(0.05, h, len, s * (T.sideX + 0.02), y, z));
+    const xo = s * (T.sideX + T.panelT);
+    camo.push(box(T.panelT, h, len - 0.03, s * (T.sideX + T.panelT / 2), y, z));   // 箱形の増加装甲(側面から出っ張る)
     // 板の縁のボルト(上下に1列ずつ)と、板の中の縦の継ぎ目
     const nb = Math.max(3, Math.round(len / 0.16));
     boltRow(camo, [xo, y + h / 2 - 0.04, z - len / 2 + 0.05], [xo, y + h / 2 - 0.04, z + len / 2 - 0.05], nb, 'x', 0.016);
@@ -130,11 +130,12 @@ export function buildTurret(cfg) {
   boltRow(olive, [S.x - S.w / 2 + 0.05, R + S.baseH + 0.05, S.z + S.d / 2 + 0.008], [S.x + S.w / 2 - 0.05, R + S.baseH + 0.05, S.z + S.d / 2 + 0.008], 3, 'z', 0.014);
   // 砲手用視察照準装置(前に開口のある箱)
   const Gs = T.gunnerSight;
-  olive.push(box(Gs.w, Gs.h, Gs.d, Gs.x, R + Gs.h / 2, Gs.z));
-  olive.push(box(Gs.w + 0.06, 0.04, Gs.d + 0.12, Gs.x, R + Gs.h + 0.02, Gs.z + 0.04));
-  dark.push(box(Gs.w - 0.1, Gs.h * 0.55, 0.03, Gs.x, R + Gs.h * 0.5, Gs.z + Gs.d / 2 + 0.01));
-  lens.push(box(Gs.w * 0.35, Gs.h * 0.4, 0.01, Gs.x - Gs.w * 0.18, R + Gs.h * 0.5, Gs.z + Gs.d / 2 + 0.028));
-  for (const sx of [-1, 1]) olive.push(box(0.03, Gs.h * 0.7, Gs.d * 0.5, Gs.x + sx * (Gs.w / 2 + 0.015), R + Gs.h * 0.5, Gs.z + Gs.d * 0.25));   // 横の扉
+  olive.push(box(Gs.w * 0.8, Gs.base, Gs.d * 0.8, Gs.x, R + Gs.base / 2, Gs.z));   // 台
+  olive.push(box(Gs.w, Gs.h, Gs.d, Gs.x, R + Gs.base + Gs.h / 2, Gs.z));
+  olive.push(box(Gs.w + 0.06, 0.04, Gs.d + 0.12, Gs.x, R + Gs.base + Gs.h + 0.02, Gs.z + 0.04));
+  dark.push(box(Gs.w - 0.1, Gs.h * 0.6, 0.03, Gs.x, R + Gs.base + Gs.h * 0.5, Gs.z + Gs.d / 2 + 0.01));
+  lens.push(box(Gs.w * 0.35, Gs.h * 0.4, 0.01, Gs.x - Gs.w * 0.18, R + Gs.base + Gs.h * 0.5, Gs.z + Gs.d / 2 + 0.028));
+  for (const sx of [-1, 1]) olive.push(box(0.03, Gs.h * 0.7, Gs.d * 0.5, Gs.x + sx * (Gs.w / 2 + 0.015), R + Gs.base + Gs.h * 0.5, Gs.z + Gs.d * 0.25));   // 横の扉
   // 砲手用ハッチ
   olive.push(cyl(0.32, 0.34, 0.06, 20).translate(T.gunnerHatch[0], R + 0.03, T.gunnerHatch[1]));
   // 12.7mm重機関銃(車長用ハッチの台座)
@@ -152,6 +153,7 @@ export function buildTurret(cfg) {
   olive.push(box(0.18, 0.16, 0.3, M.x + 0.16, R + M.postH + 0.06, M.z + 0.02));   // 弾薬箱
   // 主砲の左上: 砲口照合装置と直接照準眼鏡。右下: 連装銃の口
   for (const [x, y, z, w, h, d] of T.frontBits) olive.push(box(w, h, d, x, y, z));
+  { const [w, h, d, y, z] = T.underGun; camo.push(box(w, h, d, 0, y, z)); }   // 主砲の下の箱(写真A)
   dark.push(cyl(0.05, 0.05, 0.2, 10).rotateX(Math.PI / 2).translate(...T.coax));
   // 発射発煙装置(側面の前の下。筒の束)とレーザー検知装置
   for (const s of [1, -1]) {

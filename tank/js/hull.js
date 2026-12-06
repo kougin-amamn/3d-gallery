@@ -68,6 +68,13 @@ export function buildHull(cfg) {
     // 上面の縁のボルト列(機関室・前)
     boltRow(camo, [s * (H.width / 2 - 0.12), H.deckY + 0.008, -3.3], [s * (H.width / 2 - 0.12), H.deckY + 0.008, 2.2], H.deckBolts, 'y', 0.016);
   }
+  // 側面の装甲の後ろの端: 背の高い縦の面と、段になって下がる角(写真D)
+  for (const s of [1, -1]) {
+    const E = H.sideEnd;
+    camo.push(box(E.w, E.h, E.d, s * (H.width / 2 - E.w / 2 - 0.03), E.y, E.z));
+    camo.push(box(E.w, 0.08, E.d * 0.6, s * (H.width / 2 - E.w / 2 - 0.03), E.y - E.h / 2 - 0.04, E.z - E.d * 0.2));
+    boltRow(camo, [s * (H.width / 2 - 0.02), E.y + E.h / 2 - 0.05, E.z - E.d / 2 + 0.05], [s * (H.width / 2 - 0.02), E.y + E.h / 2 - 0.05, E.z + E.d / 2 - 0.05], 4, 'x', 0.016);
+  }
   // ---- スカート(下の段。濃いグレーの板が並ぶ) ----
   const sk = H.skirt;
   for (const s of [1, -1]) {
@@ -149,7 +156,7 @@ export function buildHull(cfg) {
   // 格子の上: 左右の厚い箱と、その間の小さなカメラ(レンズ付き)
   const Tb = Rr.topBoxes;
   for (const k of [-1, 1]) {
-    const cx = k * (Tb.gap / 2 + Tb.w / 2);
+    const cx = k * (Tb.gap / 2 + Tb.w / 2);   // 2枚でほぼ全幅の平たい箱(写真D)
     camo.push(box(Tb.w, Tb.h, Tb.d, cx, gTop + 0.06 + Tb.h / 2, Rr.z + Tb.d / 2 - 0.1));
     camo.push(box(Tb.w, 0.03, Tb.d + 0.03, cx, gTop + 0.06 + Tb.h + 0.015, Rr.z + Tb.d / 2 - 0.1));      // 上の縁
     boltRow(camo, [cx - Tb.w / 2 + 0.06, gTop + 0.06 + Tb.h - 0.04, Rr.z - 0.102], [cx + Tb.w / 2 - 0.06, gTop + 0.06 + Tb.h - 0.04, Rr.z - 0.102], 5, 'z', 0.014);
