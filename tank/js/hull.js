@@ -99,22 +99,31 @@ export function buildHull(cfg) {
   const redLens = new THREE.MeshStandardMaterial({ color: H.red, roughness: 0.15, emissive: H.red, emissiveIntensity: 0.05 });
   const redGeo = [];
   const lampGeo = [];
-  const grillGeo = [], glassGeo = [];
+  const grillGeo = [], glassGeo = [], lensGeo = [];
   for (const s of [1, -1]) {
     const L = H.headlight;
     // 台座と、その上の網の籠。籠の中にライト
-    camo.push(box(L.w, L.h * 0.35, L.d, s * L.x, L.y - L.h * 0.32, L.z, L.pitch, 0, 0));
-    const cage = new THREE.BoxGeometry(L.w - 0.02, L.h * 0.7, L.d - 0.02);
-    cage.applyMatrix4(new THREE.Matrix4().makeRotationX(L.pitch)); cage.translate(s * L.x, L.y + L.h * 0.05, L.z);
+    // 前照灯: 下の前面板の上の角に埋め込む(写真A)。前面板と同じ傾きの浅い箱に、丸いライトと網
+    const tilt = H.lowerFrontAngle;
+    const at = (dz, dy) => new THREE.Vector3(s * L.x, L.y + dy * Math.cos(tilt) - dz * Math.sin(tilt), L.z + dy * Math.sin(tilt) + dz * Math.cos(tilt));
+    const rim = box(L.w + 0.06, L.h + 0.06, 0.05, 0, 0, 0, tilt, 0, 0); const rp = at(0.0, 0); rim.translate(rp.x, rp.y, rp.z); dark.push(rim);
+    const lamp = new THREE.SphereGeometry(L.h * 0.38, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2 + tilt);
+    const lp = at(0.03, 0); lamp.translate(lp.x, lp.y, lp.z); glassGeo.push(lamp.toNonIndexed());
+    const cage = new THREE.BoxGeometry(L.w, L.h, 0.06);
+    cage.applyMatrix4(new THREE.Matrix4().makeRotationX(tilt)); const cp = at(0.05, 0); cage.translate(cp.x, cp.y, cp.z);
     grillGeo.push(cage.toNonIndexed());
-    glassGeo.push(new THREE.SphereGeometry(L.h * 0.28, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2 + L.pitch).translate(s * L.x, L.y + 0.02, L.z + 0.02).toNonIndexed());
-    dark.push(cyl(L.h * 0.3, L.d * 0.5, s * L.x, L.y + 0.02, L.z - 0.04, Math.PI / 2 + L.pitch, 0, 14));
     const C = H.lampCluster;
     olive.push(box(C.w, 0.04, C.d, s * C.x, C.y, C.z));
-    dark.push(cyl(0.065, 0.1, s * (C.x - 0.08), C.y + 0.07, C.z, Math.PI / 2, 0, 14));
-    lampGeo.push(new THREE.SphereGeometry(0.055, 12, 8).translate(s * (C.x + 0.1), C.y + 0.07, C.z + 0.03));
-    for (const dx of [-C.w / 2, C.w / 2]) olive.push(box(0.025, 0.16, 0.025, s * C.x + dx, C.y + 0.1, C.z - C.d / 2 + 0.02));
-    olive.push(box(C.w, 0.025, 0.025, s * C.x, C.y + 0.18, C.z - C.d / 2 + 0.02));
+    dark.push(cyl(C.lampR, 0.12, s * (C.x - 0.09), C.y + C.lampR + 0.02, C.z, Math.PI / 2, 0, 16));
+    lensGeo.push(new THREE.CircleGeometry(C.lampR * 0.8, 16).translate(s * (C.x - 0.09), C.y + C.lampR + 0.02, C.z + 0.062).toNonIndexed());
+    lampGeo.push(new THREE.SphereGeometry(C.amberR, 12, 8).translate(s * (C.x + 0.11), C.y + C.amberR + 0.03, C.z + 0.02));
+    olive.push(cyl(C.amberR * 0.8, 0.06, s * (C.x + 0.11), C.y + 0.03, C.z + 0.02, 0, 0, 10));
+    // ガード: 四角い枠(前と後ろの柱、上の横棒)
+    for (const dz of [-C.d / 2, C.d / 2]) {
+      for (const dx of [-C.w / 2, C.w / 2]) olive.push(box(0.03, C.guardH, 0.03, s * C.x + dx, C.y + C.guardH / 2, C.z + dz));
+      olive.push(box(C.w, 0.03, 0.03, s * C.x, C.y + C.guardH, C.z + dz));
+    }
+    for (const dx of [-C.w / 2, C.w / 2]) olive.push(box(0.03, 0.03, C.d, s * C.x + dx, C.y + C.guardH, C.z));
     // 前の牽引フック(U字)
     const hook = new THREE.TorusGeometry(0.07, 0.025, 6, 10, Math.PI);
     hook.rotateZ(Math.PI); hook.translate(s * H.towX, H.towY, H.towZ);
@@ -234,6 +243,7 @@ export function buildHull(cfg) {
   add(olive, mats.olive, 'hull-olive');
   add(grillGeo, mats.grill, 'hull-grill');
   add(glassGeo, mats.glass, 'hull-headlight');
+  add(lensGeo, mats.glass, 'hull-lamp-lens');
   g.add(new THREE.Mesh(mergeGeometries(lampGeo.map((x) => x.index ? x.toNonIndexed() : x)), lampMat));
   g.add(new THREE.Mesh(mergeGeometries(redGeo.map((x) => x.index ? x.toNonIndexed() : x)), redLens));
   return { group: g, mats };
