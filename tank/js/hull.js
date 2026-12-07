@@ -143,26 +143,45 @@ export function buildHull(cfg) {
 
   // ---- 後面(写真Dを拡大して読み取った形) ----
   const Rr = H.rear;
-  const louverMat = new THREE.MeshStandardMaterial({ map: louverTexture(Rr.slats), roughness: 0.8, metalness: 0.2 });
   const ductMat = new THREE.MeshStandardMaterial({ map: louverTexture(Rr.duct.slats), roughness: 0.8, metalness: 0.2 });
   const gTop = Rr.grillY + Rr.grillH / 2, gBot = Rr.grillY - Rr.grillH / 2;
-  // 中央の格子: 縦の仕切り2本で3つに分かれる。厚い枠
-  const big = new THREE.Mesh(new THREE.PlaneGeometry(Rr.grillW, Rr.grillH), louverMat);
-  big.position.set(0, Rr.grillY, Rr.z - 0.012); big.rotation.y = Math.PI; g.add(big);
-  camo.push(box(Rr.grillW + 0.12, 0.06, 0.12, 0, gTop + 0.03, Rr.z - 0.04));
-  camo.push(box(Rr.grillW + 0.12, 0.06, 0.12, 0, gBot - 0.03, Rr.z - 0.04));
-  for (const k of [-1, 1]) camo.push(box(0.06, Rr.grillH + 0.12, 0.12, k * (Rr.grillW / 2 + 0.03), Rr.grillY, Rr.z - 0.04));
-  for (let k = 1; k < Rr.sections; k++) camo.push(box(0.05, Rr.grillH, 0.09, -Rr.grillW / 2 + (Rr.grillW * k) / Rr.sections, Rr.grillY, Rr.z - 0.04));
-  // 格子の上: 左右の厚い箱と、その間の小さなカメラ(レンズ付き)
-  const Tb = Rr.topBoxes;
-  for (const k of [-1, 1]) {
-    const cx = k * (Tb.gap / 2 + Tb.w / 2);   // 2枚でほぼ全幅の平たい箱(写真D)
-    camo.push(box(Tb.w, Tb.h, Tb.d, cx, gTop + 0.06 + Tb.h / 2, Rr.z + Tb.d / 2 - 0.1));
-    camo.push(box(Tb.w, 0.03, Tb.d + 0.03, cx, gTop + 0.06 + Tb.h + 0.015, Rr.z + Tb.d / 2 - 0.1));      // 上の縁
-    boltRow(camo, [cx - Tb.w / 2 + 0.06, gTop + 0.06 + Tb.h - 0.04, Rr.z - 0.102], [cx + Tb.w / 2 - 0.06, gTop + 0.06 + Tb.h - 0.04, Rr.z - 0.102], 5, 'z', 0.014);
+  // 中央の格子(写真D): 車体と同じ塗装の厚い羽板が10枚。少し下向きに傾き、上の面が明るく見える。
+  // すき間の奥は暗い。縦の仕切り2本は細く、羽板と同じ面。枠は細い
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(Rr.grillW, Rr.grillH), new THREE.MeshStandardMaterial({ color: '#141512', roughness: 1 }));
+  back.position.set(0, Rr.grillY, Rr.z + 0.05); back.rotation.y = Math.PI; g.add(back);
+  const pitch = Rr.grillH / Rr.slats;
+  for (let i = 0; i < Rr.slats; i++) {
+    const y = gTop - pitch * (i + 0.5);
+    camo.push(box(Rr.grillW, pitch * Rr.slatFill, Rr.slatD, 0, y, Rr.z - Rr.slatD / 2 + 0.02, -Rr.slatTilt, 0, 0));
   }
-  olive.push(box(0.16, 0.13, 0.16, 0, gTop + 0.06 + 0.065, Rr.z - 0.05));
-  glassGeo.push(cyl(0.035, 0.02, 0, gTop + 0.06 + 0.07, Rr.z - 0.135, Math.PI / 2, 0, 16));
+  for (const k of [-1, 1]) camo.push(box(0.04, Rr.grillH + 0.04, 0.1, k * (Rr.grillW / 2 + 0.02), Rr.grillY, Rr.z - 0.03));   // 左右の細い枠
+  camo.push(box(Rr.grillW + 0.08, 0.025, 0.08, 0, gBot - 0.012, Rr.z - 0.02));                                              // 下の細い縁
+  for (let k = 1; k < Rr.sections; k++) camo.push(box(0.035, Rr.grillH, Rr.slatD + 0.02, -Rr.grillW / 2 + (Rr.grillW * k) / Rr.sections, Rr.grillY, Rr.z - Rr.slatD / 2 + 0.01));
+  // ワイヤーを留める小さなV字の金具(上・中ほど・下に2つずつ)
+  for (const [vx, dy] of Rr.clips) {
+    const cy2 = Rr.grillY + dy;
+    for (const k of [-1, 1]) dark.push(box(0.016, 0.05, 0.02, -vx + k * 0.012, cy2, Rr.z - Rr.slatD - 0.01, 0, 0, k * 0.5));
+  }
+  // 格子の上の箱(写真D): 格子より左右に広い平たい箱で、前の面は格子の上にひさしのように張り出す。
+  // 外側の上の角は斜めに切れ、中央にすき間。上の縁の中央に、レンズが後ろを向く四角いカメラ(金具つき)
+  const Tb = Rr.topBox;
+  for (const k of [-1, 1]) {
+    const w = Tb.w / 2 - Tb.gap / 2, cx = k * (Tb.gap / 2 + w / 2);
+    const sh = new THREE.Shape([[0, 0], [w, 0], [w, Tb.h - Tb.chamfer], [w - Tb.chamfer, Tb.h], [0, Tb.h]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const eg = new THREE.ExtrudeGeometry(sh, { depth: Tb.d, bevelEnabled: false });
+    if (k < 0) eg.scale(-1, 1, 1);                                     // 外側の角を切る向きに
+    eg.translate(k > 0 ? Tb.gap / 2 : -Tb.gap / 2, gTop - 0.02, Rr.z - Tb.over);
+    if (k < 0) { const pp = eg.attributes.position; for (let i = 0; i < pp.count; i += 3) { const ax = pp.getX(i + 1), ay = pp.getY(i + 1), az = pp.getZ(i + 1); pp.setXYZ(i + 1, pp.getX(i + 2), pp.getY(i + 2), pp.getZ(i + 2)); pp.setXYZ(i + 2, ax, ay, az); } }
+    eg.computeVertexNormals();
+    camo.push(eg);
+    boltRow(camo, [cx - w / 2 + 0.06, gTop + Tb.h - 0.05, Rr.z - Tb.over - 0.008], [cx + w / 2 - 0.06, gTop + Tb.h - 0.05, Rr.z - Tb.over - 0.008], 6, 'z', 0.013);
+  }
+  const Cm = Rr.camera, camY = gTop - 0.02 + Tb.h;
+  olive.push(box(Cm.w, Cm.h, Cm.d, 0, camY + Cm.h / 2, Rr.z - Tb.over + Cm.d / 2 - 0.02));
+  olive.push(box(Cm.w + 0.08, 0.03, 0.08, 0, camY + 0.015, Rr.z - Tb.over + 0.02));                         // 金具
+  for (const k of [-1, 1]) olive.push(box(0.025, Cm.h * 0.9, Cm.d * 0.8, k * (Cm.w / 2 + 0.02), camY + Cm.h * 0.45, Rr.z - Tb.over + Cm.d / 2));
+  dark.push(box(Cm.w * 0.5, Cm.h * 0.55, 0.01, 0.03, camY + Cm.h * 0.5, Rr.z - Tb.over - 0.025));
+  glassGeo.push(cyl(0.025, 0.02, 0.03, camY + Cm.h * 0.5, Rr.z - Tb.over - 0.035, Math.PI / 2, 0, 14));
   for (const s of [1, -1]) {
     // 履帯の上のダクト: 後ろへ出っ張った箱。後ろの面に羽板6枚。外側の横に無地の箱
     const D = Rr.duct;
