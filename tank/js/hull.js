@@ -192,25 +192,18 @@ export function buildHull(cfg) {
     dark.push(box(0.1, 0.14, 0.12, s * Wr.endX, Wr.endY, Rr.z - 0.04));
     dark.push(cyl(0.025, 0.16, s * Wr.endX, Wr.endY, Rr.z - 0.12, 0, 0, 8));
   }
-  // 牽引ワイヤー2本(写真Dを拡大して読み取り): それぞれ外側の上の角の金具から格子の前を反対側へ渡り、
-  // 先の輪(アイ)で終わる。左から来た線の輪は格子の右寄りの横長の輪、右から来た線の輪は左寄りの縦長の輪で、
-  // 2つの輪は中央で重なってからむ。座標は背面から見た左右(vx: 右が +)で決め、戦車の X = -vx に直す
+  // 牽引ワイヤー(1本。写真Dを拡大して道筋を追った): 左上の金具から格子の前へ下り、中央を右上へ抜けて右の横長の輪を
+  // 右回りに回り、下を通って左の縦長の輪を回り、中央を右下へ横切って(さっきの線と交差して)右上の金具へ。
+  // 横倒しの8の字。座標は背面から見た左右(vx: 右が +)で持ち、戦車の X = -vx に直す
   const Wr = Rr.wire;
   const rope = new THREE.MeshStandardMaterial({ map: ropeTexture(), roughness: 0.75, metalness: 0.3 });
-  rope.map.repeat.set(90, 1);
+  rope.map.repeat.set(120, 1);
   const zb = Rr.z - 0.09;
-  for (const R of Wr.ropes) {
-    const P = (vx, y, z) => new THREE.Vector3(-vx, y, z);
-    const [cx, cyOff, rx, ry] = R.loop, cy = Rr.grillY + cyOff;
-    const aj = THREE.MathUtils.degToRad(R.joinDeg), dir = R.dir;    // dir: 輪を回る向き(+1 反時計・-1 時計)
-    const J = [cx + Math.cos(aj) * rx, cy + Math.sin(aj) * ry];
-    const pts = [P(R.anchor, Wr.endY, zb + 0.02), P((R.anchor + J[0]) / 2, (Wr.endY + J[1]) / 2 - Wr.sag, zb - R.z)];
-    for (let i = 0; i <= 48; i++) {
-      const u = i / 48, ang = aj + dir * u * Math.PI * 2;
-      pts.push(P(cx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry, zb - R.z - 0.03 * Math.sin(u * Math.PI * 4)));   // 輪どうしが前後にからむ
-    }
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, Wr.r, 7, false), rope));
-  }
+  const WP = (vx, y, z) => new THREE.Vector3(-vx, y, z);
+  const pts = [WP(-Wr.endX, Wr.endY, zb + 0.02)];
+  Wr.path.forEach(([vx, dy], i) => pts.push(WP(vx, Rr.grillY + dy, zb - 0.02 - 0.025 * (1 + Math.sin(i * 0.9)))));   // 交差で前後にずらす
+  pts.push(WP(Wr.endX, Wr.endY, zb + 0.02));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 260, Wr.r, 7, false), rope));
   // 格子の下: 下へ向かって内側に傾いた板(車体の形)。格子のすぐ下に番号、下の方に金具2つ、中央の下端にフック
   for (const k of [-1, 1]) olive.push(box(0.12, 0.06, 0.1, k * 0.35, Rr.lowBracketY, Rr.lowBracketZ));
   dark.push(new THREE.TorusGeometry(0.05, 0.015, 6, 10, Math.PI).rotateZ(Math.PI).translate(0, Rr.hookY, Rr.lowBracketZ + 0.06).toNonIndexed());
