@@ -122,28 +122,36 @@ export function buildHull(cfg) {
     const cage = new THREE.BoxGeometry(L.w, L.h, 0.06);
     cage.applyMatrix4(new THREE.Matrix4().makeRotationX(tilt)); const cp = at(0.05, 0); cage.translate(cp.x, cp.y, cp.z);
     grillGeo.push(cage.toNonIndexed());
-    // 泥よけの上の灯火(写真Aで測った横位置)。外から: 柱・大きな丸い灯火(右だけ)・橙・小さな箱形の灯火
-    const C = H.lampCluster;
-    olive.push(box(C.plate[1] - C.plate[0], 0.03, C.d, s * (C.plate[0] + C.plate[1]) / 2, C.y + 0.015, C.z));
-    olive.push(cyl(0.025, C.postH, s * C.postX, C.y + C.postH / 2, C.z, 0, 0, 8));
-    if (s === C.bigSide) {
-      dark.push(cyl(C.bigR, 0.14, s * C.bigX, C.y + C.bigR + 0.03, C.z, Math.PI / 2, 0, 16));
-      lensGeo.push(new THREE.CircleGeometry(C.bigR * 0.8, 16).translate(s * C.bigX, C.y + C.bigR + 0.03, C.z + 0.072).toNonIndexed());
+    // 泥よけの上の灯火(写真Aの拡大で測った並び。左右は鏡写しではない)
+    const C = H.lampCluster, items = s > 0 ? C.left : C.right;
+    const xs = items.map((it) => it.x), pad = C.plate.pad;
+    const px0 = Math.min(...xs, ...(s > 0 ? C.guard.left : C.guard.right).map((q) => q[0])) - pad, px1 = Math.max(...xs) + 0.12;
+    olive.push(box(px1 - px0, 0.025, C.plate.d, s * (px0 + px1) / 2, C.y + 0.0125, C.z));   // ボルト留めの台の板
+    boltRow(olive, [s * (px0 + 0.03), C.y + 0.03, C.z + C.plate.d / 2 - 0.03], [s * (px1 - 0.03), C.y + 0.03, C.z + C.plate.d / 2 - 0.03], 5, 'y', 0.012);
+    olive.push(cyl(C.post.r, C.post.h, s * C.post.x, C.y + C.post.h / 2, C.z - 0.02, 0, 0, 10));   // 車幅の目印の柱
+    const by = C.y + 0.025 + C.bracketH;
+    for (const it of items) {
+      const x = s * it.x, cy = by + it.r;
+      olive.push(box(0.05, C.bracketH, 0.08, x, C.y + 0.025 + C.bracketH / 2, C.z));   // 台
+      if (it.type === 'big') {   // 大きな丸い灯火: 筒の前に黒いレンズ、上半分に覆い
+        olive.push(cyl(it.r, it.len, x, cy, C.z, Math.PI / 2, 0, 18));
+        lensGeo.push(new THREE.CircleGeometry(it.r * 0.82, 18).translate(x, cy, C.z + it.len / 2 + 0.003).toNonIndexed());
+        olive.push(new THREE.CircleGeometry(it.r * 1.02, 18, 0, Math.PI).translate(x, cy, C.z + it.len / 2 + 0.03).toNonIndexed());
+        olive.push(new THREE.CylinderGeometry(it.r * 1.02, it.r * 1.02, 0.03, 18, 1, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2).translate(x, cy, C.z + it.len / 2 + 0.015).toNonIndexed());
+      } else if (it.type === 'amber') {   // 橙: 短い筒の前に、前へ膨らんだ丸いレンズ
+        olive.push(cyl(it.r * 0.9, 0.07, x, cy, C.z - 0.01, Math.PI / 2, 0, 16));
+        lampGeo.push(new THREE.SphereGeometry(it.r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.6).translate(x, cy, C.z + 0.025));
+      } else if (it.type === 'small') {   // 小さな灯火: 短い筒の前に四角い窓
+        olive.push(cyl(it.r, 0.1, x, cy, C.z, Math.PI / 2, 0, 14));
+        dark.push(box(it.r * 1.1, it.r * 0.8, 0.01, x, cy, C.z + 0.052));
+      } else {   // 細い筒形の灯火
+        olive.push(cyl(it.r, it.len, x, cy, C.z, Math.PI / 2, 0, 14));
+        dark.push(box(it.r * 1.1, it.r * 0.9, 0.01, x, cy, C.z + it.len / 2 + 0.004));
+      }
     }
-    lampGeo.push(new THREE.SphereGeometry(C.amberR, 12, 8).translate(s * C.amberX, C.y + C.amberR + 0.04, C.z + 0.02));
-    olive.push(cyl(C.amberR * 0.8, 0.06, s * C.amberX, C.y + 0.04, C.z + 0.02, 0, 0, 10));
-    dark.push(box(C.smallW, C.smallH, 0.08, s * C.smallX, C.y + C.smallH / 2 + 0.04, C.z + 0.01));
-    // ガード: 曲げた管の山(右は2つ、左は1つ)
-    const gx = s > 0 ? C.guard.left : C.guard.right;
-    const gp = [];
-    for (let i = 0; i < gx.length; i++) {
-      const x = s * gx[i];
-      if (i === 0) gp.push(new THREE.Vector3(x, C.y + 0.02, C.z - 0.06));
-      gp.push(new THREE.Vector3(x, C.y + C.guard.h, C.z - 0.06));
-      if (i < gx.length - 1) gp.push(new THREE.Vector3((x + s * gx[i + 1]) / 2, C.y + C.guard.h * (i === 0 && gx.length > 2 ? 0.8 : 1.0), C.z - 0.06));
-    }
-    gp.push(new THREE.Vector3(s * gx[gx.length - 1], C.y + 0.02, C.z - 0.06));
-    olive.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gp, false, 'centripetal'), 40, C.guard.r, 6, false).toNonIndexed());
+    // ガード: 1本の管の山(右は大きな灯火の上だけ一段高い)
+    const gp = (s > 0 ? C.guard.left : C.guard.right).map(([gx, gh]) => new THREE.Vector3(s * gx, C.y + 0.025 + gh, C.z + C.guard.zOff));
+    olive.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gp, false, 'catmullrom', 0.08), 60, C.guard.r, 6, false).toNonIndexed());
     // 前の牽引フック(U字)
     const hook = new THREE.TorusGeometry(0.07, 0.025, 6, 10, Math.PI);
     hook.rotateZ(Math.PI); hook.translate(s * H.towX, H.towY, H.towZ);
