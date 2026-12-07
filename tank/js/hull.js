@@ -288,7 +288,7 @@ export function buildHull(cfg) {
   add(grillGeo, mats.grill, 'hull-grill');
   add(glassGeo, mats.glass, 'hull-headlight');
   add(lensGeo, mats.glass, 'hull-lamp-lens');
-  add(reflGeo, new THREE.MeshStandardMaterial({ color: '#e2e5e6', metalness: 0.9, roughness: 0.3, emissive: '#2a2c2d' }), 'hull-headlight-reflector');
+  add(reflGeo, new THREE.MeshStandardMaterial({ color: '#e2e5e6', metalness: 0.9, roughness: 0.3, emissive: '#55585a' }), 'hull-headlight-reflector');
   g.add(new THREE.Mesh(mergeGeometries(lampGeo.map((x) => x.index ? x.toNonIndexed() : x)), lampMat));
   g.add(new THREE.Mesh(mergeGeometries(redGeo.map((x) => x.index ? x.toNonIndexed() : x)), redLens));
   return { group: g, mats };
