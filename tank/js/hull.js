@@ -105,8 +105,10 @@ export function buildHull(cfg) {
   }
   // ---- 前照灯の箱(網で覆う)と、泥よけの上の灯火 ----
   // 灯火のレンズ: 光らせない(昼の写真では点いていない)。つやのある樹脂の色だけ
-  const lampMat = new THREE.MeshStandardMaterial({ color: H.amber, roughness: 0.15, metalness: 0.0, emissive: H.amber, emissiveIntensity: 0.08 });
-  const redLens = new THREE.MeshStandardMaterial({ color: H.red, roughness: 0.15, emissive: H.red, emissiveIntensity: 0.05 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: H.amber, roughness: 0.15, metalness: 0.0, emissive: H.amber, emissiveIntensity: H.glow.amberI });
+  const redLens = new THREE.MeshStandardMaterial({ color: H.red, roughness: 0.15, emissive: H.red, emissiveIntensity: H.glow.redI });
+  const glowMat = new THREE.MeshStandardMaterial({ color: H.glow.white, roughness: 0.2, emissive: H.glow.white, emissiveIntensity: H.glow.whiteI });   // 白い灯火(光る)
+  const glowGeo = [];
   const redGeo = [];
   const lampGeo = [];
   const grillGeo = [], glassGeo = [], lensGeo = [], reflGeo = [];
@@ -116,19 +118,20 @@ export function buildHull(cfg) {
     const tilt = H.lowerFrontAngle;
     const at = (u, v, n) => { n += 0.03; return new THREE.Vector3(s * L.x + u, L.y + v * Math.cos(tilt) - n * Math.sin(tilt), L.z + v * Math.sin(tilt) + n * Math.cos(tilt)); };   // 0.03 は本体の面取りの分
     const place = (geo, u, v, n) => { geo.rotateX(tilt); const q = at(u, v, n); return geo.translate(q.x, q.y, q.z).toNonIndexed(); };
-    const hw = (v) => (L.botW + (L.topW - L.botW) * (v / L.h + 0.5)) / 2;   // 高さ v での半幅
-    const sh = new THREE.Shape([new THREE.Vector2(-L.botW / 2, -L.h / 2), new THREE.Vector2(L.botW / 2, -L.h / 2), new THREE.Vector2(L.topW / 2, L.h / 2), new THREE.Vector2(-L.topW / 2, L.h / 2)]);
+    // 外の辺は縦(泥よけの内側に接する)、内の辺は下へ向けて外へ寄る。o は外向きの横位置
+    const inner = (v) => -L.topW / 2 + (L.topW - L.botW) * (0.5 - v / L.h);
+    const sh = new THREE.Shape([[inner(-L.h / 2), -L.h / 2], [L.topW / 2, -L.h / 2], [L.topW / 2, L.h / 2], [-L.topW / 2, L.h / 2]].map(([o, v]) => new THREE.Vector2(s * o, v)));
     dark.push(place(new THREE.ShapeGeometry(sh), 0, 0, 0.004));                                   // 凹み(暗い穴に見せる)
-    reflGeo.push(place(new THREE.SphereGeometry(L.lampR, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.35), s * 0.01, -0.005, -0.01));   // 丸いライト(銀色の反射鏡)
+    glowGeo.push(place(new THREE.SphereGeometry(L.lampR, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.35), s * 0.01, -0.005, -0.01));   // 丸いライト(光る)
     dark.push(place(new THREE.TorusGeometry(L.lampR, 0.012, 6, 20), s * 0.01, -0.005, 0.009));    // ライトの縁
-    for (let v = -L.h / 2 + L.mesh / 2; v < L.h / 2; v += L.mesh) { const w = hw(v) * 2; olive.push(place(new THREE.BoxGeometry(w, 0.008, 0.01), 0, v, 0.02)); }   // 網(横)
-    for (let u = -L.topW / 2 + L.mesh / 2; u < L.topW / 2; u += L.mesh) {   // 網(縦)。台形の中だけ
-      const vb = Math.abs(u) <= L.botW / 2 ? -L.h / 2 : L.h * ((Math.abs(u) * 2 - L.botW) / (L.topW - L.botW) - 0.5);
-      const len = L.h / 2 - vb; if (len > 0.01) olive.push(place(new THREE.BoxGeometry(0.008, len, 0.01), u, (vb + L.h / 2) / 2, 0.02));
+    for (let v = -L.h / 2 + L.mesh / 2; v < L.h / 2; v += L.mesh) { const o0 = inner(v), w = L.topW / 2 - o0; olive.push(place(new THREE.BoxGeometry(w, 0.008, 0.01), s * (o0 + w / 2), v, 0.02)); }   // 網(横)
+    for (let o = -L.topW / 2 + L.mesh / 2; o < L.topW / 2; o += L.mesh) {   // 網(縦)。台形の中だけ
+      const vb = o >= inner(-L.h / 2) ? -L.h / 2 : L.h * (0.5 - (o + L.topW / 2) / (L.topW - L.botW));
+      const len = L.h / 2 - vb; if (len > 0.01) olive.push(place(new THREE.BoxGeometry(0.008, len, 0.01), s * o, (vb + L.h / 2) / 2, 0.02));
     }
-    const edge = (u0, v0, u1, v1) => { const len = Math.hypot(u1 - u0, v1 - v0); olive.push(place(new THREE.BoxGeometry(0.016, len, 0.018).rotateZ(-Math.atan2(u1 - u0, v1 - v0)), (u0 + u1) / 2, (v0 + v1) / 2, 0.018)); };
-    edge(-L.topW / 2, L.h / 2, L.topW / 2, L.h / 2); edge(-L.botW / 2, -L.h / 2, L.botW / 2, -L.h / 2);
-    edge(-L.botW / 2, -L.h / 2, -L.topW / 2, L.h / 2); edge(L.botW / 2, -L.h / 2, L.topW / 2, L.h / 2);
+    const edge = (o0, v0, o1, v1) => { const u0 = s * o0, u1 = s * o1, len = Math.hypot(u1 - u0, v1 - v0); olive.push(place(new THREE.BoxGeometry(0.016, len, 0.018).rotateZ(-Math.atan2(u1 - u0, v1 - v0)), (u0 + u1) / 2, (v0 + v1) / 2, 0.018)); };
+    edge(-L.topW / 2, L.h / 2, L.topW / 2, L.h / 2); edge(inner(-L.h / 2), -L.h / 2, L.topW / 2, -L.h / 2);
+    edge(inner(-L.h / 2), -L.h / 2, -L.topW / 2, L.h / 2); edge(L.topW / 2, -L.h / 2, L.topW / 2, L.h / 2);
     // 泥よけの上の灯火(写真Aの拡大で測った並び。左右は鏡写しではない)
     const C = H.lampCluster, items = s > 0 ? C.left : C.right;
     const xs = items.map((it) => it.x), pad = C.plate.pad;
@@ -142,7 +145,7 @@ export function buildHull(cfg) {
       olive.push(box(0.05, C.bracketH, 0.08, x, C.y + 0.025 + C.bracketH / 2, C.z));   // 台
       if (it.type === 'big') {   // 大きな丸い灯火: 筒の前に黒いレンズ、上半分に覆い
         olive.push(cyl(it.r, it.len, x, cy, C.z, Math.PI / 2, 0, 18));
-        lensGeo.push(new THREE.CircleGeometry(it.r * 0.82, 18).translate(x, cy, C.z + it.len / 2 + 0.003).toNonIndexed());
+        glowGeo.push(new THREE.CircleGeometry(it.r * 0.82, 18).translate(x, cy, C.z + it.len / 2 + 0.003).toNonIndexed());   // 光る
         olive.push(new THREE.CircleGeometry(it.r * 1.02, 18, 0, Math.PI).translate(x, cy, C.z + it.len / 2 + 0.03).toNonIndexed());
         olive.push(new THREE.CylinderGeometry(it.r * 1.02, it.r * 1.02, 0.03, 18, 1, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2).translate(x, cy, C.z + it.len / 2 + 0.015).toNonIndexed());
       } else if (it.type === 'amber') {   // 橙: 短い筒の前に、前へ膨らんだ丸いレンズ
@@ -150,10 +153,10 @@ export function buildHull(cfg) {
         lampGeo.push(new THREE.SphereGeometry(it.r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.6).translate(x, cy, C.z + 0.025));
       } else if (it.type === 'small') {   // 小さな灯火: 短い筒の前に四角い窓
         olive.push(cyl(it.r, 0.1, x, cy, C.z, Math.PI / 2, 0, 14));
-        dark.push(box(it.r * 1.1, it.r * 0.8, 0.01, x, cy, C.z + 0.052));
+        glowGeo.push(box(it.r * 1.1, it.r * 0.8, 0.01, x, cy, C.z + 0.052));   // 光る窓
       } else {   // 細い筒形の灯火
         olive.push(cyl(it.r, it.len, x, cy, C.z, Math.PI / 2, 0, 14));
-        dark.push(box(it.r * 1.1, it.r * 0.9, 0.01, x, cy, C.z + it.len / 2 + 0.004));
+        glowGeo.push(box(it.r * 1.1, it.r * 0.9, 0.01, x, cy, C.z + it.len / 2 + 0.004));   // 光る窓
       }
     }
     // ガード: 1本の管の山(右は大きな灯火の上だけ一段高い)
@@ -227,7 +230,7 @@ export function buildHull(cfg) {
     const x0 = s * (D.x + Lb.w / 2 - 0.07);                                                                // 外側の端
     lampGeo.push(box(0.1, 0.055, 0.02, x0, Lb.y, Rr.z - 0.075));
     redGeo.push(cyl(0.03, 0.02, x0 - s * 0.1, Lb.y, Rr.z - 0.075, Math.PI / 2, 0, 14));
-    dark.push(box(0.08, 0.05, 0.02, x0 - s * 0.19, Lb.y, Rr.z - 0.075));
+    glowGeo.push(box(0.08, 0.05, 0.02, x0 - s * 0.19, Lb.y, Rr.z - 0.075));   // 白い灯火(光る)
     olive.push(cyl(0.035, 0.03, x0 - s * 0.29, Lb.y, Rr.z - 0.08, Math.PI / 2, 0, 14));
     // 泥よけ: 灯火と同じくらいの幅の大きな板。内側に穴のあるつまみ
     const F = H.rearFender;
@@ -288,7 +291,7 @@ export function buildHull(cfg) {
   add(grillGeo, mats.grill, 'hull-grill');
   add(glassGeo, mats.glass, 'hull-headlight');
   add(lensGeo, mats.glass, 'hull-lamp-lens');
-  add(reflGeo, new THREE.MeshStandardMaterial({ color: '#e2e5e6', metalness: 0.9, roughness: 0.3, emissive: '#55585a' }), 'hull-headlight-reflector');
+  add(glowGeo, glowMat, 'hull-lights-white');
   g.add(new THREE.Mesh(mergeGeometries(lampGeo.map((x) => x.index ? x.toNonIndexed() : x)), lampMat));
   g.add(new THREE.Mesh(mergeGeometries(redGeo.map((x) => x.index ? x.toNonIndexed() : x)), redLens));
   return { group: g, mats };
