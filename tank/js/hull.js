@@ -53,21 +53,23 @@ export function buildHull(cfg) {
   // ---- 本体(左右の履帯の間) ----
   const W = H.bodyWidth / 2;
   camo.push(extrudeSide(H.profile, -W, W, 0.03));
-  // ---- 左右の張り出し(履帯の上の箱) ----
+  // ---- 左右の張り出し(履帯の上の箱)。外の面は全幅いっぱい(履帯の上の段が透けて見えないように) ----
   for (const s of [1, -1]) {
-    const [a, b] = s > 0 ? [W - 0.02, H.width / 2 - 0.05] : [-H.width / 2 + 0.05, -W + 0.02];
+    const [a, b] = s > 0 ? [W - 0.02, H.width / 2 - 0.01] : [-H.width / 2 + 0.01, -W + 0.02];
     camo.push(extrudeSide(H.sponson, a, b, 0.025));
     // 側面の前の、縦長の小さな穴(暗いくぼみ)
-    for (const [z, y] of H.sideHoles) dark.push(box(0.02, 0.16, 0.07, s * (H.width / 2 - 0.045), y, z));
+    for (const [z, y] of H.sideHoles) dark.push(box(0.02, 0.1, 0.28, s * (H.width / 2 - 0.005), y, z));   // 横長の角の丸い穴(四面図)
     // 側面の継ぎ目とボルトの列(細い出っ張り)
-    for (const z of H.sideSeams) camo.push(box(0.03, H.sponsonH - 0.06, 0.04, s * (H.width / 2 - 0.035), H.sponsonY + H.sponsonH / 2, z));
-    camo.push(box(0.035, 0.04, H.sponsonLen - 0.3, s * (H.width / 2 - 0.035), H.sponsonY + 0.06, H.sponsonZ));
+    for (const z of H.sideSeams) camo.push(box(0.03, H.sponsonH - 0.06, 0.04, s * (H.width / 2 + 0.005), H.sponsonY + H.sponsonH / 2, z));
+    camo.push(box(0.035, 0.04, H.sponsonLen - 0.3, s * (H.width / 2 + 0.005), H.sponsonY + 0.06, H.sponsonZ));
     // 側面の上の縁のボルト列と、取っ手
-    boltRow(camo, [s * (H.width / 2 - 0.02), H.deckY - 0.06, -3.4], [s * (H.width / 2 - 0.02), H.deckY - 0.06, 2.4], H.sideBolts, 'x');
-    for (const z of H.sideHandles) handle(olive, s * (H.width / 2 - 0.02), H.deckY - 0.16, z, [s, 0, 0], 0.2);
+    boltRow(camo, [s * (H.width / 2 + 0.02), H.deckY - 0.06, -3.4], [s * (H.width / 2 + 0.02), H.deckY - 0.06, 2.4], H.sideBolts, 'x');
+    for (const z of H.sideHandles) handle(olive, s * (H.width / 2 + 0.02), H.deckY - 0.16, z, [s, 0, 0], 0.2);
     // 上面の縁のボルト列(機関室・前)
     boltRow(camo, [s * (H.width / 2 - 0.12), H.deckY + 0.008, -3.3], [s * (H.width / 2 - 0.12), H.deckY + 0.008, 2.2], H.deckBolts, 'y', 0.016);
   }
+  // 後ろの張り出し(格子・ダクトが付く箱。四面図: 側面の後ろの端より 0.3m 後ろへ出る)
+  { const Rh = H.rearHousing; camo.push(box(Rh.w, Rh.y1 - Rh.y0, Rh.z1 - Rh.z0, 0, (Rh.y0 + Rh.y1) / 2, (Rh.z0 + Rh.z1) / 2)); }
   // 側面の装甲の後ろの端: 背の高い縦の面と、段になって下がる角(写真D)
   for (const s of [1, -1]) {
     const E = H.sideEnd;
@@ -78,9 +80,10 @@ export function buildHull(cfg) {
   // ---- スカート(下の段。濃いグレーの板が並ぶ) ----
   const sk = H.skirt;
   for (const s of [1, -1]) {
-    for (let i = 0; i < sk.panels; i++) {
-      const len = (sk.z1 - sk.z0) / sk.panels;
-      const z = sk.z0 + len * (i + 0.5);
+    const ed = sk.edges || Array.from({ length: sk.panels + 1 }, (_, i) => sk.z0 + ((sk.z1 - sk.z0) * i) / sk.panels);   // 板の境目(四面図で測った位置)
+    for (let i = 0; i < ed.length - 1; i++) {
+      const len = ed[i + 1] - ed[i];
+      const z = (ed[i] + ed[i + 1]) / 2;
       const p = box(0.045, sk.h, len - sk.gap, s * (H.width / 2 - 0.01), sk.y + sk.h / 2, z, 0, 0, s * sk.tilt);
       gray.push(p);
       gray.push(box(0.05, 0.05, len - sk.gap - 0.04, s * (H.width / 2 + 0.005), sk.y + sk.h - 0.04, z));   // 上の縁

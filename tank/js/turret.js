@@ -14,7 +14,8 @@ const cyl = (r1, r2, h, seg = 14) => new THREE.CylinderGeometry(r1, r2, h, seg).
 
 // 輪郭(x, z の点の列)を高さごとに変形してつなぐ。levels: [y, 横の内寄せ, 前の後退]
 function loft(outline, levels) {
-  const rings = levels.map(([y, inset, back]) => outline.map(([x, z]) => {
+  // levels が {y, half} の並びなら、段ごとの輪郭(左半分を前から後ろへ)をそのまま使う(四面図から測った形)
+  const rings = levels[0].half ? levels.map((L) => [...L.half, ...L.half.slice().reverse().map(([x, z]) => [-x, z])].map(([x, z]) => new THREE.Vector3(x, L.y, z))) : levels.map(([y, inset, back]) => outline.map(([x, z]) => {
     const ax = Math.max(0.25, Math.abs(x) - inset);
     let zz = z;
     if (z > 1.2) zz = z - back * (0.4 + 0.6 * Math.min(1, (z - 1.2) / 1.4));   // 前の面ほど大きく後ろへ倒す
@@ -80,7 +81,7 @@ export function buildTurret(cfg) {
   // ---- 本体(くさび形) ----
   const half = T.outline;   // 左半分(x ≥ 0)を前から後ろへ
   const outline = [...half.map(([x, z]) => [x, z]), ...half.slice().reverse().map(([x, z]) => [-x, z])];
-  camo.push(loft(outline, T.levels));
+  camo.push(loft(outline, T.rings || T.levels));
   // 側面のモジュール装甲の板(少し出っ張る)と箱
   for (const s of [1, -1]) for (const [z, len, y, h] of T.sidePanels) {
     const xo = s * (T.sideX + T.panelT);
@@ -131,6 +132,7 @@ export function buildTurret(cfg) {
   boltRow(olive, [S.x - S.w / 2 + 0.05, R + S.baseH + 0.05, S.z + S.d / 2 + 0.008], [S.x + S.w / 2 - 0.05, R + S.baseH + 0.05, S.z + S.d / 2 + 0.008], 3, 'z', 0.014);
   // 砲手用視察照準装置(前に開口のある箱)
   const Gs = T.gunnerSight;
+  { const R = T.roof - (Gs.drop || 0);   // 屋根の前が下がる所に載るので、少し下げる
   olive.push(box(Gs.w * 0.8, Gs.base, Gs.d * 0.8, Gs.x, R + Gs.base / 2, Gs.z));   // 台
   const gsb = box(Gs.w, Gs.h, Gs.d, Gs.x, R + Gs.base + Gs.h / 2, Gs.z);   // 背の低い箱: 前の下の縁を奥へ引き、上がひさしのように前へ出る
   { const q = gsb.attributes.position; for (let i = 0; i < q.count; i++) if (q.getY(i) < R + Gs.base + Gs.h / 2 && q.getZ(i) > Gs.z) q.setZ(i, q.getZ(i) - Gs.slope); gsb.computeVertexNormals(); }
@@ -140,6 +142,7 @@ export function buildTurret(cfg) {
   dark.push(box(Gs.w - 0.1, Gs.h * 0.7, 0.03, Gs.x, R + Gs.base + Gs.h * 0.5, gsz + 0.01, gsa));
   lens.push(box(Gs.w * 0.35, Gs.h * 0.45, 0.01, Gs.x - Gs.w * 0.18, R + Gs.base + Gs.h * 0.5, gsz + 0.028, gsa));
   for (const sx of [-1, 1]) olive.push(box(0.03, Gs.h * 0.7, Gs.d * 0.5, Gs.x + sx * (Gs.w / 2 + 0.015), R + Gs.base + Gs.h * 0.5, Gs.z + Gs.d * 0.25));   // 横の扉
+  }
   // 砲手用ハッチ
   olive.push(cyl(0.32, 0.34, 0.06, 20).translate(T.gunnerHatch[0], R + 0.03, T.gunnerHatch[1]));
   // 12.7mm重機関銃(車長用ハッチの台座)
@@ -205,7 +208,7 @@ export function buildTurret(cfg) {
     olive.push(box(0.12, B.y0 - 0.06, 0.12, sx * (B.x - 0.4), (B.y0 + 0.06) / 2, B.z0 - 0.06));
     rail(new THREE.Vector3(sx * (B.x - 0.4), 0.12, B.z0 - 0.02), new THREE.Vector3(sx * (B.x - 0.3), B.y0 - 0.03, B.z1 + 0.1), 0.025);
   }
-  for (const s of [1, -1]) {   // 側面のかご
+  for (const s of T.sideBasket.off ? [] : [1, -1]) {   // 側面のかご(四面図には無いので off)
     const sb = T.sideBasket;
     const xo = s * sb.xOut, xi = s * sb.xIn;
     for (const yy of [sb.y0, sb.y1]) { rail(new THREE.Vector3(xo, yy, sb.z0), new THREE.Vector3(xo, yy, sb.z1)); rail(new THREE.Vector3(xi, yy, sb.z0), new THREE.Vector3(xo, yy, sb.z0)); rail(new THREE.Vector3(xi, yy, sb.z1), new THREE.Vector3(xo, yy, sb.z1)); }
