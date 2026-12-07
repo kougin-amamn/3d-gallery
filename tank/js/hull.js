@@ -109,19 +109,26 @@ export function buildHull(cfg) {
   const redLens = new THREE.MeshStandardMaterial({ color: H.red, roughness: 0.15, emissive: H.red, emissiveIntensity: 0.05 });
   const redGeo = [];
   const lampGeo = [];
-  const grillGeo = [], glassGeo = [], lensGeo = [];
+  const grillGeo = [], glassGeo = [], lensGeo = [], reflGeo = [];
   for (const s of [1, -1]) {
     const L = H.headlight;
-    // 台座と、その上の網の籠。籠の中にライト
-    // 前照灯: 下の前面板の上の角に埋め込む(写真A)。前面板と同じ傾きの浅い箱に、丸いライトと網
+    // 前照灯: 前面板の上の角(泥よけのすぐ内側)に埋め込む(写真A)。上が広い台形の凹み(暗い穴)、奥に丸いライト、面と同じ高さに網
     const tilt = H.lowerFrontAngle;
-    const at = (dz, dy) => new THREE.Vector3(s * L.x, L.y + dy * Math.cos(tilt) - dz * Math.sin(tilt), L.z + dy * Math.sin(tilt) + dz * Math.cos(tilt));
-    const rim = box(L.w + 0.06, L.h + 0.06, 0.05, 0, 0, 0, tilt, 0, 0); const rp = at(0.0, 0); rim.translate(rp.x, rp.y, rp.z); dark.push(rim);
-    const lamp = new THREE.SphereGeometry(L.h * 0.38, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2 + tilt);
-    const lp = at(0.03, 0); lamp.translate(lp.x, lp.y, lp.z); glassGeo.push(lamp.toNonIndexed());
-    const cage = new THREE.BoxGeometry(L.w, L.h, 0.06);
-    cage.applyMatrix4(new THREE.Matrix4().makeRotationX(tilt)); const cp = at(0.05, 0); cage.translate(cp.x, cp.y, cp.z);
-    grillGeo.push(cage.toNonIndexed());
+    const at = (u, v, n) => { n += 0.03; return new THREE.Vector3(s * L.x + u, L.y + v * Math.cos(tilt) - n * Math.sin(tilt), L.z + v * Math.sin(tilt) + n * Math.cos(tilt)); };   // 0.03 は本体の面取りの分
+    const place = (geo, u, v, n) => { geo.rotateX(tilt); const q = at(u, v, n); return geo.translate(q.x, q.y, q.z).toNonIndexed(); };
+    const hw = (v) => (L.botW + (L.topW - L.botW) * (v / L.h + 0.5)) / 2;   // 高さ v での半幅
+    const sh = new THREE.Shape([new THREE.Vector2(-L.botW / 2, -L.h / 2), new THREE.Vector2(L.botW / 2, -L.h / 2), new THREE.Vector2(L.topW / 2, L.h / 2), new THREE.Vector2(-L.topW / 2, L.h / 2)]);
+    dark.push(place(new THREE.ShapeGeometry(sh), 0, 0, 0.004));                                   // 凹み(暗い穴に見せる)
+    reflGeo.push(place(new THREE.SphereGeometry(L.lampR, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.35), s * 0.01, -0.005, -0.01));   // 丸いライト(銀色の反射鏡)
+    dark.push(place(new THREE.TorusGeometry(L.lampR, 0.012, 6, 20), s * 0.01, -0.005, 0.009));    // ライトの縁
+    for (let v = -L.h / 2 + L.mesh / 2; v < L.h / 2; v += L.mesh) { const w = hw(v) * 2; olive.push(place(new THREE.BoxGeometry(w, 0.008, 0.01), 0, v, 0.02)); }   // 網(横)
+    for (let u = -L.topW / 2 + L.mesh / 2; u < L.topW / 2; u += L.mesh) {   // 網(縦)。台形の中だけ
+      const vb = Math.abs(u) <= L.botW / 2 ? -L.h / 2 : L.h * ((Math.abs(u) * 2 - L.botW) / (L.topW - L.botW) - 0.5);
+      const len = L.h / 2 - vb; if (len > 0.01) olive.push(place(new THREE.BoxGeometry(0.008, len, 0.01), u, (vb + L.h / 2) / 2, 0.02));
+    }
+    const edge = (u0, v0, u1, v1) => { const len = Math.hypot(u1 - u0, v1 - v0); olive.push(place(new THREE.BoxGeometry(0.016, len, 0.018).rotateZ(-Math.atan2(u1 - u0, v1 - v0)), (u0 + u1) / 2, (v0 + v1) / 2, 0.018)); };
+    edge(-L.topW / 2, L.h / 2, L.topW / 2, L.h / 2); edge(-L.botW / 2, -L.h / 2, L.botW / 2, -L.h / 2);
+    edge(-L.botW / 2, -L.h / 2, -L.topW / 2, L.h / 2); edge(L.botW / 2, -L.h / 2, L.topW / 2, L.h / 2);
     // 泥よけの上の灯火(写真Aの拡大で測った並び。左右は鏡写しではない)
     const C = H.lampCluster, items = s > 0 ? C.left : C.right;
     const xs = items.map((it) => it.x), pad = C.plate.pad;
@@ -273,7 +280,7 @@ export function buildHull(cfg) {
     glass: new THREE.MeshStandardMaterial({ color: '#9fa39c', roughness: 0.06, metalness: 0.4, emissive: '#fffbe8', emissiveIntensity: 0.03 }),
   };
   mats.grill.map.repeat.set(4, 3);
-  const add = (list, m, name) => { const mesh = new THREE.Mesh(mergeGeometries(list.map((x) => x.index ? x.toNonIndexed() : x)), m); mesh.name = name; mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); return mesh; };
+  const add = (list, m, name) => { if (!list.length) return null; const mesh = new THREE.Mesh(mergeGeometries(list.map((x) => x.index ? x.toNonIndexed() : x)), m); mesh.name = name; mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); return mesh; };
   add(camo, mats.camo, 'hull-camo');
   add(gray, mats.gray, 'hull-gray');
   add(dark, mats.dark, 'hull-dark');
@@ -281,6 +288,7 @@ export function buildHull(cfg) {
   add(grillGeo, mats.grill, 'hull-grill');
   add(glassGeo, mats.glass, 'hull-headlight');
   add(lensGeo, mats.glass, 'hull-lamp-lens');
+  add(reflGeo, new THREE.MeshStandardMaterial({ color: '#e2e5e6', metalness: 0.9, roughness: 0.3, emissive: '#2a2c2d' }), 'hull-headlight-reflector');
   g.add(new THREE.Mesh(mergeGeometries(lampGeo.map((x) => x.index ? x.toNonIndexed() : x)), lampMat));
   g.add(new THREE.Mesh(mergeGeometries(redGeo.map((x) => x.index ? x.toNonIndexed() : x)), redLens));
   return { group: g, mats };

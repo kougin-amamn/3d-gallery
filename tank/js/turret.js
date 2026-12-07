@@ -86,6 +86,7 @@ export function buildTurret(cfg) {
   for (const s of [1, -1]) for (const [z, len, y, h] of T.sidePanels) {
     const xo = s * (T.sideX + T.panelT);
     camo.push(box(T.panelT, h, len - 0.03, s * (T.sideX + T.panelT / 2), y, z));   // 箱形の増加装甲(側面から出っ張る)
+    camo.push(box(T.panelT + 0.05, 0.05, len - 0.03, s * (T.sideX + (T.panelT + 0.05) / 2), y - h / 2 + 0.025, z));   // 下の縁の張り出し(写真A)
     // 板の縁のボルト(上下に1列ずつ)と、板の中の縦の継ぎ目
     const nb = Math.max(3, Math.round(len / 0.16));
     boltRow(camo, [xo, y + h / 2 - 0.04, z - len / 2 + 0.05], [xo, y + h / 2 - 0.04, z + len / 2 - 0.05], nb, 'x', 0.016);
@@ -147,8 +148,10 @@ export function buildTurret(cfg) {
   olive.push(cyl(0.32, 0.34, 0.06, 20).translate(T.gunnerHatch[0], R + 0.03, T.gunnerHatch[1]));
   // 12.7mm重機関銃(車長用ハッチの台座)
   const M = T.mg;
-  dark.push(box(0.06, M.postH, 0.06, M.x, R + M.postH / 2 + 0.08, M.z));
-  olive.push(box(0.12, M.postH * 0.6, 0.1, M.x, R + M.postH * 0.3 + 0.08, M.z - 0.08, -0.35, 0, 0));   // 台座の斜めの腕
+  // 曲がった腕(写真A): 車長ハッチの輪の後ろから立ち上がり、前へ曲がって機関銃を支える
+  { const arm = new THREE.CatmullRomCurve3([new THREE.Vector3(M.x + 0.05, R + 0.04, M.z - 0.42), new THREE.Vector3(M.x + 0.06, R + M.postH * 0.55, M.z - 0.38), new THREE.Vector3(M.x + 0.03, R + M.postH * 0.95, M.z - 0.2), new THREE.Vector3(M.x, R + M.postH + 0.06, M.z - 0.02)]);
+    olive.push(new THREE.TubeGeometry(arm, 24, 0.04, 8, false).toNonIndexed());
+    olive.push(cyl(0.07, 0.08, 0.06, 10).translate(M.x + 0.05, R + 0.03, M.z - 0.42)); }
   dark.push(box(0.14, 0.15, 0.62, M.x, R + M.postH + 0.12, M.z + 0.08));
   dark.push(cyl(0.028, 0.028, M.barrel, 8).rotateX(Math.PI / 2).translate(M.x, R + M.postH + 0.14, M.z + 0.39 + M.barrel / 2));
   dark.push(cyl(0.045, 0.045, 0.22, 8).rotateX(Math.PI / 2).translate(M.x, R + M.postH + 0.14, M.z + 0.45));
