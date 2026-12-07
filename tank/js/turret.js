@@ -56,16 +56,17 @@ function loft(outline, levels) {
   return g;
 }
 
-// 布のカバー(防盾): 角の丸い箱に、しわのゆらぎを足す
-function clothBox(w, h, d) {
-  const g = new THREE.BoxGeometry(w, h, d, 10, 6, 6);
-  const p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3(), r = 0.1;
+// 布のカバー(防盾): 角の丸い箱に、しわのゆらぎを足す。taper は前の端の太さ(1 で筒、小さいほど前が細い)
+function clothBox(w, h, d, r = 0.1, taper = 1) {
+  const g = new THREE.BoxGeometry(w, h, d, 12, 8, 6);
+  const p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
     c.set(THREE.MathUtils.clamp(v.x, -w / 2 + r, w / 2 - r), THREE.MathUtils.clamp(v.y, -h / 2 + r, h / 2 - r), THREE.MathUtils.clamp(v.z, -d / 2 + r, d / 2 - r));
     v.sub(c); if (v.lengthSq() > 0) v.normalize().multiplyScalar(r);
     const wr = 1 + 0.06 * Math.sin(c.x * 22 + c.z * 9) * Math.sin(c.y * 17);
-    p.setXYZ(i, c.x + v.x * wr, c.y + v.y * wr, c.z + v.z * wr);
+    const k = 1 + (taper - 1) * THREE.MathUtils.clamp((c.z + v.z) / d + 0.5, 0, 1);
+    p.setXYZ(i, (c.x + v.x * wr) * k, (c.y + v.y * wr) * k, c.z + v.z * wr);
   }
   g.computeVertexNormals();
   return g.toNonIndexed();
@@ -131,10 +132,13 @@ export function buildTurret(cfg) {
   // 砲手用視察照準装置(前に開口のある箱)
   const Gs = T.gunnerSight;
   olive.push(box(Gs.w * 0.8, Gs.base, Gs.d * 0.8, Gs.x, R + Gs.base / 2, Gs.z));   // 台
-  olive.push(box(Gs.w, Gs.h, Gs.d, Gs.x, R + Gs.base + Gs.h / 2, Gs.z));
-  olive.push(box(Gs.w + 0.06, 0.04, Gs.d + 0.12, Gs.x, R + Gs.base + Gs.h + 0.02, Gs.z + 0.04));
-  dark.push(box(Gs.w - 0.1, Gs.h * 0.6, 0.03, Gs.x, R + Gs.base + Gs.h * 0.5, Gs.z + Gs.d / 2 + 0.01));
-  lens.push(box(Gs.w * 0.35, Gs.h * 0.4, 0.01, Gs.x - Gs.w * 0.18, R + Gs.base + Gs.h * 0.5, Gs.z + Gs.d / 2 + 0.028));
+  const gsb = box(Gs.w, Gs.h, Gs.d, Gs.x, R + Gs.base + Gs.h / 2, Gs.z);   // 背の低い箱: 前の下の縁を奥へ引き、上がひさしのように前へ出る
+  { const q = gsb.attributes.position; for (let i = 0; i < q.count; i++) if (q.getY(i) < R + Gs.base + Gs.h / 2 && q.getZ(i) > Gs.z) q.setZ(i, q.getZ(i) - Gs.slope); gsb.computeVertexNormals(); }
+  olive.push(gsb);
+  olive.push(box(Gs.w + 0.06, 0.04, Gs.d + 0.1, Gs.x, R + Gs.base + Gs.h + 0.02, Gs.z + 0.05));
+  const gsa = Math.atan2(Gs.slope, Gs.h), gsz = Gs.z + Gs.d / 2 - Gs.slope / 2;   // 前の面の傾き
+  dark.push(box(Gs.w - 0.1, Gs.h * 0.7, 0.03, Gs.x, R + Gs.base + Gs.h * 0.5, gsz + 0.01, gsa));
+  lens.push(box(Gs.w * 0.35, Gs.h * 0.45, 0.01, Gs.x - Gs.w * 0.18, R + Gs.base + Gs.h * 0.5, gsz + 0.028, gsa));
   for (const sx of [-1, 1]) olive.push(box(0.03, Gs.h * 0.7, Gs.d * 0.5, Gs.x + sx * (Gs.w / 2 + 0.015), R + Gs.base + Gs.h * 0.5, Gs.z + Gs.d * 0.25));   // 横の扉
   // 砲手用ハッチ
   olive.push(cyl(0.32, 0.34, 0.06, 20).translate(T.gunnerHatch[0], R + 0.03, T.gunnerHatch[1]));
@@ -223,7 +227,7 @@ export function buildTurret(cfg) {
   const gun = new THREE.Group(); gun.name = 'gun';
   gun.position.set(0, G.y, G.z);
   const gunParts = [], gunDark = [];
-  cloth.push(clothBox(G.mantlet[0], G.mantlet[1], G.mantlet[2]).translate(0, 0, G.mantletZ));
+  cloth.push(clothBox(G.mantlet[0], G.mantlet[1], G.mantlet[2], G.mantletRound, G.mantletTaper).translate(0, 0, G.mantletZ));
   const seg = (r, z0, z1) => gunParts.push(cyl(r, r, z1 - z0, 20).rotateX(Math.PI / 2).translate(0, 0, (z0 + z1) / 2));
   seg(G.r, G.z0, G.evac[0]);
   for (const z of G.bands) gunParts.push(cyl(G.r * 0.92 + 0.004, G.r * 0.92 + 0.004, 0.03, 20).rotateX(Math.PI / 2).translate(0, 0, z));   // 被筒の継ぎ目(目立たない)
