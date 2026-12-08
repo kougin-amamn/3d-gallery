@@ -216,31 +216,27 @@ export function buildHull(cfg) {
   for (const s of [1, -1]) {
     // 履帯の上のダクト: 後ろへ出っ張った箱。後ろの面に羽板6枚。外側の横に無地の箱
     const D = Rr.duct;
-    const dz = Rr.z - D.depth / 2;
+    const dz = D.z + D.depth / 2;   // 後ろの壁から D.z(羽板の面)まで
     camo.push(box(D.w + 0.06, 0.04, D.depth, s * D.x, D.y + D.h / 2 + 0.02, dz));
     camo.push(box(D.w + 0.06, 0.04, D.depth, s * D.x, D.y - D.h / 2 - 0.02, dz));
     for (const k of [-1, 1]) camo.push(box(0.03, D.h + 0.08, D.depth, s * D.x + k * (D.w / 2 + 0.015), D.y, dz));
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(D.w, D.h), ductMat);
-    sm.position.set(s * D.x, D.y, Rr.z - D.depth + 0.03); sm.rotation.y = Math.PI; g.add(sm);
-    camo.push(box(D.coverW, D.coverH, 0.14, s * (D.x + D.w / 2 + D.coverW / 2 + 0.05), D.y, Rr.z - 0.07));
-    // 灯火: ダクトの下の棚に黒い板。外側から 四角いオレンジ・丸い赤・小さな暗い四角・丸いふた
+    sm.position.set(s * D.x, D.y, D.z + 0.03); sm.rotation.y = Math.PI; g.add(sm);
+    camo.push(box(D.coverW, D.coverH, 0.14, s * (D.x + D.w / 2 + D.coverW / 2 + 0.03), D.y, D.z + 0.07));
+    // 灯火: 後ろの箱の下(前寄り)の棚に黒い板。外側から 四角いオレンジ・丸い赤・小さな暗い四角・丸いふた
     const Lb = Rr.lightBox;
-    olive.push(box(Lb.w + 0.08, 0.03, 0.16, s * D.x, Lb.y - Lb.h / 2 - 0.02, Rr.z - 0.06));               // 棚
-    dark.push(box(Lb.w, Lb.h, 0.06, s * D.x, Lb.y, Rr.z - 0.04));
+    olive.push(box(Lb.w + 0.08, 0.03, 0.16, s * D.x, Lb.y - Lb.h / 2 - 0.02, Lb.z - 0.06));               // 棚
+    dark.push(box(Lb.w, Lb.h, 0.06, s * D.x, Lb.y, Lb.z - 0.04));
     const x0 = s * (D.x + Lb.w / 2 - 0.07);                                                                // 外側の端
-    lampGeo.push(box(0.1, 0.055, 0.02, x0, Lb.y, Rr.z - 0.075));
-    redGeo.push(cyl(0.03, 0.02, x0 - s * 0.1, Lb.y, Rr.z - 0.075, Math.PI / 2, 0, 14));
-    glowGeo.push(box(0.08, 0.05, 0.02, x0 - s * 0.19, Lb.y, Rr.z - 0.075));   // 白い灯火(光る)
-    olive.push(cyl(0.035, 0.03, x0 - s * 0.29, Lb.y, Rr.z - 0.08, Math.PI / 2, 0, 14));
-    // 泥よけ: 灯火と同じくらいの幅の大きな板。内側に穴のあるつまみ
-    const F = H.rearFender;
-    gray.push(box(F.w, F.h, 0.04, s * D.x, Lb.y - Lb.h / 2 - 0.04 - F.h / 2, Rr.z - 0.08));
-    boltRow(gray, [s * (D.x - F.w / 2 + 0.05), Lb.y - Lb.h / 2 - 0.08, Rr.z - 0.105], [s * (D.x + F.w / 2 - 0.05), Lb.y - Lb.h / 2 - 0.08, Rr.z - 0.105], 4, 'z', 0.014);
-    olive.push(box(0.05, 0.14, 0.1, s * (D.x - F.w / 2 - 0.05), Lb.y - Lb.h / 2 - 0.1, Rr.z - 0.06));
+    lampGeo.push(box(0.1, 0.055, 0.02, x0, Lb.y, Lb.z - 0.075));
+    redGeo.push(cyl(0.03, 0.02, x0 - s * 0.1, Lb.y, Lb.z - 0.075, Math.PI / 2, 0, 14));
+    glowGeo.push(box(0.08, 0.05, 0.02, x0 - s * 0.19, Lb.y, Lb.z - 0.075));   // 白い灯火(光る)
+    olive.push(cyl(0.035, 0.03, x0 - s * 0.29, Lb.y, Lb.z - 0.08, Math.PI / 2, 0, 14));
+    // 泥よけは履帯の後ろの1枚だけ(上の「後ろの泥よけ」)。灯火は後ろの箱の下の前寄り(側面図)
     // ワイヤーの端を留める金具(背面の外側の角、格子の上端の高さ)
     const Wr = Rr.wire;
-    dark.push(box(0.1, 0.14, 0.12, s * Wr.endX, Wr.endY, Rr.z - 0.04));
-    dark.push(cyl(0.025, 0.16, s * Wr.endX, Wr.endY, Rr.z - 0.12, 0, 0, 8));
+    dark.push(box(0.1, 0.14, 0.12, s * Wr.endX, Wr.endY, Wr.endZ));
+    dark.push(cyl(0.025, 0.16, s * Wr.endX, Wr.endY, Wr.endZ - 0.08, 0, 0, 8));
   }
   // 牽引ワイヤー(1本。写真Dを拡大して道筋を追った): 左上の金具から格子の前へ下り、中央を右上へ抜けて右の横長の輪を
   // 右回りに回り、下を通って左の縦長の輪を回り、中央を右下へ横切って(さっきの線と交差して)右上の金具へ。
@@ -250,9 +246,9 @@ export function buildHull(cfg) {
   rope.map.repeat.set(120, 1);
   const zb = Rr.z - 0.09;
   const WP = (vx, y, z) => new THREE.Vector3(-vx, y, z);
-  const pts = [WP(-Wr.endX, Wr.endY, zb + 0.02)];
+  const pts = [WP(-Wr.endX, Wr.endY, Wr.endZ - 0.1), WP(-(Wr.endX - 0.25), Wr.endY - 0.03, zb + 0.02)];
   Wr.path.forEach(([vx, dy], i) => pts.push(WP(vx, Rr.grillY + dy, zb - 0.02 - 0.025 * (1 + Math.sin(i * 0.9)))));   // 交差で前後にずらす
-  pts.push(WP(Wr.endX, Wr.endY, zb + 0.02));
+  pts.push(WP(Wr.endX - 0.25, Wr.endY - 0.03, zb + 0.02), WP(Wr.endX, Wr.endY, Wr.endZ - 0.1));
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 260, Wr.r, 7, false), rope));
   // 格子の下: 下へ向かって内側に傾いた板(車体の形)。格子のすぐ下に番号、下の方に金具2つ、中央の下端にフック
   for (const k of [-1, 1]) olive.push(box(0.12, 0.06, 0.1, k * 0.35, Rr.lowBracketY, Rr.lowBracketZ));
