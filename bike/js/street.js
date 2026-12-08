@@ -8,7 +8,7 @@ const rnd = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2
 function canvasTex(w, h, draw, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d', { willReadFrequently: true }), w, h);
-  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
 }
 
 // 角の丸い四角の道(閉じた曲線)
@@ -36,7 +36,7 @@ export function buildStreet(cfg, pathInfo) {
   const span = 140, cx = (xa + xb) / 2, cz = (za + zb) / 2;
 
   // ---- 路面: アスファルト(色)と水たまり(粗さ) ----
-  const N = 1024;
+  const N = 2048;
   const puddles = [];
   for (let i = 0; i < 120; i++) puddles.push([rnd(), rnd(), 0.004 + rnd() * 0.014, 0.5 + rnd() * 0.5]);
   const color = canvasTex(N, N, (c, w, h) => {
@@ -84,13 +84,13 @@ export function buildStreet(cfg, pathInfo) {
   g.add(new THREE.Mesh(mergeGeometries(curbs), curbMat));
 
   // ---- ビル(窓の灯り) ----
-  const winTex = canvasTex(256, 512, (c, w, h) => {
+  const winTex = canvasTex(512, 1024, (c, w, h) => {
     c.fillStyle = '#15171c'; c.fillRect(0, 0, w, h);
-    for (let y = 8; y < h; y += 32) for (let x = 8; x < w; x += 32) {
+    for (let y = 16; y < h; y += 64) for (let x = 16; x < w; x += 64) {
       const lit = rnd() < 0.38, warm = rnd() < 0.7;
       c.fillStyle = lit ? (warm ? `hsl(${30 + rnd() * 15},55%,${40 + rnd() * 20}%)` : `hsl(${195 + rnd() * 20},30%,${45 + rnd() * 15}%)`) : '#0b0d11';
-      if (!lit) { c.fillRect(x, y, 18, 20); continue; }
-      c.fillRect(x, y, 18, 20);
+      if (!lit) { c.fillRect(x, y, 36, 40); continue; }
+      c.fillRect(x, y, 36, 40);
     }
   });
   winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
@@ -120,22 +120,22 @@ export function buildStreet(cfg, pathInfo) {
   const shopFronts = [];
   const signAt = (i, x, z, rotY) => {
     const sg = S.signs[i % S.signs.length];
-    const tex = canvasTex(512, 160, (c, w, h) => {
+    const tex = canvasTex(1024, 320, (c, w, h) => {
       c.fillStyle = sg.bg; c.fillRect(0, 0, w, h);
-      c.shadowColor = sg.color; c.shadowBlur = 24; c.fillStyle = sg.color;
-      c.font = `700 ${sg.text.length > 4 ? 78 : 96}px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.shadowColor = sg.color; c.shadowBlur = 48; c.fillStyle = sg.color;
+      c.font = `700 ${sg.text.length > 4 ? 156 : 192}px "Zen Kaku Gothic New", "Hiragino Sans", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(sg.text, w / 2, h / 2 + 4);
-      c.strokeStyle = sg.color; c.lineWidth = 6; c.shadowBlur = 16; c.strokeRect(10, 10, w - 20, h - 20);
+      c.strokeStyle = sg.color; c.lineWidth = 12; c.shadowBlur = 32; c.strokeRect(20, 20, w - 40, h - 40);
     });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 2.2, roughness: 0.4 }));
     m.position.set(x, 3.4, z); m.rotation.y = rotY; g.add(m); signs.push(m);
     // 店の入口の明るい窓
-    const ftex = canvasTex(256, 160, (c, w, h) => {   // 店の入口: 暖かい店内と、のれん
+    const ftex = canvasTex(512, 320, (c, w, h) => {   // 2倍の解像度(描く寸法は割合で指定)   // 店の入口: 暖かい店内と、のれん
       const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffe2b0'); gr.addColorStop(1, '#b07a40'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
       c.fillStyle = 'rgba(60,35,15,.55)'; c.fillRect(0, h * 0.62, w, h * 0.12);                 // 台
-      for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(40,25,10,.5)'; c.fillRect(20 + i * 40, h * 0.5, 10, h * 0.12); }
-      c.fillStyle = sg.color; for (let i = 0; i < 5; i++) c.fillRect(8 + i * 50, 0, 44, h * 0.32);   // のれん
-      c.fillStyle = '#1a1410'; c.fillRect(0, 0, 6, h); c.fillRect(w - 6, 0, 6, h); c.fillRect(w / 2 - 3, 0, 6, h);
+      for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(40,25,10,.5)'; c.fillRect(40 + i * 80, h * 0.5, 20, h * 0.12); }
+      c.fillStyle = sg.color; for (let i = 0; i < 5; i++) c.fillRect(16 + i * 100, 0, 88, h * 0.32);   // のれん
+      c.fillStyle = '#1a1410'; c.fillRect(0, 0, 12, h); c.fillRect(w - 12, 0, 12, h); c.fillRect(w / 2 - 6, 0, 12, h);
     });
     const f = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2), new THREE.MeshStandardMaterial({ map: ftex, emissiveMap: ftex, emissive: '#ffffff', emissiveIntensity: 0.55, roughness: 0.2 }));
     f.position.set(x, 1.3, z); f.rotation.y = rotY; g.add(f); shopFronts.push({ x, z, color: sg.color, rotY });
@@ -161,7 +161,8 @@ export function buildStreet(cfg, pathInfo) {
   }
   // ---- 自動販売機(光る) ----
   const vm = new THREE.Group();
-  const vmTex = canvasTex(256, 384, (c, w, h) => {
+  const vmTex = canvasTex(256, 384, (c0, w, h) => {
+    const c = c0;
     c.fillStyle = '#e8eef4'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#d8203a'; c.fillRect(0, 0, w, 40);
     const cols = ['#c33', '#e9a12b', '#2f7fd1', '#3a9a4a', '#8a3fbf', '#ddd'];

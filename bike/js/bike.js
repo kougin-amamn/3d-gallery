@@ -7,23 +7,23 @@ const V = (a) => new THREE.Vector3(...a);
 const UP = new THREE.Vector3(0, 1, 0);
 
 // ---------- 形の部品 ----------
-function rod(a, b, r, seg = 10) {           // a から b への円柱
+function rod(a, b, r, seg = 20) {           // a から b への円柱
   const A = V(a), B = V(b), d = B.clone().sub(A), len = d.length();
   const g = new THREE.CylinderGeometry(r, r, len, seg, 1);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()));
   return g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
 }
-function cone(a, b, r0, r1, seg = 14) {
+function cone(a, b, r0, r1, seg = 28) {
   const A = V(a), B = V(b), d = B.clone().sub(A), len = d.length();
   const g = new THREE.CylinderGeometry(r1, r0, len, seg, 1);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()));
   return g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
 }
-function tube(pts, r, seg = 48, radial = 8, closed = false) {
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V), closed, 'centripetal'), seg, r, radial, closed);
+function tube(pts, r, seg = 48, radial = 8, closed = false) {   // 細かさは呼び出しの2倍
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V), closed, 'centripetal'), seg * 2, r, Math.max(radial * 2, 10), closed);
 }
 function rbox(w, h, d, x, y, z, r = 0.02) {   // 角の丸い箱(細かく割った立方体を内側の箱 + 法線×半径へ)
-  const g = new THREE.BoxGeometry(w, h, d, 6, 6, 6), p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
+  const g = new THREE.BoxGeometry(w, h, d, 10, 10, 10), p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
   const hx = Math.max(w / 2 - r, 0), hy = Math.max(h / 2 - r, 0), hz = Math.max(d / 2 - r, 0);
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
@@ -34,7 +34,15 @@ function rbox(w, h, d, x, y, z, r = 0.02) {   // 角の丸い箱(細かく割っ
   g.computeVertexNormals(); return g;
 }
 // 断面を並べた立体: sections = [[z, 上, 下, 半幅], ...]。断面は角の丸い四角(超楕円)
-function loft(sections, n = 2.8, steps = 28, bottomFlat = 1.6) {
+function loft(sections0, n = 2.8, steps = 28, bottomFlat = 1.6) {
+  steps *= 2;
+  // 断面の間を3つに割って、なめらかにつなぐ(Catmull-Rom)
+  const sections = [];
+  for (let k = 0; k < sections0.length - 1; k++) for (let j = 0; j < 3; j++) {
+    const t = j / 3, a = sections0[Math.max(0, k - 1)], b = sections0[k], c = sections0[k + 1], d = sections0[Math.min(sections0.length - 1, k + 2)];
+    sections.push(b.map((_, i) => 0.5 * ((2 * b[i]) + (-a[i] + c[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (-a[i] + 3 * b[i] - 3 * c[i] + d[i]) * t * t * t)));
+  }
+  sections.push(sections0[sections0.length - 1]);
   const pos = [], idx = [];
   const ring = (z, top, bot, hw) => {
     const out = [], my = (top + bot) / 2, hh = (top - bot) / 2;
@@ -89,31 +97,31 @@ class Bucket {
 function canvasTex(w, h, draw, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d', { willReadFrequently: true }), w, h);
-  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function treadTex() {   // タイヤの溝(灰色1枚を凹凸と粗さに使う)
-  const t = canvasTex(512, 64, (g, w, h) => {
+  const t = canvasTex(1024, 128, (g, w, h) => {
     g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#2a2a2a'; g.lineWidth = 3;
-    for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x + 7, 32); g.lineTo(x, 46); g.stroke(); }
-    g.fillStyle = '#3a3a3a'; g.fillRect(0, 30, w, 3);
+    g.strokeStyle = '#2a2a2a'; g.lineWidth = 6;
+    for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 36); g.lineTo(x + 14, 64); g.lineTo(x, 92); g.stroke(); }
+    g.fillStyle = '#3a3a3a'; g.fillRect(0, 60, w, 6);
   }, false);
   t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); return t;
 }
 function discTex() {    // ブレーキの円盤: 穴の列
-  return canvasTex(256, 256, (g, w) => {
+  return canvasTex(512, 512, (g, w) => {
     g.fillStyle = '#bfc2c5'; g.fillRect(0, 0, w, w);
     const c = w / 2;
     for (let k = 0; k < 2; k++) for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2 + k * 0.13, r = c * (0.74 + k * 0.12);
-      g.fillStyle = '#25272a'; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, 3.2, 0, 7); g.fill();
+      g.fillStyle = '#25272a'; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, 6.4, 0, 7); g.fill();
     }
     g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1;
     for (let r = 0.66; r < 1; r += 0.03) { g.beginPath(); g.arc(c, c, c * r, 0, 7); g.stroke(); }
   });
 }
 function seatTex() {
-  const t = canvasTex(256, 256, (g, w, h) => {
+  const t = canvasTex(512, 512, (g, w, h) => {
     const im = g.createImageData(w, h);
     for (let i = 0; i < w * h; i++) { const v = 120 + (Math.random() * 40 - 20); im.data.set([v, v, v, 255], i * 4); }
     g.putImageData(im, 0, 0);
@@ -145,10 +153,10 @@ export function makeMaterials(cfg) {
     tail: new THREE.MeshStandardMaterial({ name: 'tail', color: '#5a0a08', roughness: 0.25, emissive: L.tail, emissiveIntensity: 0.05 }),
     amber: new THREE.MeshStandardMaterial({ name: 'amber', color: '#c8780e', roughness: 0.25, emissive: '#ff9a1a', emissiveIntensity: 0.05 }),
     meter: new THREE.MeshStandardMaterial({ name: 'meter', color: '#0b1418', roughness: 0.2, emissive: L.meter, emissiveIntensity: 0 }),
-    plate: new THREE.MeshStandardMaterial({ name: 'plate', roughness: 0.5, map: canvasTex(256, 160, (g, w, h) => {
-      g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b6b3a'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
-      g.fillStyle = '#2b6b3a'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.fillText('夜 な', w / 2, 52);
-      g.font = 'bold 64px sans-serif'; g.fillText('2 4 - 0 1', w / 2, 128);
+    plate: new THREE.MeshStandardMaterial({ name: 'plate', roughness: 0.5, map: canvasTex(512, 320, (g, w, h) => {
+      g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b6b3a'; g.lineWidth = 16; g.strokeRect(12, 12, w - 24, h - 24);
+      g.fillStyle = '#2b6b3a'; g.font = 'bold 68px sans-serif'; g.textAlign = 'center'; g.fillText('夜 な', w / 2, 104);
+      g.font = 'bold 128px sans-serif'; g.fillText('2 4 - 0 1', w / 2, 256);
     }) }),
   };
   m.tread = treadTex();
@@ -161,15 +169,15 @@ function buildWheel(W, M, front) {
   const g = new THREE.Group(), B = new Bucket();
   // タイヤ: 断面を回した形(回す軸は Y、あとで X へ向ける)
   const prof = [];
-  for (let i = 0; i <= 16; i++) {
-    const a = -Math.PI / 2 + (i / 16) * Math.PI, hw = W.w / 2;
+  for (let i = 0; i <= 32; i++) {
+    const a = -Math.PI / 2 + (i / 32) * Math.PI, hw = W.w / 2;
     prof.push(new THREE.Vector2(W.rim + 0.012 + (W.r - W.rim - 0.012) * (0.55 + 0.45 * Math.cos(a)) , hw * 0.98 * Math.sin(a)));
   }
-  const tire = new THREE.LatheGeometry(prof, 72).rotateZ(Math.PI / 2);
+  const tire = new THREE.LatheGeometry(prof, 144).rotateZ(Math.PI / 2);
   B.add(M.tire, tire);
   // リム・スポーク・ハブ
   const rimP = [[W.rim - 0.022, -W.w * 0.42], [W.rim + 0.012, -W.w * 0.42], [W.rim + 0.012, -W.w * 0.36], [W.rim, -W.w * 0.34], [W.rim, W.w * 0.34], [W.rim + 0.012, W.w * 0.36], [W.rim + 0.012, W.w * 0.42], [W.rim - 0.022, W.w * 0.42]].map(([r, y]) => new THREE.Vector2(r, y));
-  B.add(M.wheel, new THREE.LatheGeometry(rimP, 64).rotateZ(Math.PI / 2));
+  B.add(M.wheel, new THREE.LatheGeometry(rimP, 128).rotateZ(Math.PI / 2));
   for (let i = 0; i < W.spokes; i++) {
     const a = (i / W.spokes) * Math.PI * 2, r0 = 0.06, r1 = W.rim - 0.02;
     const s = new THREE.BoxGeometry(0.03, r1 - r0, 0.028).translate(0, (r0 + r1) / 2, 0).rotateX(a);
@@ -179,7 +187,7 @@ function buildWheel(W, M, front) {
   B.add(M.alloy, new THREE.CylinderGeometry(0.022, 0.022, W.w * 0.9 + 0.12, 10).rotateZ(Math.PI / 2));   // 車軸
   // ブレーキの円盤(右側 = -X)
   const dr = front ? [0.155, 0.095] : [0.12, 0.07];
-  const disc = new THREE.RingGeometry(dr[1], dr[0], 48, 1).rotateY(-Math.PI / 2).translate(-W.w * 0.42 - 0.012, 0, 0);
+  const disc = new THREE.RingGeometry(dr[1], dr[0], 96, 1).rotateY(-Math.PI / 2).translate(-W.w * 0.42 - 0.012, 0, 0);
   // UV を円盤の絵に合わせる
   const p = disc.attributes.position, uv = disc.attributes.uv;
   for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getZ(i) / (2 * dr[0]), 0.5 + p.getY(i) / (2 * dr[0]));
@@ -273,7 +281,7 @@ export function buildBike(cfg) {
   // 側面の板(写真P): 横から見た形を押し出して左右に置く
   for (const P of cfg.panels) for (const s of [1, -1]) {
     const sh = new THREE.Shape(P.pts.map(([z, y]) => new THREE.Vector2(z, y)));
-    const eg = new THREE.ExtrudeGeometry(sh, { depth: P.t, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2, curveSegments: 8 });
+    const eg = new THREE.ExtrudeGeometry(sh, { depth: P.t, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2, curveSegments: 16 });
     eg.rotateY(-Math.PI / 2).translate(s * P.x + (s > 0 ? P.t : 0), 0, 0);   // 形の x(= z)→ z、押し出しは -x へ
     B.add(M.paint, eg);
   }
@@ -281,7 +289,7 @@ export function buildBike(cfg) {
 
   // ---- 後ろの泥よけ・尾灯・番号板・ウインカー ----
   const RF = cfg.rearFender, rfR = Wr.r + 0.045;
-  { const g = new THREE.CylinderGeometry(rfR, rfR, RF.w, 40, 1, true, THREE.MathUtils.degToRad(RF.arcDeg[0]), THREE.MathUtils.degToRad(RF.arcDeg[1] - RF.arcDeg[0]));
+  { const g = new THREE.CylinderGeometry(rfR, rfR, RF.w, 80, 4, true, THREE.MathUtils.degToRad(RF.arcDeg[0]), THREE.MathUtils.degToRad(RF.arcDeg[1] - RF.arcDeg[0]));
     g.rotateZ(Math.PI / 2).translate(0, ay, Wr.z); B.add(M.paint, g); }
   // 後ろの覆い(写真S): 後ろの座席の下から尾灯まで
   B.add(M.paint, loft(cfg.tailCowl.sections, 2.6, 24, 1.4));
@@ -339,10 +347,10 @@ export function buildBike(cfg) {
   // ヘッドライト
   const H = cfg.headlight, hc = new THREE.Vector3(0, H.y, H.z);
   const bucketP = [[0.0, -H.depth], [H.r * 0.65, -H.depth], [H.r * 0.95, -H.depth * 0.45], [H.r * 1.02, -0.01], [H.r * 1.02, 0.0]].map(([r, y]) => new THREE.Vector2(r, y));
-  SB.add(M.paint, new THREE.LatheGeometry(bucketP, 40).rotateX(Math.PI / 2).translate(hc.x, hc.y, hc.z));
-  SB.add(M.chrome, new THREE.TorusGeometry(H.r * 1.0, 0.009, 8, 48).translate(hc.x, hc.y, hc.z + 0.004));
-  const refl = new THREE.LatheGeometry([[0.012, -0.05], [H.r * 0.5, -0.035], [H.r * 0.92, 0.0]].map(([r, y]) => new THREE.Vector2(r, y)), 40).rotateX(Math.PI / 2).translate(hc.x, hc.y, hc.z - 0.008);
-  const glass = new THREE.SphereGeometry(H.r * 0.97, 40, 10, 0, Math.PI * 2, 0, 0.5).rotateX(Math.PI / 2).scale(1, 1, 0.35).translate(hc.x, hc.y, hc.z - 0.005);
+  SB.add(M.paint, new THREE.LatheGeometry(bucketP, 80).rotateX(Math.PI / 2).translate(hc.x, hc.y, hc.z));
+  SB.add(M.chrome, new THREE.TorusGeometry(H.r * 1.0, 0.009, 12, 96).translate(hc.x, hc.y, hc.z + 0.004));
+  const refl = new THREE.LatheGeometry([[0.012, -0.05], [H.r * 0.5, -0.035], [H.r * 0.92, 0.0]].map(([r, y]) => new THREE.Vector2(r, y)), 80).rotateX(Math.PI / 2).translate(hc.x, hc.y, hc.z - 0.008);
+  const glass = new THREE.SphereGeometry(H.r * 0.97, 80, 20, 0, Math.PI * 2, 0, 0.5).rotateX(Math.PI / 2).scale(1, 1, 0.35).translate(hc.x, hc.y, hc.z - 0.005);
   for (const s of [1, -1]) {   // ライトの台(フォークから)
     SB.add(M.frame, rod([s * (St.forkX - 0.01), H.y + 0.02, H.z - 0.12], [s * (H.r * 0.9), H.y, H.z - 0.06], 0.01));
     SB.add(M.dark, rod([s * 0.1, H.y - 0.06, H.z - 0.09], [s * 0.15, H.y - 0.06, H.z - 0.09], 0.008));   // 前のウインカーの棒
@@ -360,8 +368,8 @@ export function buildBike(cfg) {
     // ミラー
     const Mr = cfg.mirror, mc2 = [s * Mr.x, Mr.top - Mr.r, Mr.stemFrom[2] + 0.02];
     SB.add(M.frame, tube([[s * Mr.stemFrom[0], Mr.stemFrom[1] + 0.02, Mr.stemFrom[2]], [s * (Mr.stemFrom[0] + 0.015), Mr.top - Mr.r * 2.6, Mr.stemFrom[2] - 0.01], [s * (Mr.x - 0.01), mc2[1] - Mr.r * 0.9, mc2[2] - 0.02]], 0.0075, 20, 6));
-    SB.add(M.frame, new THREE.CylinderGeometry(Mr.r, Mr.r, 0.025, 28).rotateX(Math.PI / 2).translate(...mc2));
-    SB.add(M.chrome, new THREE.CircleGeometry(Mr.r * 0.9, 28).rotateY(Math.PI).translate(mc2[0], mc2[1], mc2[2] - 0.0135));
+    SB.add(M.frame, new THREE.CylinderGeometry(Mr.r, Mr.r, 0.025, 56).rotateX(Math.PI / 2).translate(...mc2));
+    SB.add(M.chrome, new THREE.CircleGeometry(Mr.r * 0.9, 56).rotateY(Math.PI).translate(mc2[0], mc2[1], mc2[2] - 0.0135));
   }
   // メーター
   const meterAt = [0, cl[1] + 0.05, cl[2] + 0.06];
@@ -369,7 +377,7 @@ export function buildBike(cfg) {
   const meterFace = new THREE.CircleGeometry(0.042, 28).rotateX(-Math.PI / 2 - 0.57).translate(meterAt[0], meterAt[1] + 0.022, meterAt[2] - 0.012);
   // 前の泥よけ
   const FF = cfg.frontFender, ffR = Wf.r + 0.028;
-  { const g = new THREE.CylinderGeometry(ffR, ffR, FF.w, 40, 1, true, THREE.MathUtils.degToRad(FF.arcDeg[0]), THREE.MathUtils.degToRad(FF.arcDeg[1] - FF.arcDeg[0]));
+  { const g = new THREE.CylinderGeometry(ffR, ffR, FF.w, 80, 4, true, THREE.MathUtils.degToRad(FF.arcDeg[0]), THREE.MathUtils.degToRad(FF.arcDeg[1] - FF.arcDeg[0]));
     g.rotateZ(Math.PI / 2).translate(axleF.x, axleF.y, axleF.z); SB.add(M.paint, g);
     for (const s of [1, -1]) SB.add(M.frame, rod([s * 0.08, ay + 0.1, Wf.z - 0.05], [s * 0.08, ay + ffR - 0.02, Wf.z - 0.1], 0.008)); }
   // 前のブレーキのはさみ(右、フォークの後ろ)
@@ -387,7 +395,7 @@ export function buildBike(cfg) {
   const Lc = cfg.lights;
   const headSpot = new THREE.SpotLight(Lc.head, 0, 40, THREE.MathUtils.degToRad(Lc.headAngleDeg), 0.45, 1.4);
   headSpot.position.copy(hc).add(new THREE.Vector3(0, 0, 0.06));
-  headSpot.castShadow = true; headSpot.shadow.mapSize.set(1024, 1024); headSpot.shadow.bias = -0.0005; headSpot.shadow.camera.near = 0.2;
+  headSpot.castShadow = true; headSpot.shadow.mapSize.set(2048, 2048); headSpot.shadow.bias = -0.0005; headSpot.shadow.camera.near = 0.2;
   const spotT = new THREE.Object3D(); spotT.position.copy(hc).add(new THREE.Vector3(0, -0.85, 6));
   sGroup.add(headSpot, spotT); headSpot.target = spotT;
   steer.attach(headSpot); steer.attach(spotT);

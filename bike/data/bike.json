@@ -480,7 +480,7 @@
   ]
  },
  "quality": {
-  "start": "medium",
+  "start": "high",
   "downFps": 40,
   "upFps": 57,
   "options": [
@@ -504,20 +504,21 @@
   "levels": {
    "low": {
     "name": "低",
-    "dpr": 1,
-    "shadow": 512
-   },
-   "medium": {
-    "name": "中",
     "dpr": 1.5,
     "shadow": 1024
    },
-   "high": {
-    "name": "高",
+   "medium": {
+    "name": "中",
     "dpr": 2,
     "shadow": 2048
+   },
+   "high": {
+    "name": "高",
+    "dpr": 3,
+    "shadow": 4096
    }
-  }
+  },
+  "note": "v0.3: 描く画素を v0.2 の2倍(DPR の上限 低1.5・中2・高3)、影も2倍。重いときは自動で下げる"
  },
  "refCameras": {
   "P": {
