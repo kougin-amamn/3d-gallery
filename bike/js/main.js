@@ -190,7 +190,7 @@ async function main() {
       if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } controls.update();
     },
     // 確認用: 写真のカメラ(バイクの座標の位置・回転ベクトル・縦の画角)
-    refCam(name) {
+    refCam(name) {   // 写真のカメラ
       const R = cfg.refCameras[name]; tween = null; controls.enabled = false; controls.update = () => {};
       bike.root.updateMatrixWorld();
       const rv = new THREE.Vector3(...R.rotvec), ang = rv.length(), q = new THREE.Quaternion().setFromAxisAngle(rv.normalize(), ang);
