@@ -52,7 +52,16 @@ export function buildHull(cfg) {
 
   // ---- 本体(左右の履帯の間) ----
   const W = H.bodyWidth / 2;
-  camo.push(extrudeSide(H.profile, -W, W, 0.03));
+  { // 後ろの下の板は下へ行くほど幅が狭い(写真D)。後ろの下の頂点だけ |x| を絞る
+    const body = extrudeSide(H.profile, -W, W, 0.03), T = H.rearLowTaper, q = body.attributes.position;
+    for (let i = 0; i < q.count; i++) {
+      const y = q.getY(i), z = q.getZ(i);
+      if (z > T.zMax || y > T.yTop) continue;
+      const lim = T.halfBot + (W - T.halfBot) * (y - T.yBot) / (T.yTop - T.yBot), x = q.getX(i);
+      if (Math.abs(x) > lim) q.setX(i, Math.sign(x) * lim);
+    }
+    body.computeVertexNormals(); camo.push(body);
+  }
   // ---- 左右の張り出し(履帯の上の箱)。外の面は全幅いっぱい(履帯の上の段が透けて見えないように) ----
   for (const s of [1, -1]) {
     const [a, b] = s > 0 ? [W - 0.02, H.width / 2 - 0.01] : [-H.width / 2 + 0.01, -W + 0.02];
@@ -99,9 +108,6 @@ export function buildHull(cfg) {
     gray.push(extrudeSide(F.profile, a, b, 0.015));
     gray.push(box(F.x1 - F.x0 - 0.02, 0.06, 0.08, s * (F.x0 + F.x1) / 2, F.edge[1], F.edge[0]));                     // 下の縁の補強
     boltRow(gray, [s * (F.x0 + 0.06), F.boltY[0], F.boltY[1]], [s * (F.x1 - 0.06), F.boltY[0], F.boltY[1]], 5, 'y', 0.02);
-    const R = H.rearFender;
-    gray.push(box(R.w, R.h, 0.05, s * R.x, R.y, R.z));
-    boltRow(gray, [s * (R.x - R.w / 2 + 0.06), R.y + R.h / 2 - 0.04, R.z - 0.03], [s * (R.x + R.w / 2 - 0.06), R.y + R.h / 2 - 0.04, R.z - 0.03], 4, 'z', 0.016);
   }
   // ---- 前照灯の箱(網で覆う)と、泥よけの上の灯火 ----
   // 灯火のレンズ: 光らせない(昼の写真では点いていない)。つやのある樹脂の色だけ
@@ -226,6 +232,12 @@ export function buildHull(cfg) {
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(D.w, D.h), ductMat);
     sm.position.set(s * D.x, D.y, D.z + 0.03); sm.rotation.y = Math.PI; g.add(sm);
     camo.push(box(D.coverW, D.coverH, 0.14, s * (D.x + D.w / 2 + D.coverW / 2 + 0.03), D.y, D.z + 0.07));
+    { // ダクトの上の取っ手(中央に輪。ワイヤーの支え。写真D)
+      const A = D.arch, yT = D.y + D.h / 2 + 0.04, za = D.z + 0.04;
+      const ap = [[-0.5, 0], [-0.42, A.h], [0.42, A.h], [0.5, 0]].map(([u, h]) => new THREE.Vector3(s * D.x + u * (D.w + 0.04), yT + h, za));
+      olive.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ap, false, 'catmullrom', 0.1), 24, A.r, 6, false).toNonIndexed());
+      olive.push(new THREE.TorusGeometry(0.028, 0.01, 6, 12).translate(s * D.x, yT + A.h + 0.03, za).toNonIndexed());
+    }
     // 灯火: 後ろの箱の下(前寄り)の棚に黒い板。外側から 四角いオレンジ・丸い赤・小さな暗い四角・丸いふた
     const Lb = Rr.lightBox;
     olive.push(box(Lb.w + 0.08, 0.03, 0.16, s * D.x, Lb.y - Lb.h / 2 - 0.02, Lb.z - 0.06));               // 棚
@@ -235,11 +247,23 @@ export function buildHull(cfg) {
     redGeo.push(cyl(0.03, 0.02, x0 - s * 0.1, Lb.y, Lb.z - 0.075, Math.PI / 2, 0, 14));
     glowGeo.push(box(0.08, 0.05, 0.02, x0 - s * 0.19, Lb.y, Lb.z - 0.075));   // 白い灯火(光る)
     olive.push(cyl(0.035, 0.03, x0 - s * 0.29, Lb.y, Lb.z - 0.08, Math.PI / 2, 0, 14));
-    // 泥よけは履帯の後ろの1枚だけ(上の「後ろの泥よけ」)。灯火は後ろの箱の下の前寄り(側面図)
+    // 泥よけ: 灯火の棚の真下に吊る(写真Dの拡大)。棚の下にボルトの横棒、内側の端に吊り金具
+    const RF = H.rearFender, fTop = Lb.y - Lb.h / 2 - 0.035;
+    olive.push(box(RF.w + 0.04, 0.04, 0.06, s * RF.x, fTop, RF.z));
+    boltRow(olive, [s * (RF.x - RF.w / 2 + 0.03), fTop, RF.z - 0.035], [s * (RF.x + RF.w / 2 - 0.03), fTop, RF.z - 0.035], 5, 'z', 0.012);
+    gray.push(box(RF.w, RF.h, 0.03, s * RF.x, fTop - 0.02 - RF.h / 2, RF.z + 0.01));
+    olive.push(box(0.07, 0.16, 0.08, s * (RF.x - RF.w / 2 - 0.03), fTop - 0.08, RF.z));
     // ワイヤーの端を留める金具(背面の外側の角、格子の上端の高さ)
     const Wr = Rr.wire;
-    dark.push(box(0.1, 0.14, 0.12, s * Wr.endX, Wr.endY, Wr.endZ));
-    dark.push(cyl(0.025, 0.16, s * Wr.endX, Wr.endY, Wr.endZ - 0.08, 0, 0, 8));
+    // 角の台・U字の金具(シャックル)・円すい形のソケット(写真Dの拡大)
+    const So = Wr.socket, az = Wr.endZ - 0.1;
+    olive.push(box(0.12, 0.16, 0.1, s * (Wr.endX + 0.02), Wr.endY, Wr.endZ));
+    olive.push(new THREE.TorusGeometry(0.045, 0.014, 6, 12, Math.PI).rotateZ(s > 0 ? -Math.PI / 2 : Math.PI / 2).translate(s * (Wr.endX - 0.02), Wr.endY, az).toNonIndexed());
+    // ソケットは内側の斜め下へ向く(写真D: ワイヤーはひさしの左右の端の下をくぐる)
+    const sdir = new THREE.Vector3(-s * 0.84, -0.5, -0.2).normalize(), s0 = new THREE.Vector3(s * (Wr.endX - 0.06), Wr.endY, az);
+    const sc = s0.clone().addScaledVector(sdir, So.len / 2), sq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), sdir);
+    olive.push(new THREE.CylinderGeometry(So.r1, So.r0, So.len, 12).applyQuaternion(sq).translate(sc.x, sc.y, sc.z).toNonIndexed());   // 太い方が金具側
+    olive.push(box(0.07, 0.035, 0.05, s * (Wr.endX - 0.05), Wr.endY, az));   // ソケットの舌(U字の金具に通る)
   }
   // 牽引ワイヤー(1本。写真Dを拡大して道筋を追った): 左上の金具から格子の前へ下り、中央を右上へ抜けて右の横長の輪を
   // 右回りに回り、下を通って左の縦長の輪を回り、中央を右下へ横切って(さっきの線と交差して)右上の金具へ。
@@ -250,9 +274,11 @@ export function buildHull(cfg) {
   const zb = Rr.z - 0.09;
   const WP = (vx, y, z) => new THREE.Vector3(-vx, y, z);
   const zo = Math.min(Rr.duct.z, Rr.z - Rr.topBox.over) - 0.04;   // ダクトとひさしの外側を通る
-  const pts = [WP(-Wr.endX, Wr.endY, Wr.endZ - 0.1), WP(-(Wr.endX - 0.3), Rr.grillY + 0.24, zo), WP(-(Wr.endX - 0.5), Rr.grillY + 0.22, zo)];
+  const sd = new THREE.Vector3(-0.84, -0.5, -0.2).normalize().multiplyScalar(Wr.socket.len + 0.01);   // ソケットの先(左。右は x を反転)
+  const tipL = new THREE.Vector3(Wr.endX - 0.06 + sd.x, Wr.endY + sd.y, Wr.endZ - 0.1 + sd.z);
+  const pts = [tipL.clone(), new THREE.Vector3(tipL.x - 0.12, tipL.y - 0.08, zo), WP(-(Wr.endX - 0.55), Rr.grillY + 0.18, zo)];
   Wr.path.forEach(([vx, dy], i) => pts.push(WP(vx, Rr.grillY + dy, zb - 0.02 - 0.025 * (1 + Math.sin(i * 0.9)))));   // 交差で前後にずらす
-  pts.push(WP(Wr.endX - 0.5, Rr.grillY + 0.22, zo), WP(Wr.endX - 0.3, Rr.grillY + 0.24, zo), WP(Wr.endX, Wr.endY, Wr.endZ - 0.1));
+  pts.push(WP(Wr.endX - 0.55, Rr.grillY + 0.18, zo), new THREE.Vector3(-(tipL.x - 0.12), tipL.y - 0.08, zo), new THREE.Vector3(-tipL.x, tipL.y, tipL.z));
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 260, Wr.r, 7, false), rope));
   // 格子の下: 下へ向かって内側に傾いた板(車体の形)。格子のすぐ下に番号、下の方に金具2つ、中央の下端にフック
   for (const k of [-1, 1]) olive.push(box(0.12, 0.06, 0.1, k * 0.35, Rr.lowBracketY, Rr.lowBracketZ));
