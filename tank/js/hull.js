@@ -194,11 +194,11 @@ export function buildHull(cfg) {
     for (const k of [-1, 1]) dark.push(box(0.016, 0.05, 0.02, -vx + k * 0.012, cy2, Rr.z - Rr.slatD - 0.01, 0, 0, k * 0.5));
   }
   // 格子の上の箱(写真D): 格子より左右に広い平たい箱で、前の面は格子の上にひさしのように張り出す。
-  // 外側の上の角は斜めに切れ、中央にすき間。上の縁の中央に、レンズが後ろを向く四角いカメラ(金具つき)
+  // 外側の下の角は斜めに切れ(写真Dの拡大)、中央にすき間。上の縁の中央に、レンズが後ろを向く四角いカメラ(金具つき)
   const Tb = Rr.topBox;
   for (const k of [-1, 1]) {
     const w = Tb.w / 2 - Tb.gap / 2, cx = k * (Tb.gap / 2 + w / 2);
-    const sh = new THREE.Shape([[0, 0], [w, 0], [w, Tb.h - Tb.chamfer], [w - Tb.chamfer, Tb.h], [0, Tb.h]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const sh = new THREE.Shape([[0, 0], [w - Tb.chamfer, 0], [w, Tb.chamfer], [w, Tb.h], [0, Tb.h]].map(([x, y]) => new THREE.Vector2(x, y)));
     const eg = new THREE.ExtrudeGeometry(sh, { depth: Tb.d, bevelEnabled: false });
     if (k < 0) eg.scale(-1, 1, 1);                                     // 外側の角を切る向きに
     eg.translate(k > 0 ? Tb.gap / 2 : -Tb.gap / 2, gTop - 0.02, Rr.z - Tb.over);
