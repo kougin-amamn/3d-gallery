@@ -71,7 +71,8 @@ export function buildHull(cfg) {
     const [a, b] = s > 0 ? [W - 0.02, H.width / 2 - 0.01] : [-H.width / 2 + 0.01, -W + 0.02];
     camo.push(extrudeSide(H.sponson, a, b, 0.025));
     // 側面の前の、縦長の小さな穴(暗いくぼみ)
-    for (const [z, y] of H.sideHoles) for (const k of [-1, 1]) dark.push(box(0.02, 0.13, 0.07, s * (H.width / 2 - 0.005), y, z + k * 0.07));   // 縦長の穴が2つ並ぶ(写真A・B。四面図では横長の1つに見える)
+    for (const [z, y] of H.sideHoles) dark.push(box(0.02, H.sideHoleSize[1], H.sideHoleSize[0], s * (H.width / 2 - 0.005), y, z));   // 横長の角の丸い穴(側面図 0.19×0.09)。斜めの写真A・Bでは縮んで縦長に見える
+    for (const [z, y] of H.skirtHoles) dark.push(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 12).scale(1, 1, 2.5).rotateZ(Math.PI / 2).translate(s * (H.width / 2 + 0.02), y, z).toNonIndexed());   // スカートの楕円の穴
     // 側面の継ぎ目とボルトの列(細い出っ張り)
     for (const z of H.sideSeams) camo.push(box(0.03, H.sponsonH - 0.06, 0.04, s * (H.width / 2 + 0.005), H.sponsonY + H.sponsonH / 2, z));
     camo.push(box(0.035, 0.04, H.sponsonLen - 0.3, s * (H.width / 2 + 0.005), H.sponsonY + 0.06, H.sponsonZ));
@@ -306,7 +307,7 @@ export function buildHull(cfg) {
   const numMat = new THREE.MeshBasicMaterial({ map: numTex, transparent: true, toneMapped: true, color: 0xb8b8b2, depthWrite: false });
   const nf = new THREE.Mesh(new THREE.PlaneGeometry(H.numberW, H.numberW / 8), numMat);
   { // 前の板の横の継ぎ目とボルト列(写真A)
-    const Sm = H.frontSeams, ta = H.lowerFrontAngle, zon = (y) => 3.3 + (y - 0.5) * 0.48 / 0.68 + 0.035;
+    const Sm = H.frontSeams, ta = H.lowerFrontAngle, zon = (y) => 3.3 + (y - 0.5) * Math.tan(ta) + 0.035;
     for (const y of Sm.y) {
       dark.push(box(Sm.x * 2, 0.012, 0.01, 0, y, zon(y), -ta));
       boltRow(olive, [-Sm.x + 0.05, y + 0.035, zon(y + 0.035) + 0.005], [Sm.x - 0.05, y + 0.035, zon(y + 0.035) + 0.005], Sm.bolts, 'z', 0.016);
