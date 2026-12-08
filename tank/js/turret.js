@@ -155,8 +155,8 @@ export function buildTurret(cfg) {
   dark.push(box(0.14, 0.15, 0.62, M.x, R + M.postH + 0.12, M.z + 0.08));
   dark.push(cyl(0.028, 0.028, M.barrel, 8).rotateX(Math.PI / 2).translate(M.x, R + M.postH + 0.14, M.z + 0.39 + M.barrel / 2));
   dark.push(cyl(0.045, 0.045, 0.22, 8).rotateX(Math.PI / 2).translate(M.x, R + M.postH + 0.14, M.z + 0.45));
-  olive.push(box(M.sight[0], M.sight[1], M.sight[2], M.x - 0.24, R + M.postH + 0.14, M.z + 0.05));   // 照準器の箱(大きい)
-  lens.push(box(M.sight[0] * 0.6, M.sight[1] * 0.45, 0.01, M.x - 0.24, R + M.postH + 0.16, M.z + 0.055 + M.sight[2] / 2));
+  olive.push(box(M.sight[0], M.sight[1], M.sight[2], M.x + M.sightX, R + M.postH + 0.14, M.z + 0.05));   // 照準器の箱(大きい)
+  lens.push(box(M.sight[0] * 0.6, M.sight[1] * 0.45, 0.01, M.x + M.sightX, R + M.postH + 0.16, M.z + 0.055 + M.sight[2] / 2));
   for (const sx of [-1, 1]) dark.push(box(0.025, 0.1, 0.025, M.x + sx * 0.06, R + M.postH + 0.12, M.z - 0.27));     // 握り
   dark.push(box(0.14, 0.02, 0.02, M.x, R + M.postH + 0.08, M.z - 0.27));
   for (let i = 0; i < 6; i++) dark.push(cyl(0.034, 0.034, 0.02, 8).rotateX(Math.PI / 2).translate(M.x, R + M.postH + 0.14, M.z + 0.6 + i * 0.07));   // 銃身の放熱のふくらみ
