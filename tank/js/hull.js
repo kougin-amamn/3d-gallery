@@ -56,7 +56,11 @@ export function buildHull(cfg) {
     const body = extrudeSide(H.profile, -W, W, 0.03), T = H.rearLowTaper, q = body.attributes.position;
     for (let i = 0; i < q.count; i++) {
       const y = q.getY(i), z = q.getZ(i);
-      if (z > T.zMax || y > T.yTop) continue;
+      if (y > T.yTop || z > T.zMax) { // 前の下の板も下へ向けて少し狭い(写真A)
+        const Tf = H.frontLowTaper;
+        if (z >= Tf.zMin && y <= Tf.yTop) { const lf = Tf.halfBot + (W - Tf.halfBot) * (y - Tf.yBot) / (Tf.yTop - Tf.yBot), xf = q.getX(i); if (Math.abs(xf) > lf) q.setX(i, Math.sign(xf) * lf); }
+        continue;
+      }
       const lim = T.halfBot + (W - T.halfBot) * (y - T.yBot) / (T.yTop - T.yBot), x = q.getX(i);
       if (Math.abs(x) > lim) q.setX(i, Math.sign(x) * lim);
     }
@@ -67,7 +71,7 @@ export function buildHull(cfg) {
     const [a, b] = s > 0 ? [W - 0.02, H.width / 2 - 0.01] : [-H.width / 2 + 0.01, -W + 0.02];
     camo.push(extrudeSide(H.sponson, a, b, 0.025));
     // 側面の前の、縦長の小さな穴(暗いくぼみ)
-    for (const [z, y] of H.sideHoles) dark.push(box(0.02, 0.1, 0.28, s * (H.width / 2 - 0.005), y, z));   // 横長の角の丸い穴(四面図)
+    for (const [z, y] of H.sideHoles) for (const k of [-1, 1]) dark.push(box(0.02, 0.13, 0.07, s * (H.width / 2 - 0.005), y, z + k * 0.07));   // 縦長の穴が2つ並ぶ(写真A・B。四面図では横長の1つに見える)
     // 側面の継ぎ目とボルトの列(細い出っ張り)
     for (const z of H.sideSeams) camo.push(box(0.03, H.sponsonH - 0.06, 0.04, s * (H.width / 2 + 0.005), H.sponsonY + H.sponsonH / 2, z));
     camo.push(box(0.035, 0.04, H.sponsonLen - 0.3, s * (H.width / 2 + 0.005), H.sponsonY + 0.06, H.sponsonZ));
@@ -105,7 +109,11 @@ export function buildHull(cfg) {
     // 横から見たくさび形を、履帯の幅で押し出す(上の面が前へ下がる大きな板、下の縁は厚い)
     const F = H.frontFender;
     const [a, b] = s > 0 ? [F.x0, F.x1] : [-F.x1, -F.x0];
-    gray.push(extrudeSide(F.profile, a, b, 0.015));
+    { // 外側の縁は下へ向けて外へ開く(写真A)
+      const fg = extrudeSide(F.profile, a, b, 0.015), q = fg.attributes.position, Fl = F.flare;
+      for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i); if (Math.abs(x) > (F.x0 + F.x1) / 2 && y < Fl.yTop) q.setX(i, x + s * Fl.out * (Fl.yTop - y) / (Fl.yTop - 0.8)); }
+      fg.computeVertexNormals(); gray.push(fg);
+    }
     gray.push(box(F.x1 - F.x0 - 0.02, 0.06, 0.08, s * (F.x0 + F.x1) / 2, F.edge[1], F.edge[0]));                     // 下の縁の補強
     boltRow(gray, [s * (F.x0 + 0.06), F.boltY[0], F.boltY[1]], [s * (F.x1 - 0.06), F.boltY[0], F.boltY[1]], 5, 'y', 0.02);
   }
@@ -169,9 +177,11 @@ export function buildHull(cfg) {
     const gp = (s > 0 ? C.guard.left : C.guard.right).map(([gx, gh]) => new THREE.Vector3(s * gx, C.y + 0.025 + gh, C.z + C.guard.zOff));
     olive.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gp, false, 'catmullrom', 0.08), 60, C.guard.r, 6, false).toNonIndexed());
     // 前の牽引フック(U字)
-    const hook = new THREE.TorusGeometry(0.07, 0.025, 6, 10, Math.PI);
-    hook.rotateZ(Math.PI); hook.translate(s * H.towX, H.towY, H.towZ);
-    dark.push(hook, box(0.1, 0.12, 0.08, s * H.towX, H.towY + 0.06, H.towZ - 0.02));
+    // 台(2枚の耳とピン)から、U字の金具が縦に吊り下がる(写真A)
+    olive.push(box(0.16, 0.08, 0.1, s * H.towX, H.towY + 0.12, H.towZ - 0.03));
+    for (const k of [-1, 1]) olive.push(box(0.025, 0.1, 0.1, s * H.towX + k * 0.045, H.towY + 0.08, H.towZ + 0.03));
+    olive.push(cyl(0.018, 0.14, s * H.towX, H.towY + 0.08, H.towZ + 0.05, 0, Math.PI / 2, 8));
+    olive.push(new THREE.TorusGeometry(0.065, 0.022, 6, 14).scale(1, 1.25, 1).rotateY(Math.PI / 2).translate(s * H.towX, H.towY, H.towZ + 0.08).toNonIndexed());
   }
   // ---- 操縦手用ハッチ(前の左寄り)と潜望鏡 ----
   const D = H.driverHatch;
@@ -295,6 +305,13 @@ export function buildHull(cfg) {
   const numTex = numberTexture(cfg.marking.number, cfg.marking.unit);
   const numMat = new THREE.MeshBasicMaterial({ map: numTex, transparent: true, toneMapped: true, color: 0xb8b8b2, depthWrite: false });
   const nf = new THREE.Mesh(new THREE.PlaneGeometry(H.numberW, H.numberW / 8), numMat);
+  { // 前の板の横の継ぎ目とボルト列(写真A)
+    const Sm = H.frontSeams, ta = H.lowerFrontAngle, zon = (y) => 3.3 + (y - 0.5) * 0.48 / 0.68 + 0.035;
+    for (const y of Sm.y) {
+      dark.push(box(Sm.x * 2, 0.012, 0.01, 0, y, zon(y), -ta));
+      boltRow(olive, [-Sm.x + 0.05, y + 0.035, zon(y + 0.035) + 0.005], [Sm.x - 0.05, y + 0.035, zon(y + 0.035) + 0.005], Sm.bolts, 'z', 0.016);
+    }
+  }
   nf.position.set(...H.numberFront); nf.rotation.x = -H.lowerFrontAngle; g.add(nf);
   const nb = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.125), new THREE.MeshBasicMaterial({ map: numberTexture(cfg.marking.number, ''), transparent: true, color: 0xb8b8b2, depthWrite: false }));
   nb.position.set(0, Rr.numberY, Rr.numberZ); nb.rotation.y = Math.PI; nb.rotateX(H.rearSlope); g.add(nb);   // 傾いた板に沿わせる
