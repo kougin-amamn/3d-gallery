@@ -208,12 +208,14 @@ export function buildHull(cfg) {
     camo.push(eg);
     boltRow(camo, [cx - w / 2 + 0.06, gTop + Tb.h - 0.05, Rr.z - Tb.over - 0.008], [cx + w / 2 - 0.06, gTop + Tb.h - 0.05, Rr.z - Tb.over - 0.008], 6, 'z', 0.013);
   }
-  const Cm = Rr.camera, camY = gTop - 0.02 + Tb.h;
-  olive.push(box(Cm.w, Cm.h, Cm.d, 0, camY + Cm.h / 2, Rr.z - Tb.over + Cm.d / 2 - 0.02));
-  olive.push(box(Cm.w + 0.08, 0.03, 0.08, 0, camY + 0.015, Rr.z - Tb.over + 0.02));                         // 金具
-  for (const k of [-1, 1]) olive.push(box(0.025, Cm.h * 0.9, Cm.d * 0.8, k * (Cm.w / 2 + 0.02), camY + Cm.h * 0.45, Rr.z - Tb.over + Cm.d / 2));
-  dark.push(box(Cm.w * 0.5, Cm.h * 0.55, 0.01, 0.03, camY + Cm.h * 0.5, Rr.z - Tb.over - 0.025));
-  glassGeo.push(cyl(0.025, 0.02, 0.03, camY + Cm.h * 0.5, Rr.z - Tb.over - 0.035, Math.PI / 2, 0, 14));
+  // ひさしの中央の切り欠き(幅 Tb.gap)の中のカメラ(写真Dの拡大): 下はひさしの下とそろい、上はひさしより低い。上に蝶番つきのふた、後ろ向きの丸いレンズ
+  const Cm = Rr.camera, y0c = gTop - 0.02, zrc = Rr.z - Tb.over;
+  camo.push(box(Tb.gap, Tb.h * 0.8, 0.04, 0, y0c + Tb.h * 0.4, zrc + Cm.d + Cm.inset + 0.02));            // 切り欠きの奥の壁
+  olive.push(box(Cm.w, Cm.h, Cm.d, 0, y0c + Cm.h / 2, zrc + Cm.inset + Cm.d / 2));                           // カメラの箱
+  olive.push(box(Cm.w + 0.04, 0.025, Cm.d + 0.03, 0, y0c + Cm.h + 0.0125, zrc + Cm.inset + Cm.d / 2 - 0.015)); // ふた
+  olive.push(cyl(0.02, 0.05, -Cm.w / 2 - 0.01, y0c + Cm.h + 0.02, zrc + Cm.inset - 0.005, 0, Math.PI / 2, 10)); // 蝶番
+  dark.push(cyl(0.045, 0.02, 0, y0c + Cm.h * 0.45, zrc + Cm.inset - 0.005, Math.PI / 2, 0, 16));                  // レンズの枠
+  glassGeo.push(cyl(0.03, 0.02, 0, y0c + Cm.h * 0.45, zrc + Cm.inset - 0.012, Math.PI / 2, 0, 16));              // レンズ
   for (const s of [1, -1]) {
     // 履帯の上のダクト: 後ろへ出っ張った箱。後ろの面に羽板6枚。外側の横に無地の箱
     const D = Rr.duct;
