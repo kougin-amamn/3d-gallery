@@ -194,15 +194,16 @@ export function buildHull(cfg) {
     for (const k of [-1, 1]) dark.push(box(0.016, 0.05, 0.02, -vx + k * 0.012, cy2, Rr.z - Rr.slatD - 0.01, 0, 0, k * 0.5));
   }
   // 格子の上の箱(写真D): 格子より左右に広い平たい箱で、前の面は格子の上にひさしのように張り出す。
-  // 外側の下の角は斜めに切れ(写真Dの拡大)、中央にすき間。上の縁の中央に、レンズが後ろを向く四角いカメラ(金具つき)
+  // 横から見るとくさび形(下の面が前へ上がる。写真Dの拡大)、後ろから見た左右の端は縦、中央にすき間。上の縁の中央に、レンズが後ろを向く四角いカメラ(金具つき)
   const Tb = Rr.topBox;
   for (const k of [-1, 1]) {
     const w = Tb.w / 2 - Tb.gap / 2, cx = k * (Tb.gap / 2 + w / 2);
-    const sh = new THREE.Shape([[0, 0], [w - Tb.chamfer, 0], [w, Tb.chamfer], [w, Tb.h], [0, Tb.h]].map(([x, y]) => new THREE.Vector2(x, y)));
-    const eg = new THREE.ExtrudeGeometry(sh, { depth: Tb.d, bevelEnabled: false });
-    if (k < 0) eg.scale(-1, 1, 1);                                     // 外側の角を切る向きに
-    eg.translate(k > 0 ? Tb.gap / 2 : -Tb.gap / 2, gTop - 0.02, Rr.z - Tb.over);
-    if (k < 0) { const pp = eg.attributes.position; for (let i = 0; i < pp.count; i += 3) { const ax = pp.getX(i + 1), ay = pp.getY(i + 1), az = pp.getZ(i + 1); pp.setXYZ(i + 1, pp.getX(i + 2), pp.getY(i + 2), pp.getZ(i + 2)); pp.setXYZ(i + 2, ax, ay, az); } }
+    // 横から見たくさび形(写真D): 後ろの面は全部の高さ、下の面は前へ向けて上がり、前の端は frontT 倍の厚さ
+    const zr = Rr.z - Tb.over, zf = zr + Tb.d, y0 = gTop - 0.02, zs = zr + Tb.d * Tb.slopeTo;
+    const sh = new THREE.Shape([[zr, y0], [zs, y0], [zf, y0 + Tb.h * (1 - Tb.frontT)], [zf, y0 + Tb.h], [zr, y0 + Tb.h]].map(([z, y]) => new THREE.Vector2(-z, y)));
+    const eg = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false });
+    eg.rotateY(Math.PI / 2);                                           // 押し出しを左右(x)へ。形の x(= -z)は z に戻る
+    eg.translate(k > 0 ? Tb.gap / 2 : -Tb.gap / 2 - w, 0, 0);
     eg.computeVertexNormals();
     camo.push(eg);
     boltRow(camo, [cx - w / 2 + 0.06, gTop + Tb.h - 0.05, Rr.z - Tb.over - 0.008], [cx + w / 2 - 0.06, gTop + Tb.h - 0.05, Rr.z - Tb.over - 0.008], 6, 'z', 0.013);
@@ -246,9 +247,10 @@ export function buildHull(cfg) {
   rope.map.repeat.set(120, 1);
   const zb = Rr.z - 0.09;
   const WP = (vx, y, z) => new THREE.Vector3(-vx, y, z);
-  const pts = [WP(-Wr.endX, Wr.endY, Wr.endZ - 0.1), WP(-(Wr.endX - 0.25), Wr.endY - 0.03, zb + 0.02)];
+  const zo = Math.min(Rr.duct.z, Rr.z - Rr.topBox.over) - 0.04;   // ダクトとひさしの外側を通る
+  const pts = [WP(-Wr.endX, Wr.endY, Wr.endZ - 0.1), WP(-(Wr.endX - 0.3), Rr.grillY + 0.24, zo), WP(-(Wr.endX - 0.5), Rr.grillY + 0.22, zo)];
   Wr.path.forEach(([vx, dy], i) => pts.push(WP(vx, Rr.grillY + dy, zb - 0.02 - 0.025 * (1 + Math.sin(i * 0.9)))));   // 交差で前後にずらす
-  pts.push(WP(Wr.endX - 0.25, Wr.endY - 0.03, zb + 0.02), WP(Wr.endX, Wr.endY, Wr.endZ - 0.1));
+  pts.push(WP(Wr.endX - 0.5, Rr.grillY + 0.22, zo), WP(Wr.endX - 0.3, Rr.grillY + 0.24, zo), WP(Wr.endX, Wr.endY, Wr.endZ - 0.1));
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 260, Wr.r, 7, false), rope));
   // 格子の下: 下へ向かって内側に傾いた板(車体の形)。格子のすぐ下に番号、下の方に金具2つ、中央の下端にフック
   for (const k of [-1, 1]) olive.push(box(0.12, 0.06, 0.1, k * 0.35, Rr.lowBracketY, Rr.lowBracketZ));
