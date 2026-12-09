@@ -24,10 +24,11 @@ export function makePartMaterials() {
   return {
     radiator: new THREE.MeshStandardMaterial({ name: 'radiator', map: radTex, metalness: 0.5, roughness: 0.6 }),
     clutch: new THREE.MeshStandardMaterial({ name: 'clutchCover', color: '#3a3d41', metalness: 0.5, roughness: 0.45, bumpMap: triTex, bumpScale: 3 }),
-    matte: new THREE.MeshStandardMaterial({ name: 'matte', color: '#55585c', metalness: 0.25, roughness: 0.72 }),
+    matte: new THREE.MeshStandardMaterial({ name: 'matte', color: '#3c3f43', metalness: 0.25, roughness: 0.72 }),
     fin: new THREE.MeshStandardMaterial({ name: 'fin', color: '#6d7075', metalness: 0.8, roughness: 0.35 }),
     cast: new THREE.MeshStandardMaterial({ name: 'cast', color: '#2c2e31', metalness: 0.4, roughness: 0.62 }),
     hose: new THREE.MeshStandardMaterial({ name: 'hose', color: '#121314', roughness: 0.7 }),
+    badgeWhite: new THREE.MeshStandardMaterial({ name: 'badgeWhite', color: '#f2f2f0', roughness: 0.3 }),
     badge: new THREE.MeshStandardMaterial({ name: 'badge', color: '#c8102e', metalness: 0.3, roughness: 0.35 }),
     bolt: new THREE.MeshStandardMaterial({ name: 'boltHead', color: '#8e9297', metalness: 1, roughness: 0.32 }),
   };
@@ -107,15 +108,18 @@ export function buildEngine(B, M, cfg) {
   B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.add(M.bolt, disk(0.005, 0.006, [hw + 0.031, Gn.y + Math.sin(a) * Gn.r * 0.93, Gn.z + Math.cos(a) * Gn.r * 0.93], [1, 0, 0], 6)); }
   B.add(M.cast, sideShape([[-0.08, 0.30], [-0.15, 0.32], [-0.16, 0.42], [-0.1, 0.44], [-0.05, 0.40]], hw + 0.01, 0.02, 0.005));
-  // ラジエーター: 芯・枠・左右の覆い(赤い印)
-  const Rd = cfg.radiator, rt = THREE.MathUtils.degToRad(Rd.tiltDeg);
-  const core = new THREE.PlaneGeometry(Rd.w, Rd.h).rotateX(-rt).translate(0, Rd.top - Rd.h / 2, Rd.z + 0.022);
-  B.add(M.radiator, core);
-  B.add(M.engine, rbox(Rd.w + 0.03, Rd.h + 0.03, 0.04, 0, 0, 0, 0.008).rotateX(-rt).translate(0, Rd.top - Rd.h / 2, Rd.z));
+  // ラジエーター(写真S・r12): 上が前へ傾いた芯と枠、下のタンク、左右の厚い覆い(丸い角)、上の前に赤と白の楕円の印
+  const Rd = cfg.radiator, rt = THREE.MathUtils.degToRad(Rd.tiltDeg), rc = [0, Rd.top - Rd.h / 2, Rd.z];
+  const lean = (g) => g.rotateX(rt).translate(...rc);
+  B.add(M.radiator, lean(new THREE.PlaneGeometry(Rd.w, Rd.h).translate(0, 0, 0.021)));
+  B.add(M.engine, lean(rbox(Rd.w + 0.02, 0.012, 0.04, 0, Rd.h / 2 + 0.006, 0, 0.005)), lean(rbox(Rd.w + 0.02, 0.03, 0.045, 0, -Rd.h / 2 - 0.015, 0, 0.008)));
+  for (const s of [1, -1]) B.add(M.engine, lean(rbox(0.012, Rd.h, 0.04, s * (Rd.w / 2 + 0.006), 0, 0, 0.004)));
   for (const s of [1, -1]) {
-    B.add(M.matte, sideShape(Rd.shroud, s * (Rd.w / 2 + 0.03), 0.012, 0.004));
-    B.add(M.badge, disk(0.012, 0.004, [s * (Rd.w / 2 + 0.04), Rd.shroud[0][1] - 0.04, Rd.shroud[1][0] - 0.04], [s, 0, 0], 20));
-    B.add(M.bolt, disk(0.006, 0.006, [s * (Rd.w / 2 + 0.038), Rd.shroud[0][1] - 0.12, Rd.shroud[0][0] + 0.03], [s, 0, 0], 6));
+    B.add(M.matte, sideShape(Rd.shroud, s * Rd.shroudX, Rd.shroudT, 0.008));
+    const bx = s * (Rd.shroudX + Rd.shroudT / 2 + 0.009), Bd = Rd.badge;
+    B.add(M.badge, new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h / 2, Bd.w / 2).translate(bx, Bd.y, Bd.z));
+    B.add(M.badgeWhite, new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h * 0.22, Bd.w * 0.4).translate(bx + s * 0.002, Bd.y, Bd.z));   // 印の白い流れ(簡略)
+    B.add(M.bolt, disk(0.006, 0.006, [s * (Rd.shroudX + Rd.shroudT / 2 + 0.008), Rd.bolt[1], Rd.bolt[0]], [s, 0, 0], 6));
   }
   // ホース: ラジエーターの上からヘッドへ、下から水のポンプへ
   B.add(M.hose, tube([[0.1, Rd.top - 0.03, Rd.z - 0.02], [0.1, Rd.top - 0.02, Rd.z - 0.08], [0.07, Hd.y + 0.01, Hd.z + Hd.d / 2 - 0.01]], 0.014, 20, 10));
