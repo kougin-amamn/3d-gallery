@@ -25,7 +25,7 @@ export function createRide(cfg, bike, curve, sound) {
   function setLight(on) {
     st.light = on;
     const M = bike.M;
-    M.headGlass.emissiveIntensity = on ? 2.4 : 0; M.reflector.emissiveIntensity = on ? 1.4 : 0;
+    M.headGlass.emissiveIntensity = on ? 2.4 : 0; M.headGlass.opacity = on ? 0.9 : 0.38; M.reflector.emissiveIntensity = on ? 1.4 : 0;
     M.tail.emissiveIntensity = on ? 3.5 : 0.05; M.meter.emissiveIntensity = on || st.engine ? 1.6 : 0;
     bike.headSpot.intensity = on ? L.headIntensity : 0; bike.tailLight.intensity = on ? 0.35 : 0;
   }
