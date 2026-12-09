@@ -167,8 +167,14 @@ export function buildBike(cfg) {
   for (const s of [1, -1]) {
     const off = new THREE.Vector3(s * St.forkX, 0, 0);
     const a = legTop.clone().add(off), m = legTop.clone().addScaledVector(axis, alongToAxle * 0.55).add(off), b = legBot.clone().add(off).addScaledVector(axis, 0.03);
-    SB.add(M.chrome, rod(a.toArray(), m.toArray(), 0.021, 16));
-    SB.add(M.frame, cone(m.clone().addScaledVector(axis, -0.02).toArray(), b.toArray(), 0.031, 0.03, 16));
+    SB.add(M.chrome, rod(a.toArray(), m.toArray(), 0.021, 32));
+    // 下の筒(つや消しの暗い灰色)、上の端の黒いゴムの輪、下の車軸の台(はさむボルト2)、上のふた
+    SB.add(M.cast, cone(m.clone().addScaledVector(axis, -0.01).toArray(), b.toArray(), 0.031, 0.029, 32));
+    SB.add(M.rubber, cone(m.clone().addScaledVector(axis, -0.022).toArray(), m.clone().addScaledVector(axis, 0.0).toArray(), 0.026, 0.032, 32));
+    const ab = legBot.clone().add(off);
+    SB.add(M.cast, new THREE.CylinderGeometry(0.03, 0.03, 0.05, 24).rotateZ(Math.PI / 2).translate(ab.x, ab.y, ab.z));
+    for (const d of [-0.018, 0.018]) SB.add(M.bolt, disk(0.006, 0.006, [ab.x + s * 0.026, ab.y - 0.03, ab.z + d], [s, 0, 0], 6));
+    SB.add(M.bolt, disk(0.014, 0.012, a.clone().addScaledVector(axis, -0.022).toArray(), axis.clone().negate().toArray(), 6));
   }
   // 上と下の留め具(三つ叉)
   const clampAt = (d, h) => { const c = legTop.clone().addScaledVector(axis, d); return rbox(St.forkX * 2 + 0.09, h, 0.09, 0, 0, 0, 0.015).applyQuaternion(steerPivot.quaternion).translate(c.x, c.y, c.z - 0.02); };
@@ -240,8 +246,11 @@ export function buildBike(cfg) {
   // メーターの縁(銀)
   SB.add(M.chrome, new THREE.TorusGeometry(0.046, 0.004, 8, 48).rotateX(-Math.PI / 2 - 0.57).translate(meterAt[0], meterAt[1] + 0.021, meterAt[2] - 0.012));
   // 前の泥よけ
-  const FF = cfg.frontFender, ffR = Wf.r + 0.028;
-  { const g = new THREE.CylinderGeometry(ffR, ffR, FF.w, 80, 4, true, THREE.MathUtils.degToRad(FF.arcDeg[0]), THREE.MathUtils.degToRad(FF.arcDeg[1] - FF.arcDeg[0]));
+  const FF = cfg.frontFender, ffR = Wf.r + FF.gap;
+  { const g = new THREE.CylinderGeometry(ffR, ffR, FF.w, 120, 12, true, THREE.MathUtils.degToRad(FF.arcDeg[0]), THREE.MathUtils.degToRad(FF.arcDeg[1] - FF.arcDeg[0]));
+    { const p = g.attributes.position;   // 断面を丸く: 幅の端ほど車輪の方へ下げる(写真の深い泥よけ)
+      for (let i = 0; i < p.count; i++) { const t = p.getY(i) / (FF.w / 2), k = (ffR - FF.drop * t * t) / ffR; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
+      g.computeVertexNormals(); }
     g.rotateZ(Math.PI / 2).translate(axleF.x, axleF.y, axleF.z); SB.add(M.paint, g);
     for (const s of [1, -1]) SB.add(M.frame, rod([s * 0.08, ay + 0.1, Wf.z - 0.05], [s * 0.08, ay + ffR - 0.02, Wf.z - 0.1], 0.008)); }
   // 前のブレーキのはさみ(右、フォークの後ろ)
