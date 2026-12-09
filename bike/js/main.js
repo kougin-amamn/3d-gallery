@@ -165,13 +165,24 @@ async function main() {
     const moving = ride.state.v > 0.1;
     readout.hidden = !moving; if (moving) spdEl.textContent = Math.round(ride.state.v * 3.6);
     if (ride.state.running !== lastRun) { lastRun = ride.state.running; syncUI(); }
+    applyRef();
     renderer.render(scene, camera);
   }
   let lastRun = false;
+  let refName = null;
+  function applyRef() {
+    if (!refName) return;
+    const R = cfg.refCameras[refName];
+    bike.root.updateMatrixWorld(true);
+    const rv = new THREE.Vector3(...R.rotvec), ang = rv.length(), q = new THREE.Quaternion().setFromAxisAngle(rv.normalize(), ang);
+    const rq = new THREE.Quaternion(); bike.root.getWorldQuaternion(rq);
+    camera.position.set(...R.pos).applyMatrix4(bike.root.matrixWorld); camera.quaternion.copy(rq.multiply(q));
+    camera.fov = R.fov; camera.aspect = renderer.domElement.width / renderer.domElement.height; camera.updateProjectionMatrix();
+  }
   let prev = performance.now();
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-    if (paused) { renderer.render(scene, camera); return; }
+    if (paused) { applyRef(); renderer.render(scene, camera); return; }
     frame(dt); autoQuality(dt);
   });
 
@@ -179,7 +190,7 @@ async function main() {
   setView(params.get('view') || V.start, true);
   addEventListener('pagehide', () => { sound.stop(); renderer.dispose(); pmrem.dispose(); });
 
-  window.__bike = {
+  window.__bike = { THREE,
     ready: true, renderer, scene, camera, controls, ride, bike, ui, cfg,
     pause() { paused = true; }, resume() { paused = false; prev = performance.now(); },
     advance(sec, step = 1 / 60) { for (let k = 0; k < sec / step; k++) frame(step); },
@@ -190,13 +201,8 @@ async function main() {
       if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } controls.update();
     },
     // 確認用: 写真のカメラ(バイクの座標の位置・回転ベクトル・縦の画角)
-    refCam(name) {   // 写真のカメラ
-      const R = cfg.refCameras[name]; tween = null; controls.enabled = false; controls.update = () => {};
-      bike.root.updateMatrixWorld();
-      const rv = new THREE.Vector3(...R.rotvec), ang = rv.length(), q = new THREE.Quaternion().setFromAxisAngle(rv.normalize(), ang);
-      const rq = new THREE.Quaternion(); bike.root.getWorldQuaternion(rq);
-      camera.position.set(...R.pos).applyMatrix4(bike.root.matrixWorld); camera.quaternion.copy(rq.multiply(q));
-      camera.fov = R.fov; camera.updateProjectionMatrix();
+    refCam(name) {   // 写真のカメラ。描くたびに合わせ直す(バイクの位置や画面の大きさが後で変わっても、ずれない)
+      refName = name; tween = null; controls.enabled = false; controls.update = () => {}; applyRef();
     },
     gray(on) {   // 灰色の形(色なし)で見る
       bike.root.traverse((o) => { if (!o.isMesh) return; if (on) { o.userData.m ??= o.material; o.material = grayMat; } else if (o.userData.m) o.material = o.userData.m; });

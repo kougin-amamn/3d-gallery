@@ -42,7 +42,7 @@ export function makeMaterials(cfg) {
     chrome: new THREE.MeshStandardMaterial({ name: 'chrome', color: C.chrome, metalness: 1, roughness: 0.12 }),
     alloy: new THREE.MeshStandardMaterial({ name: 'alloy', color: C.alloy, metalness: 0.85, roughness: 0.35 }),
     header: new THREE.MeshStandardMaterial({ name: 'header', color: C.header, metalness: 0.9, roughness: 0.38 }),
-    muffler: new THREE.MeshStandardMaterial({ name: 'muffler', color: C.muffler, metalness: 0.6, roughness: 0.45 }),
+    muffler: new THREE.MeshStandardMaterial({ name: 'muffler', color: C.muffler, metalness: 0.5, roughness: 0.62 }),
     mufflerCover: new THREE.MeshStandardMaterial({ name: 'mcover', color: C.mufflerCover, metalness: 0.95, roughness: 0.28 }),
     wheel: new THREE.MeshStandardMaterial({ name: 'wheel', color: C.wheel, metalness: 0.5, roughness: 0.45 }),
     spring: new THREE.MeshStandardMaterial({ name: 'spring', color: C.spring, metalness: 0.5, roughness: 0.5 }),

@@ -15,10 +15,11 @@ export function makePartMaterials() {
     g.fillStyle = '#2a2c2f'; for (let x = 0; x < w; x += 6) g.fillRect(x, 0, 2, h);
     g.fillStyle = '#17181a'; for (let y = 0; y < h; y += 28) g.fillRect(0, y, w, 7);
   });
-  const triTex = canvasTex(256, 256, (g, w) => {   // クラッチのふたの浮き出た三角(凹凸に使う)
+  const triTex = canvasTex(256, 256, (g, w) => {   // クラッチのふたの浮き出た印(写真S): 上の後ろから下の前へ下りる稜線と、下で後ろへ向く楔
     g.fillStyle = '#808080'; g.fillRect(0, 0, w, w);
-    g.fillStyle = '#c8c8c8'; g.beginPath(); g.moveTo(w * 0.28, w * 0.62); g.lineTo(w * 0.78, w * 0.62); g.lineTo(w * 0.53, w * 0.38); g.closePath(); g.fill();
-    g.strokeStyle = '#a0a0a0'; g.lineWidth = 6; g.beginPath(); g.arc(w / 2, w / 2, w * 0.44, 0, 7); g.stroke();
+    g.strokeStyle = '#c8c8c8'; g.lineWidth = 10; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(w * 0.3, w * 0.02); g.lineTo(w * 0.6, w * 0.72); g.stroke();
+    g.fillStyle = '#c8c8c8'; g.beginPath(); g.moveTo(w * 0.64, w * 0.69); g.lineTo(w * 0.64, w * 0.78); g.lineTo(w * 0.28, w * 0.76); g.closePath(); g.fill();
   }, false);
   return {
     radiator: new THREE.MeshStandardMaterial({ name: 'radiator', map: radTex, metalness: 0.5, roughness: 0.6 }),
@@ -61,79 +62,87 @@ export function buildFrame(B, M, cfg, top, axis) {
 
 // ---------- エンジン(並列2気筒)・ラジエーター・ホース ----------
 export function buildEngine(B, M, cfg) {
-  const E = cfg.engine;
-  // クランクケース: 横から見た形を押し出す(角は丸く)
+  const E = cfg.engine, hw = E.caseW / 2;
+  // クランクケース: 横から見た形を押し出す(角は丸く)。合わせ目の細い帯
   B.add(M.cast, sideShape(E.case, 0, E.caseW, 0.02));
-  // 合わせ目の線と下の油の皿
-  B.add(M.engine, rbox(E.caseW - 0.05, 0.04, 0.34, 0, 0.245, 0.06, 0.012));
-  // シリンダー(少し前へ傾く)、ヘッド、ヘッドのふた
+  B.add(M.engine, sideShape(E.case.map(([z, y]) => [z * 1.01, y - 0.004]), 0, 0.006, 0));
+  // シリンダー(ほぼ垂直)、冷却のひれ、ヘッド、ヘッドのふた(ボルト)
   const tilt = THREE.MathUtils.degToRad(E.tiltDeg), C = E.cyl;
   const tiltG = (g, z, y) => g.rotateX(tilt).translate(0, y, z);
-  B.add(M.engine, tiltG(rbox(C.w, C.h, C.d, 0, 0, 0, 0.018), C.z, C.y));
-  for (let i = 0; i < 9; i++) B.add(M.fin, tiltG(rbox(C.w + 0.016, 0.005, C.d + 0.016, 0, -C.h / 2 + 0.012 + i * (C.h - 0.02) / 8, 0, 0.0025), C.z, C.y));   // 冷却のひれ(縁が明るい)
+  B.add(M.engine, tiltG(rbox(C.w, C.h, C.d, 0, 0, 0, 0.015), C.z, C.y));
+  for (let i = 0; i < 9; i++) B.add(M.fin, tiltG(rbox(C.w + 0.014, 0.0045, C.d + 0.014, 0, -C.h / 2 + 0.01 + i * (C.h - 0.02) / 8, 0, 0.002), C.z, C.y));
   const Hd = E.head;
-  B.add(M.cast, tiltG(rbox(Hd.w, Hd.h, Hd.d, 0, 0, 0, 0.02), Hd.z, Hd.y));
-  B.add(M.cover, tiltG(rbox(Hd.w - 0.02, 0.035, Hd.d - 0.02, 0, 0, 0, 0.014), Hd.z - 0.005, Hd.y + Hd.h / 2 + 0.012));
-  for (const x of [-0.11, -0.04, 0.04, 0.11]) for (const dz of [-0.07, 0.07]) B.add(M.bolt, disk(0.006, 0.005, [x, Hd.y + Hd.h / 2 + 0.03, Hd.z + dz], [0, 1, 0], 6));
-  // 吸気(シリンダーの後ろ、タンクの下)とスターター
-  B.add(M.engine, rbox(0.24, 0.13, 0.14, 0, 0.62, -0.03, 0.03));
-  B.add(M.cover, rod([-0.1, 0.5, -0.06], [0.06, 0.5, -0.06], 0.035, 20));
-  // 右: クラッチのふた(浮き出た三角とボルトの輪)
-  const Cl = E.clutch;
-  { const g = new THREE.CylinderGeometry(Cl.r * 0.92, Cl.r, 0.03, 64, 1).rotateZ(Math.PI / 2).translate(-E.caseW / 2 - 0.015, Cl.y, Cl.z);
+  B.add(M.cast, tiltG(rbox(Hd.w, Hd.h, Hd.d, 0, 0, 0, 0.012), Hd.z, Hd.y));
+  B.add(M.cover, tiltG(rbox(Hd.w - 0.02, 0.03, Hd.d - 0.02, 0, 0, 0, 0.012), Hd.z - 0.005, Hd.y + Hd.h / 2 + 0.012));
+  for (const x of [-0.1, -0.035, 0.035, 0.1]) for (const dz of [-0.06, 0.06]) B.add(M.bolt, disk(0.005, 0.005, [x, Hd.y + Hd.h / 2 + 0.028, Hd.z + dz], [0, 1, 0], 6));
+  // 吸気(シリンダーの後ろ)とスターター
+  B.add(M.engine, rbox(0.22, 0.12, 0.12, 0, 0.61, 0.03, 0.03));
+  B.add(M.cover, rod([-0.09, 0.5, -0.07], [0.05, 0.5, -0.07], 0.032, 20));
+  // 右: クラッチの大きなふた(外の丸い台)と内側の丸いふた、斜めの稜線と三角の印、ボルト
+  const Ch = E.clutchHousing, Cl = E.clutch;
+  B.add(M.cast, new THREE.CylinderGeometry(Ch.r, Ch.r * 1.03, 0.022, 72).rotateZ(Math.PI / 2).translate(-hw - 0.011, Ch.y, Ch.z));
+  { const g = new THREE.CylinderGeometry(Cl.r * 0.9, Cl.r, 0.02, 64, 1).rotateZ(Math.PI / 2).translate(-hw - 0.031, Cl.y, Cl.z);
     const p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (p.getZ(i) - Cl.z) / (2 * Cl.r), 0.5 + (p.getY(i) - Cl.y) / (2 * Cl.r));
     B.add(M.clutch, g); }
-  B.add(M.cover, new THREE.SphereGeometry(Cl.r * 0.75, 40, 12, 0, Math.PI * 2, 0, 0.5).rotateZ(Math.PI / 2).scale(0.25, 1, 1).translate(-E.caseW / 2 - 0.03, Cl.y, Cl.z));
-  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; B.add(M.bolt, disk(0.0055, 0.006, [-E.caseW / 2 - 0.032, Cl.y + Math.sin(a) * Cl.r * 0.96, Cl.z + Math.cos(a) * Cl.r * 0.96], [-1, 0, 0], 6)); }
-  // 左: 発電機のふたとスプロケットのふた
+  { const m = E.clutchMark, a = [-hw - 0.026, m.from[1], m.from[0]], b = [-hw - 0.026, m.to[1], m.to[0]];
+    B.add(M.cast, rod(a, b, 0.006, 10)); }
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; B.add(M.bolt, disk(0.0055, 0.006, [-hw - 0.024, Ch.y + Math.sin(a) * Ch.r * 0.93, Ch.z + Math.cos(a) * Ch.r * 0.93], [-1, 0, 0], 6)); }
+  // 右の下: 油を入れるふたとのぞき窓、水のポンプへの銀の管
+  B.add(M.dark, disk(0.014, 0.016, [-hw - 0.012, E.fillerCap.y, E.fillerCap.z], [-1, 0, 0], 24));
+  B.add(M.fin, disk(0.011, 0.006, [-hw - 0.004, E.window.y, E.window.z], [-1, 0, 0], 24));
+  B.add(M.mufflerCover, rod(E.pumpPipe.from, E.pumpPipe.to, 0.009, 14));
+  B.add(M.cast, rbox(0.04, 0.05, 0.05, -hw + 0.01, E.pumpPipe.to[1] - 0.02, E.pumpPipe.to[2] - 0.02, 0.01));
+  // 左: 発電機のふたとスプロケットのふた(推定)
   const Gn = E.gen;
-  B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.035, 56).rotateZ(Math.PI / 2).translate(E.caseW / 2 + 0.017, Gn.y, Gn.z));
-  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.add(M.bolt, disk(0.005, 0.006, [E.caseW / 2 + 0.036, Gn.y + Math.sin(a) * Gn.r * 0.93, Gn.z + Math.cos(a) * Gn.r * 0.93], [1, 0, 0], 6)); }
-  B.add(M.cast, sideShape([[-0.08, 0.30], [-0.16, 0.33], [-0.18, 0.43], [-0.1, 0.46], [-0.04, 0.42]], E.caseW / 2 + 0.01, 0.025, 0.006));
-  // 前: オイルフィルターと水のポンプ
-  B.add(M.dark, rod([-0.07, 0.3, E.filterZ - 0.03], [-0.07, 0.3, E.filterZ + 0.05], 0.034, 28));
-  B.add(M.cover, rod([0.11, 0.33, 0.22], [0.16, 0.33, 0.22], 0.04, 28));
+  B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.add(M.bolt, disk(0.005, 0.006, [hw + 0.031, Gn.y + Math.sin(a) * Gn.r * 0.93, Gn.z + Math.cos(a) * Gn.r * 0.93], [1, 0, 0], 6)); }
+  B.add(M.cast, sideShape([[-0.08, 0.30], [-0.15, 0.32], [-0.16, 0.42], [-0.1, 0.44], [-0.05, 0.40]], hw + 0.01, 0.02, 0.005));
   // ラジエーター: 芯・枠・左右の覆い(赤い印)
   const Rd = cfg.radiator, rt = THREE.MathUtils.degToRad(Rd.tiltDeg);
   const core = new THREE.PlaneGeometry(Rd.w, Rd.h).rotateX(-rt).translate(0, Rd.top - Rd.h / 2, Rd.z + 0.022);
   B.add(M.radiator, core);
   B.add(M.engine, rbox(Rd.w + 0.03, Rd.h + 0.03, 0.04, 0, 0, 0, 0.008).rotateX(-rt).translate(0, Rd.top - Rd.h / 2, Rd.z));
   for (const s of [1, -1]) {
-    B.add(M.paint, sideShape(Rd.shroud, s * (Rd.w / 2 + 0.03), 0.012, 0.004));
+    B.add(M.matte, sideShape(Rd.shroud, s * (Rd.w / 2 + 0.03), 0.012, 0.004));
     B.add(M.badge, disk(0.012, 0.004, [s * (Rd.w / 2 + 0.04), Rd.shroud[0][1] - 0.04, Rd.shroud[1][0] - 0.04], [s, 0, 0], 20));
     B.add(M.bolt, disk(0.006, 0.006, [s * (Rd.w / 2 + 0.038), Rd.shroud[0][1] - 0.12, Rd.shroud[0][0] + 0.03], [s, 0, 0], 6));
   }
   // ホース: ラジエーターの上からヘッドへ、下から水のポンプへ
   B.add(M.hose, tube([[0.1, Rd.top - 0.03, Rd.z - 0.02], [0.1, Rd.top - 0.02, Rd.z - 0.08], [0.07, Hd.y + 0.01, Hd.z + Hd.d / 2 - 0.01]], 0.014, 20, 10));
-  B.add(M.hose, tube([[-0.11, Rd.top - Rd.h + 0.02, Rd.z - 0.02], [-0.12, 0.42, Rd.z - 0.08], [0.0, 0.36, 0.26], [0.12, 0.34, 0.22]], 0.014, 24, 10));
   // ギアのペダルの軸(左)
-  B.add(M.alloy, rod([E.caseW / 2, 0.33, -0.13], [E.caseW / 2 + 0.06, 0.33, -0.13], 0.008, 10));
+  B.add(M.alloy, rod([hw, 0.33, -0.13], [hw + 0.06, 0.33, -0.13], 0.008, 10));
 }
 
 // ---------- 排気管(2本)・集合部・マフラー ----------
+// 構成表 cfg.exhaust.parts(設計書「中間の設計: 排気」)の番号どおり。
 export function buildExhaust(B, M, cfg) {
   const X = cfg.exhaust;
-  for (const s of [1, -1]) B.add(M.header, tube(X.header.map(([x, y, z]) => [s * x, y, z]), X.r, 64, 12));
-  // 集合部(エンジンの下の箱)
-  const Cb = X.box;
-  B.add(M.header, rbox(Cb.w, Cb.h, Cb.d, 0, Cb.y, Cb.z, 0.035));
-  for (let i = 0; i < 3; i++) B.add(M.header, rbox(Cb.w + 0.004, 0.004, 0.006, 0, Cb.y - 0.01 + i * 0.012, Cb.z + Cb.d / 2 - 0.03 - i * 0.05, 0.002));
-  B.add(M.header, tube(X.link, X.r * 1.2, 40, 12));
-  // マフラー: 前の銀の覆い(ボルト2つ)、黒い胴、後ろの斜めに切れた銀の端
-  const Mu = cfg.muffler, mf = V(Mu.from), mt = V(Mu.to), dir = mt.clone().sub(mf).normalize(), mc = mf.clone().lerp(mt, Mu.coverTo);
-  B.add(M.mufflerCover, cone(mf.toArray(), mc.toArray(), Mu.r * 0.78, Mu.r * 1.03, 48));
-  B.add(M.muffler, cone(mc.toArray(), mt.toArray(), Mu.r * 1.03, Mu.r * 1.0, 48));
-  // 端: 斜めの切り口(下が後ろへ出る)
-  const capL = 0.05, cap = new THREE.CylinderGeometry(Mu.r * 1.0, Mu.r * 1.0, capL, 48, 4, false);
-  { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 0) p.setY(i, y - p.getZ(i) * 0.35); } cap.computeVertexNormals(); }
+  for (const p of X.parts) {
+    if (p.kind === '管') B.add(M.header, tube(p.pts, p.r || X.r, 30 * p.pts.length, 14));
+    else if (p.kind === 'ホース') B.add(M.hose, tube(p.pts, p.r, 20 * p.pts.length, 10));
+    else if (p.kind === '集合部') {   // 銀の部屋: 両端が絞れた筒
+      const a = V(p.from), b = V(p.to), d = b.clone().sub(a), L = d.length();
+      const prof = [[0.0, 0], [p.r * 0.7, 0], [p.r, 0.03], [p.r, L - 0.03], [p.r * 0.65, L], [0.0, L]].map(([r, y]) => new THREE.Vector2(r, y));
+      const g = new THREE.LatheGeometry(prof, 40).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+      B.add(M.mufflerCover, g.translate(a.x, a.y, a.z));
+    } else if (p.kind === '輪') {
+      for (const q of p.at) B.add(M.mufflerCover, new THREE.SphereGeometry(X.r * 1.25, 16, 10).scale(1, 1, 0.45).translate(...q));
+    }
+  }
+  // マフラー: 前の銀の覆い(円すい)→ 暗い灰色の胴 → 斜めに切れた銀の端
+  const Mu = cfg.muffler, mf = V(Mu.from), mc = V(Mu.coverEnd), mt = V(Mu.to), dir = mt.clone().sub(mc).normalize();
+  B.add(M.mufflerCover, cone(mf.toArray(), mc.toArray(), Mu.rCover0, Mu.rFront * 1.02, 64));
+  B.add(M.muffler, cone(mc.toArray(), mt.toArray(), Mu.rFront, Mu.rRear, 64));
+  B.add(M.mufflerCover, new THREE.TorusGeometry(Mu.rRear * 1.0, 0.004, 8, 64).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)).translate(mt.x, mt.y, mt.z));
+  const cap = new THREE.CylinderGeometry(Mu.rRear * 0.98, Mu.rRear * 0.98, Mu.capLen, 64, 4, false);
+  { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 0) p.setY(i, y - p.getZ(i) * 0.25); } cap.computeVertexNormals(); }
   cap.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir));
-  { const c = mt.clone().addScaledVector(dir, capL / 2); cap.translate(c.x, c.y, c.z); }
-  B.add(M.mufflerCover, cap);
-  const outP = mt.clone().addScaledVector(dir, capL + 0.002);
-  B.add(M.dark, disk(Mu.r * 0.4, 0.01, outP.toArray(), dir.toArray(), 28));
-  for (const k of [0.25, 0.7]) { const p = mf.clone().lerp(mc, k); B.add(M.bolt, disk(0.008, 0.006, [p.x - Mu.r * 1.02, p.y + 0.012, p.z], [-1, 0.2, 0], 6)); }
-  B.add(M.mufflerCover, rbox(0.03, 0.04, 0.12, mc.x + 0.06, mc.y + 0.06, mc.z + 0.05, 0.01));   // 吊り金具
+  { const c = mt.clone().addScaledVector(dir, Mu.capLen / 2); cap.translate(c.x, c.y, c.z); }
+  B.add(M.header, cap);
+  B.add(M.dark, disk(Mu.rRear * 0.35, 0.01, mt.clone().addScaledVector(dir, Mu.capLen + 0.004).toArray(), dir.toArray(), 32));
+  for (const b of Mu.bolts) B.add(M.bolt, disk(0.008, 0.008, b, [-1, 0.15, 0], 6));
+  B.add(M.mufflerCover, rbox(0.03, 0.045, 0.1, mc.x + 0.07, mc.y + 0.07, mc.z + 0.02, 0.01));   // 吊り金具(推定)
 }
 
 // ---------- スイングアーム・ショック・チェーン・足をのせる所 ----------
