@@ -50,8 +50,9 @@ export function buildFrame(B, M, cfg, top, axis) {
       for (const p of [pts[0], pts[pts.length - 1]]) B.add(M.frame, new THREE.SphereGeometry(R * 1.15, 12, 8).translate(...p));   // 継ぎ目
     }
     for (const P of FP.plates) {   // 板: 横から見た形を、表の x に厚み 0.012 で
-      const mat = P.id === 'P01' ? M.cast : M.matte;
-      B.add(mat, sideShape(P.zy, s * P.x, 0.012, 0.003));
+      const mat = P.id === 'P01' || P.id === 'P02' ? M.cast : M.matte;
+      const holes = P.hole ? [new THREE.Path(P.hole.map(([z, y]) => new THREE.Vector2(z, y)))] : [];
+      B.add(mat, sideShape(P.zy, s * P.x, 0.012, 0.003, holes));
     }
     for (const b of FP.bolts) B.add(M.bolt, bolt([s * (b.p[0] + 0.01), b.p[1], b.p[2]], [s, 0, 0], 0.008));
   }
@@ -200,4 +201,17 @@ export function buildRear(B, M, cfg) {
   const pts = [[cx, f[1] + rf, f[2]], [cx, ay + rr, Wr.z + 0.02], [cx, ay + rr * 0.7, Wr.z - rr * 0.75], [cx, ay - rr * 0.7, Wr.z - rr * 0.75], [cx, ay - rr, Wr.z + 0.02], [cx, f[1] - rf, f[2]], [cx, f[1], f[2] + rf]];
   B.add(M.dark, tube(pts, 0.007, 120, 6, true));
   B.add(M.cast, rbox(0.03, 0.012, 0.36, cx + 0.005, (f[1] + ay) / 2 + rr + 0.02, (f[2] + Wr.z) / 2 - 0.02, 0.004).rotateX(0));
+}
+
+// ---------- 2. ホース・線・配線(構成表 cfg.wiring.parts) ----------
+export function buildWiring(B, M, cfg) {
+  for (const p of cfg.wiring.parts) {
+    if (p.kind === '箱') { B.add(p.id === 'K03' ? M.badgeWhite : M.dark, rbox(0.006, p.r * 2, p.r * 1.6, ...p.pts[0], 0.003)); continue; }
+    const mat = p.kind === 'ホース' ? M.hose : (p.id === 'W02' ? M.cast : M.hose);
+    B.add(mat, tube(p.pts, p.r, 16 * p.pts.length, p.kind === 'ホース' ? 12 : 6));
+    if (p.id === 'W02') for (let i = 0; i < 14; i++) {   // 巻いた被覆の粒
+      const t = i / 13, a = p.pts[0], b = p.pts[p.pts.length - 1];
+      B.add(M.cast, new THREE.SphereGeometry(p.r * 1.25, 8, 6).translate(a[0], a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t));
+    }
+  }
 }

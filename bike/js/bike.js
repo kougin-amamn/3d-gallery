@@ -2,7 +2,7 @@
 // 座標: 前 +Z、左 +X、上 +Y、地面 y = 0。部品は「車の座標」で作り、動く部品は動きの中心の群れへ attach する。
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildFrame, buildEngine, buildExhaust, buildRear, makePartMaterials } from './parts.js';
+import { buildFrame, buildEngine, buildExhaust, buildWiring, buildRear, makePartMaterials } from './parts.js';
 import { buildWheel, buildCaliper, makeWheelMaterials } from './wheel.js';
 
 import { V, UP, rod, cone, tube, rbox, loft, helix, Bucket, sideShape, disk } from './shapes.js';
@@ -86,7 +86,7 @@ export function buildBike(cfg) {
   // ---- エンジン・ラジエーター・排気(parts.js) ----
   const E = new THREE.Group(); E.name = 'engine'; body.add(E);
   const EB = new Bucket();
-  buildEngine(EB, M, cfg); buildExhaust(EB, M, cfg);
+  buildEngine(EB, M, cfg); buildExhaust(EB, M, cfg); buildWiring(EB, M, cfg);
   EB.build(E, 'engine');
 
   // ---- スイングアーム・ショック・チェーン・足まわり(parts.js) ----
