@@ -14,7 +14,11 @@ function extrudeYZ(shape, depth, x0, bevel = 0.002, curve = 12) {
   g.translate(x0 - depth / 2, 0, 0);
   g.computeVertexNormals(); return g;
 }
-const circle = (r, n = 48, cx = 0, cy = 0, cw = false) => { const p = new THREE.Path(); p.absarc(cx, cy, r, 0, Math.PI * 2, cw); return p; };
+const circle = (r, n = 48, cx = 0, cy = 0, cw = false) => {   // n 角形(押し出しの curveSegments に左右されない。小さな穴は少ない角で軽く)
+  const p = new THREE.Path();
+  for (let i = 0; i <= n; i++) { const a = (cw ? -1 : 1) * (i / n) * Math.PI * 2; i ? p.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : p.moveTo(cx + r, cy); }
+  return p;
+};
 
 // タイヤの溝の模様: 中央の縦の細い溝と、左右へ交互に伸びる段のついた横溝(写真の「Z」の形)。灰色1枚を凹凸と粗さに使う
 function treadTex(repeat) {
@@ -56,7 +60,7 @@ export function makeWheelMaterials(C) {
     disc: new THREE.MeshStandardMaterial({ name: 'disc', color: '#c3c6c9', metalness: 0.95, roughness: 0.34 }),
     carrier: new THREE.MeshStandardMaterial({ name: 'carrier', color: '#1a1b1d', metalness: 0.6, roughness: 0.45 }),
     bolt: new THREE.MeshStandardMaterial({ name: 'bolt', color: '#b9bcc0', metalness: 1, roughness: 0.3 }),
-    caliper: new THREE.MeshStandardMaterial({ name: 'caliper', color: '#2b2c2f', metalness: 0.55, roughness: 0.42 }),
+    caliper: new THREE.MeshStandardMaterial({ name: 'caliper', color: '#8a8d92', metalness: 0.7, roughness: 0.38 }),
     hose: new THREE.MeshStandardMaterial({ name: 'hose', color: '#111214', roughness: 0.6 }),
     alloy: new THREE.MeshStandardMaterial({ name: 'alloy', color: '#9ea2a7', metalness: 0.9, roughness: 0.35 }),
   };
@@ -107,7 +111,7 @@ export function buildWheel(W, M, front) {
     const left = [], right = [];
     for (let k = 0; k <= n; k++) {
       const t = k / n, r = hubR * 0.9 + (rIn + 0.004 - hubR * 0.9) * t;
-      const wdt = 0.009 + 0.004 * t + (t > 0.9 ? (t - 0.9) * 0.12 : 0);   // リムの所で少し広がる
+      const wdt = 0.012 + 0.006 * t + (t > 0.9 ? (t - 0.9) * 0.12 : 0);   // リムの所で少し広がる
       const ang = a + sweep * t * t;
       const cx = Math.cos(ang) * r, cy = Math.sin(ang) * r, nx = -Math.sin(ang), ny = Math.cos(ang);
       left.push([cx + nx * wdt, cy + ny * wdt]); right.push([cx - nx * wdt, cy - ny * wdt]);
@@ -127,7 +131,7 @@ export function buildWheel(W, M, front) {
 
   // ---- ブレーキの円盤(右 = -X): 外の輪に3列の小さな穴、内側に5本腕の黒い台、浮動ピン ----
   const dO = front ? 0.155 : 0.11, dI = front ? 0.118 : 0.08, dx = -(hw * 0.78 + 0.01);
-  const ring = new THREE.Shape(); ring.absarc(0, 0, dO, 0, Math.PI * 2, false);
+  const ring = new THREE.Shape(circle(dO, 160).getPoints());
   ring.holes.push(circle(dI, 96, 0, 0, true));
   const rows = front ? [[0.127, 40, 0.0042], [0.137, 40, 0.0042], [0.147, 40, 0.0040]] : [[0.088, 30, 0.0035], [0.1, 30, 0.0035]];
   rows.forEach(([r, n, hr], k) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + k * (Math.PI / n) * 0.66; ring.holes.push(circle(hr, 8, Math.cos(a) * r, Math.sin(a) * r, true)); } });
@@ -164,7 +168,7 @@ export function buildWheel(W, M, front) {
 }
 
 // 前のブレーキのはさみ(2つのピストン、フォークの後ろ)。車軸の座標で返す。x は円盤の位置
-export function buildCaliper(M, x, discR) {
+export function buildCaliper(M, x, discR, angle = -Math.PI * 0.62) {   // angle: 前(+Z)から上へ回る向きの逆(写真S: 前輪は −0.894π = 車軸の後ろ少し上)
   const g = new THREE.Group(); g.name = 'caliper';
   const parts = [];
   const body = new THREE.BoxGeometry(0.05, 0.12, 0.05, 4, 8, 4), p = body.attributes.position;
@@ -175,10 +179,10 @@ export function buildCaliper(M, x, discR) {
   body.computeVertexNormals(); parts.push(body);
   // ピストンのふくらみ(外側)
   for (const ang of [-0.2, 0.2]) { const r = discR - 0.01; parts.push(new THREE.SphereGeometry(0.02, 16, 10).scale(0.6, 1, 1).translate(-0.022, Math.sin(ang) * r, Math.cos(ang) * r)); }
-  const geo = merge(parts); geo.rotateX(-Math.PI * 0.62); geo.translate(x - 0.018, 0, 0);   // 円盤の後ろの斜め上へ
+  const geo = merge(parts); geo.rotateX(angle); geo.translate(x - 0.018, 0, 0);
   const m = new THREE.Mesh(geo, M.caliper); m.castShadow = true; g.add(m);
   // 取り付けの耳とボルト、ブリーダー
-  const a = -Math.PI * 0.62, r = discR - 0.01;
+  const a = angle, r = discR - 0.01;
   const at = (ang, rr) => [-Math.sin(a + ang) * rr, Math.cos(a + ang) * rr];   // rotateX(a) と同じ向き
   const bolts = [];
   for (const k of [-0.6, 0.6]) { const [y, z] = at(k, r + 0.018); bolts.push(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 6).rotateZ(Math.PI / 2).translate(x + 0.008, y, z)); }

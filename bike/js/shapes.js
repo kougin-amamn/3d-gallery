@@ -18,11 +18,13 @@ export function cone(a, b, r0, r1, seg = 28) {
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()));
   return g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
 }
-export function tube(pts, r, seg = 48, radial = 8, closed = false) {   // 細かさは呼び出しの2倍
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V), closed, 'centripetal'), seg * 2, r, Math.max(radial * 2, 10), closed);
+export function tube(pts, r, seg = 48, radial = 8, closed = false) {   // 長さ方向は曲がりの数に、周りは太さに合わせる(細い線は少ない角)
+  const curve = new THREE.CatmullRomCurve3(pts.map(V), closed, 'centripetal');
+  const radialN = r < 0.006 ? 6 : r < 0.012 ? 10 : Math.max(radial, 16);
+  return new THREE.TubeGeometry(curve, Math.max(8, Math.round(seg * 1.2)), r, radialN, closed);
 }
 export function rbox(w, h, d, x, y, z, r = 0.02) {   // 角の丸い箱(細かく割った立方体を内側の箱 + 法線×半径へ)
-  const g = new THREE.BoxGeometry(w, h, d, 10, 10, 10), p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
+  const g = new THREE.BoxGeometry(w, h, d, 6, 6, 6), p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
   const hx = Math.max(w / 2 - r, 0), hy = Math.max(h / 2 - r, 0), hz = Math.max(d / 2 - r, 0);
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);

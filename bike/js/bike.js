@@ -261,7 +261,7 @@ export function buildBike(cfg) {
   const ambF = new THREE.Mesh(mergeGeometries(frontAmber), M.lens); sGroup.add(ambF);
   const frontWheel = buildWheel(Wf, M.W, true); frontWheel.position.copy(axleF); sGroup.add(frontWheel);
   { // 前のブレーキのはさみとホース(フォークに付く。車輪とは一緒に回らない)
-    const cal = buildCaliper(M.W, -(Wf.w / 2 * 0.78 + 0.01), 0.155); cal.group.position.copy(axleF); sGroup.add(cal.group);
+    const cal = buildCaliper(M.W, -(Wf.w / 2 * 0.78 + 0.01), 0.155, THREE.MathUtils.degToRad(cfg.wheels.front.caliperDeg)); cal.group.position.copy(axleF); sGroup.add(cal.group);
     const h0 = cal.hoseAt.clone().add(axleF), legL = legTop.clone().add(new THREE.Vector3(-St.forkX - 0.03, 0, 0)).addScaledVector(axis, alongToAxle * 0.45);
     sGroup.add(new THREE.Mesh(tube([h0.toArray(), h0.clone().add(new THREE.Vector3(-0.02, 0.12, -0.04)).toArray(), legL.toArray(), legTop.clone().add(new THREE.Vector3(-0.05, 0.02, -0.06)).toArray()], 0.0055, 30, 6), M.W.hose));
   }
