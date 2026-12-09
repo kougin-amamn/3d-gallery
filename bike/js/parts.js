@@ -23,6 +23,7 @@ export function makePartMaterials() {
   return {
     radiator: new THREE.MeshStandardMaterial({ name: 'radiator', map: radTex, metalness: 0.5, roughness: 0.6 }),
     clutch: new THREE.MeshStandardMaterial({ name: 'clutchCover', color: '#3a3d41', metalness: 0.5, roughness: 0.45, bumpMap: triTex, bumpScale: 3 }),
+    matte: new THREE.MeshStandardMaterial({ name: 'matte', color: '#55585c', metalness: 0.25, roughness: 0.72 }),
     fin: new THREE.MeshStandardMaterial({ name: 'fin', color: '#6d7075', metalness: 0.8, roughness: 0.35 }),
     cast: new THREE.MeshStandardMaterial({ name: 'cast', color: '#2c2e31', metalness: 0.4, roughness: 0.62 }),
     hose: new THREE.MeshStandardMaterial({ name: 'hose', color: '#121314', roughness: 0.7 }),
@@ -34,30 +35,27 @@ export function makePartMaterials() {
 const bolt = (at, n, r = 0.006) => disk(r, 0.006, at, n, 6);   // 六角のボルトの頭
 
 // ---------- フレーム(黒い鋼管のトレリス) ----------
+// 構成表 cfg.frameParts(設計書「中間の設計: フレーム」)の番号どおりに作る。表に無い形は足さない。
 export function buildFrame(B, M, cfg, top, axis) {
-  const F = cfg.frame, R = F.r;
-  const P = (k, s) => { const p = F.nodes[k]; return [s * p[0], p[1], p[2]]; };
+  const FP = cfg.frameParts, R = FP.r;
   const headBot = top.clone().addScaledVector(axis, 0.2);
   B.add(M.frame, rod(top.clone().addScaledVector(axis, -0.02).toArray(), headBot.toArray(), 0.034, 24));   // ハンドルの軸の筒
+  const side = (p, s) => [s * p[0], p[1], p[2]];
   for (const s of [1, -1]) {
-    // タンクの下の上の管(頭から後ろへ)
-    B.add(M.frame, tube([[s * 0.03, top.y - 0.05, top.z + 0.02], P('U1', s), P('U2', s), P('D', s)], R, 40, 10));
-    // 頭の下から前の低い所へ、そこから水平の管
-    B.add(M.frame, tube([[s * 0.03, headBot.y + 0.02, headBot.z - 0.01], P('C', s)], R, 16, 10));
-    for (const [a, b] of F.links) B.add(M.frame, rod(P(a, s), P(b, s), R, 16));
-    // 後ろの管(シートの下)と、ピボットからショックの上へ上がる支え
-    B.add(M.frame, tube([P('D', s), P('S1', s), P('S2', s), P('S3', s)], R * 0.9, 40, 10));
-    B.add(M.frame, tube([P('F', s), P('K', s), P('S2', s)], R * 0.9, 24, 10));
-    // 継ぎ目の玉(溶接の盛り上がり)と、エンジンを吊るボルト
-    for (const k of ['C', 'D', 'E', 'G', 'H']) B.add(M.frame, new THREE.SphereGeometry(R * 1.25, 14, 10).translate(...P(k, s)));
-    for (const k of ['G', 'H', 'E']) { B.add(M.frame, rbox(0.012, 0.05, 0.05, ...P(k, s), 0.006)); B.add(M.bolt, bolt([P(k, s)[0] + s * 0.008, P(k, s)[1], P(k, s)[2]], [s, 0, 0], 0.009)); }
-    // ピボットの板(三角)とピボットの軸のふた
-    const pv = F.nodes.F;
-    B.add(M.cast, sideShape([[pv[2] + 0.07, pv[1] + 0.09], [pv[2] + 0.06, pv[1] - 0.07], [pv[2] - 0.06, pv[1] - 0.06], [pv[2] - 0.07, pv[1] + 0.03], [pv[2] - 0.02, pv[1] + 0.12]], s * (pv[0] + 0.012), 0.012, 0.004));
-    B.add(M.bolt, disk(0.016, 0.012, [s * (pv[0] + 0.024), pv[1], pv[2]], [s, 0, 0], 20));
+    for (const t of FP.tubes) {
+      const pts = t.pts.map((p) => side(p, s));
+      B.add(M.frame, pts.length > 2 ? tube(pts, R, 12 * pts.length, 10) : rod(pts[0], pts[1], R, 16));
+      for (const p of [pts[0], pts[pts.length - 1]]) B.add(M.frame, new THREE.SphereGeometry(R * 1.15, 12, 8).translate(...p));   // 継ぎ目
+    }
+    for (const P of FP.plates) {   // 板: 横から見た形を、表の x に厚み 0.012 で
+      const mat = P.id === 'P01' ? M.cast : M.matte;
+      B.add(mat, sideShape(P.zy, s * P.x, 0.012, 0.003));
+    }
+    for (const b of FP.bolts) B.add(M.bolt, bolt([s * (b.p[0] + 0.01), b.p[1], b.p[2]], [s, 0, 0], 0.008));
   }
-  // 左右をつなぐ横の管
-  for (const k of F.cross) { const p = F.nodes[k]; B.add(M.frame, rod([-p[0], p[1], p[2]], [p[0], p[1], p[2]], R * 0.85, 12)); }
+  for (const X of FP.cross) {   // 左右をつなぐ横の管(推定)
+    const x = 0.14; B.add(M.frame, rod([-x, X.y, X.z], [x, X.y, X.z], R * 0.85, 12));
+  }
   return headBot;
 }
 
@@ -140,7 +138,7 @@ export function buildExhaust(B, M, cfg) {
 
 // ---------- スイングアーム・ショック・チェーン・足をのせる所 ----------
 export function buildRear(B, M, cfg) {
-  const pv = cfg.frame.nodes.F, Wr = cfg.wheels.rear, ay = cfg.wheels.axleY, Sw = cfg.swingarm;
+  const pv = [0.12, cfg.pivot[1], cfg.pivot[2]], Wr = cfg.wheels.rear, ay = cfg.wheels.axleY, Sw = cfg.swingarm;
   for (const s of [1, -1]) {
     // 箱形の腕: 付け根が高く、車軸へ細くなる
     const a = new THREE.Vector3(s * Sw.x, pv[1], pv[2]), b = new THREE.Vector3(s * Sw.x, ay, Wr.z + 0.02);
