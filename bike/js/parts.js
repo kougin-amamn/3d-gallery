@@ -66,15 +66,21 @@ export function buildEngine(B, M, cfg) {
   // クランクケース: 横から見た形を押し出す(角は丸く)。合わせ目の細い帯
   B.add(M.cast, sideShape(E.case, 0, E.caseW, 0.02));
   B.add(M.engine, sideShape(E.case.map(([z, y]) => [z * 1.01, y - 0.004]), 0, 0.006, 0));
-  // シリンダー(ほぼ垂直)、冷却のひれ、ヘッド、ヘッドのふた(ボルト)
-  const tilt = THREE.MathUtils.degToRad(E.tiltDeg), C = E.cyl;
-  const tiltG = (g, z, y) => g.rotateX(tilt).translate(0, y, z);
-  B.add(M.engine, tiltG(rbox(C.w, C.h, C.d, 0, 0, 0, 0.015), C.z, C.y));
-  for (let i = 0; i < 9; i++) B.add(M.fin, tiltG(rbox(C.w + 0.014, 0.0045, C.d + 0.014, 0, -C.h / 2 + 0.01 + i * (C.h - 0.02) / 8, 0, 0.002), C.z, C.y));
-  const Hd = E.head;
-  B.add(M.cast, tiltG(rbox(Hd.w, Hd.h, Hd.d, 0, 0, 0, 0.012), Hd.z, Hd.y));
-  B.add(M.cover, tiltG(rbox(Hd.w - 0.02, 0.03, Hd.d - 0.02, 0, 0, 0, 0.012), Hd.z - 0.005, Hd.y + Hd.h / 2 + 0.012));
-  for (const x of [-0.1, -0.035, 0.035, 0.1]) for (const dz of [-0.06, 0.06]) B.add(M.bolt, disk(0.005, 0.005, [x, Hd.y + Hd.h / 2 + 0.028, Hd.z + dz], [0, 1, 0], 6));
+  // シリンダーとヘッド(写真S 8倍): 水冷なのでひれは無い。なめらかなシリンダーと縦の柱、台形の鋳物のヘッド、銀の帯のあるふた
+  const T = E.top, Cy = T.cyl;
+  B.add(M.cast, rbox(Cy.w, Cy.y1 - Cy.y0, Cy.z1 - Cy.z0, 0, (Cy.y0 + Cy.y1) / 2, (Cy.z0 + Cy.z1) / 2, 0.012));
+  for (const s of [1, -1]) for (const z of T.studs) B.add(M.engine, rod([s * (Cy.w / 2 + 0.004), Cy.y0 + 0.005, z], [s * (Cy.w / 2 + 0.004), Cy.y1 - 0.005, z], 0.009, 12));
+  B.add(M.cast, sideShape(T.side, 0, T.w, 0.008));
+  for (const s of [1, -1]) {
+    B.add(M.cast, new THREE.TorusGeometry(0.012, 0.004, 8, 24).rotateY(Math.PI / 2).translate(s * (T.w / 2 + 0.01), T.boss[1], T.boss[0]));
+    for (const [p, q] of T.ribs) B.add(M.cast, rod([s * (T.w / 2 + 0.008), p[1], p[0]], [s * (T.w / 2 + 0.008), q[1], q[0]], 0.0035, 8));
+  }
+  const Cv = T.cover;
+  B.add(M.cover, rbox(T.w - 0.01, Cv.y1 - Cv.y0, Cv.z1 - Cv.z0, 0, (Cv.y0 + Cv.y1) / 2, (Cv.z0 + Cv.z1) / 2, 0.02));
+  for (const s of [1, -1]) B.add(M.mufflerCover, rbox(0.006, 0.03, (Cv.z1 - Cv.z0) * 0.55, s * (T.w / 2 - 0.003), (Cv.y0 + Cv.y1) / 2 + 0.004, (Cv.z0 + Cv.z1) / 2 + 0.02, 0.003));
+  for (const x of [-0.08, 0.0, 0.08]) for (const z of [Cv.z0 + 0.015, Cv.z1 - 0.015]) B.add(M.bolt, disk(0.005, 0.005, [x, Cv.y1 + 0.002, z], [0, 1, 0], 6));
+  for (const x of [-0.05, 0.05]) B.add(M.dark, rbox(0.03, 0.035, 0.03, x, T.coils.y + 0.01, T.coils.z - 0.03, 0.008));   // 点火の筒の頭
+  const Hd = { y: (Cv.y0 + Cv.y1) / 2, z: (Cv.z0 + Cv.z1) / 2, d: Cv.z1 - Cv.z0 };
   // 吸気(シリンダーの後ろ)とスターター
   B.add(M.engine, rbox(0.22, 0.12, 0.12, 0, 0.61, 0.03, 0.03));
   B.add(M.cover, rod([-0.09, 0.5, -0.07], [0.05, 0.5, -0.07], 0.032, 20));
@@ -92,7 +98,10 @@ export function buildEngine(B, M, cfg) {
   B.add(M.dark, disk(0.014, 0.016, [-hw - 0.012, E.fillerCap.y, E.fillerCap.z], [-1, 0, 0], 24));
   B.add(M.fin, disk(0.011, 0.006, [-hw - 0.004, E.window.y, E.window.z], [-1, 0, 0], 24));
   B.add(M.mufflerCover, rod(E.pumpPipe.from, E.pumpPipe.to, 0.009, 14));
-  B.add(M.cast, rbox(0.04, 0.05, 0.05, -hw + 0.01, E.pumpPipe.to[1] - 0.02, E.pumpPipe.to[2] - 0.02, 0.01));
+  { const P = E.pump;   // 水のポンプ: 丸いふたとボルト5
+    B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.04, 40).rotateZ(Math.PI / 2).translate(-hw - 0.0, P.y, P.z));
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.3; B.add(M.bolt, disk(0.0045, 0.005, [-hw - 0.021, P.y + Math.sin(a) * P.r * 0.8, P.z + Math.cos(a) * P.r * 0.8], [-1, 0, 0], 6)); }
+    B.add(M.cast, rbox(0.02, 0.03, 0.03, -hw - 0.005, E.pumpPipe.from[1] - 0.02, E.pumpPipe.from[2] - 0.035, 0.006)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
   const Gn = E.gen;
   B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
