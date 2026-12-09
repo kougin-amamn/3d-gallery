@@ -2,6 +2,7 @@
 // 座標: 前 +Z、左 +X、上 +Y、地面 y = 0。部品は「車の座標」で作り、動く部品は動きの中心の群れへ attach する。
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildWheel, buildCaliper, makeWheelMaterials } from './wheel.js';
 
 const V = (a) => new THREE.Vector3(...a);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -99,27 +100,6 @@ function canvasTex(w, h, draw, srgb = true) {
   draw(c.getContext('2d', { willReadFrequently: true }), w, h);
   const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-function treadTex() {   // タイヤの溝(灰色1枚を凹凸と粗さに使う)
-  const t = canvasTex(1024, 128, (g, w, h) => {
-    g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#2a2a2a'; g.lineWidth = 6;
-    for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 36); g.lineTo(x + 14, 64); g.lineTo(x, 92); g.stroke(); }
-    g.fillStyle = '#3a3a3a'; g.fillRect(0, 60, w, 6);
-  }, false);
-  t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); return t;
-}
-function discTex() {    // ブレーキの円盤: 穴の列
-  return canvasTex(512, 512, (g, w) => {
-    g.fillStyle = '#bfc2c5'; g.fillRect(0, 0, w, w);
-    const c = w / 2;
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2 + k * 0.13, r = c * (0.74 + k * 0.12);
-      g.fillStyle = '#25272a'; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, 6.4, 0, 7); g.fill();
-    }
-    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1;
-    for (let r = 0.66; r < 1; r += 0.03) { g.beginPath(); g.arc(c, c, c * r, 0, 7); g.stroke(); }
-  });
-}
 function seatTex() {
   const t = canvasTex(512, 512, (g, w, h) => {
     const im = g.createImageData(w, h);
@@ -144,7 +124,6 @@ export function makeMaterials(cfg) {
     muffler: new THREE.MeshStandardMaterial({ name: 'muffler', color: C.muffler, metalness: 0.6, roughness: 0.45 }),
     mufflerCover: new THREE.MeshStandardMaterial({ name: 'mcover', color: C.mufflerCover, metalness: 0.95, roughness: 0.28 }),
     wheel: new THREE.MeshStandardMaterial({ name: 'wheel', color: C.wheel, metalness: 0.5, roughness: 0.45 }),
-    disc: new THREE.MeshStandardMaterial({ name: 'disc', map: discTex(), metalness: 0.9, roughness: 0.32 }),
     spring: new THREE.MeshStandardMaterial({ name: 'spring', color: C.spring, metalness: 0.5, roughness: 0.5 }),
     dark: new THREE.MeshStandardMaterial({ name: 'dark', color: '#0b0b0c', roughness: 0.7 }),
     // 灯火(点けると光る)
@@ -159,51 +138,14 @@ export function makeMaterials(cfg) {
       g.font = 'bold 128px sans-serif'; g.fillText('2 4 - 0 1', w / 2, 256);
     }) }),
   };
-  m.tread = treadTex();
-  m.tire = new THREE.MeshStandardMaterial({ name: 'tire', color: C.rubber, roughness: 0.88, bumpMap: m.tread, bumpScale: 2.5 });
   return m;
 }
 
-// ---------- 車輪 ----------
-function buildWheel(W, M, front) {
-  const g = new THREE.Group(), B = new Bucket();
-  // タイヤ: 断面を回した形(回す軸は Y、あとで X へ向ける)
-  const prof = [];
-  for (let i = 0; i <= 32; i++) {
-    const a = -Math.PI / 2 + (i / 32) * Math.PI, hw = W.w / 2;
-    prof.push(new THREE.Vector2(W.rim + 0.012 + (W.r - W.rim - 0.012) * (0.55 + 0.45 * Math.cos(a)) , hw * 0.98 * Math.sin(a)));
-  }
-  const tire = new THREE.LatheGeometry(prof, 144).rotateZ(Math.PI / 2);
-  B.add(M.tire, tire);
-  // リム・スポーク・ハブ
-  const rimP = [[W.rim - 0.022, -W.w * 0.42], [W.rim + 0.012, -W.w * 0.42], [W.rim + 0.012, -W.w * 0.36], [W.rim, -W.w * 0.34], [W.rim, W.w * 0.34], [W.rim + 0.012, W.w * 0.36], [W.rim + 0.012, W.w * 0.42], [W.rim - 0.022, W.w * 0.42]].map(([r, y]) => new THREE.Vector2(r, y));
-  B.add(M.wheel, new THREE.LatheGeometry(rimP, 128).rotateZ(Math.PI / 2));
-  for (let i = 0; i < W.spokes; i++) {
-    const a = (i / W.spokes) * Math.PI * 2, r0 = 0.06, r1 = W.rim - 0.02;
-    const s = new THREE.BoxGeometry(0.03, r1 - r0, 0.028).translate(0, (r0 + r1) / 2, 0).rotateX(a);
-    B.add(M.wheel, s);
-  }
-  B.add(M.wheel, new THREE.CylinderGeometry(0.07, 0.07, W.w * 0.7, 20).rotateZ(Math.PI / 2));
-  B.add(M.alloy, new THREE.CylinderGeometry(0.022, 0.022, W.w * 0.9 + 0.12, 10).rotateZ(Math.PI / 2));   // 車軸
-  // ブレーキの円盤(右側 = -X)
-  const dr = front ? [0.155, 0.095] : [0.12, 0.07];
-  const disc = new THREE.RingGeometry(dr[1], dr[0], 96, 1).rotateY(-Math.PI / 2).translate(-W.w * 0.42 - 0.012, 0, 0);
-  // UV を円盤の絵に合わせる
-  const p = disc.attributes.position, uv = disc.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getZ(i) / (2 * dr[0]), 0.5 + p.getY(i) / (2 * dr[0]));
-  const discMesh = new THREE.Mesh(disc, M.disc); discMesh.material.side = THREE.DoubleSide; g.add(discMesh);
-  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; B.add(M.alloy, rod([-W.w * 0.42 - 0.012, Math.cos(a) * 0.06, Math.sin(a) * 0.06], [-W.w * 0.42 - 0.012, Math.cos(a) * (dr[1] + 0.005), Math.sin(a) * (dr[1] + 0.005)], 0.008, 6)); }
-  if (!front) {   // 後ろ: 左にスプロケット
-    const sp = new THREE.CylinderGeometry(0.11, 0.11, 0.008, 40).rotateZ(Math.PI / 2).translate(W.w * 0.42 + 0.02, 0, 0);
-    B.add(M.alloy, sp);
-  }
-  B.build(g, front ? 'front-wheel' : 'rear-wheel');
-  return g;
-}
+// ---------- 車輪は wheel.js(部品ごとの作り込み) ----------
 
 // ---------- 車体 ----------
 export function buildBike(cfg) {
-  const M = makeMaterials(cfg);
+  const M = makeMaterials(cfg); M.W = makeWheelMaterials(cfg.colors);
   const root = new THREE.Group(); root.name = 'bike';
   const lean = new THREE.Group(); lean.name = 'lean'; root.add(lean);          // 傾き(地面の線のまわり)
   const body = new THREE.Group(); body.name = 'body'; lean.add(body);           // 振動
@@ -211,7 +153,7 @@ export function buildBike(cfg) {
   const Wf = cfg.wheels.front, Wr = cfg.wheels.rear, ay = cfg.wheels.axleY;
 
   // 後輪
-  const rearWheel = buildWheel(Wr, M, false); rearWheel.position.set(0, ay, Wr.z); body.add(rearWheel);
+  const rearWheel = buildWheel(Wr, M.W, false); rearWheel.position.set(0, ay, Wr.z); body.add(rearWheel);
 
   // ---- フレーム(黒い鋼管) ----
   const St = cfg.steer, top = V(St.top), rake = THREE.MathUtils.degToRad(St.rake);
@@ -381,13 +323,17 @@ export function buildBike(cfg) {
     g.rotateZ(Math.PI / 2).translate(axleF.x, axleF.y, axleF.z); SB.add(M.paint, g);
     for (const s of [1, -1]) SB.add(M.frame, rod([s * 0.08, ay + 0.1, Wf.z - 0.05], [s * 0.08, ay + ffR - 0.02, Wf.z - 0.1], 0.008)); }
   // 前のブレーキのはさみ(右、フォークの後ろ)
-  SB.add(M.frame, rbox(0.04, 0.12, 0.07, 0, 0, 0, 0.015).rotateX(0.5).translate(-Wf.w * 0.42 - 0.03, ay + 0.1, Wf.z - 0.11));
   SB.build(sGroup, 'steer');
   const headGlass = new THREE.Mesh(glass, M.headGlass); headGlass.name = 'headlight-glass'; sGroup.add(headGlass);
   const headRefl = new THREE.Mesh(refl, M.reflector); sGroup.add(headRefl);
   const meterMesh = new THREE.Mesh(meterFace, M.meter); sGroup.add(meterMesh);
   const ambF = new THREE.Mesh(mergeGeometries(frontAmber), M.amber); sGroup.add(ambF);
-  const frontWheel = buildWheel(Wf, M, true); frontWheel.position.copy(axleF); sGroup.add(frontWheel);
+  const frontWheel = buildWheel(Wf, M.W, true); frontWheel.position.copy(axleF); sGroup.add(frontWheel);
+  { // 前のブレーキのはさみとホース(フォークに付く。車輪とは一緒に回らない)
+    const cal = buildCaliper(M.W, -(Wf.w / 2 * 0.78 + 0.01), 0.155); cal.group.position.copy(axleF); sGroup.add(cal.group);
+    const h0 = cal.hoseAt.clone().add(axleF), legL = legTop.clone().add(new THREE.Vector3(-St.forkX - 0.03, 0, 0)).addScaledVector(axis, alongToAxle * 0.45);
+    sGroup.add(new THREE.Mesh(tube([h0.toArray(), h0.clone().add(new THREE.Vector3(-0.02, 0.12, -0.04)).toArray(), legL.toArray(), legTop.clone().add(new THREE.Vector3(-0.05, 0.02, -0.06)).toArray()], 0.0055, 30, 6), M.W.hose));
+  }
   // 車の座標で作ったものを、回る群れへ移す(見た目の位置はそのまま)
   for (const c of [...sGroup.children]) steer.attach(c);
 
