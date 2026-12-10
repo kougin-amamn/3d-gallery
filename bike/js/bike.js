@@ -33,7 +33,7 @@ function logoMat() {   // 斜めの字の外形だけを銀で描く(透明の�
 export function makeMaterials(cfg) {
   const C = cfg.colors, L = cfg.lights;
   const m = {
-    paint: new THREE.MeshPhysicalMaterial({ name: 'paint', color: C.paint, metalness: 0.55, roughness: 0.42, clearcoat: C.paintSheen, clearcoatRoughness: 0.45, side: THREE.DoubleSide }),
+    paint: new THREE.MeshPhysicalMaterial({ name: 'paint', color: C.paint, metalness: 0.15, roughness: 0.22, clearcoat: C.paintSheen, clearcoatRoughness: 0.06, side: THREE.DoubleSide }),
     frame: new THREE.MeshStandardMaterial({ name: 'frame', color: C.frame, metalness: 0.4, roughness: 0.55 }),
     engine: new THREE.MeshStandardMaterial({ name: 'engine', color: C.engine, metalness: 0.35, roughness: 0.6 }),
     cover: new THREE.MeshStandardMaterial({ name: 'cover', color: C.engineCover, metalness: 0.75, roughness: 0.4 }),
@@ -51,7 +51,7 @@ export function makeMaterials(cfg) {
     headGlass: new THREE.MeshPhysicalMaterial({ name: 'headGlass', color: '#dfe6ec', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.38, clearcoat: 1, depthWrite: false, emissive: L.head, emissiveIntensity: 0 }),
     reflector: new THREE.MeshStandardMaterial({ name: 'reflector', color: '#e8ecef', metalness: 1, roughness: 0.15, side: THREE.DoubleSide, emissive: L.head, emissiveIntensity: 0 }),
     tail: new THREE.MeshStandardMaterial({ name: 'tail', color: '#5a0a08', roughness: 0.25, emissive: L.tail, emissiveIntensity: 0.05 }),
-    lens: new THREE.MeshStandardMaterial({ name: 'lens', color: '#dcd6c8', metalness: 0.5, roughness: 0.12, emissive: '#ff9a1a', emissiveIntensity: 0.04 }),
+    lens: new THREE.MeshStandardMaterial({ name: 'lens', color: '#3a3b3d', metalness: 0.3, roughness: 0.15, emissive: '#ff9a1a', emissiveIntensity: 0.04 }),
     logo: logoMat(),
     amber: new THREE.MeshStandardMaterial({ name: 'amber', color: '#c8780e', roughness: 0.25, emissive: '#ff9a1a', emissiveIntensity: 0.05 }),
     meter: new THREE.MeshStandardMaterial({ name: 'meter', color: '#0b1418', roughness: 0.2, emissive: L.meter, emissiveIntensity: 0 }),

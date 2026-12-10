@@ -23,10 +23,10 @@ export function makePartMaterials() {
   }, false);
   return {
     radiator: new THREE.MeshStandardMaterial({ name: 'radiator', map: radTex, metalness: 0.5, roughness: 0.6 }),
-    clutch: new THREE.MeshStandardMaterial({ name: 'clutchCover', color: '#3a3d41', metalness: 0.5, roughness: 0.45, bumpMap: triTex, bumpScale: 3 }),
+    clutch: new THREE.MeshStandardMaterial({ name: 'clutchCover', color: '#505358', metalness: 0.2, roughness: 0.48 }),
     matte: new THREE.MeshStandardMaterial({ name: 'matte', color: '#3c3f43', metalness: 0.25, roughness: 0.72 }),
     fin: new THREE.MeshStandardMaterial({ name: 'fin', color: '#6d7075', metalness: 0.8, roughness: 0.35 }),
-    cast: new THREE.MeshStandardMaterial({ name: 'cast', color: '#2c2e31', metalness: 0.4, roughness: 0.62 }),
+    cast: new THREE.MeshStandardMaterial({ name: 'cast', color: '#2b2d31', metalness: 0.25, roughness: 0.55 }),
     hose: new THREE.MeshStandardMaterial({ name: 'hose', color: '#121314', roughness: 0.7 }),
     badgeWhite: new THREE.MeshStandardMaterial({ name: 'badgeWhite', color: '#f2f2f0', roughness: 0.3 }),
     badge: new THREE.MeshStandardMaterial({ name: 'badge', color: '#c8102e', metalness: 0.3, roughness: 0.35 }),
@@ -41,7 +41,7 @@ const bolt = (at, n, r = 0.006) => disk(r, 0.006, at, n, 6);   // 六角のボ�
 export function buildFrame(B, M, cfg, top, axis) {
   const FP = cfg.frameParts, R = FP.r;
   const headBot = top.clone().addScaledVector(axis, 0.2);
-  B.add(M.frame, rod(top.clone().addScaledVector(axis, -0.02).toArray(), headBot.toArray(), 0.034, 24));   // ハンドルの軸の筒
+  B.add(M.frame, rod(top.clone().addScaledVector(axis, -0.02).toArray(), headBot.toArray(), 0.026, 24));   // ハンドルの軸の筒
   const side = (p, s) => [s * p[0], p[1], p[2]];
   for (const s of [1, -1]) {
     for (const t of FP.tubes) {
@@ -66,7 +66,7 @@ export function buildFrame(B, M, cfg, top, axis) {
 export function buildEngine(B, M, cfg) {
   const E = cfg.engine, hw = E.caseW / 2;
   // クランクケース: 横から見た形を押し出す(角は丸く)。合わせ目の細い帯
-  B.add(M.cast, sideShape(E.case, 0, E.caseW, 0.02));
+  B.add(M.cast, sideShape(new THREE.CatmullRomCurve3(E.case.map(([z, y]) => new THREE.Vector3(z, y, 0)), true, 'catmullrom', 0.2).getPoints(80).map((v) => [v.x, v.y]), 0, E.caseW, 0.02));
   B.add(M.engine, sideShape(E.case.map(([z, y]) => [z * 1.01, y - 0.004]), 0, 0.006, 0));
   // シリンダーとヘッド(写真S 8倍): 水冷なのでひれは無い。なめらかなシリンダーと縦の柱、台形の鋳物のヘッド、銀の帯のあるふた
   const T = E.top, Cy = T.cyl;
@@ -84,18 +84,22 @@ export function buildEngine(B, M, cfg) {
   for (const x of [-0.05, 0.05]) B.add(M.dark, rbox(0.03, 0.035, 0.03, x, T.coils.y + 0.01, T.coils.z - 0.03, 0.008));   // 点火の筒の頭
   const Hd = { y: (Cv.y0 + Cv.y1) / 2, z: (Cv.z0 + Cv.z1) / 2, d: Cv.z1 - Cv.z0 };
   // 吸気(シリンダーの後ろ)とスターター
-  B.add(M.engine, rbox(0.22, 0.12, 0.12, 0, 0.61, 0.03, 0.03));
+  B.add(M.dark, rbox(0.2, 0.1, 0.1, 0, 0.6, 0.03, 0.025));   // 吸気(フレームの奥で暗い)
   B.add(M.cover, rod([-0.09, 0.5, -0.07], [0.05, 0.5, -0.07], 0.032, 20));
-  // 右: クラッチの大きなふた(外の丸い台)と内側の丸いふた、斜めの稜線と三角の印、ボルト
-  const Ch = E.clutchHousing, Cl = E.clutch;
-  B.add(M.cast, new THREE.CylinderGeometry(Ch.r, Ch.r * 1.03, 0.022, 72).rotateZ(Math.PI / 2).translate(-hw - 0.011, Ch.y, Ch.z));
-  { const g = new THREE.CylinderGeometry(Cl.r * 0.9, Cl.r, 0.02, 64, 1).rotateZ(Math.PI / 2).translate(-hw - 0.031, Cl.y, Cl.z);
-    const p = g.attributes.position, uv = g.attributes.uv;
-    for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (p.getZ(i) - Cl.z) / (2 * Cl.r), 0.5 + (p.getY(i) - Cl.y) / (2 * Cl.r));
-    B.add(M.clutch, g); }
-  { const m = E.clutchMark, a = [-hw - 0.026, m.from[1], m.from[0]], b = [-hw - 0.026, m.to[1], m.to[0]];
-    B.add(M.cast, rod(a, b, 0.006, 10)); }
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; B.add(M.bolt, disk(0.0055, 0.006, [-hw - 0.024, Ch.y + Math.sin(a) * Ch.r * 0.93, Ch.z + Math.cos(a) * Ch.r * 0.93], [-1, 0, 0], 6)); }
+  // 右: クラッチのふた(写真S 7倍、cfg.engine.detail)。外の涙形の台 → 内側の丸い膨らみ → 縦の稜線と右へ向く楔 → まわりのボルト
+  const D = E.detail;
+  const smooth = (pts, n = 96) => new THREE.CatmullRomCurve3(pts.map(([z, y]) => new THREE.Vector3(z, y, 0)), true, 'centripetal').getPoints(n).map((v) => [v.x, v.y]);
+  B.add(M.cast, sideShape(smooth(D.housing), -hw - 0.012, 0.024, 0.008));
+  { const Dm = D.dome, prof = [[0, 0.03], [Dm.r * 0.55, 0.028], [Dm.r * 0.85, 0.02], [Dm.r * 0.97, 0.01], [Dm.r, 0]].map(([r, y]) => new THREE.Vector2(r, y));
+    B.add(M.clutch, new THREE.LatheGeometry(prof, 72).rotateZ(Math.PI / 2).translate(-hw - 0.034, Dm.y, Dm.z)); }
+  { const [p, q] = D.ridge; B.add(M.cast, rod([-hw - 0.069, p[1], p[0]], [-hw - 0.07, q[1], q[0]], 0.0045, 10)); }
+  B.add(M.cast, sideShape(D.wedge, -hw - 0.072, 0.006, 0.002));
+  for (const [z, y] of D.bolts) { B.add(M.bolt, disk(0.0065, 0.008, [-hw - 0.026, y, z], [-1, 0, 0], 6)); B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.031, y, z)); }
+  // ヘッドの横: 丸い台と稜線、上のふたの銀の帯
+  { const [rz, ry] = D.headRing, x = -E.top.w / 2 - 0.006;
+    B.add(M.cast, new THREE.TorusGeometry(0.011, 0.0035, 8, 28).rotateY(Math.PI / 2).translate(x, ry, rz));
+    for (const [p, q] of D.headRibs) B.add(M.cast, rod([x, p[1], p[0]], [x, q[1], q[0]], 0.003, 8));
+    const [h0, h1] = D.headBand; B.add(M.fin, rbox(0.006, 0.014, h1[0] - h0[0], -E.top.w / 2 + 0.002, (h0[1] + h1[1]) / 2, (h0[0] + h1[0]) / 2, 0.003).rotateX(0)); }
   // 右の下: 油を入れるふたとのぞき窓、水のポンプへの銀の管
   B.add(M.dark, disk(0.014, 0.016, [-hw - 0.012, E.fillerCap.y, E.fillerCap.z], [-1, 0, 0], 24));
   B.add(M.fin, disk(0.011, 0.006, [-hw - 0.004, E.window.y, E.window.z], [-1, 0, 0], 24));
