@@ -153,7 +153,7 @@ export function buildExhaust(B, M, cfg) {
   { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 0) p.setY(i, y - p.getZ(i) * 0.25); } cap.computeVertexNormals(); }
   cap.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir));
   { const c = mt.clone().addScaledVector(dir, Mu.capLen / 2); cap.translate(c.x, c.y, c.z); }
-  B.add(M.header, cap);
+  B.add(M.mufflerCover, cap);   // 写真S: 端は銀(すり仕上げ)
   B.add(M.dark, disk(Mu.rRear * 0.35, 0.01, mt.clone().addScaledVector(dir, Mu.capLen + 0.004).toArray(), dir.toArray(), 32));
   for (const b of Mu.bolts) B.add(M.bolt, disk(0.008, 0.008, b, [-1, 0.15, 0], 6));
   B.add(M.mufflerCover, rbox(0.03, 0.045, 0.1, mc.x + 0.07, mc.y + 0.07, mc.z + 0.02, 0.01));   // 吊り金具(推定)

@@ -20,24 +20,39 @@ const circle = (r, n = 48, cx = 0, cy = 0, cw = false) => {   // n 角形(押し
   return p;
 };
 
-// タイヤの溝の模様: 中央の縦の細い溝と、左右へ交互に伸びる段のついた横溝(写真の「Z」の形)。灰色1枚を凹凸と粗さに使う
-function treadTex(repeat) {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = '#b0b0b0'; g.fillRect(0, 0, c.width, c.height);
-  const step = c.width / repeat;
-  g.strokeStyle = '#1c1c1c'; g.lineCap = 'round'; g.lineJoin = 'round';
-  for (let i = 0; i < repeat; i++) {
-    const x = i * step;
-    for (const side of [-1, 1]) {
-      const y0 = 128 + side * 14, y1 = 128 + side * 70, y2 = 128 + side * 118, dx = side * step * 0.18;
-      g.lineWidth = 14; g.beginPath(); g.moveTo(x + (side > 0 ? 0 : step / 2), y0); g.lineTo(x + (side > 0 ? 0 : step / 2) + step * 0.22, y1); g.lineTo(x + (side > 0 ? 0 : step / 2) + step * 0.22 + dx * 0.2, y1 + side * 10); g.lineTo(x + (side > 0 ? 0 : step / 2) + step * 0.42, y2); g.stroke();
-    }
-    g.lineWidth = 4; g.beginPath(); g.moveTo(x + step * 0.1, 128); g.lineTo(x + step * 0.4, 128); g.stroke();   // 中央の細い溝(切れ目あり)
+// タイヤの溝(写真から起こした型 cfg.wheels.*.tread)。同じ型から、形の凹み(頂点を内へ)と、細かい凹凸の絵(縁をくっきり)を作る。
+// 座標: s = 周りの長さ(m)、x = 幅の向き(m)。片側の溝を、反対側は半ピッチずらして鏡に
+function grooveSegs(T, circ, xmax) {
+  const P = circ / T.pitches, segs = [];
+  for (let k = -1; k <= T.pitches; k++) for (const side of [1, -1]) {
+    const s0 = (k + (side < 0 ? 0.5 : 0)) * P, pts = T.groove.map(([u, v]) => [s0 + u * P, side * v * xmax]);
+    for (let i = 0; i + 1 < pts.length; i++) segs.push([pts[i], pts[i + 1]]);
   }
-  // ゴムの細かいむら
-  const im = g.getImageData(0, 0, c.width, c.height);
-  for (let i = 0; i < im.data.length; i += 4) { const n = (Math.random() - 0.5) * 14; im.data[i] += n; im.data[i + 1] += n; im.data[i + 2] += n; }
+  return segs;
+}
+function grooveDepth(segs, s, x, T) {   // 溝の中心線からの距離 → 深さ(縁は 0.8 mm でなだらかに)
+  let d = 1;
+  for (const [[ax, ay], [bx, by]] of segs) {
+    if (Math.abs(s - ax) > 0.06 && Math.abs(s - bx) > 0.06) continue;
+    const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((s - ax) * vx + (x - ay) * vy) / (vx * vx + vy * vy)));
+    d = Math.min(d, Math.hypot(s - ax - vx * t, x - ay - vy * t));
+  }
+  const e = T.width / 2 + 0.0015; return d < e ? T.depth * 0.4 * Math.min(1, (e - d) / 0.0025) : 0;   // 形の凹みは浅く広く(頂点の粗さでギザギザにしない)。くっきりした縁は絵で出す
+}
+function treadTex(T, circ, xmax) {   // 灰色1枚: 明るい = ゴムの面、暗い = 溝。凹凸と粗さに使う
+  const c = document.createElement('canvas'); c.width = 4096; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#b4b4b4'; g.fillRect(0, 0, c.width, c.height);
+  g.setTransform(c.width / circ, 0, 0, -c.height / (2 * xmax), 0, c.height / 2);   // m → 画素(上下は UV に合わせて反転)
+  g.strokeStyle = '#202020'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = T.width;
+  const P = circ / T.pitches;
+  for (let k = -1; k <= T.pitches; k++) for (const side of [1, -1]) {
+    const s0 = (k + (side < 0 ? 0.5 : 0)) * P;
+    g.beginPath(); T.groove.forEach(([u, v], i) => (i ? g.lineTo : g.moveTo).call(g, s0 + u * P, side * v * xmax)); g.stroke();
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const im = g.getImageData(0, 0, c.width, c.height);   // ゴムの細かいむら
+  for (let i = 0; i < im.data.length; i += 4) { const n = (Math.random() - 0.5) * 10; im.data[i] += n; im.data[i + 1] += n; im.data[i + 2] += n; }
   g.putImageData(im, 0, 0);
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; return t;
 }
@@ -45,17 +60,17 @@ function treadTex(repeat) {
 function sidewallTex() {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 128; const g = c.getContext('2d');
   g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#a8a8a8'; g.font = 'bold 58px sans-serif';
+  g.fillStyle = '#8e8e8e'; g.font = 'bold 40px sans-serif';
   for (let k = 0; k < 2; k++) g.fillText('TUBELESS   130/70-18   RADIAL', 80 + k * 1024, 84);
   g.strokeStyle = '#a0a0a0'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 18); g.lineTo(c.width, 18); g.moveTo(0, 110); g.lineTo(c.width, 110); g.stroke();
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
 
 export function makeWheelMaterials(C) {
-  const tread = treadTex(36), side = sidewallTex();
+  const side = sidewallTex();
   return {
-    tread: new THREE.MeshStandardMaterial({ name: 'tread', color: '#2a2a2b', roughness: 0.9, bumpMap: tread, bumpScale: 8, roughnessMap: tread, map: tread }),
-    side: new THREE.MeshStandardMaterial({ name: 'sidewall', color: '#262627', roughness: 0.8, bumpMap: side, bumpScale: 1.5 }),
+    tread: new THREE.MeshStandardMaterial({ name: 'tread', color: '#2a2a2b', roughness: 0.9 }),   // 溝の絵は車輪ごと(buildWheel)
+    side: new THREE.MeshStandardMaterial({ name: 'sidewall', color: '#262627', roughness: 0.8, bumpMap: side, bumpScale: 0.25 }),   // 写真の横の面はほぼ無地(字はかすか)
     wheel: new THREE.MeshPhysicalMaterial({ name: 'wheelPaint', color: '#0d0e10', metalness: 0.3, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.2 }),
     disc: new THREE.MeshStandardMaterial({ name: 'disc', color: '#c3c6c9', metalness: 0.95, roughness: 0.34 }),
     carrier: new THREE.MeshStandardMaterial({ name: 'carrier', color: '#1a1b1d', metalness: 0.6, roughness: 0.45 }),
@@ -73,28 +88,41 @@ export function buildWheel(W, M, front) {
   // ---- タイヤ: 接地面(溝の模様)と横の面を分ける ----
   // 断面: 楕円(中心 rc)の外側と、リムの縁へ下りる裾。写真の横からの見た目(丸い肩)
   const crown = [], sideP = [];
-  const rc = (rimR + 0.014 + W.r) / 2 + 0.01, Rr = W.r - rc, N = 48;
+  const rc = (rimR + 0.014 + W.r) / 2 + 0.01, Rr = W.r - rc, T = W.tread, TH = T.thMax;   // N: 断面の分割(接地面の溝を描ける細かさ)
   const bead = (sgn) => [rimR + 0.012, sgn * hw * 0.78];
   sideP.push(bead(-1));
-  for (let i = 0; i <= N; i++) {
-    const th = (-110 + (220 * i) / N) * Math.PI / 180, r = rc + Rr * Math.cos(th), x = hw * Math.sin(th);
-    if (Math.abs(th) <= 0.76) crown.push([r, x]); if (Math.abs(th) >= 0.74) sideP.push([r, x]);   // 境目は両方に入れて、すき間を作らない
+  // 断面の点: 接地面は細かく(溝を描くため)、横の面は粗く(なだらかなので)
+  const ang = []; for (let i = 0; i <= 10; i++) ang.push(-110 + (110 - TH * 180 / Math.PI) * i / 10);
+  for (let i = 1; i < 32; i++) ang.push(-TH * 180 / Math.PI + (2 * TH * 180 / Math.PI) * i / 32);
+  for (let i = 0; i <= 10; i++) ang.push(TH * 180 / Math.PI + (110 - TH * 180 / Math.PI) * i / 10);
+  for (const deg of ang) {
+    const th = deg * Math.PI / 180, r = rc + Rr * Math.cos(th), x = hw * Math.sin(th);
+    if (Math.abs(th) <= TH + 1e-6) crown.push([r, x]); if (Math.abs(th) >= TH - 1e-6) sideP.push([r, x]);   // 境目は両方に入れて、すき間を作らない
   }
   sideP.push(bead(1));
   const lathe = (pts, seg) => new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(r, x)), seg).rotateZ(Math.PI / 2);
-  const tCrown = lathe(crown, 240);
-  { // 接地面の UV: 周りの向き(u)と幅の向き(v)
+  const SEG = 480, tCrown = lathe(crown, SEG);
+  const circ = 2 * Math.PI * W.r, xmax = hw * Math.sin(TH), segs = grooveSegs(T, circ, xmax);
+  { // 接地面: UV(周り u・幅 v)と、溝の所の頂点を内へ下げる
     const p = tCrown.attributes.position, uv = tCrown.attributes.uv;
-    for (let i = 0; i < p.count; i++) uv.setXY(i, (Math.atan2(p.getY(i), p.getZ(i)) / (Math.PI * 2) + 0.5), 0.5 + p.getX(i) / (hw * 2 * 0.95));
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), z = p.getZ(i), x = p.getX(i), u = Math.atan2(y, z) / (Math.PI * 2) + 0.5;
+      uv.setXY(i, u, 0.5 + x / (2 * xmax));
+      const dep = Math.abs(x) < xmax * 0.985 ? grooveDepth(segs, u * circ, x, T) : 0;
+      if (dep > 0) { const r = Math.hypot(y, z), k = (r - dep) / r; p.setY(i, y * k); p.setZ(i, z * k); }
+    }
+    tCrown.computeVertexNormals();
   }
+  const treadMap = treadTex(T, circ, xmax);
+  const treadMat = M.tread.clone(); treadMat.bumpMap = treadMap; treadMat.bumpScale = 6; treadMat.roughnessMap = treadMap; treadMat.map = treadMap;
   const sideL = sideP.filter((q) => q[1] < 0), sideR = sideP.filter((q) => q[1] > 0);   // 片側ずつ
-  const tSide = merge([lathe(sideL, 240), lathe(sideR, 240)]);   // 接地面と同じ分割(境目の頂点をそろえる)
+  const tSide = merge([lathe(sideL, SEG), lathe(sideR, SEG)]);   // 接地面と同じ分割(境目の頂点をそろえる)
   { const p = tSide.attributes.position, uv = tSide.attributes.uv;
     for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getY(i), p.getZ(i)); uv.setXY(i, Math.atan2(p.getY(i), p.getZ(i)) / (Math.PI * 2) + 0.5, (r - rimR) / (W.r - rimR)); } }
   // 内側(リムに隠れる所)をふさぐ
   const tInner = lathe([[rimR + 0.016, hw * 0.86], [rimR + 0.014, -hw * 0.86]], 120);
   const addMesh = (geo, mat, name) => { const m = new THREE.Mesh(strip(geo), mat); m.name = name; m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-  addMesh(tCrown, M.tread, 'tire-tread'); addMesh(tSide, M.side, 'tire-side'); addMesh(tInner, M.tread, 'tire-inner');
+  addMesh(tCrown, treadMat, 'tire-tread'); addMesh(tSide, M.side, 'tire-side'); addMesh(tInner, M.tread, 'tire-inner');
 
   // ---- リム: 縁(フランジ)と凹み(ウェル) ----
   const rw = hw * 0.9;
