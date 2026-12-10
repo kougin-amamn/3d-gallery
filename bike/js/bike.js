@@ -142,7 +142,9 @@ export function buildBike(cfg) {
   B.add(M.dark, rbox(T.plateSize[0] + 0.02, T.plateSize[1] + 0.02, 0.01, 0, 0, 0, 0.004).rotateX(T.plateTilt).translate(T.plate[0], T.plate[1], T.plate[2] + 0.008));
   for (const s of [1, -1]) B.add(M.dark, rod([s * 0.03, T.signalY, T.signalZ + 0.02], [s * T.signalX, T.signalY, T.signalZ], 0.007));
   const rearAmber = [1, -1].map((s) => new THREE.CapsuleGeometry(0.0135, 0.026, 8, 20).rotateZ(Math.PI / 2).translate(s * (T.signalX + 0.022), T.signalY, T.signalZ));
-  const reflector = new THREE.CircleGeometry(0.025, 16).rotateY(Math.PI).translate(-0.08, T.plate[1] + 0.09, T.plate[2] - 0.005);
+  // 反射板: 番号板の台の左右に横向きの赤い丸(写真S: (-1.102, 0.569))と、台の左右をつなぐ腕
+  const reflector = mergeGeometries([1, -1].map((s) => new THREE.CylinderGeometry(0.017, 0.017, 0.006, 24).rotateZ(Math.PI / 2).translate(s * T.reflector[0], T.reflector[1], T.reflector[2])));
+  B.add(M.dark, rod([-T.reflector[0], T.reflector[1], T.reflector[2] + 0.01], [T.reflector[0], T.reflector[1], T.reflector[2] + 0.01], 0.008));
 
   B.build(body, 'body');
   const tailMesh = new THREE.Mesh(tailLens, M.tail); tailMesh.name = 'tail-lamp'; body.add(tailMesh);
