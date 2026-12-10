@@ -161,7 +161,9 @@ export function buildBike(cfg) {
   const fwd = new THREE.Vector3(0, Math.sin(rake), Math.cos(rake));                // 軸に直角な前
   const axleF = new THREE.Vector3(0, ay, Wf.z);
   // フォーク: 軸と平行、前へずらす
-  const legTop = top.clone().addScaledVector(axis, -0.03).addScaledVector(fwd, St.forkOffset);
+  // 前へのずれ(オフセット)は、車軸からハンドルの軸までの距離から求める(角度と車軸の位置が決まれば一つに決まる)
+  const forkOffset = axleF.clone().sub(top).dot(fwd);
+  const legTop = top.clone().addScaledVector(axis, -0.03).addScaledVector(fwd, forkOffset);
   const alongToAxle = axleF.clone().sub(legTop).dot(axis);
   const legBot = legTop.clone().addScaledVector(axis, alongToAxle);
   for (const s of [1, -1]) {
