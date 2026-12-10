@@ -1,0 +1,30 @@
+{
+ "note": "段階1 仕様表。確かさ=確定。出典は設計書「仕様との照合」",
+ "source": [
+  "https://www.kawasaki.com/en-us/motorcycle/eliminator/cruiser/eliminator-500/2026-eliminator",
+  "https://goobike.com/catalog/KAWASAKI/ELIMINATOR_400/29768.html",
+  "https://bikebros.co.jp/catalog/4/77_4/"
+ ],
+ "overallLength_mm": 2250,
+ "overallWidth_mm": 785,
+ "overallHeight_mm": 1100,
+ "overallHeight_note": "写真P・Sの三角測量でミラーの上は約1.33 m。仕様の全高はミラーを含まない見込み(未確認)",
+ "wheelbase_mm": 1520,
+ "seatHeight_mm": 735,
+ "groundClearance_mm": 150,
+ "rake_deg": 30,
+ "trail_mm": 121,
+ "tireFront": "130/70-18",
+ "tireRear": "150/80-16",
+ "tireFrontOD_mm": 639,
+ "tireRearOD_mm": 646,
+ "discFront_mm": 310,
+ "discRear_mm": 220,
+ "caliperFront": "2ピストン",
+ "caliperRear": "1ピストン",
+ "forkDia_mm": 41,
+ "frame": "高張力鋼のトレリス",
+ "rearSuspension": "2本ショック",
+ "cooling": "水冷",
+ "engine": "並列2気筒 398cc"
+}
