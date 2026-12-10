@@ -138,8 +138,8 @@ export function buildBike(cfg) {
   // 番号板の台: 覆いの下から後ろの下へ吊る。反射板つき
   B.add(M.dark, rbox(0.09, 0.03, 0.2, 0, T.signalY - 0.03, T.lamp[2] - 0.06, 0.01).rotateX(0.0));
   B.add(M.dark, rod([0, T.signalY - 0.03, T.lamp[2] - 0.12], [0, T.plate[1] + T.plateSize[1] / 2, T.plate[2] + 0.01], 0.014));
-  const plate = new THREE.PlaneGeometry(T.plateSize[0], T.plateSize[1]).rotateY(Math.PI).rotateX(-0.2).translate(T.plate[0], T.plate[1], T.plate[2]);
-  B.add(M.dark, rbox(T.plateSize[0] + 0.02, T.plateSize[1] + 0.02, 0.01, 0, 0, 0, 0.004).rotateX(-0.2).translate(T.plate[0], T.plate[1], T.plate[2] + 0.008));
+  const plate = new THREE.PlaneGeometry(T.plateSize[0], T.plateSize[1]).rotateY(Math.PI).rotateX(T.plateTilt).translate(T.plate[0], T.plate[1], T.plate[2]);
+  B.add(M.dark, rbox(T.plateSize[0] + 0.02, T.plateSize[1] + 0.02, 0.01, 0, 0, 0, 0.004).rotateX(T.plateTilt).translate(T.plate[0], T.plate[1], T.plate[2] + 0.008));
   for (const s of [1, -1]) B.add(M.dark, rod([s * 0.03, T.signalY, T.signalZ + 0.02], [s * T.signalX, T.signalY, T.signalZ], 0.007));
   const rearAmber = [1, -1].map((s) => new THREE.CapsuleGeometry(0.0135, 0.026, 8, 20).rotateZ(Math.PI / 2).translate(s * (T.signalX + 0.022), T.signalY, T.signalZ));
   const reflector = new THREE.CircleGeometry(0.025, 16).rotateY(Math.PI).translate(-0.08, T.plate[1] + 0.09, T.plate[2] - 0.005);
@@ -235,7 +235,7 @@ export function buildBike(cfg) {
   SB.add(M.frame, new THREE.CylinderGeometry(0.05, 0.045, 0.04, 28).rotateX(-1.0).translate(...meterAt));
   const meterFace = new THREE.CircleGeometry(0.042, 28).rotateX(-Math.PI / 2 - 0.57).translate(meterAt[0], meterAt[1] + 0.022, meterAt[2] - 0.012);
   // 前のブレーキの油の器(右): 四角い黒い器とふたのねじ(写真r12)
-  { const p = [-(gp[0] - 0.22), gp[1] + 0.045, gp[2] + 0.02];
+  { const p = [-(gp[0] - 0.22), gp[1] + 0.02, gp[2] + 0.02];   // 写真P: 器の上はハンドルとほぼ同じ高さ
     SB.add(M.dark, rbox(0.045, 0.035, 0.05, ...p, 0.008), rbox(0.05, 0.006, 0.055, p[0], p[1] + 0.02, p[2], 0.003));
     for (const dz of [-0.018, 0.018]) SB.add(M.bolt, disk(0.004, 0.004, [p[0], p[1] + 0.024, p[2] + dz], [0, 1, 0], 6));
     SB.add(M.dark, rod([p[0], p[1] - 0.02, p[2]], [p[0], gp[1] + 0.005, gp[2] + 0.025], 0.012, 14)); }
