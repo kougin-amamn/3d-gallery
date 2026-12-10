@@ -71,13 +71,18 @@ export function buildEngine(B, M, cfg) {
   // シリンダーとヘッド(写真S 8倍): 水冷なのでひれは無い。なめらかなシリンダーと縦の柱、台形の鋳物のヘッド、銀の帯のあるふた
   const T = E.top, Cy = T.cyl;
   B.add(M.cast, rbox(Cy.w, Cy.y1 - Cy.y0, Cy.z1 - Cy.z0, 0, (Cy.y0 + Cy.y1) / 2, (Cy.z0 + Cy.z1) / 2, 0.012));
-  for (const s of [1, -1]) for (const z of T.studs) B.add(M.engine, rod([s * (Cy.w / 2 + 0.004), Cy.y0 + 0.005, z], [s * (Cy.w / 2 + 0.004), Cy.y1 - 0.005, z], 0.009, 12));
+  { const CD = E.detail.cyl;   // 写真S 10倍: 左右の角ばった柱(上に頭)と、その間の暗い凹み
+    for (const s of [1, -1]) {
+      for (const [[za, ya], [zb, yb]] of CD.posts) {
+        B.add(M.cast, rbox(0.016, ya - yb, zb - za, s * (Cy.w / 2 + 0.02), (ya + yb) / 2, (za + zb) / 2, 0.004));
+        B.add(M.cast, rbox(0.022, 0.014, zb - za + 0.006, s * (Cy.w / 2 + 0.024), ya - 0.004, (za + zb) / 2, 0.004));
+      }
+      const [[ra, rya], [rb, ryb]] = CD.recess;
+      B.add(M.dark, rbox(0.004, rya - ryb, rb - ra, s * (Cy.w / 2 + 0.001), (rya + ryb) / 2, (ra + rb) / 2, 0.0015));
+      for (let i = 1; i < 4; i++) B.add(M.cast, rbox(0.006, 0.003, rb - ra, s * (Cy.w / 2 + 0.002), ryb + (rya - ryb) * i / 4, (ra + rb) / 2, 0.001));
+    } }
   for (const yy of [Cy.y1, Cy.y0 + 0.004]) B.add(M.cast, rbox(Cy.w + 0.012, 0.008, Cy.z1 - Cy.z0 + 0.012, 0, yy, (Cy.z0 + Cy.z1) / 2, 0.003));   // 合わせ目の段(写真S: シリンダーの上下に横の線)
   B.add(M.cast, sideShape(T.side, 0, T.w, 0.008));
-  for (const s of [1, -1]) {
-    B.add(M.cast, new THREE.TorusGeometry(0.012, 0.004, 8, 24).rotateY(Math.PI / 2).translate(s * (T.w / 2 + 0.01), T.boss[1], T.boss[0]));
-    for (const [p, q] of T.ribs) B.add(M.cast, rod([s * (T.w / 2 + 0.008), p[1], p[0]], [s * (T.w / 2 + 0.008), q[1], q[0]], 0.0035, 8));
-  }
   const Cv = T.cover;
   B.add(M.cover, rbox(T.w - 0.01, Cv.y1 - Cv.y0, Cv.z1 - Cv.z0, 0, (Cv.y0 + Cv.y1) / 2, (Cv.z0 + Cv.z1) / 2, 0.02));
   for (const s of [1, -1]) B.add(M.mufflerCover, rbox(0.006, 0.03, (Cv.z1 - Cv.z0) * 0.55, s * (T.w / 2 - 0.003), (Cv.y0 + Cv.y1) / 2 + 0.004, (Cv.z0 + Cv.z1) / 2 + 0.02, 0.003));
