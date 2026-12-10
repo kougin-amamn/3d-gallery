@@ -72,6 +72,7 @@ export function buildEngine(B, M, cfg) {
   const T = E.top, Cy = T.cyl;
   B.add(M.cast, rbox(Cy.w, Cy.y1 - Cy.y0, Cy.z1 - Cy.z0, 0, (Cy.y0 + Cy.y1) / 2, (Cy.z0 + Cy.z1) / 2, 0.012));
   for (const s of [1, -1]) for (const z of T.studs) B.add(M.engine, rod([s * (Cy.w / 2 + 0.004), Cy.y0 + 0.005, z], [s * (Cy.w / 2 + 0.004), Cy.y1 - 0.005, z], 0.009, 12));
+  for (const yy of [Cy.y1, Cy.y0 + 0.004]) B.add(M.cast, rbox(Cy.w + 0.012, 0.008, Cy.z1 - Cy.z0 + 0.012, 0, yy, (Cy.z0 + Cy.z1) / 2, 0.003));   // 合わせ目の段(写真S: シリンダーの上下に横の線)
   B.add(M.cast, sideShape(T.side, 0, T.w, 0.008));
   for (const s of [1, -1]) {
     B.add(M.cast, new THREE.TorusGeometry(0.012, 0.004, 8, 24).rotateY(Math.PI / 2).translate(s * (T.w / 2 + 0.01), T.boss[1], T.boss[0]));
@@ -103,11 +104,15 @@ export function buildEngine(B, M, cfg) {
   // 右の下: 油を入れるふたとのぞき窓、水のポンプへの銀の管
   B.add(M.dark, disk(0.014, 0.016, [-hw - 0.012, E.fillerCap.y, E.fillerCap.z], [-1, 0, 0], 24));
   B.add(M.fin, disk(0.011, 0.006, [-hw - 0.004, E.window.y, E.window.z], [-1, 0, 0], 24));
-  B.add(M.mufflerCover, rod(E.pumpPipe.from, E.pumpPipe.to, 0.009, 14));
-  { const P = E.pump;   // 水のポンプ: 丸いふたとボルト5
-    B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.04, 40).rotateZ(Math.PI / 2).translate(-hw - 0.0, P.y, P.z));
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.3; B.add(M.bolt, disk(0.0045, 0.005, [-hw - 0.021, P.y + Math.sin(a) * P.r * 0.8, P.z + Math.cos(a) * P.r * 0.8], [-1, 0, 0], 6)); }
-    B.add(M.cast, rbox(0.02, 0.03, 0.03, -hw - 0.005, E.pumpPipe.from[1] - 0.02, E.pumpPipe.from[2] - 0.035, 0.006)); }
+  // 右の前の下(写真S 7倍、engine.detail.frontLow): 曲がった銀の管 → 水のポンプ(丸いふた・ボルト5)、上の継ぎ手の台とボルト
+  { const FL = D.frontLow, P = E.pump;
+    B.add(M.mufflerCover, tube(FL.pipe, 0.012, 24, 12));
+    B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.045, 40).rotateZ(Math.PI / 2).translate(-hw - 0.005, P.y, P.z));
+    B.add(M.clutch, new THREE.CylinderGeometry(P.r * 0.8, P.r * 0.9, 0.012, 40).rotateZ(Math.PI / 2).translate(-hw - 0.032, P.y, P.z));
+    for (const [z, y] of FL.pumpBolts) B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.034, y, z));
+    B.add(M.cast, sideShape(FL.block, -hw - 0.012, 0.03, 0.005));
+    B.add(M.bolt, new THREE.SphereGeometry(0.005, 10, 6).translate(-hw - 0.03, FL.blockBolt[1], FL.blockBolt[0]));
+    for (const [z, y] of FL.boltsLow) B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.006, y, z)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
   const Gn = E.gen;
   B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
