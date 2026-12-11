@@ -158,6 +158,11 @@ export function buildEngine(B, M, cfg) {
       B.add(M.frame, new THREE.TorusGeometry(0.012, 0.005, 8, 20).rotateY(Math.PI / 2).translate(s * x0, Y.ring2[1], Y.ring2[0]));
       B.add(M.frame, rod(hub, [s * x0, Y.ring2[1], Y.ring2[0]], 0.006, 10));
     } }
+  // ピボットの下(写真S 7倍、engine.detail.lowRear): 灰色の台、奥の暗い塊(推定)、黒い斜めの腕
+  { const LR = D.lowRear;
+    B.add(M.matte, sideShape(LR.plate, -0.17, 0.01, 0.003));
+    B.add(M.dark, tube(LR.arm.map(([z, y]) => [-0.18, y, z]), 0.007, 16, 8)); }
+  { const HF = D.hoseFitting; B.add(M.dark, sideShape(HF.poly, -0.13, 0.03, 0.004)); for (const [z, y] of HF.bolts) B.add(M.bolt, new THREE.SphereGeometry(0.005, 10, 6).translate(-0.15, y, z)); }
   // 見えないが写真では暗い物が詰まっている所(推定): 吸気の箱(タンクの下)、シリンダーの後ろの塊
   for (const k of ['airbox', 'behind']) { const h = D.hidden[k]; B.add(M.dark, rbox(h.w, h.y1 - h.y0, h.z1 - h.z0, 0, (h.y0 + h.y1) / 2, (h.z0 + h.z1) / 2, 0.02)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
