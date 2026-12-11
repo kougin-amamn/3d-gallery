@@ -121,7 +121,6 @@ export function buildEngine(B, M, cfg) {
   // 右の前の下(写真S 7倍、engine.detail.frontLow): 曲がった銀の管 → 水のポンプ(丸いふた・ボルト5)、上の継ぎ手の台とボルト
   { const FL = D.frontLow, P = E.pump;
     B.add(M.mufflerCover, tube(FL.pipe, 0.014, 24, 14));   // 写真: 太い銀の管(直径 約 25 mm)
-    { const Fb = D.frontBlock; B.add(M.cast, rbox(0.012, Fb.y1 - Fb.y0, Fb.z1 - Fb.z0, -0.03, (Fb.y0 + Fb.y1) / 2, (Fb.z0 + Fb.z1) / 2, 0.004)); }   // 排気管の2本の間の奥の暗い面(推定)
     B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.03, 40).rotateZ(Math.PI / 2).translate(-hw + 0.002, P.y, P.z));
     for (const [z, y] of FL.pumpBolts) B.add(M.bolt, new THREE.SphereGeometry(0.0055, 10, 6).translate(-hw - 0.016, y, z));
     B.add(M.cast, sideShape(FL.block, -hw - 0.012, 0.03, 0.005));
@@ -140,6 +139,9 @@ export function buildEngine(B, M, cfg) {
     B.add(M.bolt, disk(r, 0.006, p.toArray(), n.toArray(), 6));
     B.add(M.bolt, new THREE.SphereGeometry(r * 0.7, 10, 6).translate(...p.clone().addScaledVector(n, 0.003).toArray()));
   }
+  // ピボットの前の大きな鋳物の板(左右。左は写し)
+  { const PP = D.pivotPlate;
+    for (const s of [1, -1]) { B.add(M.matte, sideShape(PP.poly, s * PP.x, 0.014, 0.005, [], 4)); for (const [z, y] of PP.bolts) B.add(M.bolt, disk(0.008, 0.008, [s * (PP.x + 0.012), y, z], [s, 0, 0], 6)); } }
   // 見えないが写真では暗い物が詰まっている所(推定): 吸気の箱(タンクの下)、シリンダーの後ろの塊
   for (const k of ['airbox', 'behind']) { const h = D.hidden[k]; B.add(M.dark, rbox(h.w, h.y1 - h.y0, h.z1 - h.z0, 0, (h.y0 + h.y1) / 2, (h.z0 + h.z1) / 2, 0.02)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
