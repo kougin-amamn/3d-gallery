@@ -172,6 +172,8 @@ export function buildEngine(B, M, cfg) {
   for (const k of ['airbox', 'behind']) { const h = D.hidden[k]; B.add(M.dark, rbox(h.w, h.y1 - h.y0, h.z1 - h.z0, 0, (h.y0 + h.y1) / 2, (h.z0 + h.z1) / 2, 0.02)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
   const Gn = E.gen;
+  for (let i = 0; i < 5; i++) { const yy = Gn.y - Gn.r * 0.25 - i * Gn.r * 0.14, half = Math.sqrt(Math.max(0, Gn.r * Gn.r - (yy - Gn.y) ** 2)) * 0.85;   // 発電機のふたの下の横のひれ(写真 r9、推定)
+    B.add(M.cover, rbox(0.01, 0.007, half * 2, hw + 0.037, yy, Gn.z, 0.003)); }
   B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.add(M.bolt, disk(0.005, 0.006, [hw + 0.031, Gn.y + Math.sin(a) * Gn.r * 0.93, Gn.z + Math.cos(a) * Gn.r * 0.93], [1, 0, 0], 6)); }
   B.add(M.cast, sideShape([[-0.08, 0.30], [-0.15, 0.32], [-0.16, 0.42], [-0.1, 0.44], [-0.05, 0.40]], hw + 0.01, 0.02, 0.005));
@@ -190,7 +192,7 @@ export function buildEngine(B, M, cfg) {
     const white = new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h * 0.22, Bd.w * 0.4).translate(bx + 0.002, Bd.y, Bd.z);
     const bolt = disk(0.006, 0.006, [Rd.shroudT / 2 + 0.008, Rd.bolt[1], Rd.bolt[0]], [1, 0, 0], 6);
     const place = (g) => { g.translate(0, 0, -zr).rotateY(-yaw).translate(0, 0, zr); if (s < 0) { g.scale(-1, 1, 1); const ix = g.index; if (ix) for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } g.computeVertexNormals(); } return g.translate(s * Rd.shroudX, 0, 0); };
-    B.add(M.matte, place(grp[0])); B.add(M.badge, place(badge)); B.add(M.badgeWhite, place(white)); B.add(M.bolt, place(bolt));
+    B.add(M.matte, place(grp[0])); if (s < 0) { B.add(M.badge, place(badge)); B.add(M.badgeWhite, place(white)); }   // 印は右だけ(写真 r9 の左の覆いに印は見えない) B.add(M.bolt, place(bolt));
   }
   // ホース: ラジエーターの上からヘッドへ、下から水のポンプへ
   B.add(M.hose, tube([[0.1, Rd.top - 0.03, Rd.z - 0.02], [0.1, Rd.top - 0.02, Rd.z - 0.08], [0.07, Hd.y + 0.01, Hd.z + Hd.d / 2 - 0.01]], 0.014, 20, 10));
@@ -266,6 +268,13 @@ export function buildRear(B, M, cfg) {
   B.add(M.rubber, rod([-0.19, Pg.y + 0.01, Pg.z + 0.26], [-0.23, Pg.y + 0.01, Pg.z + 0.27], 0.012, 12));
   B.add(M.cast, tube([[0.21, 0.33, -0.13], [0.19, Pg.y + 0.04, Pg.z + 0.12], [0.19, Pg.y + 0.07, Pg.z + 0.25]], 0.008, 16, 8));
   B.add(M.rubber, rod([0.19, Pg.y + 0.07, Pg.z + 0.25], [0.23, Pg.y + 0.07, Pg.z + 0.25], 0.011, 12));
+  // サイドスタンド(左、出した状態)と、ギアの棒の継ぎ目(写真 r9、推定)
+  { const St = cfg.sideStand, p0 = St.pivot, p1 = St.foot;
+    B.add(M.cast, rbox(0.03, 0.05, 0.05, p0[0] - 0.02, p0[1] + 0.02, p0[2], 0.008));
+    B.add(M.frame, tube([p0, [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + 0.02, (p0[2] + p1[2]) / 2], p1], 0.011, 16, 10));
+    B.add(M.frame, rbox(0.05, 0.008, 0.035, p1[0], p1[1] + 0.004, p1[2], 0.003));
+    B.add(M.spring, rod(p0, St.spring, 0.004, 8));
+    for (const q of [[0.205, 0.315, -0.125], [0.192, Pg.y + 0.045, Pg.z + 0.13]]) B.add(M.alloy, new THREE.SphereGeometry(0.009, 12, 8).translate(...q)); }
   // チェーン(左): 前のスプロケット → 後ろ。上にチェーンのカバー
   const cx = Sw.x - 0.005, f = [cx, 0.36, -0.13], rf = 0.045, rr = 0.112;
   const pts = [[cx, f[1] + rf, f[2]], [cx, ay + rr, Wr.z + 0.02], [cx, ay + rr * 0.7, Wr.z - rr * 0.75], [cx, ay - rr * 0.7, Wr.z - rr * 0.75], [cx, ay - rr, Wr.z + 0.02], [cx, f[1] - rf, f[2]], [cx, f[1], f[2] + rf]];
