@@ -176,7 +176,10 @@ export function buildEngine(B, M, cfg) {
     B.add(M.cover, rbox(0.01, 0.007, half * 2, hw + 0.037, yy, Gn.z, 0.003)); }
   B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.add(M.bolt, disk(0.005, 0.006, [hw + 0.031, Gn.y + Math.sin(a) * Gn.r * 0.93, Gn.z + Math.cos(a) * Gn.r * 0.93], [1, 0, 0], 6)); }
-  B.add(M.cast, sideShape([[-0.08, 0.30], [-0.15, 0.32], [-0.16, 0.42], [-0.1, 0.44], [-0.05, 0.40]], hw + 0.01, 0.02, 0.005));
+  { const Sp = D.sprocketCover;   // スプロケットのふた: 外形・すき間(ひれ)・ボルト(推定)
+    B.add(M.cast, sideShape(Sp.pts, hw + 0.01, 0.02, 0.005, [], 3));
+    for (const [z0, y0, z1, y1] of Sp.slots) B.add(M.dark, tube([[hw + 0.031, y0, z0], [hw + 0.031, y1, z1]], 0.0045, 4, 6));
+    for (const [z, y] of Sp.bolts) B.add(M.bolt, disk(0.005, 0.006, [hw + 0.032, y, z], [1, 0, 0], 6)); }
   // ラジエーター(写真S・r12): 上が前へ傾いた芯と枠、下のタンク、左右の厚い覆い(丸い角)、上の前に赤と白の楕円の印
   const Rd = cfg.radiator, rt = THREE.MathUtils.degToRad(Rd.tiltDeg), rc = [0, Rd.top - Rd.h / 2, Rd.z];
   const lean = (g) => g.rotateX(rt).translate(...rc);
@@ -279,7 +282,12 @@ export function buildRear(B, M, cfg) {
   const cx = Sw.x - 0.005, f = [cx, 0.36, -0.13], rf = 0.045, rr = 0.112;
   const pts = [[cx, f[1] + rf, f[2]], [cx, ay + rr, Wr.z + 0.02], [cx, ay + rr * 0.7, Wr.z - rr * 0.75], [cx, ay - rr * 0.7, Wr.z - rr * 0.75], [cx, ay - rr, Wr.z + 0.02], [cx, f[1] - rf, f[2]], [cx, f[1], f[2] + rf]];
   B.add(M.dark, tube(pts, 0.007, 120, 6, true));
-  B.add(M.cast, rbox(0.03, 0.012, 0.36, cx + 0.005, (f[1] + ay) / 2 + rr + 0.02, (f[2] + Wr.z) / 2 - 0.02, 0.004).rotateX(0));
+  { const Cc = cfg.chainCover;   // チェーンのカバー: 前が低く後ろへ細くなる板と、腕への留め金具2つ(推定)
+    const z0 = f[2] - 0.04, z1 = Wr.z + 0.05, y0 = f[1] + rf + 0.03, y1 = ay + rr + 0.025;
+    const pts = [[z0, y0 - Cc.hF], [z1, y1 - Cc.hR], [z1 + 0.02, y1], [z0 + 0.01, y0 + 0.01]];
+    B.add(M.cast, sideShape(pts, cx + 0.012, 0.005, 0.002));
+    B.add(M.cast, tube([[cx - 0.01, y0 + 0.012, z0 + 0.01], [cx - 0.01, y1 + 0.002, z1 + 0.02]], 0.006, 12, 6));   // 上の返し
+    for (const t of Cc.mounts) { const z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t - Cc.hF * 0.8; B.add(M.bolt, disk(0.005, 0.005, [cx + 0.016, y, z], [1, 0, 0], 6)); } }
 }
 
 // ---------- 2. ホース・線・配線(構成表 cfg.wiring.parts) ----------
