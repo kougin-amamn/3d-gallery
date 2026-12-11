@@ -133,6 +133,15 @@ export function buildEngine(B, M, cfg) {
     for (const [z, y] of R3.bolts) B.add(M.bolt, new THREE.SphereGeometry(0.0055, 10, 6).translate(-hw - 0.03, y, z));
     B.add(M.cast, sideShape(R3.bracket, -hw - 0.03, 0.01, 0.003));
     B.add(M.cast, tube(R3.rod.map(([z, y]) => [-hw - 0.036, y, z]), 0.004, 16, 6)); }
+  // 自動で見つけたボルトの頭(写真の明るい丸 → 3D の面へ光線): 面の向きに六角の頭と丸い先
+  for (const [x, y, z, nx, ny, nz, rp] of D.autoBolts.list) {
+    const r = Math.min(0.0075, Math.max(0.0045, rp * 0.0028)), n = new THREE.Vector3(nx, ny, nz).normalize();
+    const p = new THREE.Vector3(x, y, z).addScaledVector(n, 0.003);
+    B.add(M.bolt, disk(r, 0.006, p.toArray(), n.toArray(), 6));
+    B.add(M.bolt, new THREE.SphereGeometry(r * 0.7, 10, 6).translate(...p.clone().addScaledVector(n, 0.003).toArray()));
+  }
+  // 見えないが写真では暗い物が詰まっている所(推定): 吸気の箱(タンクの下)、シリンダーの後ろの塊
+  for (const k of ['airbox', 'behind']) { const h = D.hidden[k]; B.add(M.dark, rbox(h.w, h.y1 - h.y0, h.z1 - h.z0, 0, (h.y0 + h.y1) / 2, (h.z0 + h.z1) / 2, 0.02)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
   const Gn = E.gen;
   B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
@@ -168,7 +177,7 @@ export function buildExhaust(B, M, cfg) {
       const a = V(p.from), b = V(p.to), d = b.clone().sub(a), L = d.length();
       const prof = [[0.0, 0], [p.r * 0.7, 0], [p.r, 0.03], [p.r, L - 0.03], [p.r * 0.65, L], [0.0, L]].map(([r, y]) => new THREE.Vector2(r, y));
       const g = new THREE.LatheGeometry(prof, 40).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
-      B.add(M.mufflerCover, g.translate(a.x, a.y, a.z));
+      B.add(p.color === 'header' ? M.header : M.mufflerCover, g.translate(a.x, a.y, a.z));
     } else if (p.kind === '輪') {
       for (const q of p.at) B.add(M.mufflerCover, new THREE.SphereGeometry(X.r * 1.25, 16, 10).scale(1, 1, 0.45).translate(...q));
     }
