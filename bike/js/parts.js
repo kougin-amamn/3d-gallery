@@ -142,6 +142,22 @@ export function buildEngine(B, M, cfg) {
   // ピボットの前の大きな鋳物の板(左右。左は写し)
   { const PP = D.pivotPlate;
     for (const s of [1, -1]) { B.add(M.matte, sideShape(PP.poly, s * PP.x, 0.014, 0.005, [], 4)); for (const [z, y] of PP.bolts) B.add(M.bolt, disk(0.008, 0.008, [s * (PP.x + 0.012), y, z], [s, 0, 0], 6)); } }
+  // エンジンの前の吊り金具: 中心の輪から2本の腕(溝つき)、もう1つの輪へ(写真S 7倍)。左右(左は写し)
+  { const Y = D.mountY, x0 = 0.198;
+    for (const s of [1, -1]) {
+      const hub = [s * x0, Y.hub[1], Y.hub[0]];
+      B.add(M.frame, new THREE.CylinderGeometry(0.02, 0.02, 0.016, 24).rotateZ(Math.PI / 2).translate(...hub));
+      B.add(M.bolt, disk(0.007, 0.006, [s * (x0 + 0.009), Y.hub[1], Y.hub[0]], [s, 0, 0], 6));
+      for (const [z, y] of Y.arms) {
+        const a = new THREE.Vector3(...hub), b = new THREE.Vector3(s * x0, y, z), d = b.clone().sub(a), L = d.length();
+        const arm = rbox(0.012, 0.024, L + 0.02, 0, 0, 0, 0.008).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.clone().normalize()));
+        const m = a.clone().add(b).multiplyScalar(0.5); B.add(M.frame, arm.translate(m.x, m.y, m.z));
+        const sl = rbox(0.004, 0.009, L * 0.6, 0, 0, 0, 0.002).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.clone().normalize()));
+        const m2 = a.clone().lerp(b, 0.6); B.add(M.dark, sl.translate(m2.x + s * 0.005, m2.y, m2.z));
+      }
+      B.add(M.frame, new THREE.TorusGeometry(0.012, 0.005, 8, 20).rotateY(Math.PI / 2).translate(s * x0, Y.ring2[1], Y.ring2[0]));
+      B.add(M.frame, rod(hub, [s * x0, Y.ring2[1], Y.ring2[0]], 0.006, 10));
+    } }
   // 見えないが写真では暗い物が詰まっている所(推定): 吸気の箱(タンクの下)、シリンダーの後ろの塊
   for (const k of ['airbox', 'behind']) { const h = D.hidden[k]; B.add(M.dark, rbox(h.w, h.y1 - h.y0, h.z1 - h.z0, 0, (h.y0 + h.y1) / 2, (h.z0 + h.z1) / 2, 0.02)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
@@ -155,12 +171,16 @@ export function buildEngine(B, M, cfg) {
   B.add(M.radiator, lean(new THREE.PlaneGeometry(Rd.w, Rd.h).translate(0, 0, 0.021)));
   B.add(M.engine, lean(rbox(Rd.w + 0.02, 0.012, 0.04, 0, Rd.h / 2 + 0.006, 0, 0.005)), lean(rbox(Rd.w + 0.02, 0.03, 0.045, 0, -Rd.h / 2 - 0.015, 0, 0.008)));
   for (const s of [1, -1]) B.add(M.engine, lean(rbox(0.012, Rd.h, 0.04, s * (Rd.w / 2 + 0.006), 0, 0, 0.004)));
+  // 左右の覆い: 前の縁が内へ回り込む(写真P: 右前から見ると細く見え、芯がよく見える)。後ろの縁を軸に yaw 度だけ回す
+  const zr = Math.min(...Rd.shroud.map((p) => p[0])), yaw = THREE.MathUtils.degToRad(Rd.shroudYaw || 0);
   for (const s of [1, -1]) {
-    B.add(M.matte, sideShape(Rd.shroud, s * Rd.shroudX, Rd.shroudT, 0.008));
-    const bx = s * (Rd.shroudX + Rd.shroudT / 2 + 0.009), Bd = Rd.badge;
-    B.add(M.badge, new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h / 2, Bd.w / 2).translate(bx, Bd.y, Bd.z));
-    B.add(M.badgeWhite, new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h * 0.22, Bd.w * 0.4).translate(bx + s * 0.002, Bd.y, Bd.z));   // 印の白い流れ(簡略)
-    B.add(M.bolt, disk(0.006, 0.006, [s * (Rd.shroudX + Rd.shroudT / 2 + 0.008), Rd.bolt[1], Rd.bolt[0]], [s, 0, 0], 6));
+    const grp = [sideShape(Rd.shroud, 0, Rd.shroudT, 0.008)];
+    const Bd = Rd.badge, bx = Rd.shroudT / 2 + 0.009;
+    const badge = new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h / 2, Bd.w / 2).translate(bx, Bd.y, Bd.z);
+    const white = new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h * 0.22, Bd.w * 0.4).translate(bx + 0.002, Bd.y, Bd.z);
+    const bolt = disk(0.006, 0.006, [Rd.shroudT / 2 + 0.008, Rd.bolt[1], Rd.bolt[0]], [1, 0, 0], 6);
+    const place = (g) => { g.translate(0, 0, -zr).rotateY(-yaw).translate(0, 0, zr); if (s < 0) { g.scale(-1, 1, 1); const ix = g.index; if (ix) for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } g.computeVertexNormals(); } return g.translate(s * Rd.shroudX, 0, 0); };
+    B.add(M.matte, place(grp[0])); B.add(M.badge, place(badge)); B.add(M.badgeWhite, place(white)); B.add(M.bolt, place(bolt));
   }
   // ホース: ラジエーターの上からヘッドへ、下から水のポンプへ
   B.add(M.hose, tube([[0.1, Rd.top - 0.03, Rd.z - 0.02], [0.1, Rd.top - 0.02, Rd.z - 0.08], [0.07, Hd.y + 0.01, Hd.z + Hd.d / 2 - 0.01]], 0.014, 20, 10));
