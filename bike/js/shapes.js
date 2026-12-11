@@ -97,10 +97,10 @@ export class Bucket {
 
 
 // 横から見た形(z, y の点)を、x を中心に厚み t で押し出す。bevel は面取り
-export function sideShape(pts, x, t, bevel = 0.004, holes = []) {
+export function sideShape(pts, x, t, bevel = 0.004, holes = [], bevelSegments = 2) {
   const s = new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y)));
   for (const h of holes) s.holes.push(h);
-  const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 16 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments, curveSegments: 16 });
   g.rotateY(-Math.PI / 2); g.translate(x + t / 2, 0, 0); g.computeVertexNormals(); return g;
 }
 // 面の向き(法線 n)に置いた円板・リング

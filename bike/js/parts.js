@@ -95,7 +95,7 @@ export function buildEngine(B, M, cfg) {
   // 右: クラッチのふた(写真S 7倍、cfg.engine.detail)。外の涙形の台 → 内側の丸い膨らみ → 縦の稜線と右へ向く楔 → まわりのボルト
   const D = E.detail;
   const smooth = (pts, n = 96) => new THREE.CatmullRomCurve3(pts.map(([z, y]) => new THREE.Vector3(z, y, 0)), true, 'centripetal').getPoints(n).map((v) => [v.x, v.y]);
-  B.add(M.cast, sideShape(smooth(D.housing), -hw - 0.012, 0.024, 0.008));
+  B.add(M.cast, sideShape(smooth(D.housing), -hw - 0.01, 0.02, 0.012, [], 6));   // 縁は丸く(写真S: なめらかな丸み)
   { const Dm = D.dome, prof = [[0, 0.03], [Dm.r * 0.55, 0.028], [Dm.r * 0.85, 0.02], [Dm.r * 0.97, 0.01], [Dm.r, 0]].map(([r, y]) => new THREE.Vector2(r, y));
     B.add(M.clutch, new THREE.LatheGeometry(prof, 72).rotateZ(Math.PI / 2).translate(-hw - 0.034, Dm.y, Dm.z)); }
   { const [p, q] = D.ridge; B.add(M.cast, rod([-hw - 0.069, p[1], p[0]], [-hw - 0.07, q[1], q[0]], 0.0045, 10)); }
@@ -112,9 +112,9 @@ export function buildEngine(B, M, cfg) {
   // 右の前の下(写真S 7倍、engine.detail.frontLow): 曲がった銀の管 → 水のポンプ(丸いふた・ボルト5)、上の継ぎ手の台とボルト
   { const FL = D.frontLow, P = E.pump;
     B.add(M.mufflerCover, tube(FL.pipe, 0.012, 24, 12));
-    B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.045, 40).rotateZ(Math.PI / 2).translate(-hw - 0.005, P.y, P.z));
-    B.add(M.clutch, new THREE.CylinderGeometry(P.r * 0.8, P.r * 0.9, 0.012, 40).rotateZ(Math.PI / 2).translate(-hw - 0.032, P.y, P.z));
-    for (const [z, y] of FL.pumpBolts) B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.034, y, z));
+    B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.03, 40).rotateZ(Math.PI / 2).translate(-hw + 0.002, P.y, P.z));
+    B.add(M.dark, new THREE.CylinderGeometry(P.r * 0.8, P.r * 0.9, 0.01, 40).rotateZ(Math.PI / 2).translate(-hw - 0.016, P.y, P.z));   // 写真S: ポンプは暗く奥まる
+    for (const [z, y] of FL.pumpBolts) B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.018, y, z));
     B.add(M.cast, sideShape(FL.block, -hw - 0.012, 0.03, 0.005));
     B.add(M.bolt, new THREE.SphereGeometry(0.005, 10, 6).translate(-hw - 0.03, FL.blockBolt[1], FL.blockBolt[0]));
     for (const [z, y] of FL.boltsLow) B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.006, y, z)); }
