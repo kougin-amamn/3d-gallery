@@ -54,6 +54,7 @@ export function makeMaterials(cfg) {
     lens: new THREE.MeshStandardMaterial({ name: 'lens', color: '#3a3b3d', metalness: 0.3, roughness: 0.15, emissive: '#ff9a1a', emissiveIntensity: 0.04 }),
     logo: logoMat(),
     amber: new THREE.MeshStandardMaterial({ name: 'amber', color: '#c8780e', roughness: 0.25, emissive: '#ff9a1a', emissiveIntensity: 0.05 }),
+    signalBody: new THREE.MeshStandardMaterial({ name: 'signal-body', color: '#5d6064', metalness: 0.45, roughness: 0.42 }),   // 後ろのウインカーの胴と横の板(写真S: つや消しの灰色)
     meter: new THREE.MeshStandardMaterial({ name: 'meter', color: '#0b1418', roughness: 0.2, emissive: L.meter, emissiveIntensity: 0 }),
     plate: new THREE.MeshStandardMaterial({ name: 'plate', roughness: 0.5, map: canvasTex(512, 320, (g, w, h) => {
       g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b6b3a'; g.lineWidth = 16; g.strokeRect(12, 12, w - 24, h - 24);
@@ -136,12 +137,21 @@ export function buildBike(cfg) {
   B.add(M.dark, rbox(0.12, 0.06, 0.06, T.lamp[0], T.lamp[1], T.lamp[2] + 0.02, 0.02));
   const tailLens = rbox(0.11, 0.045, 0.02, T.lamp[0], T.lamp[1], T.lamp[2] - 0.015, 0.012);
   // 番号板の台: 覆いの下から後ろの下へ吊る。反射板つき
-  B.add(M.dark, rbox(0.09, 0.03, 0.2, 0, T.signalY - 0.03, T.lamp[2] - 0.06, 0.01).rotateX(0.0));
-  B.add(M.dark, rod([0, T.signalY - 0.03, T.lamp[2] - 0.12], [0, T.plate[1] + T.plateSize[1] / 2, T.plate[2] + 0.01], 0.014));
+  { const [a, b] = T.plateArm, dz = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dz, dy);   // 尾灯の下から斜め後ろ下へ下りる黒い腕(写真S)
+    B.add(M.dark, rbox(0.07, L, 0.025, 0, 0, 0, 0.008).rotateX(Math.atan2(dz, dy)).translate(0, (a[1] + b[1]) / 2, (a[0] + b[0]) / 2)); }
   const plate = new THREE.PlaneGeometry(T.plateSize[0], T.plateSize[1]).rotateY(Math.PI).rotateX(T.plateTilt).translate(T.plate[0], T.plate[1], T.plate[2]);
   B.add(M.dark, rbox(T.plateSize[0] + 0.02, T.plateSize[1] + 0.02, 0.01, 0, 0, 0, 0.004).rotateX(T.plateTilt).translate(T.plate[0], T.plate[1], T.plate[2] + 0.008));
-  for (const s of [1, -1]) B.add(M.dark, rod([s * 0.03, T.signalY, T.signalZ + 0.02], [s * T.signalX, T.signalY, T.signalZ], 0.007));
-  const rearAmber = [1, -1].map((s) => new THREE.CapsuleGeometry(0.0135, 0.026, 8, 20).rotateZ(Math.PI / 2).translate(s * (T.signalX + 0.022), T.signalY, T.signalZ));
+  // 後ろのウインカー(写真S 5倍): 後ろへ向いた灰色の細長い砲弾形。付け根は覆いの下(z -0.98)、先(z -1.17)にレンズ
+  const Rs = T.rearSignal, rearAmber = [];
+  for (const s of [1, -1]) {
+    B.add(M.dark, rod([s * 0.03, Rs.y, Rs.z0 + 0.02], [s * Rs.x, Rs.y, Rs.z0 - 0.02], 0.008));
+    B.add(M.signalBody, new THREE.LatheGeometry(Rs.profile.map(([r, l]) => new THREE.Vector2(r, l)), 24).rotateX(-Math.PI / 2).translate(s * Rs.x, Rs.y, Rs.z0 - 0.02));
+    const L = Rs.profile[Rs.profile.length - 1][1];
+    rearAmber.push(new THREE.SphereGeometry(Rs.lens, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-Math.PI / 2).translate(s * Rs.x, Rs.y, Rs.z0 - 0.02 - L));
+  }
+  // 番号板の台の横の灰色の板(写真S: 覆いの下からタイヤに沿って後ろへ下がる。長穴2つ)
+  { const Fp = T.sidePlate, holes = Fp.holes.map(([z, y, a, b]) => { const p = new THREE.Path(); p.absellipse(z, y, a, b, 0, Math.PI * 2, false, 0); return p; });
+    for (const s of [1, -1]) B.add(M.signalBody, sideShape(Fp.zy, s * Fp.x, 0.005, 0.002, holes)); }
   // 反射板: 番号板の台の左右に横向きの赤い丸(写真S: (-1.102, 0.569))と、台の左右をつなぐ腕
   const reflector = mergeGeometries([1, -1].map((s) => new THREE.CylinderGeometry(0.017, 0.017, 0.006, 24).rotateZ(Math.PI / 2).translate(s * T.reflector[0], T.reflector[1], T.reflector[2])));
   B.add(M.dark, rod([-T.reflector[0], T.reflector[1], T.reflector[2] + 0.01], [T.reflector[0], T.reflector[1], T.reflector[2] + 0.01], 0.008));
