@@ -66,7 +66,10 @@ export function buildFrame(B, M, cfg, top, axis) {
 export function buildEngine(B, M, cfg) {
   const E = cfg.engine, hw = E.caseW / 2;
   // クランクケース: 横から見た形を押し出す(角は丸く)。合わせ目の細い帯
-  B.add(M.cast, sideShape(new THREE.CatmullRomCurve3(E.case.map(([z, y]) => new THREE.Vector3(z, y, 0)), true, 'catmullrom', 0.2).getPoints(80).map((v) => [v.x, v.y]), 0, E.caseW, 0.02));
+  // クランクケース: 上は細く(写真S 明暗強調: クラッチのふたの上は奥まり、電気の箱や線が見える)、下だけ全幅
+  const caseOutline = new THREE.CatmullRomCurve3(E.case.map(([z, y]) => new THREE.Vector3(z, y, 0)), true, 'catmullrom', 0.2).getPoints(80).map((v) => [v.x, v.y]);
+  B.add(M.cast, sideShape(caseOutline, 0, E.caseUpperW, 0.02));
+  B.add(M.cast, sideShape(caseOutline.map(([z, y]) => [z, Math.min(y, E.caseLowerTop)]), 0, E.caseW, 0.02));
   B.add(M.engine, sideShape(E.case.map(([z, y]) => [z * 1.01, y - 0.004]), 0, 0.006, 0));
   // シリンダーとヘッド(写真S 8倍): 水冷なのでひれは無い。なめらかなシリンダーと縦の柱、台形の鋳物のヘッド、銀の帯のあるふた
   const T = E.top, Cy = T.cyl;
@@ -120,11 +123,16 @@ export function buildEngine(B, M, cfg) {
     B.add(M.mufflerCover, tube(FL.pipe, 0.014, 24, 14));   // 写真: 太い銀の管(直径 約 25 mm)
     { const Fb = D.frontBlock; B.add(M.cast, rbox(0.012, Fb.y1 - Fb.y0, Fb.z1 - Fb.z0, -0.03, (Fb.y0 + Fb.y1) / 2, (Fb.z0 + Fb.z1) / 2, 0.004)); }   // 排気管の2本の間の奥の暗い面(推定)
     B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.03, 40).rotateZ(Math.PI / 2).translate(-hw + 0.002, P.y, P.z));
-    B.add(M.dark, new THREE.CylinderGeometry(P.r * 0.8, P.r * 0.9, 0.01, 40).rotateZ(Math.PI / 2).translate(-hw - 0.016, P.y, P.z));   // 写真S: ポンプは暗く奥まる
-    for (const [z, y] of FL.pumpBolts) B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.018, y, z));
+    for (const [z, y] of FL.pumpBolts) B.add(M.bolt, new THREE.SphereGeometry(0.0055, 10, 6).translate(-hw - 0.016, y, z));
     B.add(M.cast, sideShape(FL.block, -hw - 0.012, 0.03, 0.005));
     B.add(M.bolt, new THREE.SphereGeometry(0.005, 10, 6).translate(-hw - 0.03, FL.blockBolt[1], FL.blockBolt[0]));
     for (const [z, y] of FL.boltsLow) B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.006, y, z)); }
+  // 明暗強調で見つけた物(engine.detail.round3): フレームの継ぎ目の大きな座金、ポンプの下のボルト、灰色の台、曲がった棒
+  { const R3 = D.round3;
+    for (const [z, y, rr] of R3.rings) { B.add(M.cast, new THREE.TorusGeometry(rr * 0.75, rr * 0.3, 10, 28).rotateY(Math.PI / 2).translate(-0.165, y, z)); B.add(M.bolt, new THREE.SphereGeometry(rr * 0.35, 10, 6).translate(-0.168, y, z)); }
+    for (const [z, y] of R3.bolts) B.add(M.bolt, new THREE.SphereGeometry(0.0055, 10, 6).translate(-hw - 0.03, y, z));
+    B.add(M.cast, sideShape(R3.bracket, -hw - 0.03, 0.01, 0.003));
+    B.add(M.cast, tube(R3.rod.map(([z, y]) => [-hw - 0.036, y, z]), 0.004, 16, 6)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
   const Gn = E.gen;
   B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
@@ -227,7 +235,11 @@ export function buildRear(B, M, cfg) {
 // ---------- 2. ホース・線・配線(構成表 cfg.wiring.parts) ----------
 export function buildWiring(B, M, cfg) {
   for (const p of cfg.wiring.parts) {
-    if (p.kind === '箱') { B.add(p.id === 'K03' ? M.badgeWhite : M.dark, rbox(0.006, p.r * 2, p.r * 1.6, ...p.pts[0], 0.003)); continue; }
+    if (p.kind === '箱') {
+      const [x, y, z] = p.pts[0];
+      B.add(p.id === 'K03' ? M.badgeWhite : M.clutch, rbox(0.02, p.r * 2, p.r * 1.4, x + 0.01, y, z, 0.004));
+      if (p.id !== 'K03') for (const dy of [-0.4, 0.3]) B.add(M.bolt, new THREE.SphereGeometry(0.005, 10, 6).translate(x - 0.002, y + dy * p.r, z));
+      continue; }
     const mat = p.kind === 'ホース' ? M.hose : (p.id === 'W02' ? M.cast : M.hose);
     B.add(mat, tube(p.pts, p.r, 16 * p.pts.length, p.kind === 'ホース' ? 12 : 6));
     if (p.id === 'W02') for (let i = 0; i < 14; i++) {   // 巻いた被覆の粒
