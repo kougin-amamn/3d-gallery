@@ -152,6 +152,9 @@ export function buildWheel(W, M, front) {
   const hubP = [[0.018, -hw * 0.75], [hubR * 0.65, -hw * 0.75], [hubR * 0.7, -hw * 0.6], [hubR, -0.025], [hubR, 0.025], [hubR * 0.7, hw * 0.6], [hubR * 0.65, hw * 0.75], [0.018, hw * 0.75]];
   parts.push(lathe(hubP, 64));
   addMesh(merge(parts), M.wheel, 'wheel');
+  if (W.stripe) {   // リムの縁の内側の緑の細い線(写真S の前輪。後輪は写真で見えないので無し)
+    const St = W.stripe, sm = new THREE.MeshStandardMaterial({ name: 'rim-stripe', color: St.color, metalness: 0.3, roughness: 0.35 });
+    addMesh(merge([1, -1].map((sg) => new THREE.RingGeometry(rimR + St.dr - St.w, rimR + St.dr, 160).rotateY(sg * Math.PI / 2).translate(sg * (rw + St.dx), 0, 0))), sm, 'rim-stripe'); }   // 横を向いた細い輪(タイヤの横の面がリムの縁にかぶるので、縁の内側に置く)
 
   // ---- 車軸・ナット ----
   const nut = new THREE.CylinderGeometry(0.016, 0.018, 0.02, 24).rotateZ(Math.PI / 2);   // 丸い車軸のふた
