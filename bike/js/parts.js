@@ -107,11 +107,18 @@ export function buildEngine(B, M, cfg) {
     for (const [p, q] of D.headRibs) B.add(M.cast, rod([x, p[1], p[0]], [x, q[1], q[0]], 0.003, 8));
     const [h0, h1] = D.headBand; B.add(M.fin, rbox(0.006, 0.014, h1[0] - h0[0], -E.top.w / 2 + 0.002, (h0[1] + h1[1]) / 2, (h0[0] + h1[0]) / 2, 0.003).rotateX(0)); }
   // 右の下: 油を入れるふたとのぞき窓、水のポンプへの銀の管
-  B.add(M.dark, disk(0.014, 0.016, [-hw - 0.012, E.fillerCap.y, E.fillerCap.z], [-1, 0, 0], 24));
-  B.add(M.fin, disk(0.011, 0.006, [-hw - 0.004, E.window.y, E.window.z], [-1, 0, 0], 24));
+  // クラッチのふたの下(写真S を明暗強調して見えた物、engine.detail.under): 銀の油のふた(溝)、暗い丸い膨らみ、ボルト、後ろのブレーキの筒、ペダルへの棒
+  { const Fc = E.fillerCap, Wn = E.window, U = E.detail.under;
+    B.add(M.mufflerCover, new THREE.CylinderGeometry(Fc.r, Fc.r, 0.014, 28).rotateZ(Math.PI / 2).translate(-hw - 0.012, Fc.y, Fc.z));
+    B.add(M.dark, rbox(0.004, Fc.r * 1.4, 0.004, -hw - 0.02, Fc.y, Fc.z, 0.001));
+    B.add(M.cast, new THREE.SphereGeometry(Wn.r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(Math.PI / 2).scale(0.5, 1, 1).translate(-hw - 0.004, Wn.y, Wn.z));
+    for (const [z, y] of U.bolts) B.add(M.bolt, new THREE.SphereGeometry(0.0055, 10, 6).translate(-hw - 0.012, y, z));
+    const [m0, m1] = U.rearMC; B.add(M.mufflerCover, rod([-hw - 0.03, m0[1], m0[0]], [-hw - 0.03, m1[1], m1[0]], 0.007, 14));
+    const [l0, l1] = U.link; B.add(M.cast, rod([-hw - 0.035, l0[1], l0[0]], [-hw - 0.035, l1[1], l1[0]], 0.005, 8)); }
   // 右の前の下(写真S 7倍、engine.detail.frontLow): 曲がった銀の管 → 水のポンプ(丸いふた・ボルト5)、上の継ぎ手の台とボルト
   { const FL = D.frontLow, P = E.pump;
-    B.add(M.mufflerCover, tube(FL.pipe, 0.012, 24, 12));
+    B.add(M.mufflerCover, tube(FL.pipe, 0.014, 24, 14));   // 写真: 太い銀の管(直径 約 25 mm)
+    { const Fb = D.frontBlock; B.add(M.cast, rbox(0.012, Fb.y1 - Fb.y0, Fb.z1 - Fb.z0, -0.03, (Fb.y0 + Fb.y1) / 2, (Fb.z0 + Fb.z1) / 2, 0.004)); }   // 排気管の2本の間の奥の暗い面(推定)
     B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.03, 40).rotateZ(Math.PI / 2).translate(-hw + 0.002, P.y, P.z));
     B.add(M.dark, new THREE.CylinderGeometry(P.r * 0.8, P.r * 0.9, 0.01, 40).rotateZ(Math.PI / 2).translate(-hw - 0.016, P.y, P.z));   // 写真S: ポンプは暗く奥まる
     for (const [z, y] of FL.pumpBolts) B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.018, y, z));
