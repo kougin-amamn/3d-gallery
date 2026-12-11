@@ -276,7 +276,7 @@ export function buildWiring(B, M, cfg) {
       B.add(p.id === 'K03' ? M.badgeWhite : M.clutch, rbox(0.02, p.r * 2, p.r * 1.4, x + 0.01, y, z, 0.004));
       if (p.id !== 'K03') for (const dy of [-0.4, 0.3]) B.add(M.bolt, new THREE.SphereGeometry(0.005, 10, 6).translate(x - 0.002, y + dy * p.r, z));
       continue; }
-    const mat = p.kind === 'ホース' ? M.hose : (p.id === 'W02' ? M.cast : M.hose);
+    const mat = p.mat === 'alloy' ? M.alloy : p.kind === 'ホース' ? M.hose : (p.id === 'W02' ? M.cast : M.hose);
     B.add(mat, tube(p.pts, p.r, 16 * p.pts.length, p.kind === 'ホース' ? 12 : 6));
     if (p.id === 'W02') for (let i = 0; i < 14; i++) {   // 巻いた被覆の粒
       const t = i / 13, a = p.pts[0], b = p.pts[p.pts.length - 1];
