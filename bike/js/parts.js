@@ -271,12 +271,8 @@ export function buildRear(B, M, cfg) {
   B.add(M.rubber, rod([-0.19, Pg.y + 0.01, Pg.z + 0.26], [-0.23, Pg.y + 0.01, Pg.z + 0.27], 0.012, 12));
   B.add(M.cast, tube([[0.21, 0.33, -0.13], [0.19, Pg.y + 0.04, Pg.z + 0.12], [0.19, Pg.y + 0.07, Pg.z + 0.25]], 0.008, 16, 8));
   B.add(M.rubber, rod([0.19, Pg.y + 0.07, Pg.z + 0.25], [0.23, Pg.y + 0.07, Pg.z + 0.25], 0.011, 12));
-  // サイドスタンド(左、出した状態)と、ギアの棒の継ぎ目(写真 r9、推定)
-  { const St = cfg.sideStand, p0 = St.pivot, p1 = St.foot;
-    B.add(M.cast, rbox(0.03, 0.05, 0.05, p0[0] - 0.02, p0[1] + 0.02, p0[2], 0.008));
-    B.add(M.frame, tube([p0, [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + 0.02, (p0[2] + p1[2]) / 2], p1], 0.011, 16, 10));
-    B.add(M.frame, rbox(0.05, 0.008, 0.035, p1[0], p1[1] + 0.004, p1[2], 0.003));
-    B.add(M.spring, rod(p0, St.spring, 0.004, 8));
+  // ギアの棒の継ぎ目(写真 r9、推定)と、サイドスタンドの付け根の台(脚は bike.js の動く 'stand')
+  { const p0 = cfg.stand.pivot; B.add(M.cast, rbox(0.03, 0.05, 0.05, p0[0] - 0.02, p0[1] + 0.02, p0[2], 0.008));
     for (const q of [[0.205, 0.315, -0.125], [0.192, Pg.y + 0.045, Pg.z + 0.13]]) B.add(M.alloy, new THREE.SphereGeometry(0.009, 12, 8).translate(...q)); }
   // チェーン(左): 前のスプロケット → 後ろ。上にチェーンのカバー
   const cx = Sw.x - 0.005, f = [cx, 0.36, -0.13], rf = 0.045, rr = 0.112;
