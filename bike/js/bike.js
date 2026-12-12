@@ -53,7 +53,7 @@ export function makeMaterials(cfg) {
     tail: new THREE.MeshStandardMaterial({ name: 'tail', color: '#5a0a08', roughness: 0.25, emissive: L.tail, emissiveIntensity: 0.05 }),
     lens: new THREE.MeshStandardMaterial({ name: 'lens', color: '#3a3b3d', metalness: 0.3, roughness: 0.15, emissive: '#ff9a1a', emissiveIntensity: 0.04 }),
     logo: logoMat(),
-    amber: new THREE.MeshStandardMaterial({ name: 'amber', color: '#c8780e', roughness: 0.25, emissive: '#ff9a1a', emissiveIntensity: 0.05 }),
+    amber: new THREE.MeshPhysicalMaterial({ name: 'amber', color: '#9a958c', metalness: 0.2, roughness: 0.12, clearcoat: 1, emissive: '#ff9a1a', emissiveIntensity: 0 }),   // ウインカーのレンズ: 消えているときは透明に近い灰色(写真S・r12)。点くと橙
     signalBody: new THREE.MeshStandardMaterial({ name: 'signal-body', color: '#5d6064', metalness: 0.45, roughness: 0.42 }),   // 後ろのウインカーの胴と横の板(写真S: つや消しの灰色)
     meter: new THREE.MeshStandardMaterial({ name: 'meter', color: '#0b1418', roughness: 0.2, emissive: L.meter, emissiveIntensity: 0 }),
     plate: new THREE.MeshStandardMaterial({ name: 'plate', roughness: 0.5, map: canvasTex(512, 320, (g, w, h) => {
@@ -78,6 +78,11 @@ export function buildBike(cfg) {
 
   // 後輪
   const rearWheel = buildWheel(Wr, M.W, false); rearWheel.position.set(0, ay, Wr.z); body.add(rearWheel);
+  { const ca = THREE.MathUtils.degToRad(Wr.caliperDeg), cx = -(Wr.w / 2 * 0.78 + 0.01), cal = buildCaliper(M.W, cx, 0.11, ca);   // 後ろのはさみ: 円盤の上の後ろ寄り(写真S、v0.36)
+    cal.group.position.set(0, ay, Wr.z); body.add(cal.group);
+    const r = 0.11 - 0.012, cp = [cx - 0.03, ay - r * Math.sin(ca), Wr.z + r * Math.cos(ca)];
+    B.add(M.cast, tube([[cx - 0.03, ay, Wr.z], [cp[0], (ay + cp[1]) / 2, (Wr.z + cp[2]) / 2], cp], 0.012, 8, 8));   // 支えの板(車軸から)
+    B.add(M.hose || M.dark, tube([cp, [cp[0] - 0.01, cp[1] + 0.03, cp[2] + 0.08], [-0.1, ay + 0.12, Wr.z + 0.3]], 0.004, 16, 6)); }   // ホース(前へ)
 
   // ---- フレーム(黒い鋼管のトレリス、parts.js) ----
   const St = cfg.steer, top = V(St.top), rake = THREE.MathUtils.degToRad(St.rake);
@@ -112,6 +117,7 @@ export function buildBike(cfg) {
   }
   const seat = loft(cfg.seat.sections, 3.2, 28, 2.2);
   B.add(M.seat, seat);
+  if (cfg.seat.pillion) B.add(M.seat, loft(cfg.seat.pillion, 3.2, 24, 2.2));   // 後ろの座席: 運転席と離れた平らで薄い台(写真S、v0.36)
   // 側面の板(写真P): 横から見た形を押し出して左右に置く
   for (const P of cfg.panels) for (const s of [1, -1]) {
     const sh = new THREE.Shape(P.pts.map(([z, y]) => new THREE.Vector2(z, y)));
@@ -129,8 +135,13 @@ export function buildBike(cfg) {
   { const sz = cfg.seat.seamZ; B.add(M.dark, tube([[-0.12, 0.775, sz], [-0.06, 0.8, sz + 0.005], [0, 0.805, sz + 0.006], [0.06, 0.8, sz + 0.005], [0.12, 0.775, sz]], 0.003, 24, 5)); }
   // ---- 後ろの泥よけ・尾灯・番号板・ウインカー ----
   const RF = cfg.rearFender, rfR = Wr.r + 0.045;
-  { const g = new THREE.CylinderGeometry(rfR, rfR, RF.w, 80, 4, true, THREE.MathUtils.degToRad(RF.arcDeg[0]), THREE.MathUtils.degToRad(RF.arcDeg[1] - RF.arcDeg[0]));
-    g.rotateZ(Math.PI / 2).translate(0, ay, Wr.z); B.add(M.paint, g); }
+  { // 後ろの泥よけ: 厚みのある弓の帯と、左右の縁の短い垂れ(写真S: タイヤに沿う黒い帯。v0.36 関門Eの指摘で、厚みの無い筒から作り直し)
+    const sec = (r0, r1, a0, a1, n = 40) => { const o = [], i = [];
+      for (let k = 0; k <= n; k++) { const a = THREE.MathUtils.degToRad(a0 + (a1 - a0) * k / n); o.push([Wr.z + r1 * Math.cos(a), ay + r1 * Math.sin(a)]); i.push([Wr.z + r0 * Math.cos(a), ay + r0 * Math.sin(a)]); }
+      return o.concat(i.reverse()); };
+    const [a0, a1] = RF.arc;
+    B.add(M.paint, sideShape(sec(rfR, rfR + 0.006, a0, a1), -RF.w / 2, RF.w, 0.003));
+    for (const sg of [1, -1]) B.add(M.paint, sideShape(sec(rfR - RF.skirt, rfR, a0 + 4, a1 - 2), sg * RF.w / 2 - (sg > 0 ? 0.004 : 0), 0.004, 0.002)); }
   // 後ろの覆い(写真S): 後ろの座席の下から尾灯まで
   B.add(M.paint, loft(cfg.tailCowl.sections, 2.6, 24, 1.4));
   const T = cfg.tail;
@@ -220,7 +231,7 @@ export function buildBike(cfg) {
   // ハンドル
   const Bc = cfg.bar, cl = Bc.clamp, gp = Bc.grip;
   SB.add(M.frame, rod([0, cl[1] - 0.05, cl[2] + 0.02], cl, 0.018));   // ライザー
-  SB.add(M.chrome, tube([[-gp[0], gp[1], gp[2]], [-gp[0] * 0.72, gp[1] + 0.025, gp[2] + 0.02], [-0.15, cl[1], cl[2] - 0.005], [0, cl[1] + 0.005, cl[2]], [0.15, cl[1], cl[2] - 0.005], [gp[0] * 0.72, gp[1] + 0.025, gp[2] + 0.02], gp], Bc.r, 60, 10));
+  SB.add(M.frame, tube([[-gp[0], gp[1], gp[2]], [-gp[0] * 0.72, gp[1] + 0.025, gp[2] + 0.02], [-0.15, cl[1], cl[2] - 0.005], [0, cl[1] + 0.005, cl[2]], [0.15, cl[1], cl[2] - 0.005], [gp[0] * 0.72, gp[1] + 0.025, gp[2] + 0.02], gp], Bc.r, 60, 10));
   for (const s of [1, -1]) {
     const gEnd = new THREE.Vector3(s * gp[0], gp[1], gp[2]), gIn = new THREE.Vector3(s * (gp[0] - 0.13), gp[1] + 0.012, gp[2] + 0.012);
     SB.add(M.rubber, rod(gIn.toArray(), gEnd.toArray(), 0.017, 12));
@@ -238,7 +249,7 @@ export function buildBike(cfg) {
     SB.add(M.dark, new THREE.CylinderGeometry(0.019, 0.02, 0.025, 24).rotateZ(Math.PI / 2).translate(s * (gp[0] + 0.012), gp[1], gp[2]));
     // ミラー
     const Mr = cfg.mirror, mc2 = [s * Mr.x, Mr.top - Mr.r, Mr.stemFrom[2] + 0.02];
-    SB.add(M.frame, tube([[s * Mr.stemFrom[0], Mr.stemFrom[1] + 0.02, Mr.stemFrom[2]], [s * (Mr.stemFrom[0] + 0.015), Mr.top - Mr.r * 2.6, Mr.stemFrom[2] - 0.01], [s * (Mr.x - 0.01), mc2[1] - Mr.r * 0.9, mc2[2] - 0.02]], 0.0075, 20, 6));
+    SB.add(M.frame, tube([[s * Mr.stemFrom[0], Mr.stemFrom[1] + 0.02, Mr.stemFrom[2]], [s * (Mr.stemFrom[0] + (Mr.x - Mr.stemFrom[0]) * 0.5), (Mr.stemFrom[1] + mc2[1] - Mr.r) / 2, Mr.stemFrom[2] + 0.005], [s * Mr.x, mc2[1] - Mr.r * 0.95, mc2[2] - 0.005]], 0.0075, 20, 6));   // 柄はまっすぐ上へ(写真S)
     SB.add(M.frame, new THREE.CylinderGeometry(Mr.r, Mr.r, 0.025, 56).rotateX(Math.PI / 2).translate(...mc2));
     SB.add(M.chrome, new THREE.CircleGeometry(Mr.r * 0.9, 56).rotateY(Math.PI).translate(mc2[0], mc2[1], mc2[2] - 0.0135));
   }

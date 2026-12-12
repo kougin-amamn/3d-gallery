@@ -192,10 +192,11 @@ export function buildEngine(B, M, cfg) {
     const grp = [sideShape(Rd.shroud, 0, Rd.shroudT, 0.008)];
     const Bd = Rd.badge, bx = Rd.shroudT / 2 + 0.009;
     const badge = new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h / 2, Bd.w / 2).translate(bx, Bd.y, Bd.z);
-    const white = new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h * 0.22, Bd.w * 0.4).translate(bx + 0.002, Bd.y, Bd.z);
+    const white = new THREE.CylinderGeometry(1, 1, 0.004, 40).rotateZ(Math.PI / 2).scale(1, Bd.h * 0.14, Bd.w * 0.26).translate(bx + 0.002, Bd.y, Bd.z);
     const bolt = disk(0.006, 0.006, [Rd.shroudT / 2 + 0.008, Rd.bolt[1], Rd.bolt[0]], [1, 0, 0], 6);
     const place = (g) => { g.translate(0, 0, -zr).rotateY(-yaw).translate(0, 0, zr); if (s < 0) { g.scale(-1, 1, 1); const ix = g.index; if (ix) for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } g.computeVertexNormals(); } return g.translate(s * Rd.shroudX, 0, 0); };
-    B.add(M.matte, place(grp[0])); if (s < 0) { B.add(M.badge, place(badge)); B.add(M.badgeWhite, place(white)); }   // 印は右だけ(写真 r9 の左の覆いに印は見えない) B.add(M.bolt, place(bolt));
+    B.add(M.matte, place(grp[0])); if (s < 0) { B.add(M.badgeWhite, place(badge)); B.add(M.badge, place(white)); }   // 印は右だけ(写真 r9 の左の覆いに印は見えない)。白地に赤(写真S・r12)
+    B.add(M.bolt, place(bolt));
   }
   // ホース: ラジエーターの上からヘッドへ、下から水のポンプへ
   B.add(M.hose, tube([[0.1, Rd.top - 0.03, Rd.z - 0.02], [0.1, Rd.top - 0.02, Rd.z - 0.08], [0.07, Hd.y + 0.01, Hd.z + Hd.d / 2 - 0.01]], 0.014, 20, 10));
@@ -261,8 +262,11 @@ export function buildRear(B, M, cfg) {
     B.add(M.cast, sideShape(Pg.plate, s * 0.13, 0.012, 0.004));
     B.add(M.rubber, rod([s * 0.14, Pg.y, Pg.z], [s * Pg.x, Pg.y, Pg.z], 0.017, 20));
     for (let i = 0; i < 5; i++) B.add(M.rubber, rbox(0.01, 0.006, 0.03, s * (0.16 + i * 0.022), Pg.y + 0.016, Pg.z, 0.002));
-    B.add(M.cast, rbox(0.02, 0.1, 0.04, s * 0.15, Pg.pillion[1] + 0.04, Pg.pillion[2], 0.008));
-    B.add(M.rubber, rod([s * 0.16, Pg.pillion[1], Pg.pillion[2]], [s * 0.24, Pg.pillion[1], Pg.pillion[2]], 0.012, 16));
+    { const pp = Pg.pillion, F = Pg.pillionFold;   // 後ろの人の足場: 銀の台と、たたんで斜め後ろ上を向いた溝つきのゴム(写真S、v0.36)
+      B.add(M.alloy, tube([[s * 0.12, pp[1] + 0.09, pp[2] + 0.05], [s * 0.15, pp[1] + 0.03, pp[2] + 0.01], [s * 0.165, pp[1], pp[2]]], 0.012, 10, 8));
+      const a = [s * 0.17, pp[1], pp[2]], b = [s * (0.17 + F[0]), pp[1] + F[1], pp[2] + F[2]];
+      B.add(M.alloy, rod(a, b, 0.014, 16));
+      for (let i = 1; i < 7; i++) { const t = i / 7; B.add(M.rubber, rod(a.map((v, k) => v + (b[k] - v) * (t - 0.04)), a.map((v, k) => v + (b[k] - v) * (t + 0.04)), 0.017, 14)); } }
   }
   B.add(M.frame, rod([-Sw.x, pv[1] - 0.01, Sw.braceZ], [Sw.x, pv[1] - 0.04, Sw.braceZ], 0.016, 12));   // 腕をつなぐ横の管
   const Pg = cfg.peg;

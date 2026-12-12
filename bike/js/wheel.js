@@ -108,7 +108,7 @@ export function buildWheel(W, M, front) {
     for (let i = 0; i < p.count; i++) {
       const y = p.getY(i), z = p.getZ(i), x = p.getX(i), u = Math.atan2(y, z) / (Math.PI * 2) + 0.5;
       uv.setXY(i, u, 0.5 + x / (2 * xmax));
-      const dep = Math.abs(x) < xmax * 0.985 ? grooveDepth(segs, u * circ, x, T) : 0;
+      const dep = Math.abs(x) < xmax * (T.geoBand || 0.985) ? grooveDepth(segs, u * circ, x, T) : 0;   // 形の凹みは中央だけ(肩は模様のみ。横から見た輪郭がギザギザにならない。v0.36)
       if (dep > 0) { const r = Math.hypot(y, z), k = (r - dep) / r; p.setY(i, y * k); p.setZ(i, z * k); }
     }
     tCrown.computeVertexNormals();
