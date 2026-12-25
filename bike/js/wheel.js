@@ -139,7 +139,7 @@ export function buildWheel(W, M, front) {
     const left = [], right = [];
     for (let k = 0; k <= n; k++) {
       const t = k / n, r = hubR * 0.7 + (rIn + 0.004 - hubR * 0.7) * t;   // 付け根はハブの中から(v0.39: 端が棘のように出ていた)
-      const wdt = 0.012 + 0.006 * t + (t > 0.9 ? (t - 0.9) * 0.12 : 0);   // リムの所で少し広がる
+      const wdt = 0.0065 + 0.003 * t + (t > 0.9 ? (t - 0.9) * 0.06 : 0);   // v0.42: 写真Sのスポークは前の約半分の幅   // リムの所で少し広がる
       const ang = a + sweep * t * t;
       const cx = Math.cos(ang) * r, cy = Math.sin(ang) * r, nx = -Math.sin(ang), ny = Math.cos(ang);
       left.push([cx + nx * wdt, cy + ny * wdt]); right.push([cx - nx * wdt, cy - ny * wdt]);

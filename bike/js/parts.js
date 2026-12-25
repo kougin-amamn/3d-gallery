@@ -116,6 +116,7 @@ export function buildEngine(B, M, cfg) {
     B.add(M.mufflerCover, new THREE.CylinderGeometry(Fc.r, Fc.r, 0.014, 28).rotateZ(Math.PI / 2).translate(-hw - 0.036, Fc.y, Fc.z));   // v0.41: クラッチのふたの台より外へ(埋もれていた)
     B.add(M.dark, rbox(0.004, Fc.r * 1.4, 0.004, -hw - 0.044, Fc.y, Fc.z, 0.001));
     B.add(M.cast, new THREE.SphereGeometry(Wn.r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(Math.PI / 2).scale(0.5, 1, 1).translate(-hw - 0.03, Wn.y, Wn.z));
+    B.add(M.cover, new THREE.CircleGeometry(Wn.r * 0.72, 28).rotateY(-Math.PI / 2).translate(-hw - 0.043, Wn.y, Wn.z));   // v0.42: のぞき窓は明るい灰色の円盤に暗い輪(写真S)
     for (const [z, y] of U.bolts) B.add(M.bolt, new THREE.SphereGeometry(0.0055, 10, 6).translate(-hw - 0.012, y, z));
     const [m0, m1] = U.rearMC; B.add(M.mufflerCover, rod([-hw - 0.03, m0[1], m0[0]], [-hw - 0.03, m1[1], m1[0]], 0.007, 14));
     const [l0, l1] = U.link; B.add(M.cast, rod([-hw - 0.035, l0[1], l0[0]], [-hw - 0.035, l1[1], l1[0]], 0.005, 8)); }
@@ -216,7 +217,7 @@ export function buildExhaust(B, M, cfg) {
       const a = V(p.from), b = V(p.to), d = b.clone().sub(a), L = d.length();
       const prof = [[0.0, 0], [p.r * 0.7, 0], [p.r, 0.03], [p.r, L - 0.03], [p.r * 0.65, L], [0.0, L]].map(([r, y]) => new THREE.Vector2(r, y));
       const g = new THREE.LatheGeometry(prof, 40).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
-      B.add(p.color === 'header' ? M.steel : M.mufflerCover, g.translate(a.x, a.y, a.z));
+      B.add(p.color === 'header' ? M.header : M.mufflerCover, g.translate(a.x, a.y, a.z));   // v0.42: 写真Sでは銅金色
     } else if (p.kind === '輪') {
       for (const q of p.at) B.add(M.mufflerCover, new THREE.SphereGeometry(X.r * 1.25, 16, 10).scale(1, 1, 0.45).translate(...q));
     }
@@ -225,7 +226,7 @@ export function buildExhaust(B, M, cfg) {
   const Mu = cfg.muffler, mf = V(Mu.from), mc = V(Mu.coverEnd), mt = V(Mu.to), dir = mt.clone().sub(mc).normalize();
   B.add(M.steel, cone(mf.toArray(), mc.toArray(), Mu.rCover0, Mu.rFront * 1.02, 64));   // v0.41: 前の覆いは写真Sで明るめの灰銀(端だけ暗い鉄色)
   B.add(M.muffler, cone(mc.toArray(), mt.toArray(), Mu.rFront, Mu.rRear, 64));
-  B.add(M.mufflerEnd, new THREE.TorusGeometry(Mu.rRear * 1.0, 0.004, 8, 64).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)).translate(mt.x, mt.y, mt.z));
+  B.add(M.mufflerCover, new THREE.TorusGeometry(Mu.rRear * 1.0, 0.005, 8, 64).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)).translate(mt.x, mt.y, mt.z));
   const cap = new THREE.CylinderGeometry(Mu.rRear * 0.98, Mu.rRear * 0.98, Mu.capLen, 64, 4, false);
   { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 0) p.setY(i, y - p.getZ(i) * 0.25); } cap.computeVertexNormals(); }
   cap.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir));

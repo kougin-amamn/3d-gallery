@@ -62,7 +62,7 @@ export function makeMaterials(cfg) {
     steel: new THREE.MeshStandardMaterial({ name: 'steel', color: C.steel || '#a8a59e', metalness: 0.9, roughness: 0.35 }),   // エンジンの下の管(少し金がかった銀)
     sideReflector: new THREE.MeshPhysicalMaterial({ name: 'side-reflector', color: '#8a0d0d', metalness: 0.1, roughness: 0.25, clearcoat: 1 }),   // 横の反射板(自分では光らない)
     wheel: new THREE.MeshStandardMaterial({ name: 'wheel', color: C.wheel, metalness: 0.5, roughness: 0.45 }),
-    spring: new THREE.MeshStandardMaterial({ name: 'spring', color: C.spring, metalness: 0.5, roughness: 0.5 }),
+    spring: new THREE.MeshStandardMaterial({ name: 'spring', color: C.spring, metalness: 0.3, roughness: 0.45 }),   // v0.42: 白く光りすぎた
     dark: new THREE.MeshStandardMaterial({ name: 'dark', color: '#0b0b0c', roughness: 0.7 }),
     // 灯火(点けると光る)
     headGlass: new THREE.MeshPhysicalMaterial({ name: 'headGlass', color: '#dfe6ec', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.38, clearcoat: 1, depthWrite: false, emissive: L.head, emissiveIntensity: 0 }),
@@ -71,7 +71,7 @@ export function makeMaterials(cfg) {
     lens: new THREE.MeshStandardMaterial({ name: 'lens', color: '#3a3b3d', metalness: 0.3, roughness: 0.15, emissive: '#ff9a1a', emissiveIntensity: 0.04 }),
     logo: logoMat(),
     script: scriptMat(),
-    amber: new THREE.MeshPhysicalMaterial({ name: 'amber', color: '#9a958c', metalness: 0.2, roughness: 0.12, clearcoat: 1, emissive: '#ff9a1a', emissiveIntensity: 0 }),   // ウインカーのレンズ: 消えているときは透明に近い灰色(写真S・r12)。点くと橙
+    amber: new THREE.MeshPhysicalMaterial({ name: 'amber', color: '#626468', metalness: 0.2, roughness: 0.12, clearcoat: 1, emissive: '#ff9a1a', emissiveIntensity: 0 }),   // ウインカーのレンズ: 消えているときは透明に近い灰色(写真S・r12)。点くと橙
     signalBody: new THREE.MeshStandardMaterial({ name: 'signal-body', color: '#5d6064', metalness: 0.45, roughness: 0.42 }),   // 後ろのウインカーの胴と横の板(写真S: つや消しの灰色)
     meter: (() => { const t = canvasTex(256, 256, (g, w, h) => {   // 白黒反転の液晶: 黒地に白の速さの数字・回転の棒・小さな表示(v0.40)
         g.fillStyle = '#05080a'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8f4ff'; g.strokeStyle = '#e8f4ff';
@@ -105,7 +105,7 @@ export function buildBike(cfg) {
   { const ca = THREE.MathUtils.degToRad(Wr.caliperDeg), cx = -(Wr.w / 2 * 0.78 + 0.01), cal = buildCaliper(M.W, cx, 0.11, ca);   // 後ろのはさみ: 円盤の上の後ろ寄り(写真S、v0.36)
     cal.group.position.set(0, ay, Wr.z); body.add(cal.group);
     { const rr = 0.138, py = ay - rr * Math.sin(ca), pz = Wr.z + rr * Math.cos(ca);   // 1ピストンのはさみの胴(円盤の外へ高く出る。写真S でマフラーの上に見える銀の塊)
-      B.add(M.W.caliper, rbox(0.038, 0.062, 0.08, cx - 0.02, py, pz, 0.012).rotateX(0).translate(0, 0, 0)); }
+      B.add(M.W.caliper, rbox(0.034, 0.042, 0.1, cx - 0.02, py, pz + 0.01, 0.01).rotateX(0).translate(0, 0, 0)); }
     const r = 0.11 - 0.012, cp = [cx - 0.03, ay - r * Math.sin(ca), Wr.z + r * Math.cos(ca)];
     B.add(M.cast, tube([[cx - 0.03, ay, Wr.z], [cp[0], (ay + cp[1]) / 2, (Wr.z + cp[2]) / 2], cp], 0.012, 8, 8));   // 支えの板(車軸から)
     B.add(M.hose || M.dark, tube([cp, [cp[0] - 0.01, cp[1] + 0.03, cp[2] + 0.08], [-0.1, ay + 0.12, Wr.z + 0.3]], 0.004, 16, 6)); }   // ホース(前へ)
@@ -161,7 +161,7 @@ export function buildBike(cfg) {
     B.add(M.chrome, new THREE.TorusGeometry(0.035, 0.004, 8, 48).rotateX(Math.PI / 2).rotateX(TC.tilt).translate(0, TC.y + 0.002, TC.z));
     B.add(M.dark, new THREE.CylinderGeometry(0.032, 0.033, 0.006, 40).rotateX(TC.tilt).translate(0, TC.y + 0.001, TC.z)); }
   // シートの段(運転席と後ろの席の境)の縫い目
-  { const sz = cfg.seat.seamZ; B.add(M.dark, tube([[-0.12, 0.775, sz], [-0.06, 0.8, sz + 0.005], [0, 0.805, sz + 0.006], [0.06, 0.8, sz + 0.005], [0.12, 0.775, sz]], 0.003, 24, 5)); }
+  { const sz = cfg.seat.seamZ; B.add(M.dark, tube([[-0.12, 0.755, sz], [-0.06, 0.778, sz + 0.005], [0, 0.783, sz + 0.006], [0.06, 0.778, sz + 0.005], [0.12, 0.755, sz]], 0.003, 24, 5)); }   // v0.42: 背の上を下げたのに合わせる
   // ---- 後ろの泥よけ・尾灯・番号板・ウインカー ----
   const RF = cfg.rearFender, rfR = Wr.r + 0.045;
   { // 後ろの泥よけ: 厚みのある弓の帯と、左右の縁の短い垂れ(写真S: タイヤに沿う黒い帯。v0.36 関門Eの指摘で、厚みの無い筒から作り直し)
@@ -290,12 +290,13 @@ export function buildBike(cfg) {
   SB.add(M.frame, new THREE.CylinderGeometry(0.05, 0.045, 0.04, 28).rotateX(-0.57).translate(...meterAt));   // v0.40: 面と同じ向きに(前は 25°ずれていた)
   const meterFace = new THREE.CircleGeometry(0.042, 28).rotateX(-Math.PI / 2 - 0.57).translate(meterAt[0], meterAt[1] + 0.022, meterAt[2] - 0.012);
   // 前のブレーキの油の器(右): 四角い黒い器とふたのねじ(写真r12)
-  { const p = [-(gp[0] - 0.22), gp[1] + 0.02, gp[2] + 0.02];   // 写真P: 器の上はハンドルとほぼ同じ高さ
-    SB.add(M.dark, rbox(0.045, 0.035, 0.05, ...p, 0.008), rbox(0.05, 0.006, 0.055, p[0], p[1] + 0.02, p[2], 0.003));
-    for (const dz of [-0.018, 0.018]) SB.add(M.bolt, disk(0.004, 0.004, [p[0], p[1] + 0.024, p[2] + dz], [0, 1, 0], 6));
-    SB.add(M.dark, rod([p[0], p[1] - 0.02, p[2]], [p[0], gp[1] + 0.005, gp[2] + 0.025], 0.012, 14)); }
+  { const p = [-(gp[0] - 0.2), gp[1] + 0.045, gp[2] + 0.03];   // v0.42: レバーの台(ペルチ)の上に一体で載せる(r12。前は別の箱が棒の上に乗っていた)
+    SB.add(M.dark, rbox(0.04, 0.032, 0.046, ...p, 0.007), rbox(0.044, 0.006, 0.05, p[0], p[1] + 0.018, p[2], 0.003));
+    SB.add(M.dark, rbox(0.03, 0.03, 0.032, p[0], p[1] - 0.025, p[2], 0.008));   // 台とのつなぎ
+    for (const dz of [-0.016, 0.016]) SB.add(M.bolt, disk(0.004, 0.004, [p[0], p[1] + 0.022, p[2] + dz], [0, 1, 0], 6));
+    SB.add(M.cover, disk(0.008, 0.002, [p[0], p[1], p[2] - 0.024], [0, 0, -1], 16)); }   // 後ろ向きの丸い窓
   // 線(アクセル・クラッチ・ブレーキの管): ハンドルから下のフレームへ弧を描く
-  for (const [x0, x1] of [[-0.2, -0.06], [0.2, 0.07], [-0.17, -0.09]]) SB.add(M.hose, tube([[x0, gp[1], gp[2] + 0.04], [x0 * 0.9, gp[1] + 0.02, gp[2] + 0.16], [x1, cl[1] - 0.06, cl[2] + 0.08], [x1, top.y - 0.12, top.z + 0.12]], 0.0045, 30, 6));
+  for (const [x0, x1] of [[-0.2, -0.06], [0.2, 0.07], [-0.17, -0.09]]) SB.add(M.hose, tube([[x0, gp[1], gp[2] + 0.04], [x0 * 0.9, gp[1] + 0.02, gp[2] + 0.16], [x1, cl[1] - 0.06, cl[2] + 0.08], [x1, top.y - 0.12, top.z + 0.12], [x1 * 0.9, top.y - 0.18, top.z + 0.135], [x1 * 0.8, top.y - 0.247, top.z + 0.129]], 0.0045, 40, 6));   // v0.42: フォークの後ろを下りてフレームの中へ(写真S)
   // 上の留め具のボルト4本と、真ん中の軸のナット
   { const c = legTop.clone().addScaledVector(axis, -0.02), up = axis.clone().negate();
     for (const s of [1, -1]) for (const d of [-0.025, 0.025]) { const p = c.clone().add(new THREE.Vector3(s * (St.forkX + 0.035), 0, 0)).addScaledVector(fwd, d - 0.02); SB.add(M.bolt, disk(0.006, 0.008, p.toArray(), up.toArray(), 6)); }
