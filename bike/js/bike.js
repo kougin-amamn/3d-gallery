@@ -22,6 +22,16 @@ function seatTex() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); return t;
 }
 
+function scriptMat() {   // 名前の下の緑の筆記体の飾り(写真S。字は読めないので、流れる線で表す。推定)
+  const t = canvasTex(1024, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.strokeStyle = '#3d9a5a'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(40, 190);
+    for (let i = 0; i <= 400; i++) { const t = i / 400, a = t * Math.PI * 2 * 7.5;   // 筆記体らしい輪のつながり(横へ進みながら小さな輪を描く)
+      const x = 40 + t * 900 - Math.sin(a) * 26, y = 160 - t * 40 + Math.cos(a) * (30 + 18 * Math.sin(t * 9)); g.lineTo(x, y); }
+    g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(120, 80); g.quadraticCurveTo(420, 30, 940, 70); g.stroke();
+  });
+  return new THREE.MeshStandardMaterial({ name: 'tank-script', map: t, transparent: true, metalness: 0.4, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -4, depthWrite: false });
+}
 function logoMat() {   // 斜めの字の外形だけを銀で描く(透明の地)
   const t = canvasTex(1024, 160, (g, w, h) => {
     g.clearRect(0, 0, w, h);
@@ -53,6 +63,7 @@ export function makeMaterials(cfg) {
     tail: new THREE.MeshStandardMaterial({ name: 'tail', color: '#5a0a08', roughness: 0.25, emissive: L.tail, emissiveIntensity: 0.05 }),
     lens: new THREE.MeshStandardMaterial({ name: 'lens', color: '#3a3b3d', metalness: 0.3, roughness: 0.15, emissive: '#ff9a1a', emissiveIntensity: 0.04 }),
     logo: logoMat(),
+    script: scriptMat(),
     amber: new THREE.MeshPhysicalMaterial({ name: 'amber', color: '#9a958c', metalness: 0.2, roughness: 0.12, clearcoat: 1, emissive: '#ff9a1a', emissiveIntensity: 0 }),   // ウインカーのレンズ: 消えているときは透明に近い灰色(写真S・r12)。点くと橙
     signalBody: new THREE.MeshStandardMaterial({ name: 'signal-body', color: '#5d6064', metalness: 0.45, roughness: 0.42 }),   // 後ろのウインカーの胴と横の板(写真S: つや消しの灰色)
     meter: new THREE.MeshStandardMaterial({ name: 'meter', color: '#0b1418', roughness: 0.2, emissive: L.meter, emissiveIntensity: 0 }),
@@ -106,16 +117,18 @@ export function buildBike(cfg) {
     const TL = cfg.tank.logo, tankMesh = new THREE.Mesh(tankGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
     tankMesh.updateMatrixWorld(true);
     const rc = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3();
-    for (const s of [1, -1]) {
-      const g = new THREE.PlaneGeometry(TL.w, TL.h, 48, 4), p = g.attributes.position;
+    const decal = (L, mat, name) => { for (const s of [1, -1]) {
+      const g = new THREE.PlaneGeometry(L.w, L.h, 48, 4), p = g.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const u = p.getX(i), v = p.getY(i), z = TL.z - s * u, y = TL.y + v + TL.tilt * (z - TL.z);
+        const u = p.getX(i), v = p.getY(i), z = L.z - s * u, y = L.y + v + L.tilt * (z - L.z);
         rc.set(o.set(s * 0.5, y, z), d.set(-s, 0, 0)); const h = rc.intersectObject(tankMesh)[0];
-        p.setXYZ(i, h ? h.point.x + s * 0.0015 : s * TL.x, y, z);
+        p.setXYZ(i, h ? h.point.x + s * 0.0015 : s * L.x, y, z);
       }
       g.computeVertexNormals();
-      const m = new THREE.Mesh(g, M.logo); m.name = 'tank-logo'; body.add(m);
-    }
+      const m = new THREE.Mesh(g, mat); m.name = name; body.add(m);
+    } };
+    decal(TL, M.logo, 'tank-logo');
+    if (cfg.tank.script) decal(cfg.tank.script, M.script, 'tank-script');
   }
   const seat = loft(cfg.seat.sections, 3.2, 28, 2.2);
   B.add(M.seat, seat);
@@ -258,7 +271,7 @@ export function buildBike(cfg) {
     SB.add(M.chrome, new THREE.CircleGeometry(Mr.r * 0.9, 56).rotateY(Math.PI).translate(mc2[0], mc2[1], mc2[2] - 0.0135));
   }
   // メーター
-  const meterAt = [0, cl[1] + 0.05, cl[2] + 0.06];
+  const meterAt = cfg.bar.meter || [0, cl[1] + 0.05, cl[2] + 0.06];   // v0.38: 写真Sで測った位置(握りと同じ前後)
   SB.add(M.frame, new THREE.CylinderGeometry(0.05, 0.045, 0.04, 28).rotateX(-1.0).translate(...meterAt));
   const meterFace = new THREE.CircleGeometry(0.042, 28).rotateX(-Math.PI / 2 - 0.57).translate(meterAt[0], meterAt[1] + 0.022, meterAt[2] - 0.012);
   // 前のブレーキの油の器(右): 四角い黒い器とふたのねじ(写真r12)
