@@ -174,9 +174,10 @@ export function buildEngine(B, M, cfg) {
   for (const k of ['airbox', 'behind']) { const h = D.hidden[k]; B.add(M.dark, rbox(h.w, h.y1 - h.y0, h.z1 - h.z0, 0, (h.y0 + h.y1) / 2, (h.z0 + h.z1) / 2, 0.02)); }
   // 左: 発電機のふたとスプロケットのふた(推定)
   const Gn = E.gen;
-  for (let i = 0; i < 5; i++) { const yy = Gn.y - Gn.r * 0.25 - i * Gn.r * 0.14, half = Math.sqrt(Math.max(0, Gn.r * Gn.r - (yy - Gn.y) ** 2)) * 0.85;   // 発電機のふたの下の横のひれ(写真 r9、推定)
-    B.add(M.cover, rbox(0.01, 0.007, half * 2, hw + 0.034, yy, Gn.z, 0.003)); }   // v0.40: 面に付ける(2mm 浮いていた)
-  B.add(M.cover, new THREE.CylinderGeometry(Gn.r, Gn.r * 0.9, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));   // v0.40: 外ほど細く(逆だった)
+  for (let i = 0; i < 9; i++) { const yy = Gn.y + Gn.r * 0.7 - i * Gn.r * 0.17, half = Math.sqrt(Math.max(0, Gn.r * Gn.r - (yy - Gn.y) ** 2)) * 0.85;   // 発電機のふたの下の横のひれ(写真 r9、推定)
+    B.add(M.cast, rbox(0.01, 0.007, half * 2, hw + 0.034, yy, Gn.z, 0.003)); }   // v0.43: ひれは面全体、暗い鋳物の色(r9・r5)   // v0.40: 面に付ける(2mm 浮いていた)
+  B.add(M.cast, new THREE.CylinderGeometry(Gn.r, Gn.r * 0.9, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));   // v0.40: 外ほど細く
+  { const Pc = E.plainCover; B.add(M.cast, new THREE.CylinderGeometry(Pc.r, Pc.r * 0.92, 0.024, 48).rotateZ(Math.PI / 2).translate(hw + 0.012, Pc.y, Pc.z)); }   // v0.43: クラッチの裏の位置の、ひれの無い丸いふた(写真 r9)
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.add(M.bolt, disk(0.005, 0.006, [hw + 0.031, Gn.y + Math.sin(a) * Gn.r * 0.93, Gn.z + Math.cos(a) * Gn.r * 0.93], [1, 0, 0], 6)); }
   { const Sp = D.sprocketCover;   // スプロケットのふた: 外形・すき間(ひれ)・ボルト(推定)
     B.add(M.cast, sideShape(Sp.pts, hw + 0.01, 0.02, 0.005, [], 3));
@@ -226,13 +227,13 @@ export function buildExhaust(B, M, cfg) {
   const Mu = cfg.muffler, mf = V(Mu.from), mc = V(Mu.coverEnd), mt = V(Mu.to), dir = mt.clone().sub(mc).normalize();
   B.add(M.steel, cone(mf.toArray(), mc.toArray(), Mu.rCover0, Mu.rFront * 1.02, 64));   // v0.41: 前の覆いは写真Sで明るめの灰銀(端だけ暗い鉄色)
   B.add(M.muffler, cone(mc.toArray(), mt.toArray(), Mu.rFront, Mu.rRear, 64));
-  B.add(M.mufflerCover, new THREE.TorusGeometry(Mu.rRear * 1.0, 0.005, 8, 64).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)).translate(mt.x, mt.y, mt.z));
-  const cap = new THREE.CylinderGeometry(Mu.rRear * 0.98, Mu.rRear * 0.98, Mu.capLen, 64, 4, false);
+  B.add(M.mufflerEnd, new THREE.TorusGeometry(Mu.rRear * 1.0, 0.004, 8, 64).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)).translate(mt.x, mt.y, mt.z));
+  const cap = new THREE.CylinderGeometry(Mu.rRear * 0.6, Mu.rRear * 0.98, Mu.capLen, 64, 4, false);   // v0.43: 長さのある円すいで細くすぼまる(純正の写真 r3)
   { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 0) p.setY(i, y - p.getZ(i) * 0.25); } cap.computeVertexNormals(); }
   cap.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir));
   { const c = mt.clone().addScaledVector(dir, Mu.capLen / 2); cap.translate(c.x, c.y, c.z); }
   B.add(M.mufflerEnd, cap);   // 端: すり仕上げの暗い鉄色(v0.40、写真 r3)
-  B.add(M.dark, disk(Mu.rRear * 0.35, 0.01, mt.clone().addScaledVector(dir, Mu.capLen + 0.004).toArray(), dir.toArray(), 32));
+  B.add(M.dark, disk(Mu.rRear * 0.3, 0.01, mt.clone().addScaledVector(dir, Mu.capLen + 0.004).toArray(), dir.toArray(), 32));
   for (const b of Mu.bolts) B.add(M.bolt, disk(0.008, 0.008, b, [-1, 0.15, 0], 6));
   B.add(M.cast, rbox(0.03, 0.045, 0.1, mc.x + 0.07, mc.y + 0.07, mc.z + 0.02, 0.01));   // 吊り金具(推定)。v0.41: 写真Sでは暗い灰色
   B.add(M.bolt, disk(0.007, 0.006, [mc.x + 0.053, mc.y + 0.07, mc.z + 0.02], [-1, 0, 0], 6));

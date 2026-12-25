@@ -72,7 +72,9 @@ export function makeMaterials(cfg) {
     logo: logoMat(),
     script: scriptMat(),
     amber: new THREE.MeshPhysicalMaterial({ name: 'amber', color: '#626468', metalness: 0.2, roughness: 0.12, clearcoat: 1, emissive: '#ff9a1a', emissiveIntensity: 0 }),   // ウインカーのレンズ: 消えているときは透明に近い灰色(写真S・r12)。点くと橙
-    signalBody: new THREE.MeshStandardMaterial({ name: 'signal-body', color: '#5d6064', metalness: 0.45, roughness: 0.42 }),   // 後ろのウインカーの胴と横の板(写真S: つや消しの灰色)
+    signalBody: new THREE.MeshStandardMaterial({ name: 'signal-body', color: '#5d6064', metalness: 0.45, roughness: 0.42 }),
+    signalDark: new THREE.MeshStandardMaterial({ name: 'signal-dark', color: '#38393d', metalness: 0.4, roughness: 0.4 }),   // v0.43: 後ろのウインカーの胴(r1・r3 は黒い細い棒、写真S は灰色に光る → 間の暗い灰色)
+    fenderDark: new THREE.MeshStandardMaterial({ name: 'fender-dark', color: '#2a2c2f', metalness: 0.2, roughness: 0.5 }),   // v0.43: 後ろの泥よけ(r1・r3 でタイヤの上の内側は黒)   // 後ろのウインカーの胴と横の板(写真S: つや消しの灰色)
     meter: (() => { const t = canvasTex(256, 256, (g, w, h) => {   // 白黒反転の液晶: 黒地に白の速さの数字・回転の棒・小さな表示(v0.40)
         g.fillStyle = '#05080a'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8f4ff'; g.strokeStyle = '#e8f4ff';
         g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 100, Math.PI * 0.8, Math.PI * 1.55); g.stroke();   // 回転の棒(弧)
@@ -150,7 +152,7 @@ export function buildBike(cfg) {
   M.panelPaint = M.panelPaint || Object.assign(M.paint.clone(), { side: THREE.FrontSide, name: 'panel-paint' });
   for (const P of cfg.panels) for (const s of [1, -1]) {
     const sh = new THREE.Shape(P.pts.map(([z, y]) => new THREE.Vector2(z, y)));
-    const eg = new THREE.ExtrudeGeometry(sh, { depth: P.t, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2, curveSegments: 16 });
+    const Bv = P.bevel || [0.006, 0.008, 2], eg = new THREE.ExtrudeGeometry(sh, { depth: P.t, bevelEnabled: true, bevelThickness: Bv[0], bevelSize: Bv[1], bevelSegments: Bv[2], curveSegments: 16 });   // v0.43: 板ごとの丸み(横のふたは大きく丸く)
     eg.rotateY(-Math.PI / 2).translate(s * P.x + (s > 0 ? P.t : 0), 0, 0);   // 形の x(= z)→ z、押し出しは -x へ
     B.add(M.panelPaint, eg);   // v0.40: 板は表だけ描く(両面だと面取りの裏の小さな角が白く光った)
   }
@@ -169,8 +171,8 @@ export function buildBike(cfg) {
       for (let k = 0; k <= n; k++) { const a = THREE.MathUtils.degToRad(a0 + (a1 - a0) * k / n); o.push([Wr.z + r1 * Math.cos(a), ay + r1 * Math.sin(a)]); i.push([Wr.z + r0 * Math.cos(a), ay + r0 * Math.sin(a)]); }
       return o.concat(i.reverse()); };
     const [a0, a1] = RF.arc;
-    B.add(M.signalBody, sideShape(sec(rfR, rfR + 0.006, a0, a1), -RF.w / 2, RF.w, 0.003));   // 写真S: つや消しの暗い灰色(v0.37)
-    for (const sg of [1, -1]) B.add(M.signalBody, sideShape(sec(rfR - RF.skirt, rfR, a0 + 4, a1 - 2), sg * RF.w / 2 - (sg > 0 ? 0.004 : 0), 0.004, 0.002)); }
+    B.add(M.fenderDark, sideShape(sec(rfR, rfR + 0.006, a0, a1), -RF.w / 2, RF.w, 0.003));   // 写真S: つや消しの暗い灰色(v0.37)
+    for (const sg of [1, -1]) B.add(M.fenderDark, sideShape(sec(rfR - RF.skirt, rfR, a0 + 4, a1 - 2), sg * RF.w / 2 - (sg > 0 ? 0.004 : 0), 0.004, 0.002)); }
   // 後ろの覆い(写真S): 後ろの座席の下から尾灯まで
   B.add(M.paint, loft(cfg.tailCowl.sections, 2.6, 24, 1.4));
   const T = cfg.tail;
@@ -187,7 +189,7 @@ export function buildBike(cfg) {
   const Rs = T.rearSignal, rearAmber = [];
   for (const s of [1, -1]) {
     B.add(M.dark, rod([s * 0.03, Rs.y, Rs.z0 + 0.02], [s * Rs.x, Rs.y, Rs.z0 - 0.02], 0.008));
-    B.add(M.signalBody, new THREE.LatheGeometry(Rs.profile.map(([r, l]) => new THREE.Vector2(r, l)), 24).rotateX(-Math.PI / 2).translate(s * Rs.x, Rs.y, Rs.z0 - 0.02));
+    B.add(M.signalDark, new THREE.LatheGeometry(Rs.profile.map(([r, l]) => new THREE.Vector2(r, l)), 24).rotateX(-Math.PI / 2).translate(s * Rs.x, Rs.y, Rs.z0 - 0.02));
     const L = Rs.profile[Rs.profile.length - 1][1];
     rearAmber.push(new THREE.SphereGeometry(Rs.lens, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-Math.PI / 2).translate(s * Rs.x, Rs.y, Rs.z0 - 0.02 - L));
   }
