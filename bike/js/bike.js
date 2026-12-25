@@ -54,6 +54,13 @@ export function makeMaterials(cfg) {
     header: new THREE.MeshStandardMaterial({ name: 'header', color: C.header, metalness: 0.9, roughness: 0.38 }),
     muffler: new THREE.MeshStandardMaterial({ name: 'muffler', color: C.muffler, metalness: 0.5, roughness: 0.62 }),
     mufflerCover: new THREE.MeshStandardMaterial({ name: 'mcover', color: C.mufflerCover, metalness: 0.95, roughness: 0.28 }),
+    mufflerEnd: new THREE.MeshStandardMaterial({ name: 'muffler-end', color: C.mufflerEnd || '#5c5e62', metalness: 0.8, roughness: 0.45 }),   // マフラーの端と前の覆い(写真 r3: 暗い鉄色)
+    mirrorGlass: (() => { const t = canvasTex(128, 128, (g, w, h) => {   // 鏡: 後ろの街の灯りをぼんやり映した絵(乗る人の目から真っ黒に見えたので。v0.40)
+        const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1a2233'); gr.addColorStop(0.55, '#2a2a30'); gr.addColorStop(1, '#3a3532'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        for (const [x, y, r, c] of [[30, 60, 14, '#c08a40'], [80, 50, 10, '#d7b060'], [105, 70, 8, '#6a88b0'], [55, 40, 6, '#e0c080']]) { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h); } });
+      return new THREE.MeshStandardMaterial({ name: 'mirror-glass', color: '#ffffff', map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.08, envMapIntensity: 2 }); })(),
+    steel: new THREE.MeshStandardMaterial({ name: 'steel', color: C.steel || '#a8a59e', metalness: 0.9, roughness: 0.35 }),   // エンジンの下の管(少し金がかった銀)
+    sideReflector: new THREE.MeshPhysicalMaterial({ name: 'side-reflector', color: '#8a0d0d', metalness: 0.1, roughness: 0.25, clearcoat: 1 }),   // 横の反射板(自分では光らない)
     wheel: new THREE.MeshStandardMaterial({ name: 'wheel', color: C.wheel, metalness: 0.5, roughness: 0.45 }),
     spring: new THREE.MeshStandardMaterial({ name: 'spring', color: C.spring, metalness: 0.5, roughness: 0.5 }),
     dark: new THREE.MeshStandardMaterial({ name: 'dark', color: '#0b0b0c', roughness: 0.7 }),
@@ -66,7 +73,13 @@ export function makeMaterials(cfg) {
     script: scriptMat(),
     amber: new THREE.MeshPhysicalMaterial({ name: 'amber', color: '#9a958c', metalness: 0.2, roughness: 0.12, clearcoat: 1, emissive: '#ff9a1a', emissiveIntensity: 0 }),   // ウインカーのレンズ: 消えているときは透明に近い灰色(写真S・r12)。点くと橙
     signalBody: new THREE.MeshStandardMaterial({ name: 'signal-body', color: '#5d6064', metalness: 0.45, roughness: 0.42 }),   // 後ろのウインカーの胴と横の板(写真S: つや消しの灰色)
-    meter: new THREE.MeshStandardMaterial({ name: 'meter', color: '#0b1418', roughness: 0.2, emissive: L.meter, emissiveIntensity: 0 }),
+    meter: (() => { const t = canvasTex(256, 256, (g, w, h) => {   // 白黒反転の液晶: 黒地に白の速さの数字・回転の棒・小さな表示(v0.40)
+        g.fillStyle = '#05080a'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8f4ff'; g.strokeStyle = '#e8f4ff';
+        g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 100, Math.PI * 0.8, Math.PI * 1.55); g.stroke();   // 回転の棒(弧)
+        g.font = 'bold 86px sans-serif'; g.textAlign = 'center'; g.fillText('0', 128, 160);
+        g.font = 'bold 22px sans-serif'; g.fillText('km/h', 128, 190); g.fillText('N', 200, 110);
+        g.fillRect(70, 212, 116, 10); });
+      return new THREE.MeshStandardMaterial({ name: 'meter', color: '#ffffff', map: t, roughness: 0.2, emissive: L.meter, emissiveMap: t, emissiveIntensity: 0 }); })(),
     plate: new THREE.MeshStandardMaterial({ name: 'plate', roughness: 0.5, map: canvasTex(512, 320, (g, w, h) => {
       g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b6b3a'; g.lineWidth = 16; g.strokeRect(12, 12, w - 24, h - 24);
       g.fillStyle = '#2b6b3a'; g.font = 'bold 68px sans-serif'; g.textAlign = 'center'; g.fillText('夜 な', w / 2, 104);
@@ -134,11 +147,12 @@ export function buildBike(cfg) {
   B.add(M.seat, seat);
   if (cfg.seat.pillion) B.add(M.seat, loft(cfg.seat.pillion, 3.2, 24, 2.2));   // 後ろの座席: 運転席と離れた平らで薄い台(写真S、v0.36)
   // 側面の板(写真P): 横から見た形を押し出して左右に置く
+  M.panelPaint = M.panelPaint || Object.assign(M.paint.clone(), { side: THREE.FrontSide, name: 'panel-paint' });
   for (const P of cfg.panels) for (const s of [1, -1]) {
     const sh = new THREE.Shape(P.pts.map(([z, y]) => new THREE.Vector2(z, y)));
     const eg = new THREE.ExtrudeGeometry(sh, { depth: P.t, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2, curveSegments: 16 });
     eg.rotateY(-Math.PI / 2).translate(s * P.x + (s > 0 ? P.t : 0), 0, 0);   // 形の x(= z)→ z、押し出しは -x へ
-    B.add(M.paint, eg);
+    B.add(M.panelPaint, eg);   // v0.40: 板は表だけ描く(両面だと面取りの裏の小さな角が白く光った)
   }
   B.add(M.dark, rbox(0.2, 0.18, 0.28, 0, 0.6, -0.45, 0.02));
 
@@ -188,7 +202,7 @@ export function buildBike(cfg) {
   const tailMesh = new THREE.Mesh(tailLens, M.tail); tailMesh.name = 'tail-lamp'; body.add(tailMesh);
   const plateMesh = new THREE.Mesh(plate, M.plate); body.add(plateMesh);
   const ambR = new THREE.Mesh(mergeGeometries(rearAmber), M.amber); body.add(ambR);
-  body.add(new THREE.Mesh(reflector, M.tail));
+  body.add(new THREE.Mesh(reflector, M.sideReflector));   // v0.40: 尾灯と別の材質(ライトを点けても光らない)
 
   // ---- ハンドルまわり(ハンドルの軸のまわりに回る) ----
   const steerPivot = new THREE.Group(); steerPivot.name = 'steer-pivot';
@@ -268,11 +282,11 @@ export function buildBike(cfg) {
     const Mr = cfg.mirror, mc2 = [s * Mr.x, Mr.top - Mr.r, Mr.stemFrom[2] + 0.02];
     SB.add(M.frame, tube([[s * Mr.stemFrom[0], Mr.stemFrom[1] + 0.02, Mr.stemFrom[2]], [s * (Mr.stemFrom[0] + (Mr.x - Mr.stemFrom[0]) * 0.5), (Mr.stemFrom[1] + mc2[1] - Mr.r) / 2, Mr.stemFrom[2] + 0.005], [s * Mr.x, mc2[1] - Mr.r * 0.95, mc2[2] - 0.005]], 0.0075, 20, 6));   // 柄はまっすぐ上へ(写真S)
     SB.add(M.frame, new THREE.CylinderGeometry(Mr.r, Mr.r, 0.025, 56).rotateX(Math.PI / 2).translate(...mc2));
-    SB.add(M.chrome, new THREE.CircleGeometry(Mr.r * 0.9, 56).rotateY(Math.PI).translate(mc2[0], mc2[1], mc2[2] - 0.0135));
+    SB.add(M.mirrorGlass, new THREE.CircleGeometry(Mr.r * 0.9, 56).rotateY(Math.PI).translate(mc2[0], mc2[1], mc2[2] - 0.0135));   // v0.40: 鏡は街の灯りを強めに映す(乗る人の目から真っ黒に見えた)
   }
   // メーター
   const meterAt = cfg.bar.meter || [0, cl[1] + 0.05, cl[2] + 0.06];   // v0.38: 写真Sで測った位置(握りと同じ前後)
-  SB.add(M.frame, new THREE.CylinderGeometry(0.05, 0.045, 0.04, 28).rotateX(-1.0).translate(...meterAt));
+  SB.add(M.frame, new THREE.CylinderGeometry(0.05, 0.045, 0.04, 28).rotateX(-0.57).translate(...meterAt));   // v0.40: 面と同じ向きに(前は 25°ずれていた)
   const meterFace = new THREE.CircleGeometry(0.042, 28).rotateX(-Math.PI / 2 - 0.57).translate(meterAt[0], meterAt[1] + 0.022, meterAt[2] - 0.012);
   // 前のブレーキの油の器(右): 四角い黒い器とふたのねじ(写真r12)
   { const p = [-(gp[0] - 0.22), gp[1] + 0.02, gp[2] + 0.02];   // 写真P: 器の上はハンドルとほぼ同じ高さ
@@ -318,11 +332,16 @@ export function buildBike(cfg) {
   const spotT = new THREE.Object3D(); spotT.position.copy(hc).add(new THREE.Vector3(0, -0.85, 6));
   sGroup.add(headSpot, spotT); headSpot.target = spotT;
   steer.attach(headSpot); steer.attach(spotT);
-  const tailLight = new THREE.PointLight(Lc.tail, 0, 2.2, 2); tailLight.position.set(0, T.lamp[1], T.lamp[2] - 0.1); body.add(tailLight);
+  // v0.40(点検3回目): 点光源は影が無く車体を通り抜けて後輪や前の路面まで赤くしたので、後ろ下向きのスポットに
+  const tailLight = new THREE.SpotLight(Lc.tail, 0, 1.4, THREE.MathUtils.degToRad(50), 0.6, 2); tailLight.position.set(0, T.lamp[1], T.lamp[2] - 0.09); body.add(tailLight);
+  tailLight.target.position.set(0, 0.1, T.lamp[2] - 1.2); body.add(tailLight.target);
 
   // ---- サイドスタンド(左) ----
   const Sd = cfg.stand, stand = new THREE.Group(); stand.name = 'stand'; stand.position.set(...Sd.pivot); body.add(stand);
-  const leg = new THREE.Mesh(mergeGeometries([new THREE.CylinderGeometry(0.014, 0.016, Sd.len, 10).translate(0, -Sd.len / 2, 0).toNonIndexed(), new THREE.BoxGeometry(0.05, 0.012, 0.035).translate(0, -Sd.len, 0).toNonIndexed()]), M.frame);
+  const leg = new THREE.Mesh(mergeGeometries([   // v0.40(点検3回目): 写真S の平たく少し曲がった脚と広い足の板
+    rbox(0.034, Sd.len * 0.55, 0.014, 0, -Sd.len * 0.275, 0, 0.005).toNonIndexed(),
+    rbox(0.03, Sd.len * 0.5, 0.013, 0, -Sd.len * 0.25, 0, 0.005).rotateZ(0.08).translate(0, -Sd.len * 0.5, 0).toNonIndexed(),
+    rbox(0.07, 0.01, 0.05, 0.01, -Sd.len - 0.004, 0, 0.004).toNonIndexed()]), M.frame);
   leg.castShadow = true; stand.add(leg);
   // 出したとき: 足の先が、車を左へ傾けたときの地面に着く向き
   const lr = THREE.MathUtils.degToRad(Sd.leanDeg), foot = new THREE.Vector3(0.31, 0.31 * Math.tan(lr), Sd.pivot[2] + 0.06);

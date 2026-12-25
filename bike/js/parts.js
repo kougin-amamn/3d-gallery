@@ -174,8 +174,8 @@ export function buildEngine(B, M, cfg) {
   // 左: 発電機のふたとスプロケットのふた(推定)
   const Gn = E.gen;
   for (let i = 0; i < 5; i++) { const yy = Gn.y - Gn.r * 0.25 - i * Gn.r * 0.14, half = Math.sqrt(Math.max(0, Gn.r * Gn.r - (yy - Gn.y) ** 2)) * 0.85;   // 発電機のふたの下の横のひれ(写真 r9、推定)
-    B.add(M.cover, rbox(0.01, 0.007, half * 2, hw + 0.037, yy, Gn.z, 0.003)); }
-  B.add(M.cover, new THREE.CylinderGeometry(Gn.r * 0.9, Gn.r, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));
+    B.add(M.cover, rbox(0.01, 0.007, half * 2, hw + 0.034, yy, Gn.z, 0.003)); }   // v0.40: 面に付ける(2mm 浮いていた)
+  B.add(M.cover, new THREE.CylinderGeometry(Gn.r, Gn.r * 0.9, 0.03, 56).rotateZ(Math.PI / 2).translate(hw + 0.015, Gn.y, Gn.z));   // v0.40: 外ほど細く(逆だった)
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; B.add(M.bolt, disk(0.005, 0.006, [hw + 0.031, Gn.y + Math.sin(a) * Gn.r * 0.93, Gn.z + Math.cos(a) * Gn.r * 0.93], [1, 0, 0], 6)); }
   { const Sp = D.sprocketCover;   // スプロケットのふた: 外形・すき間(ひれ)・ボルト(推定)
     B.add(M.cast, sideShape(Sp.pts, hw + 0.01, 0.02, 0.005, [], 3));
@@ -210,27 +210,27 @@ export function buildEngine(B, M, cfg) {
 export function buildExhaust(B, M, cfg) {
   const X = cfg.exhaust;
   for (const p of X.parts) {
-    if (p.kind === '管') B.add(M.header, tube(p.pts, p.r || X.r, 30 * p.pts.length, 14));
+    if (p.kind === '管') B.add(p.finish === 'steel' ? M.steel : M.header, tube(p.pts, p.r || X.r, 30 * p.pts.length, 14));   // v0.40: 下りの管は金がかった色、エンジンの下とつなぎは銀(写真S・r2)
     else if (p.kind === 'ホース') B.add(M.hose, tube(p.pts, p.r, 20 * p.pts.length, 10));
     else if (p.kind === '集合部') {   // 銀の部屋: 両端が絞れた筒
       const a = V(p.from), b = V(p.to), d = b.clone().sub(a), L = d.length();
       const prof = [[0.0, 0], [p.r * 0.7, 0], [p.r, 0.03], [p.r, L - 0.03], [p.r * 0.65, L], [0.0, L]].map(([r, y]) => new THREE.Vector2(r, y));
       const g = new THREE.LatheGeometry(prof, 40).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
-      B.add(p.color === 'header' ? M.header : M.mufflerCover, g.translate(a.x, a.y, a.z));
+      B.add(p.color === 'header' ? M.steel : M.mufflerCover, g.translate(a.x, a.y, a.z));
     } else if (p.kind === '輪') {
       for (const q of p.at) B.add(M.mufflerCover, new THREE.SphereGeometry(X.r * 1.25, 16, 10).scale(1, 1, 0.45).translate(...q));
     }
   }
   // マフラー: 前の銀の覆い(円すい)→ 暗い灰色の胴 → 斜めに切れた銀の端
   const Mu = cfg.muffler, mf = V(Mu.from), mc = V(Mu.coverEnd), mt = V(Mu.to), dir = mt.clone().sub(mc).normalize();
-  B.add(M.mufflerCover, cone(mf.toArray(), mc.toArray(), Mu.rCover0, Mu.rFront * 1.02, 64));
+  B.add(M.mufflerEnd, cone(mf.toArray(), mc.toArray(), Mu.rCover0, Mu.rFront * 1.02, 64));   // v0.40: 暗い鉄色(写真 r3・S)
   B.add(M.muffler, cone(mc.toArray(), mt.toArray(), Mu.rFront, Mu.rRear, 64));
-  B.add(M.mufflerCover, new THREE.TorusGeometry(Mu.rRear * 1.0, 0.004, 8, 64).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)).translate(mt.x, mt.y, mt.z));
+  B.add(M.mufflerEnd, new THREE.TorusGeometry(Mu.rRear * 1.0, 0.004, 8, 64).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)).translate(mt.x, mt.y, mt.z));
   const cap = new THREE.CylinderGeometry(Mu.rRear * 0.98, Mu.rRear * 0.98, Mu.capLen, 64, 4, false);
   { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y > 0) p.setY(i, y - p.getZ(i) * 0.25); } cap.computeVertexNormals(); }
   cap.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir));
   { const c = mt.clone().addScaledVector(dir, Mu.capLen / 2); cap.translate(c.x, c.y, c.z); }
-  B.add(M.mufflerCover, cap);   // 写真S: 端は銀(すり仕上げ)
+  B.add(M.mufflerEnd, cap);   // 端: すり仕上げの暗い鉄色(v0.40、写真 r3)
   B.add(M.dark, disk(Mu.rRear * 0.35, 0.01, mt.clone().addScaledVector(dir, Mu.capLen + 0.004).toArray(), dir.toArray(), 32));
   for (const b of Mu.bolts) B.add(M.bolt, disk(0.008, 0.008, b, [-1, 0.15, 0], 6));
   B.add(M.mufflerCover, rbox(0.03, 0.045, 0.1, mc.x + 0.07, mc.y + 0.07, mc.z + 0.02, 0.01));   // 吊り金具(推定)
@@ -309,9 +309,11 @@ export function buildWiring(B, M, cfg) {
       continue; }
     const mat = p.mat === 'alloy' ? M.alloy : p.kind === 'ホース' ? M.hose : (p.id === 'W02' ? M.cast : M.hose);
     B.add(mat, tube(p.pts, p.r, 16 * p.pts.length, p.kind === 'ホース' ? 12 : 6));
-    if (p.id === 'W02') for (let i = 0; i < 14; i++) {   // 巻いた被覆の粒
-      const t = i / 13, a = p.pts[0], b = p.pts[p.pts.length - 1];
-      B.add(M.cast, new THREE.SphereGeometry(p.r * 1.25, 8, 6).translate(a[0], a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t));
+    if (p.id === 'W02') {   // 巻いた被覆: 線のまわりに細い螺旋を巻く(v0.40: 玉の数珠に見えたので)
+      const c = new THREE.CatmullRomCurve3(p.pts.map((q) => new THREE.Vector3(...q))), L = c.getLength(), n = Math.round(L / 0.004), hp = [];
+      for (let i = 0; i <= n * 8; i++) { const t = i / (n * 8), P0 = c.getPointAt(t), T0 = c.getTangentAt(t), N0 = new THREE.Vector3(1, 0, 0).cross(T0).normalize(), B0 = T0.clone().cross(N0), a = t * n * Math.PI * 2;
+        hp.push(P0.addScaledVector(N0, Math.cos(a) * p.r * 1.05).addScaledVector(B0, Math.sin(a) * p.r * 1.05).toArray()); }
+      B.add(M.cast, tube(hp, p.r * 0.45, hp.length, 5));
     }
   }
 }
