@@ -300,7 +300,7 @@ export function buildBike(cfg) {
   const headGlass = new THREE.Mesh(glass, M.headGlass); headGlass.name = 'headlight-glass'; sGroup.add(headGlass);
   const headRefl = new THREE.Mesh(refl, M.reflector); sGroup.add(headRefl);
   const meterMesh = new THREE.Mesh(meterFace, M.meter); sGroup.add(meterMesh);
-  const ambF = new THREE.Mesh(mergeGeometries(frontAmber), M.lens); sGroup.add(ambF);
+  const ambF = new THREE.Mesh(mergeGeometries(frontAmber), M.amber); sGroup.add(ambF);   // v0.39: 前も消えているときは透明に近い灰色(写真 r12)
   const frontWheel = buildWheel(Wf, M.W, true); frontWheel.position.copy(axleF); sGroup.add(frontWheel);
   { // 前のブレーキのはさみとホース(フォークに付く。車輪とは一緒に回らない)
     const cal = buildCaliper(M.W, -(Wf.w / 2 * 0.78 + 0.01), 0.155, THREE.MathUtils.degToRad(cfg.wheels.front.caliperDeg)); cal.group.position.copy(axleF); sGroup.add(cal.group);

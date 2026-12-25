@@ -138,7 +138,7 @@ export function buildWheel(W, M, front) {
     const sh = new THREE.Shape(), sweep = 0.05, n = 10;
     const left = [], right = [];
     for (let k = 0; k <= n; k++) {
-      const t = k / n, r = hubR * 0.9 + (rIn + 0.004 - hubR * 0.9) * t;
+      const t = k / n, r = hubR * 0.7 + (rIn + 0.004 - hubR * 0.7) * t;   // 付け根はハブの中から(v0.39: 端が棘のように出ていた)
       const wdt = 0.012 + 0.006 * t + (t > 0.9 ? (t - 0.9) * 0.12 : 0);   // リムの所で少し広がる
       const ang = a + sweep * t * t;
       const cx = Math.cos(ang) * r, cy = Math.sin(ang) * r, nx = -Math.sin(ang), ny = Math.cos(ang);

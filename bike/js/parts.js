@@ -11,9 +11,10 @@ function canvasTex(w, h, draw, srgb = true) {
 
 export function makePartMaterials() {
   const radTex = canvasTex(512, 512, (g, w, h) => {   // ラジエーターの芯: 細い縦のひれと横の管
-    g.fillStyle = '#0c0d0e'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#2a2c2f'; for (let x = 0; x < w; x += 6) g.fillRect(x, 0, 2, h);
-    g.fillStyle = '#17181a'; for (let y = 0; y < h; y += 28) g.fillRect(0, y, w, 7);
+    g.fillStyle = '#08090a'; g.fillRect(0, 0, w, h);   // v0.39(点検2回目): 前から真っ黒の板に見えたので、ひれの明るさの差を上げ、細かい格子に
+    for (let y = 0; y < h; y += 4) { g.fillStyle = (y / 4) % 2 ? '#3b3e43' : '#2a2d31'; g.fillRect(0, y, w, 1.5); }   // 波のひれ(横の細い線)
+    g.fillStyle = '#55595f'; for (let x = 0; x < w; x += 22) g.fillRect(x, 0, 5, h);   // 縦の管
+    g.fillStyle = 'rgba(0,0,0,0.45)'; for (let x = 0; x < w; x += 22) g.fillRect(x + 5, 0, 2, h);   // 管の影
   });
   const triTex = canvasTex(256, 256, (g, w) => {   // クラッチのふたの浮き出た印(写真S): 上の後ろから下の前へ下りる稜線と、下で後ろへ向く楔
     g.fillStyle = '#808080'; g.fillRect(0, 0, w, w);
@@ -22,7 +23,7 @@ export function makePartMaterials() {
     g.fillStyle = '#c8c8c8'; g.beginPath(); g.moveTo(w * 0.64, w * 0.69); g.lineTo(w * 0.64, w * 0.78); g.lineTo(w * 0.28, w * 0.76); g.closePath(); g.fill();
   }, false);
   return {
-    radiator: new THREE.MeshStandardMaterial({ name: 'radiator', map: radTex, metalness: 0.5, roughness: 0.6 }),
+    radiator: new THREE.MeshStandardMaterial({ name: 'radiator', map: radTex, bumpMap: radTex, bumpScale: 1.5, metalness: 0.6, roughness: 0.5 }),
     clutch: new THREE.MeshStandardMaterial({ name: 'clutchCover', color: '#505358', metalness: 0.2, roughness: 0.48 }),
     matte: new THREE.MeshStandardMaterial({ name: 'matte', color: '#3c3f43', metalness: 0.25, roughness: 0.72 }),
     fin: new THREE.MeshStandardMaterial({ name: 'fin', color: '#6d7075', metalness: 0.8, roughness: 0.35 }),
@@ -88,7 +89,7 @@ export function buildEngine(B, M, cfg) {
   B.add(M.cast, sideShape(T.side, 0, T.w, 0.008));
   const Cv = T.cover;
   B.add(M.cover, rbox(T.w - 0.01, Cv.y1 - Cv.y0, Cv.z1 - Cv.z0, 0, (Cv.y0 + Cv.y1) / 2, (Cv.z0 + Cv.z1) / 2, 0.02));
-  for (const s of [1, -1]) B.add(M.mufflerCover, rbox(0.006, 0.03, (Cv.z1 - Cv.z0) * 0.55, s * (T.w / 2 - 0.003), (Cv.y0 + Cv.y1) / 2 + 0.004, (Cv.z0 + Cv.z1) / 2 + 0.02, 0.003));
+  for (const s of [1, -1]) B.add(M.cast, rbox(0.006, 0.03, (Cv.z1 - Cv.z0) * 0.55, s * (T.w / 2 - 0.003), (Cv.y0 + Cv.y1) / 2 + 0.004, (Cv.z0 + Cv.z1) / 2 + 0.02, 0.003));
   for (const x of [-0.08, 0.0, 0.08]) for (const z of [Cv.z0 + 0.015, Cv.z1 - 0.015]) B.add(M.bolt, disk(0.005, 0.005, [x, Cv.y1 + 0.002, z], [0, 1, 0], 6));
   for (const x of [-0.05, 0.05]) B.add(M.dark, rbox(0.03, 0.035, 0.03, x, T.coils.y + 0.01, T.coils.z - 0.03, 0.008));   // 点火の筒の頭
   const Hd = { y: (Cv.y0 + Cv.y1) / 2, z: (Cv.z0 + Cv.z1) / 2, d: Cv.z1 - Cv.z0 };
@@ -120,7 +121,7 @@ export function buildEngine(B, M, cfg) {
     const [l0, l1] = U.link; B.add(M.cast, rod([-hw - 0.035, l0[1], l0[0]], [-hw - 0.035, l1[1], l1[0]], 0.005, 8)); }
   // 右の前の下(写真S 7倍、engine.detail.frontLow): 曲がった銀の管 → 水のポンプ(丸いふた・ボルト5)、上の継ぎ手の台とボルト
   { const FL = D.frontLow, P = E.pump;
-    B.add(M.mufflerCover, tube(FL.pipe, 0.014, 24, 14));   // 写真: 太い銀の管(直径 約 25 mm)
+    B.add(M.mufflerCover, tube(FL.pipe, FL.pipeR || 0.014, 24, 14));   // 写真: 太い銀の管(直径 約 25 mm)
     B.add(M.cast, new THREE.CylinderGeometry(P.r, P.r * 1.05, 0.03, 40).rotateZ(Math.PI / 2).translate(-hw + 0.002, P.y, P.z));
     for (const [z, y] of FL.pumpBolts) B.add(M.bolt, new THREE.SphereGeometry(0.0055, 10, 6).translate(-hw - 0.016, y, z));
     B.add(M.cast, sideShape(FL.block, -hw - 0.012, 0.03, 0.005));
@@ -263,7 +264,7 @@ export function buildRear(B, M, cfg) {
     B.add(M.rubber, rod([s * 0.14, Pg.y, Pg.z], [s * Pg.x, Pg.y, Pg.z], 0.017, 20));
     for (let i = 0; i < 5; i++) B.add(M.rubber, rbox(0.01, 0.006, 0.03, s * (0.16 + i * 0.022), Pg.y + 0.016, Pg.z, 0.002));
     { const pp = Pg.pillion, F = Pg.pillionFold;   // 後ろの人の足場: 銀の台と、たたんで斜め後ろ上を向いた溝つきのゴム(写真S、v0.36)
-      B.add(M.alloy, tube([[s * 0.12, pp[1] + 0.09, pp[2] + 0.05], [s * 0.15, pp[1] + 0.03, pp[2] + 0.01], [s * 0.165, pp[1], pp[2]]], 0.012, 10, 8));
+      B.add(M.alloy, rod([s * 0.125, pp[1], pp[2]], [s * 0.168, pp[1], pp[2]], 0.012, 12));   // 脚の板 P06 から出る軸(v0.39)
       const a = [s * 0.17, pp[1], pp[2]], b = [s * (0.17 + F[0]), pp[1] + F[1], pp[2] + F[2]];
       B.add(M.alloy, rod(a, b, 0.014, 16));
       for (let i = 1; i < 7; i++) { const t = i / 7; B.add(M.rubber, rod(a.map((v, k) => v + (b[k] - v) * (t - 0.04)), a.map((v, k) => v + (b[k] - v) * (t + 0.04)), 0.017, 14)); } }
@@ -279,15 +280,23 @@ export function buildRear(B, M, cfg) {
   { const p0 = cfg.stand.pivot; B.add(M.cast, rbox(0.03, 0.05, 0.05, p0[0] - 0.02, p0[1] + 0.02, p0[2], 0.008));
     for (const q of [[0.205, 0.315, -0.125], [0.192, Pg.y + 0.045, Pg.z + 0.13]]) B.add(M.alloy, new THREE.SphereGeometry(0.009, 12, 8).translate(...q)); }
   // チェーン(左): 前のスプロケット → 後ろ。上にチェーンのカバー
-  const cx = Sw.x - 0.005, f = [cx, 0.36, -0.13], rf = 0.045, rr = 0.112;
-  const pts = [[cx, f[1] + rf, f[2]], [cx, ay + rr, Wr.z + 0.02], [cx, ay + rr * 0.7, Wr.z - rr * 0.75], [cx, ay - rr * 0.7, Wr.z - rr * 0.75], [cx, ay - rr, Wr.z + 0.02], [cx, f[1] - rf, f[2]], [cx, f[1], f[2] + rf]];
-  B.add(M.dark, tube(pts, 0.007, 120, 6, true));
+  // v0.39(点検2回目): チェーンの面を後ろのスプロケット(x = 車輪の半幅×0.78+0.018+0.003)に合わせ、コマを並べる。前は腕の中を通っていた
+  const cx = Wr.w / 2 * 0.78 + 0.021, f = [cx, 0.36, -0.13], rf = 0.045, rr = 0.112;
+  { const C = new THREE.Vector3(0, ay, Wr.z), Fc = new THREE.Vector3(0, f[1], f[2]), arc = (c, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return new THREE.Vector3(cx, c.y + r * Math.sin(a), c.z + r * Math.cos(a)); });
+    // 2つの円に外から接する線(上と下)。角度は前(+Z)から上へ
+    const dz = Fc.z - C.z, dy = Fc.y - C.y, L = Math.hypot(dz, dy), base = Math.atan2(dy, dz), off = Math.acos((rr - rf) / L);
+    const aU = base + off, aD = base - off;   // 接点の向き(両方の円で同じ)
+    const path = [...arc(C, rr, aU, aD + Math.PI * 2 - 0, 40).reverse(), ...arc(Fc, rf, aD, aU, 16).reverse()];
+    const curve = new THREE.CatmullRomCurve3(path, true), len = curve.getLength(), n = Math.round(len / 0.0127);
+    for (let i = 0; i < n; i++) { const t = i / n, p = curve.getPointAt(t), d = curve.getTangentAt(t);
+      B.add(M.dark, new THREE.BoxGeometry(0.009, 0.012, 0.0135).rotateX(Math.atan2(-d.y, d.z)).translate(p.x, p.y, p.z));   // コマ(板)
+      if (i % 2 === 0) B.add(M.alloy, new THREE.CylinderGeometry(0.0035, 0.0035, 0.011, 6).rotateZ(Math.PI / 2).translate(p.x, p.y, p.z)); } }   // ピン
   { const Cc = cfg.chainCover;   // チェーンのカバー: 前が低く後ろへ細くなる板と、腕への留め金具2つ(推定)
     const z0 = f[2] - 0.04, z1 = Wr.z + 0.05, y0 = f[1] + rf + 0.03, y1 = ay + rr + 0.025;
     const pts = [[z0, y0 - Cc.hF], [z1, y1 - Cc.hR], [z1 + 0.02, y1], [z0 + 0.01, y0 + 0.01]];
-    B.add(M.cast, sideShape(pts, cx + 0.012, 0.005, 0.002));
+    B.add(M.cast, sideShape(pts, cx + 0.006, 0.004, 0.002));
     B.add(M.cast, tube([[cx - 0.01, y0 + 0.012, z0 + 0.01], [cx - 0.01, y1 + 0.002, z1 + 0.02]], 0.006, 12, 6));   // 上の返し
-    for (const t of Cc.mounts) { const z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t - Cc.hF * 0.8; B.add(M.bolt, disk(0.005, 0.005, [cx + 0.016, y, z], [1, 0, 0], 6)); } }
+    for (const t of Cc.mounts) { const z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t - Cc.hF * 0.8; B.add(M.bolt, disk(0.005, 0.005, [cx + 0.011, y, z], [1, 0, 0], 6)); } }
 }
 
 // ---------- 2. ホース・線・配線(構成表 cfg.wiring.parts) ----------
