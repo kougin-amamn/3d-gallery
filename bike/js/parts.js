@@ -100,10 +100,10 @@ export function buildEngine(B, M, cfg) {
   const D = E.detail;
   const smooth = (pts, n = 96) => new THREE.CatmullRomCurve3(pts.map(([z, y]) => new THREE.Vector3(z, y, 0)), true, 'centripetal').getPoints(n).map((v) => [v.x, v.y]);
   B.add(M.cast, sideShape(smooth(D.housing), -hw - 0.01, 0.02, 0.012, [], 6));   // 縁は丸く(写真S: なめらかな丸み)
-  { const Dm = D.dome, prof = [[0, 0.03], [Dm.r * 0.55, 0.028], [Dm.r * 0.85, 0.02], [Dm.r * 0.97, 0.01], [Dm.r, 0]].map(([r, y]) => new THREE.Vector2(r, y));
+  { const Dm = D.dome, prof = [[0, 0.03], [Dm.r * 0.55, 0.028], [Dm.r * 0.82, 0.02], [Dm.r * 0.9, 0.013], [Dm.r * 0.91, 0.007], [Dm.r * 0.95, 0.006], [Dm.r * 0.96, 0.012], [Dm.r, 0.012], [Dm.r * 1.001, 0]].map(([r, y]) => new THREE.Vector2(r, y));   // v0.41: 縁に段と溝(写真S: 暗い段の輪)
     B.add(M.clutch, new THREE.LatheGeometry(prof, 72).rotateZ(Math.PI / 2).translate(-hw - 0.034, Dm.y, Dm.z)); }
-  { const [p, q] = D.ridge; B.add(M.cast, rod([-hw - 0.069, p[1], p[0]], [-hw - 0.07, q[1], q[0]], 0.0045, 10)); }
-  B.add(M.cast, sideShape(D.wedge, -hw - 0.072, 0.006, 0.002));
+  { const [p, q] = D.ridge; B.add(M.cast, cone([-hw - 0.066, q[1], q[0]], [-hw - 0.066, p[1], p[0]], 0.004, 0.0075, 12)); }   // v0.41: 上ほど太い稜線(幅 約1.2cm)
+  B.add(M.cast, sideShape(D.wedge, -hw - 0.076, 0.014, 0.003));   // v0.41: 楔に厚み
   for (const [z, y] of D.bolts) { B.add(M.bolt, disk(0.0065, 0.008, [-hw - 0.026, y, z], [-1, 0, 0], 6)); B.add(M.bolt, new THREE.SphereGeometry(0.0045, 10, 6).translate(-hw - 0.031, y, z)); }
   // ヘッドの横: 丸い台と稜線、上のふたの銀の帯
   { const [rz, ry] = D.headRing, x = -E.top.w / 2 - 0.006;
@@ -113,9 +113,9 @@ export function buildEngine(B, M, cfg) {
   // 右の下: 油を入れるふたとのぞき窓、水のポンプへの銀の管
   // クラッチのふたの下(写真S を明暗強調して見えた物、engine.detail.under): 銀の油のふた(溝)、暗い丸い膨らみ、ボルト、後ろのブレーキの筒、ペダルへの棒
   { const Fc = E.fillerCap, Wn = E.window, U = E.detail.under;
-    B.add(M.mufflerCover, new THREE.CylinderGeometry(Fc.r, Fc.r, 0.014, 28).rotateZ(Math.PI / 2).translate(-hw - 0.012, Fc.y, Fc.z));
-    B.add(M.dark, rbox(0.004, Fc.r * 1.4, 0.004, -hw - 0.02, Fc.y, Fc.z, 0.001));
-    B.add(M.cast, new THREE.SphereGeometry(Wn.r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(Math.PI / 2).scale(0.5, 1, 1).translate(-hw - 0.004, Wn.y, Wn.z));
+    B.add(M.mufflerCover, new THREE.CylinderGeometry(Fc.r, Fc.r, 0.014, 28).rotateZ(Math.PI / 2).translate(-hw - 0.036, Fc.y, Fc.z));   // v0.41: クラッチのふたの台より外へ(埋もれていた)
+    B.add(M.dark, rbox(0.004, Fc.r * 1.4, 0.004, -hw - 0.044, Fc.y, Fc.z, 0.001));
+    B.add(M.cast, new THREE.SphereGeometry(Wn.r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(Math.PI / 2).scale(0.5, 1, 1).translate(-hw - 0.03, Wn.y, Wn.z));
     for (const [z, y] of U.bolts) B.add(M.bolt, new THREE.SphereGeometry(0.0055, 10, 6).translate(-hw - 0.012, y, z));
     const [m0, m1] = U.rearMC; B.add(M.mufflerCover, rod([-hw - 0.03, m0[1], m0[0]], [-hw - 0.03, m1[1], m1[0]], 0.007, 14));
     const [l0, l1] = U.link; B.add(M.cast, rod([-hw - 0.035, l0[1], l0[0]], [-hw - 0.035, l1[1], l1[0]], 0.005, 8)); }
@@ -223,7 +223,7 @@ export function buildExhaust(B, M, cfg) {
   }
   // マフラー: 前の銀の覆い(円すい)→ 暗い灰色の胴 → 斜めに切れた銀の端
   const Mu = cfg.muffler, mf = V(Mu.from), mc = V(Mu.coverEnd), mt = V(Mu.to), dir = mt.clone().sub(mc).normalize();
-  B.add(M.mufflerEnd, cone(mf.toArray(), mc.toArray(), Mu.rCover0, Mu.rFront * 1.02, 64));   // v0.40: 暗い鉄色(写真 r3・S)
+  B.add(M.steel, cone(mf.toArray(), mc.toArray(), Mu.rCover0, Mu.rFront * 1.02, 64));   // v0.41: 前の覆いは写真Sで明るめの灰銀(端だけ暗い鉄色)
   B.add(M.muffler, cone(mc.toArray(), mt.toArray(), Mu.rFront, Mu.rRear, 64));
   B.add(M.mufflerEnd, new THREE.TorusGeometry(Mu.rRear * 1.0, 0.004, 8, 64).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)).translate(mt.x, mt.y, mt.z));
   const cap = new THREE.CylinderGeometry(Mu.rRear * 0.98, Mu.rRear * 0.98, Mu.capLen, 64, 4, false);
@@ -233,7 +233,8 @@ export function buildExhaust(B, M, cfg) {
   B.add(M.mufflerEnd, cap);   // 端: すり仕上げの暗い鉄色(v0.40、写真 r3)
   B.add(M.dark, disk(Mu.rRear * 0.35, 0.01, mt.clone().addScaledVector(dir, Mu.capLen + 0.004).toArray(), dir.toArray(), 32));
   for (const b of Mu.bolts) B.add(M.bolt, disk(0.008, 0.008, b, [-1, 0.15, 0], 6));
-  B.add(M.mufflerCover, rbox(0.03, 0.045, 0.1, mc.x + 0.07, mc.y + 0.07, mc.z + 0.02, 0.01));   // 吊り金具(推定)
+  B.add(M.cast, rbox(0.03, 0.045, 0.1, mc.x + 0.07, mc.y + 0.07, mc.z + 0.02, 0.01));   // 吊り金具(推定)。v0.41: 写真Sでは暗い灰色
+  B.add(M.bolt, disk(0.007, 0.006, [mc.x + 0.053, mc.y + 0.07, mc.z + 0.02], [-1, 0, 0], 6));
 }
 
 // ---------- スイングアーム・ショック・チェーン・足をのせる所 ----------
@@ -253,10 +254,10 @@ export function buildRear(B, M, cfg) {
     const T = V(top), Bt = V(bot), d = T.clone().sub(Bt).normalize();
     B.add(M.frame, rod(Bt.toArray(), T.toArray(), 0.011, 16));
     B.add(M.frame, cone(Bt.clone().addScaledVector(d, 0.03).toArray(), Bt.clone().addScaledVector(d, 0.13).toArray(), 0.02, 0.02, 20));
-    B.add(M.frame, cone(T.clone().addScaledVector(d, -0.05).toArray(), T.clone().addScaledVector(d, -0.01).toArray(), 0.028, 0.026, 20));
-    { const h = helix([0, 0, 0], [0, T.distanceTo(Bt) - 0.18, 0], 0.024, 10, 0.0055);
-      h.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)); const p0 = Bt.clone().addScaledVector(d, 0.12); h.translate(p0.x, p0.y, p0.z); B.add(M.spring, h); }
-    B.add(M.alloy, cone(Bt.clone().addScaledVector(d, 0.11).toArray(), Bt.clone().addScaledVector(d, 0.125).toArray(), 0.03, 0.03, 20));   // 強さを変える輪
+    B.add(M.frame, cone(T.clone().addScaledVector(d, -0.035).toArray(), T.clone().addScaledVector(d, -0.01).toArray(), 0.022, 0.021, 20));   // v0.41: 上のふたは薄く(写真S)
+    { const h = helix([0, 0, 0], [0, T.distanceTo(Bt) - 0.135, 0], 0.019, 11, 0.005);   // v0.41: ばねは外径 約4.5cm、上の目のすぐ下まで(写真S)
+      h.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)); const p0 = Bt.clone().addScaledVector(d, 0.10); h.translate(p0.x, p0.y, p0.z); B.add(M.spring, h); }
+    B.add(M.frame, cone(Bt.clone().addScaledVector(d, 0.09).toArray(), Bt.clone().addScaledVector(d, 0.10).toArray(), 0.025, 0.025, 20));   // 強さを変える輪(写真では目立たない暗い色)
     for (const p of [T, Bt]) B.add(M.frame, new THREE.CylinderGeometry(0.016, 0.016, 0.03, 16).rotateZ(Math.PI / 2).translate(p.x, p.y, p.z));
     // 足をのせる所: 台の板(かかとよけ)・ゴムの足場・後ろの人の足場
     const Pg = cfg.peg;

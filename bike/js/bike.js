@@ -280,12 +280,13 @@ export function buildBike(cfg) {
     SB.add(M.dark, new THREE.CylinderGeometry(0.019, 0.02, 0.025, 24).rotateZ(Math.PI / 2).translate(s * (gp[0] + 0.012), gp[1], gp[2]));
     // ミラー
     const Mr = cfg.mirror, mc2 = [s * Mr.x, Mr.top - Mr.r, Mr.stemFrom[2] + 0.02];
-    SB.add(M.frame, tube([[s * Mr.stemFrom[0], Mr.stemFrom[1] + 0.02, Mr.stemFrom[2]], [s * (Mr.stemFrom[0] + (Mr.x - Mr.stemFrom[0]) * 0.5), (Mr.stemFrom[1] + mc2[1] - Mr.r) / 2, Mr.stemFrom[2] + 0.005], [s * Mr.x, mc2[1] - Mr.r * 0.95, mc2[2] - 0.005]], 0.0075, 20, 6));   // 柄はまっすぐ上へ(写真S)
+    SB.add(M.frame, tube([[s * Mr.stemFrom[0], Mr.stemFrom[1] + 0.02, Mr.stemFrom[2]], [s * (Mr.stemFrom[0] + 0.012), mc2[1] - Mr.r - 0.05, Mr.stemFrom[2] + 0.005], [s * (Mr.stemFrom[0] + 0.04), mc2[1] - Mr.r - 0.02, Mr.stemFrom[2] + 0.006], [s * Mr.x, mc2[1] - Mr.r * 0.95, mc2[2] - 0.005]], 0.0075, 20, 6));   // 柄はまっすぐ上へ(写真S)
     SB.add(M.frame, new THREE.CylinderGeometry(Mr.r, Mr.r, 0.025, 56).rotateX(Math.PI / 2).translate(...mc2));
     SB.add(M.mirrorGlass, new THREE.CircleGeometry(Mr.r * 0.9, 56).rotateY(Math.PI).translate(mc2[0], mc2[1], mc2[2] - 0.0135));   // v0.40: 鏡は街の灯りを強めに映す(乗る人の目から真っ黒に見えた)
   }
   // メーター
-  const meterAt = cfg.bar.meter || [0, cl[1] + 0.05, cl[2] + 0.06];   // v0.38: 写真Sで測った位置(握りと同じ前後)
+  const meterAt = cfg.bar.meter || [0, cl[1] + 0.05, cl[2] + 0.06];   // v0.41: ヘッドライトのすぐ後ろ上(写真S・ref・r12)
+  SB.add(M.frame, rod([0, meterAt[1] - 0.06, meterAt[2] - 0.03], [0, meterAt[1] - 0.01, meterAt[2] - 0.005], 0.012, 12));   // メーターの柱
   SB.add(M.frame, new THREE.CylinderGeometry(0.05, 0.045, 0.04, 28).rotateX(-0.57).translate(...meterAt));   // v0.40: 面と同じ向きに(前は 25°ずれていた)
   const meterFace = new THREE.CircleGeometry(0.042, 28).rotateX(-Math.PI / 2 - 0.57).translate(meterAt[0], meterAt[1] + 0.022, meterAt[2] - 0.012);
   // 前のブレーキの油の器(右): 四角い黒い器とふたのねじ(写真r12)
@@ -308,7 +309,7 @@ export function buildBike(cfg) {
       for (let i = 0; i < p.count; i++) { const t = p.getY(i) / (FF.w / 2), k = (ffR - FF.drop * t * t) / ffR; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
       g.computeVertexNormals(); }
     g.rotateZ(Math.PI / 2).translate(axleF.x, axleF.y, axleF.z); SB.add(M.paint, g);
-    for (const s of [1, -1]) SB.add(M.frame, rod([s * 0.08, ay + 0.1, Wf.z - 0.05], [s * 0.08, ay + ffR - 0.02, Wf.z - 0.1], 0.008)); }
+    for (const s of [1, -1]) SB.add(M.frame, rbox(0.032, 0.07, 0.045, s * FF.bracket[0], FF.bracket[1], FF.bracket[2], 0.008)); }   // v0.41(点検4回目): 縁から突き出た棒をやめ、フォークの下の筒の上の端で泥よけを抱える台に(写真S・r12)
   // 前のブレーキのはさみ(右、フォークの後ろ)
   SB.build(sGroup, 'steer');
   const headGlass = new THREE.Mesh(glass, M.headGlass); headGlass.name = 'headlight-glass'; sGroup.add(headGlass);
@@ -317,7 +318,7 @@ export function buildBike(cfg) {
   const ambF = new THREE.Mesh(mergeGeometries(frontAmber), M.amber); sGroup.add(ambF);   // v0.39: 前も消えているときは透明に近い灰色(写真 r12)
   const frontWheel = buildWheel(Wf, M.W, true); frontWheel.position.copy(axleF); sGroup.add(frontWheel);
   { // 前のブレーキのはさみとホース(フォークに付く。車輪とは一緒に回らない)
-    const cal = buildCaliper(M.W, -(Wf.w / 2 * 0.78 + 0.01), 0.155, THREE.MathUtils.degToRad(cfg.wheels.front.caliperDeg)); cal.group.position.copy(axleF); sGroup.add(cal.group);
+    const cal = buildCaliper(M.W, -(Wf.w / 2 * 0.78 + 0.01), 0.155, THREE.MathUtils.degToRad(cfg.wheels.front.caliperDeg), new THREE.MeshStandardMaterial({ name: 'caliper-front', color: '#3c3e42', metalness: 0.5, roughness: 0.45 })); cal.group.position.copy(axleF); sGroup.add(cal.group);   // v0.41: 前は黒に近い暗い灰色(r12)
     const h0 = cal.hoseAt.clone().add(axleF), legL = legTop.clone().add(new THREE.Vector3(-St.forkX - 0.03, 0, 0)).addScaledVector(axis, alongToAxle * 0.45);
     sGroup.add(new THREE.Mesh(tube([h0.toArray(), h0.clone().add(new THREE.Vector3(-0.02, 0.12, -0.04)).toArray(), legL.toArray(), legTop.clone().add(new THREE.Vector3(-0.05, 0.02, -0.06)).toArray()], 0.0055, 30, 6), M.W.hose));
   }

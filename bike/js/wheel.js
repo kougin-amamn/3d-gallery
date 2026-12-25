@@ -161,10 +161,11 @@ export function buildWheel(W, M, front) {
   addMesh(merge([new THREE.CylinderGeometry(0.012, 0.012, W.w + 0.16, 16).rotateZ(Math.PI / 2), nut.clone().translate(-(W.w / 2 + 0.07), 0, 0), nut.clone().translate(W.w / 2 + 0.07, 0, 0)]), M.alloy, 'axle');
 
   // ---- ブレーキの円盤(右 = -X): 外の輪に3列の小さな穴、内側に5本腕の黒い台、浮動ピン ----
-  const dO = front ? 0.155 : 0.11, dI = front ? 0.118 : 0.08, dx = -(hw * 0.78 + 0.01);
+  const dO = front ? 0.155 : 0.11, dI = front ? 0.124 : 0.08,   // v0.41: 前の制動面は外周の細い帯(r12)
+    dx = -(hw * 0.78 + 0.01);
   const ring = new THREE.Shape(circle(dO, 160).getPoints());
   ring.holes.push(circle(dI, 96, 0, 0, true));
-  const rows = front ? [[0.127, 40, 0.0042], [0.137, 40, 0.0042], [0.147, 40, 0.0040]] : [[0.088, 30, 0.0035], [0.1, 30, 0.0035]];
+  const rows = front ? [[0.134, 40, 0.0042], [0.146, 40, 0.0040]] : [[0.088, 30, 0.0035], [0.1, 30, 0.0035]];
   rows.forEach(([r, n, hr], k) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + k * (Math.PI / n) * 0.66; ring.holes.push(circle(hr, 8, Math.cos(a) * r, Math.sin(a) * r, true)); } });
   addMesh(extrudeYZ(ring, 0.005, dx, 0.0006, 48), M.disc, 'brake-disc');
   // 台: 5本腕
@@ -174,7 +175,7 @@ export function buildWheel(W, M, front) {
     const r = cr + (dI + 0.008 - cr) * k; i === 0 ? car.moveTo(Math.cos(a) * r, Math.sin(a) * r) : car.lineTo(Math.cos(a) * r, Math.sin(a) * r);
   }
   car.holes.push(circle(0.016, 24, 0, 0, true));
-  for (let i = 0; i < arms; i++) { const a = (i / arms) * Math.PI * 2 + Math.PI / arms; car.holes.push(circle(0.013, 16, Math.cos(a) * 0.072, Math.sin(a) * 0.072, true)); }
+  for (let i = 0; i < arms; i++) { const a = (i / arms) * Math.PI * 2 + Math.PI / arms; car.holes.push(circle(front ? 0.021 : 0.013, 20, Math.cos(a) * 0.074, Math.sin(a) * 0.074, true)); }   // 大きな窓5つ(r12)
   addMesh(extrudeYZ(car, 0.006, dx, 0.001, 24), M.carrier, 'disc-carrier');
   const bolts = [];
   for (let i = 0; i < arms; i++) {   // 浮動ピン(台の腕の先)と、ハブへ留めるボルト
@@ -187,7 +188,7 @@ export function buildWheel(W, M, front) {
   if (front) {   // ABS の歯車(円盤の内側、ハブの横)
     const tone = new THREE.Shape(); tone.absarc(0, 0, 0.058, 0, Math.PI * 2, false); tone.holes.push(circle(0.04, 48, 0, 0, true));
     for (let i = 0; i < 44; i++) { const a = (i / 44) * Math.PI * 2; const h = new THREE.Path(); const r0 = 0.044, r1 = 0.054, da = 0.03; h.moveTo(Math.cos(a - da) * r0, Math.sin(a - da) * r0); h.lineTo(Math.cos(a + da) * r0, Math.sin(a + da) * r0); h.lineTo(Math.cos(a + da) * r1, Math.sin(a + da) * r1); h.lineTo(Math.cos(a - da) * r1, Math.sin(a - da) * r1); h.closePath(); tone.holes.push(h); }
-    addMesh(extrudeYZ(tone, 0.003, dx - 0.008, 0, 24), M.disc, 'abs-ring');
+    addMesh(extrudeYZ(tone, 0.003, dx - 0.008, 0, 24), M.carrier, 'abs-ring');   // v0.41: ABS の歯車は暗い色(r12)
   } else {   // 後ろ: 左(+X)にスプロケット(歯 41)
     const sp = new THREE.Shape(), teeth = 41, rr = 0.112;
     for (let i = 0; i <= teeth * 4; i++) { const a = (i / (teeth * 4)) * Math.PI * 2, k = i % 4, r = k === 1 || k === 2 ? rr + 0.008 : rr - 0.004; i === 0 ? sp.moveTo(Math.cos(a) * r, Math.sin(a) * r) : sp.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
@@ -199,7 +200,7 @@ export function buildWheel(W, M, front) {
 }
 
 // 前のブレーキのはさみ(2つのピストン、フォークの後ろ)。車軸の座標で返す。x は円盤の位置
-export function buildCaliper(M, x, discR, angle = -Math.PI * 0.62) {   // angle: 前(+Z)から上へ回る向きの逆(写真S: 前輪は −0.894π = 車軸の後ろ少し上)
+export function buildCaliper(M, x, discR, angle = -Math.PI * 0.62, mat = null) {   // angle: 前(+Z)から上へ回る向きの逆(写真S: 前輪は −0.894π = 車軸の後ろ少し上)
   const g = new THREE.Group(); g.name = 'caliper';
   const parts = [];
   const body = new THREE.BoxGeometry(0.05, 0.12, 0.05, 4, 8, 4), p = body.attributes.position;
@@ -209,9 +210,10 @@ export function buildCaliper(M, x, discR, angle = -Math.PI * 0.62) {   // angle:
   }
   body.computeVertexNormals(); parts.push(body);
   // ピストンのふくらみ(外側)
-  for (const ang of [-0.2, 0.2]) { const r = discR - 0.01; parts.push(new THREE.SphereGeometry(0.02, 16, 10).scale(0.6, 1, 1).translate(-0.022, Math.sin(ang) * r, Math.cos(ang) * r)); }
+  // 外側は平らな角ばった面(v0.41 点検4回目: 半球2つが外へ出ていた。r12 は平ら)
+  { const r = discR - 0.012; parts.push(new THREE.BoxGeometry(0.012, 0.1, 0.04).translate(-0.028, 0, r)); }
   const geo = merge(parts); geo.rotateX(angle); geo.translate(x - 0.018, 0, 0);
-  const m = new THREE.Mesh(geo, M.caliper); m.castShadow = true; g.add(m);
+  const m = new THREE.Mesh(geo, mat || M.caliper); m.castShadow = true; g.add(m);
   // 取り付けの耳とボルト、ブリーダー
   const a = angle, r = discR - 0.01;
   const at = (ang, rr) => [-Math.sin(a + ang) * rr, Math.cos(a + ang) * rr];   // rotateX(a) と同じ向き
