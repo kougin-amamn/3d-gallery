@@ -80,6 +80,8 @@ export function buildBike(cfg) {
   const rearWheel = buildWheel(Wr, M.W, false); rearWheel.position.set(0, ay, Wr.z); body.add(rearWheel);
   { const ca = THREE.MathUtils.degToRad(Wr.caliperDeg), cx = -(Wr.w / 2 * 0.78 + 0.01), cal = buildCaliper(M.W, cx, 0.11, ca);   // 後ろのはさみ: 円盤の上の後ろ寄り(写真S、v0.36)
     cal.group.position.set(0, ay, Wr.z); body.add(cal.group);
+    { const rr = 0.138, py = ay - rr * Math.sin(ca), pz = Wr.z + rr * Math.cos(ca);   // 1ピストンのはさみの胴(円盤の外へ高く出る。写真S でマフラーの上に見える銀の塊)
+      B.add(M.W.caliper, rbox(0.038, 0.062, 0.08, cx - 0.02, py, pz, 0.012).rotateX(0).translate(0, 0, 0)); }
     const r = 0.11 - 0.012, cp = [cx - 0.03, ay - r * Math.sin(ca), Wr.z + r * Math.cos(ca)];
     B.add(M.cast, tube([[cx - 0.03, ay, Wr.z], [cp[0], (ay + cp[1]) / 2, (Wr.z + cp[2]) / 2], cp], 0.012, 8, 8));   // 支えの板(車軸から)
     B.add(M.hose || M.dark, tube([cp, [cp[0] - 0.01, cp[1] + 0.03, cp[2] + 0.08], [-0.1, ay + 0.12, Wr.z + 0.3]], 0.004, 16, 6)); }   // ホース(前へ)
@@ -140,13 +142,15 @@ export function buildBike(cfg) {
       for (let k = 0; k <= n; k++) { const a = THREE.MathUtils.degToRad(a0 + (a1 - a0) * k / n); o.push([Wr.z + r1 * Math.cos(a), ay + r1 * Math.sin(a)]); i.push([Wr.z + r0 * Math.cos(a), ay + r0 * Math.sin(a)]); }
       return o.concat(i.reverse()); };
     const [a0, a1] = RF.arc;
-    B.add(M.paint, sideShape(sec(rfR, rfR + 0.006, a0, a1), -RF.w / 2, RF.w, 0.003));
-    for (const sg of [1, -1]) B.add(M.paint, sideShape(sec(rfR - RF.skirt, rfR, a0 + 4, a1 - 2), sg * RF.w / 2 - (sg > 0 ? 0.004 : 0), 0.004, 0.002)); }
+    B.add(M.signalBody, sideShape(sec(rfR, rfR + 0.006, a0, a1), -RF.w / 2, RF.w, 0.003));   // 写真S: つや消しの暗い灰色(v0.37)
+    for (const sg of [1, -1]) B.add(M.signalBody, sideShape(sec(rfR - RF.skirt, rfR, a0 + 4, a1 - 2), sg * RF.w / 2 - (sg > 0 ? 0.004 : 0), 0.004, 0.002)); }
   // 後ろの覆い(写真S): 後ろの座席の下から尾灯まで
   B.add(M.paint, loft(cfg.tailCowl.sections, 2.6, 24, 1.4));
   const T = cfg.tail;
   B.add(M.dark, rbox(0.12, 0.06, 0.06, T.lamp[0], T.lamp[1], T.lamp[2] + 0.02, 0.02));
   const tailLens = rbox(0.11, 0.045, 0.02, T.lamp[0], T.lamp[1], T.lamp[2] - 0.015, 0.012);
+  { const K = T.knob;   // 反射板の下の黒い丸い部品(写真S (68,318))。番号灯の箱と推定
+    B.add(M.dark, new THREE.CylinderGeometry(K.r, K.r * 1.1, K.l, 20).rotateZ(Math.PI / 2).translate(...K.p)); B.add(M.dark, new THREE.SphereGeometry(K.r, 16, 10).translate(K.p[0] - K.l / 2, K.p[1], K.p[2])); }
   // 番号板の台: 覆いの下から後ろの下へ吊る。反射板つき
   { const [a, b] = T.plateArm, dz = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dz, dy);   // 尾灯の下から斜め後ろ下へ下りる黒い腕(写真S)
     B.add(M.dark, rbox(0.07, L, 0.025, 0, 0, 0, 0.008).rotateX(Math.atan2(dz, dy)).translate(0, (a[1] + b[1]) / 2, (a[0] + b[0]) / 2)); }
@@ -164,7 +168,7 @@ export function buildBike(cfg) {
   { const Fp = T.sidePlate, holes = Fp.holes.map(([z, y, a, b]) => { const p = new THREE.Path(); p.absellipse(z, y, a, b, 0, Math.PI * 2, false, 0); return p; });
     for (const s of [1, -1]) B.add(M.signalBody, sideShape(Fp.zy, s * Fp.x, 0.005, 0.002, holes)); }
   // 反射板: 番号板の台の左右に横向きの赤い丸(写真S: (-1.102, 0.569))と、台の左右をつなぐ腕
-  const reflector = mergeGeometries([1, -1].map((s) => new THREE.CylinderGeometry(0.017, 0.017, 0.006, 24).rotateZ(Math.PI / 2).translate(s * T.reflector[0], T.reflector[1], T.reflector[2])));
+  const reflector = mergeGeometries([1, -1].map((s) => new THREE.CylinderGeometry(T.reflectorR || 0.017, T.reflectorR || 0.017, 0.006, 24).rotateZ(Math.PI / 2).translate(s * T.reflector[0], T.reflector[1], T.reflector[2])));
   B.add(M.dark, rod([-T.reflector[0], T.reflector[1], T.reflector[2] + 0.01], [T.reflector[0], T.reflector[1], T.reflector[2] + 0.01], 0.008));
 
   B.build(body, 'body');
