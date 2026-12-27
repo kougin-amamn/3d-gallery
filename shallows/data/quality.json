@@ -1,0 +1,61 @@
+{
+  "start": "medium",
+  "downFps": 40,
+  "upFps": 57,
+  "options": [
+    {
+      "id": "auto",
+      "label": "自動"
+    },
+    {
+      "id": "low",
+      "label": "低"
+    },
+    {
+      "id": "medium",
+      "label": "中"
+    },
+    {
+      "id": "high",
+      "label": "高"
+    }
+  ],
+  "levels": {
+    "low": {
+      "name": "低",
+      "dpr": 1,
+      "caustRes": 512,
+      "caustGrid": 128,
+      "shaftScale": 0.25,
+      "shaftSteps": 16,
+      "bloom": false,
+      "msaa": 0,
+      "grass": 1500,
+      "particles": 1200
+    },
+    "medium": {
+      "name": "中",
+      "dpr": 1.5,
+      "caustRes": 1024,
+      "caustGrid": 192,
+      "shaftScale": 0.5,
+      "shaftSteps": 24,
+      "bloom": true,
+      "msaa": 0,
+      "grass": 3000,
+      "particles": 2500
+    },
+    "high": {
+      "name": "高",
+      "dpr": 2,
+      "caustRes": 1024,
+      "caustGrid": 256,
+      "shaftScale": 0.5,
+      "shaftSteps": 36,
+      "bloom": true,
+      "msaa": 4,
+      "grass": 4500,
+      "particles": 4000
+    }
+  }
+}
