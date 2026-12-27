@@ -12,7 +12,7 @@
 // ui.action('run') → <button>、ui.setAction('run', { label, icon, pressed })、ui.set('bg', i)、ui.note('quality', '今は高')
 // 見る場所を切り替える作品だけ: nav: { label: '視点', items: [{ id, label }], value: id, onChange: (id) => {} }
 //   項目には color(点の色)と cls も付けられる。ui.setNav(items, id) で並びを入れ替え、ui.navSet(id) で選択だけ変える
-// actions の iconOnly: true … 丸いアイコンだけのボタン。sections の { type: 'custom', el } … 作品が作った要素
+// actions の icon には lamp(ライト)もある。iconOnly: true … 丸いアイコンだけのボタン。sections の { type: 'custom', el } … 作品が作った要素
 // ui.caption('題', '説明') … 下に小さな説明の板(空文字で消す)。ui.status … 右上に作品が自由に使う枠
 // ui.dragStart() / ui.dragEnd() … 3Dをドラッグしている間、操作を薄くする
 
@@ -31,6 +31,7 @@ const ICONS = {
   rewind: '<path fill="currentColor" d="M11 6.5v11L3.5 12zM20.5 6.5v11L13 12z"/>',
   forward: '<path fill="currentColor" d="M13 6.5v11l7.5-5.5zM3.5 6.5v11L11 12z"/>',
   aim: '<circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  lamp: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10.5 6H8a6 6 0 0 0 0 12h2.5c1.6-3.6 1.6-8.4 0-12zM15 8l5-1.5M15.5 12H21M15 16l5 1.5"/>',
   sound: '<path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4 4 0 0 1 0 6M18.2 6.6a7.4 7.4 0 0 1 0 10.8"/>',
   soundOff: '<path fill="currentColor" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
   hide: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',

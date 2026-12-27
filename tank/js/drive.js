@@ -9,10 +9,10 @@ import * as THREE from 'three';
 export function createDrive(cfg, field, path, parts) {
   const D = cfg.drive, A = cfg.aim, PS = cfg.posture;
   const L = path.getLength();
-  const state = { s: D.startS * L, v: 0, running: false, yaw: 0, aim: null, turretYaw: 0, gunEl: 0, posture: 'normal' };
+  const state = { s: D.startS * L, v: 0, running: false, yaw: 0, aim: null, turretYaw: 0, turretV: 0, gunEl: 0, aimed: true, dist: 0, seen: null, goal: 0, posture: 'normal' };
   const post = { pitch: 0, roll: 0, h: 0 };
   const smooth = { pitch: 0, roll: 0, y: 0 };
-  const { root, hull, turret, gun, running } = parts;
+  const { root } = parts;   // parts.tank は画質で入れ替わる
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
 
   function poseAt(s) {
@@ -36,17 +36,18 @@ export function createDrive(cfg, field, path, parts) {
   }
 
   function update(dt, instant = false) {
+    const { body: hull, turret, gun, rock } = parts.tank;
     // ---- 速さ ----
     const want = state.running ? D.speed : 0;
     const acc = want > state.v ? D.accel : D.brake;
     state.v += Math.sign(want - state.v) * Math.min(Math.abs(want - state.v), acc * dt);
     const ds = state.v * dt;
     const before = poseAt(state.s);
-    state.s = (state.s + ds) % L;
+    state.s = (state.s + ds) % L; state.dist += ds;
     const now = poseAt(state.s);
     let dyaw = now.yaw - before.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
     // 左(+X)の履帯は、左に曲がるとき遅くなる
-    running.advance(ds - dyaw * cfg.running.trackX, ds + dyaw * cfg.running.trackX);
+    parts.tank.advance(ds - dyaw * D.trackX, ds + dyaw * D.trackX);
     state.yaw = now.yaw;
     fitGround(now.p.x, now.p.z, now.yaw, dt, instant);
 
@@ -62,7 +63,7 @@ export function createDrive(cfg, field, path, parts) {
     hull.rotation.set(0, 0, 0);
     hull.position.y += PS.pivot[1];
     hull.position.z = PS.pivot[2];
-    hull.rotation.set(post.pitch - sway, 0, post.roll, 'YXZ');
+    hull.rotation.set(post.pitch - sway + rock.pitch, 0, post.roll + rock.roll, 'YXZ');
     hull.translateY(-PS.pivot[1]); hull.translateZ(-PS.pivot[2]);
 
     // ---- 砲塔と主砲 ----
@@ -73,13 +74,19 @@ export function createDrive(cfg, field, path, parts) {
       local.sub(turret.position);
       wantYaw = Math.atan2(local.x, local.z);
       const dist = Math.hypot(local.x, local.z);
-      wantEl = THREE.MathUtils.clamp(Math.atan2(local.y - gun.position.y, dist), THREE.MathUtils.degToRad(A.minEl), THREE.MathUtils.degToRad(A.maxEl));
+      wantEl = THREE.MathUtils.clamp(Math.atan2(local.y - gun.position.y, dist - gun.position.z), THREE.MathUtils.degToRad(A.minEl), THREE.MathUtils.degToRad(A.maxEl));
     }
-    let dy = wantYaw - state.turretYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    const maxY = THREE.MathUtils.degToRad(A.traverse) * dt, maxE = THREE.MathUtils.degToRad(A.elevate) * dt;
-    state.turretYaw += instant ? dy : THREE.MathUtils.clamp(dy, -maxY, maxY);
-    const de = wantEl - state.gunEl;
-    state.gunEl += instant ? de : THREE.MathUtils.clamp(de, -maxE, maxE);
+    const wrap = (v) => Math.atan2(Math.sin(v), Math.cos(v)), rad = THREE.MathUtils.degToRad, dy = wrap(wantYaw - state.turretYaw), de = wantEl - state.gunEl;
+    if (instant) { state.turretYaw += dy; state.turretV = 0; state.gunEl = wantEl; }
+    else if (dt > 0) {
+      const top = rad(A.traverse), acc = rad(A.accel), same = state.seen === (state.aim?.tag ?? null);
+      const lead = same ? THREE.MathUtils.clamp(wrap(wantYaw - state.goal) / dt, -top, top) : 0;   // 走っていても遅れずに追う
+      const want = lead + Math.sign(dy) * Math.min(top, Math.sqrt(1.4 * acc * Math.abs(dy)), Math.abs(dy) / dt);
+      state.turretV += THREE.MathUtils.clamp(want - state.turretV, -acc * 1.6 * dt, acc * 1.6 * dt);
+      if (Math.abs(dy) < .0015 && Math.abs(state.turretV - lead) < .08) { state.turretYaw += dy; state.turretV = lead; } else state.turretYaw += state.turretV * dt;
+      state.gunEl += THREE.MathUtils.clamp(de, -rad(A.elevate) * dt, rad(A.elevate) * dt);
+    }
+    state.goal = wantYaw; state.seen = state.aim?.tag ?? null; state.aimed = Math.abs(dy) < .004 && Math.abs(de) < .004;
     turret.rotation.y = state.turretYaw;
     gun.rotation.x = -state.gunEl;
   }
@@ -88,7 +95,7 @@ export function createDrive(cfg, field, path, parts) {
     state, path, length: L, update,
     setRunning(on) { state.running = on; },
     setPosture(id) { state.posture = id; },
-    aimAt(p) { state.aim = p ? p.clone() : null; },
+    aimAt(p) { state.aim = p; },
     place(sFrac) { state.s = sFrac * L; update(0, true); },
   };
 }

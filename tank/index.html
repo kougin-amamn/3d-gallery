@@ -9,27 +9,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common/stage-ui.css">
 <style>
-/* VOICE: 霧の演習場に置かれた10式戦車。主役は車両の形と迷彩、砲塔と姿勢の動き
-   PICTURE: 曇りの柔らかい光、黒い土、霧の山
+/* VOICE: 霧の演習場に置かれた10式戦車。主役は車両の形と迷彩、砲撃と姿勢の動き
+   PICTURE: 曇りの柔らかい光、黒い土、霧の山、まわりに立つ的。夜は前照灯
    COLOUR and TYPE: 迷彩の明るい茶をアクセントに。数字は Oswald、文字は Zen Kaku Gothic New
-   LAYOUT: 操作と設定は共通の Stage UI。左上に題、右上に速さ、下の中央で視点、右下に「走る」と「砲塔を正面へ」、左下の歯車で姿勢と画質 */
+   LAYOUT: 操作と設定は共通の Stage UI。左上に題、右上に速さ、下の中央で視点、右下に「走る」「発砲」とライト・音、左下の歯車で姿勢・時間帯・画質 */
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #d9dcdd; color: #eef1f6; font: 15px/1.5 "Zen Kaku Gothic New", system-ui, sans-serif; }
 #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-#status { position: fixed; inset: 0; display: grid; place-items: center; color: #4a4d50; letter-spacing: .08em; pointer-events: none; }
-#status[hidden], #toast[hidden] { display: none; }
+#toast[hidden] { display: none; }
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); max-width: min(92vw, 460px); padding: 10px 16px; border-radius: 12px; background: rgba(12, 14, 22, 0.86); font-size: 13.5px; text-align: center; pointer-events: none; }
 .readout { display: flex; align-items: baseline; gap: 5px; font-family: Oswald, "Zen Kaku Gothic New", sans-serif; }
 .readout[hidden] { display: none; }
 .readout .spd { font-size: 30px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: right; }
 .readout small { font-size: 12px; color: rgba(238, 241, 246, .7); }
 @media (max-width: 600px) { .readout .spd { font-size: 24px; } }
+@media (max-width: 600px) { .sui-actions { gap: 6px; } #drive { width: 48px; padding: 0; justify-content: center; } #drive span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }   /* スマホでは「走る」を絵だけにして1列に収める */
+#fire[data-wait] { opacity: .6; }
+#status{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#191b19;color:#f4efe4;transition:opacity .5s,visibility .5s}
+#status.done{opacity:0;visibility:hidden;pointer-events:none}#status p{margin:0}
+#status svg{width:112px;height:112px;animation:roll 2.4s linear infinite}#status.fail svg,#status.fail #barOuter,#status:not(.fail) #again{display:none}
+#barOuter{width:min(260px,70vw);height:4px;border-radius:2px;background:rgba(244,239,228,.18);overflow:hidden}#fill{height:100%;background:#C9B27A;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+#again{font:inherit;color:inherit;min-height:44px;padding:0 18px;border:1px solid #C9B27A;border-radius:8px;background:none;cursor:pointer}
+@keyframes roll{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#status{transition:none}#status svg{animation:none}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="演習場の10式戦車。地面をタップすると砲塔がその方向を向きます"></canvas>
-<div id="status">読み込み中…</div>
+<canvas id="c" aria-label="演習場の10式戦車。的や地面をタップすると砲塔が狙います"></canvas>
+<div id="status">
+<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1b1c1e"/><circle cx="50" cy="50" r="36" fill="#46524a"/><circle cx="50" cy="50" r="27" fill="#39443d"/><circle cx="50" cy="50" r="13" fill="#5a675e"/><g fill="#c6b08a"><circle cx="50" cy="29" r="3.4"/><circle cx="65" cy="35" r="3.4"/><circle cx="71" cy="50" r="3.4"/><circle cx="65" cy="65" r="3.4"/><circle cx="50" cy="71" r="3.4"/><circle cx="35" cy="65" r="3.4"/><circle cx="29" cy="50" r="3.4"/><circle cx="35" cy="35" r="3.4"/></g></svg>
+<p id="say" role="status">戦車を読み込んでいます</p><div id="barOuter" role="progressbar" aria-label="読み込み" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div><p id="pct">0%</p><button id="again" type="button" onclick="location.reload()">もう一度読み込む</button>
+</div>
 <div id="toast" role="status" hidden></div>
 <script type="importmap">
 { "imports": {

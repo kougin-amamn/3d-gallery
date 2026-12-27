@@ -183,5 +183,9 @@ export function buildField(cfg, path) {
   }));
   sky.renderOrder = -1; group.add(sky);
 
-  return { group, ground, heightAt };
+  // 時間帯: 空・霧の色と、山並みの明るさ
+  const ridges = group.children.filter((o) => o.name.startsWith('ridge'));
+  function setTime(t) { sky.material.uniforms.top.value.set(t.top); sky.material.uniforms.hor.value.set(t.horizon); ridges.forEach((o) => o.material.color.set(t.ridge)); }
+
+  return { group, ground, heightAt, setTime };
 }
