@@ -1,364 +1,100 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildChest } from './chest/build.js';
-import { createStudio, contactShadow, createMetalEnv } from './look/studio.js';
-import { buildTreasure, launch, retract, stepTreasure } from './fx/treasure.js';
-import { createGrounds } from './look/ground.js';
-import { createStageUI } from '../../common/stage-ui.js';
-
-async function loadJSON(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url} を読み込めませんでした(${r.status})`);
-  return r.json();
-}
+import { ChestEffect } from './chest-effect.js';
 
 const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
 
-async function main() {
-  const [cfg, scn, gcfg] = await Promise.all([loadJSON('./data/chest.json'), loadJSON('./data/scene.json'), loadJSON('./data/grounds.json')]);
-  const params = new URLSearchParams(location.search);
-  const tier = scn.quality[params.get('q') || (matchMedia('(pointer: coarse)').matches ? 'low' : 'high')] || scn.quality.high;
-
-  // ---------- 描画の準備 ----------
-  const canvas = $('#view');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, tier.pixelRatio));
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = scn.exposure;
-  renderer.shadowMap.enabled = tier.shadows;
-  renderer.shadowMap.type = tier.shadowType === 'pcf' ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
-  // 影は何かが動いたときだけ描き直す(止まっている間は前の影をそのまま使う)
-  renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.needsUpdate = true;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(scn.camera.fov, 1, 0.05, 100);
-  camera.position.set(...scn.camera.position);
-  const controls = new OrbitControls(camera, canvas);
-  controls.target.set(...scn.camera.target);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.minDistance = scn.camera.minDistance;
-  controls.maxDistance = scn.camera.maxDistance;
-  controls.maxPolarAngle = Math.PI * 0.47;
-  controls.enablePan = false;
-  controls.autoRotate = false;
-
-  const studio = createStudio(renderer, scene, scn);
-
-  // ---------- 宝箱 ----------
-  const built = buildChest(cfg);
-  const { root, lid, lock, shackle, dims } = built;
-  // 跳ねる動きは hop に、箱そのものは root に(つぶれの中心は箱の底)
-  const hop = new THREE.Group();
-  hop.add(root);
-  scene.add(hop);
-  root.traverse((o) => { if (o.isMesh && !o.material?.transparent) o.castShadow = o.castShadow && tier.shadows; });
-  const shadowBlob = contactShadow(dims.W * 1.7, dims.D * 2.0);
-  scene.add(shadowBlob);
-
-  const tr = buildTreasure(cfg, dims, root);
-  scene.add(tr.flyCoins, ...tr.flyGems);
-  // ---------- 地面 ----------
-  const grounds = createGrounds(scene, gcfg, studio);
-  let padR = scn.pedestal.radius - 0.08;     // 金貨が転がってよい半径
-  const STORE = 'treasure.ground';
-  const gIndex = (id) => Math.max(0, gcfg.grounds.findIndex((g) => g.id === id));
-  function setGround(id) {
-    const def = grounds.set(id);
-    padR = def.pedestal ? scn.pedestal.radius - 0.08 : grounds.radius * 0.62;
-    renderer.shadowMap.needsUpdate = true;
-    ui?.set('ground', gIndex(def.id));
-    try { localStorage.setItem(STORE, def.id); } catch (e) { /* 保存できなくても動く */ }
-    return def.id;
+// 金属に映り込む空と光の板
+function environment(renderer) {
+  const s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec3 p;void main(){float y=p.y;vec3 c=mix(vec3(.62,.60,.58),vec3(.20,.26,.36),smoothstep(0.,.7,y));c=mix(vec3(.10,.085,.07),c,smoothstep(-.06,.05,y));gl_FragColor=vec4(c,1.);}' })));
+  for (const [x, y, z, w, h, i] of [[-7, 6, 5, 5, 5, 7], [8, 4, 2, 2.5, 6, 3.5], [0, 9, -3, 8, 3, 4], [2, 3, 9, 6, 1.6, 2]]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(i, i * .96, i * .9), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
   }
-
-  // ---------- 操作と設定(3d-gallery 共通の Stage UI) ----------
-  let ui = null;
-  ui = createStageUI({
-    title: scn.ui.title, en: scn.ui.en, accent: scn.ui.accent, accentInk: scn.ui.accentInk, tone: scn.ui.tone, back: '../',
-    intro: { ...scn.ui.intro, seconds: scn.ui.introSeconds }, idleSeconds: scn.ui.idleSeconds,
-    actions: [{ id: 'openBtn', label: '開ける', icon: 'open', primary: true, toggle: true, title: '開ける (Space)', onClick: () => toggle() }],
-    sections: [{ en: 'Scene', items: [{ id: 'ground', label: '地面', en: 'Ground', options: gcfg.grounds.map((g) => g.label), value: 0, onChange: (i) => setGround(gcfg.grounds[i].id) }] }],
-  });
-  controls.addEventListener('start', () => ui.dragStart());
-  controls.addEventListener('end', () => ui.dragEnd());
-  {
-    let first = params.get('ground');
-    if (!first) { try { first = localStorage.getItem(STORE); } catch (e) { first = null; } }
-    setGround(first || gcfg.default);
-  }
-
-  // 金属には専用の暗いスタジオを映す(背景の明るいパステルを映すと金が平板な黄色になる)
-  const metalEnv = createMetalEnv(renderer, scn.metalEnv);
-  scene.traverse((o) => {
-    for (const m of [].concat(o.material || [])) {
-      if (m.metalness >= 0.99 || m.userData.metalEnv) { m.envMap = metalEnv; m.envMapIntensity = scn.metalEnv.intensity; m.needsUpdate = true; }
-    }
-  });
-
-  // ---------- ポストプロセス ----------
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), scn.bloom.strength, scn.bloom.radius, scn.bloom.threshold);
-  bloom.enabled = tier.bloom;
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-
-  function resize() {
-    const w = innerWidth, h = innerHeight;
-    renderer.setSize(w, h, false);
-    composer.setPixelRatio(renderer.getPixelRatio());
-    composer.setSize(w, h);
-    camera.aspect = w / h;
-    // 縦長の画面では引いて、箱が切れないようにする
-    const aspect = w / h;
-    camera.fov = aspect < 1 ? Math.min(70, scn.camera.fov * Math.pow(1 / aspect, 0.85)) : scn.camera.fov;
-    camera.updateProjectionMatrix();
-  }
-  addEventListener('resize', resize);
-  resize();
-
-  // ---------- 動き ----------
-  const M = cfg.motion;
-  const openRad = (cfg.lid.openDeg * Math.PI) / 180;
-  const st = {
-    open: false, lidA: 0, lidV: 0, target: 0,
-    hopT: -1, nextHop: 1.2, burstAt: -1, glow: 0,
-    lockT: 0, lockState: 'home', lockP: new THREE.Vector3(), lockV: new THREE.Vector3(), lockW: 0, lockRot: 0,
-    time: 0, paused: false,
-  };
-
-  function setHint() {
-    ui.setAction('openBtn', { label: st.open ? '閉じる' : '開ける', pressed: st.open });
-  }
-  function open() {
-    if (st.open) return;
-    st.open = true;
-    st.hopT = -1;
-    // 錠前: つるが跳ね上がってから、前へ外れて落ちる
-    st.lockState = 'unlock'; st.lockT = 0;
-    st.target = openRad;
-    st.burstAt = st.time + M.unlockTime + M.burstDelay;
-    setHint();
-  }
-  function close() {
-    if (!st.open) return;
-    st.open = false;
-    retract(tr);
-    st.burstAt = -1;
-    st.target = 0;
-    st.lockState = 'return'; st.lockT = 0;
-    st.lockFrom = lock.position.clone(); st.lockRotFrom = lock.rotation.clone();
-    setHint();
-  }
-  const toggle = () => (st.open ? close() : open());
-
-  function updateHop(dt) {
-    if (st.open || st.lidA > 0.01) { hop.position.y = 0; root.scale.set(1, 1, 1); return; }
-    st.nextHop -= dt;
-    if (st.hopT < 0 && st.nextHop <= 0) { st.hopT = 0; }
-    if (st.hopT < 0) { root.scale.set(1, 1, 1); hop.position.y = 0; return; }
-    st.hopT += dt;
-    const T = st.hopT;
-    // 0〜0.12 ため(つぶれる)→ 0.12〜0.5 跳ぶ(伸びる)→ 0.5〜0.75 着地(つぶれて戻る)
-    let y = 0, s = 0;
-    if (T < 0.12) { s = -M.squash * Math.sin((T / 0.12) * Math.PI / 2); }
-    else if (T < 0.5) {
-      const u = (T - 0.12) / 0.38;
-      y = M.hopHeight * 4 * u * (1 - u);
-      s = M.squash * 0.8 * (1 - u) - M.squash * 0.2 * u;
-    } else if (T < 0.85) {
-      const u = (T - 0.5) / 0.35;
-      s = -M.squash * Math.exp(-u * 4) * Math.cos(u * Math.PI * 2.4);
-    } else {
-      st.hopT = -1;
-      st.nextHop = M.hopEvery[0] + Math.random() * (M.hopEvery[1] - M.hopEvery[0]);
-    }
-    hop.position.y = y;
-    root.scale.set(1 - s * 0.5, 1 + s, 1 - s * 0.5);
-    // 跳ねたときにフタがほんの少し浮く(中身が気になる演出)
-    lid.rotation.x = -Math.max(0, y) * 0.35;
-  }
-
-  function updateLid(dt) {
-    const k = M.lidSpring.stiffness, c = M.lidSpring.damping;
-    const sub = 4;
-    for (let i = 0; i < sub; i++) {
-      const h = dt / sub;
-      const acc = k * (st.target - st.lidA) - c * st.lidV;
-      st.lidV += acc * h;
-      st.lidA += st.lidV * h;
-      if (st.lidA < 0) { st.lidA = 0; if (st.lidV < 0) st.lidV = -st.lidV * 0.25; }
-    }
-    if (st.open || st.lidA > 0.001) lid.rotation.x = -st.lidA;
-  }
-
-  const lockHome = dims.lockHome.clone();
-  function updateLock(dt) {
-    if (st.lockState === 'home') return;
-    st.lockT += dt;
-    if (st.lockState === 'unlock') {
-      // つるが跳ね上がる
-      const u = Math.min(1, st.lockT / 0.14);
-      shackle.position.y = 0.028 * Math.sin(u * Math.PI / 2);
-      if (st.lockT > 0.16) {
-        st.lockState = 'fall';
-        st.lockP.copy(lock.position);
-        st.lockV.set(0.15, 0.9, 0.85);
-        st.lockW = 7;
-      }
-    } else if (st.lockState === 'fall') {
-      st.lockV.y -= 9.8 * dt;
-      st.lockP.addScaledVector(st.lockV, dt);
-      lock.rotation.x += st.lockW * dt * 0.6;
-      lock.rotation.z += st.lockW * dt * 0.15;
-      const floor = 0.02;
-      if (st.lockP.y < floor) {
-        st.lockP.y = floor;
-        st.lockV.y = -st.lockV.y * 0.35;
-        st.lockV.x *= 0.6; st.lockV.z *= 0.6;
-        st.lockW *= 0.5;
-        if (Math.abs(st.lockV.y) < 0.3) { st.lockState = 'rest'; st.lockT = 0; st.restFrom = lock.rotation.clone(); }
-      }
-      lock.position.copy(st.lockP);
-    } else if (st.lockState === 'rest') {
-      // 背中を下にして寝かせる
-      const u = Math.min(1, st.lockT / 0.25);
-      lock.rotation.x = THREE.MathUtils.lerp(st.restFrom.x, -Math.PI / 2, u);
-      lock.rotation.z = THREE.MathUtils.lerp(st.restFrom.z, 0.35, u);
-      lock.position.y = THREE.MathUtils.lerp(lock.position.y, 0.02, u);
-      if (u >= 1) st.lockState = 'down';
-    } else if (st.lockState === 'return') {
-      // 弧を描いて元の位置へ戻り、つるがカチッと閉まる
-      const u = Math.min(1, st.lockT / 0.55);
-      const e = 1 - Math.pow(1 - u, 3);
-      lock.position.lerpVectors(st.lockFrom, lockHome, e);
-      lock.position.y += Math.sin(u * Math.PI) * 0.25;
-      lock.rotation.set(
-        THREE.MathUtils.lerp(st.lockRotFrom.x, 0, e), 0, THREE.MathUtils.lerp(st.lockRotFrom.z, 0, e));
-      if (u >= 1) {
-        const v = Math.min(1, (st.lockT - 0.55) / 0.1);
-        shackle.position.y = 0.028 * (1 - v);
-        if (v >= 1) st.lockState = 'home';
-      }
-    }
-  }
-
-  function updateGlow(dt) {
-    const want = st.open && st.lidA > 0.6 ? 1 : 0;
-    st.glow += (want - st.glow) * Math.min(1, dt * (want ? 4 : 8));
-    const flick = 1 + Math.sin(st.time * 7.3) * 0.04 + Math.sin(st.time * 13.1) * 0.03;
-    tr.light.intensity = M.glow * st.glow * flick;
-    tr.glow.material.opacity = 0.75 * st.glow * flick;
-    for (const s of tr.sparkles) {
-      const d = s.userData;
-      const k = Math.max(0, Math.sin(st.time * d.speed + d.phase));
-      s.material.opacity = st.glow * Math.pow(k, 6);
-      const z = d.size * (0.4 + Math.pow(k, 3));
-      s.scale.set(z, z, 1);
-      s.position.y = d.base.y + ((st.time * 0.08 + d.phase) % 0.3);
-    }
-    // 閉じているときは錠前の宝石がときどききらっと光る
-    const gem = built.materials.lockGem;
-    const twinkle = Math.pow(Math.max(0, Math.sin(st.time * 1.7)), 30);
-    gem.emissiveIntensity = 0.12 + twinkle * 1.6;
-  }
-
-  // ---------- 操作 ----------
-  const ray = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
-  let down = null;
-  const hitChest = (e) => {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    return ray.intersectObject(hop, true).length > 0;
-  };
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-  canvas.addEventListener('pointerup', (e) => {
-    if (!down) return;
-    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-    if (moved < 8 && performance.now() - down.t < 500) toggle();
-    down = null;
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || down) return;
-    canvas.style.cursor = hitChest(e) ? 'pointer' : '';
-  });
-  addEventListener('keydown', (e) => {
-    if (e.target.closest?.('button, a, input')) return;   // ボタン上の Enter はボタンに任せる
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
-  });
-
-  // ---------- ループ ----------
-  const clock = new THREE.Clock();
-  function frame() {
-    const dt = Math.min(0.05, clock.getDelta());
-    if (!st.paused) step(dt);
-    controls.update();
-    composer.render(dt);
-    requestAnimationFrame(frame);
-  }
-  const lastPose = { lid: 0, hop: 0, sy: 1, lockY: 0, lockZ: 0 };
-  function step(dt) {
-    st.time += dt;
-    updateHop(dt);
-    updateLid(dt);
-    updateLock(dt);
-    if (st.burstAt > 0 && st.time >= st.burstAt) { st.burstAt = -1; launch(tr, cfg, dims); }
-    const flying = stepTreasure(tr, cfg, dims, dt, padR);
-    updateGlow(dt);
-    // 見えないものは描かない: 箱の中身はフタが開いている間だけ、飛ぶ金貨は出ている間だけ
-    tr.pile.visible = lid.rotation.x < -0.004;
-    tr.flyCoins.visible = flying;
-    for (const g of tr.flyGems) g.visible = flying;
-    // 影の描き直しが要るか
-    const moved = Math.abs(lid.rotation.x - lastPose.lid) > 1e-5 || Math.abs(hop.position.y - lastPose.hop) > 1e-5 ||
-      Math.abs(root.scale.y - lastPose.sy) > 1e-5 || Math.abs(lock.position.y - lastPose.lockY) > 1e-5 || Math.abs(lock.position.z - lastPose.lockZ) > 1e-5;
-    if (moved || tr.moving) renderer.shadowMap.needsUpdate = true;
-    lastPose.lid = lid.rotation.x; lastPose.hop = hop.position.y; lastPose.sy = root.scale.y; lastPose.lockY = lock.position.y; lastPose.lockZ = lock.position.z;
-  }
-
-  setHint();
-  document.body.classList.add('ready');
-  $('#loading').hidden = true;
-  requestAnimationFrame(frame);
-
-  // ページを離れるときに、作ったテクスチャ・素材・形を GPU から解放する
-  function dispose() {
-    const seen = new Set();
-    scene.traverse((o) => {
-      if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
-      for (const m of [].concat(o.material || [])) {
-        if (seen.has(m)) continue;
-        seen.add(m);
-        for (const v of Object.values(m)) if (v && v.isTexture && !seen.has(v)) { seen.add(v); v.dispose(); }
-        m.dispose();
-      }
-    });
-    metalEnv.dispose(); studio.envTexture.dispose(); grounds.dispose();
-    composer.dispose(); renderer.dispose();
-  }
-  addEventListener('pagehide', dispose, { once: true });
-
-  // 確認用の入口
-  window.__chest = {
-    ready: true, ui, st, open, close, toggle, camera, controls, renderer, scene, built, tr, dispose, setGround, grounds,
-    /** 時間を進める(スクリーンショット用) */
-    advance(sec, fps = 60) { const n = Math.round(sec * fps); for (let i = 0; i < n; i++) step(1 / fps); },
-    pause(v = true) { st.paused = v; },
-  };
+  const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .02).texture; p.dispose(); return t;
 }
 
-main().catch((err) => {
-  console.error(err);
-  $('#loading').hidden = true;
-  const box = $('#error');
-  box.hidden = false;
-  box.querySelector('.error-message').textContent = err.message;
-});
+// 砂まじりの地面。縁は背景に溶ける
+function ground() {
+  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), h = document.createElement('canvas'); h.width = h.height = S; const y = h.getContext('2d');
+  let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#8b8175'; x.fillRect(0, 0, S, S); y.fillStyle = '#808080'; y.fillRect(0, 0, S, S);
+  const blob = (ctx, px, py, r, col) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { const X = px + ox, Y = py + oy; if (X < -r || Y < -r || X > S + r || Y > S + r) continue; const g = ctx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); ctx.fillStyle = g; ctx.fillRect(X - r, Y - r, r * 2, r * 2); } };
+  for (let i = 0; i < 150; i++) { const d = R() < .5; blob(x, R() * S, R() * S, 40 + R() * 130, d ? 'rgba(70,60,50,.16)' : 'rgba(178,166,148,.15)'); }
+  const im = x.getImageData(0, 0, S, S), d = im.data; for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 34; d[i] += n; d[i + 1] += n; d[i + 2] += n; } x.putImageData(im, 0, 0);
+  for (let i = 0; i < 1500; i++) { const px = R() * S, py = R() * S, r = 1 + R() ** 6 * 8, v = 90 + R() * 95 | 0; x.fillStyle = 'rgba(30,24,18,.35)'; x.beginPath(); x.ellipse(px + r * .35, py + r * .4, r * 1.05, r * .85, 0, 0, 7); x.fill(); x.fillStyle = `rgb(${v},${v * .95 | 0},${v * .87 | 0})`; x.beginPath(); x.ellipse(px, py, r, r * .8, R() * 3, 0, 7); x.fill(); blob(y, px, py, r * 1.5, 'rgba(255,255,255,.8)'); }
+  const tex = (k, srgb) => { const t = new THREE.CanvasTexture(k); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(11, 11); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const m = new THREE.MeshStandardMaterial({ map: tex(c, true), bumpMap: tex(h), bumpScale: 1.6, roughness: .95, metalness: 0, envMapIntensity: .55 });
+  const g = new THREE.Mesh(new THREE.CircleGeometry(14, 64).rotateX(-Math.PI / 2), m); g.receiveShadow = true; return g;
+}
+
+async function boot() {
+  const cfg = await fetch('./data/effects.json').then((r) => { if (!r.ok) throw new Error('effects.json'); return r.json(); });
+  const canvas = $('#view'), coarse = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  const dpr = Math.min(devicePixelRatio, coarse ? 1.75 : 2); renderer.setPixelRatio(dpr);
+  renderer.toneMapping = THREE.AgXToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(), bg = new THREE.Color('#aaa297'), night = new THREE.Color('#0b0a0c'); scene.background = bg.clone(); scene.fog = new THREE.Fog(bg.clone(), 4.5, 12);
+  scene.environment = environment(renderer);
+  const camera = new THREE.PerspectiveCamera(32, 1, .05, 40), controls = new OrbitControls(camera, canvas);
+  Object.assign(controls, { enableDamping: true, dampingFactor: .08, enablePan: false, minDistance: 1.5, maxDistance: 5, maxPolarAngle: 1.5 });
+  const sun = new THREE.DirectionalLight('#ffe9cf', 3.4); sun.position.set(2.0, 3.2, 1.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .006; sun.shadow.bias = -.0004; sun.shadow.radius = 3;
+  Object.assign(sun.shadow.camera, { left: -1.4, right: 1.4, top: 1.6, bottom: -1.4, near: .5, far: 8 }); scene.add(sun);
+  const floor = ground(); scene.add(floor);
+
+  const loader = new GLTFLoader(); loader.register((p) => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'plain-images' }; });
+  const cache = {}, load = (id) => cache[id] ??= loader.loadAsync(cfg.models.find((m) => m.id === id).url).then((g) => {
+    g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = 1; for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) o.material[k].anisotropy = 8; } }); return g; });
+
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(scene, camera)); const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0, .5, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+  let model = params.get('chest') || 'old', rank = params.get('rank') || 'jackpot';
+  const chest = new ChestEffect({ scene, gltf: await load(model), timing: cfg.timing, calm });
+  const home = new THREE.Vector3(1.38, 1.16, 2.34), target = new THREE.Vector3(0, .38, 0);
+  function resize() {
+    const w = innerWidth, h = innerHeight, a = w / h; renderer.setSize(w, h, false); composer.setPixelRatio(dpr); composer.setSize(w, h);
+    camera.aspect = a; camera.fov = a < 1 ? Math.min(60, 2 * Math.atan(Math.tan(16 * Math.PI / 180) * Math.min(1.9, 1.12 / a)) * 180 / Math.PI) : 32; const ph = $('#panel').getBoundingClientRect().height + 14; camera.setViewOffset(w, h, 0, Math.round(ph * .5), w, h); camera.updateProjectionMatrix(); chest.setPixelHeight(h * dpr, camera.fov);
+  }
+  camera.position.copy(home); controls.target.copy(target); addEventListener('resize', resize); resize();
+
+  // ---- 操作 ----
+  const open = $('#open'), say = $('#say');
+  const radios = (box, list, cur, fn) => { box.replaceChildren(...list.map((it) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it.label; b.setAttribute('aria-pressed', it.id === cur); b.onclick = () => { for (const x of box.children) x.setAttribute('aria-pressed', x === b); fn(it.id); }; return b; })); };
+  const lock = (v) => { for (const b of document.querySelectorAll('.pick button')) b.disabled = v; open.disabled = v; };
+  radios($('#models'), cfg.models, model, async (id) => { model = id; lock(true); try { chest.setModel(await load(id)); } finally { lock(false); } });
+  radios($('#ranks'), [...cfg.ranks, { id: 'draw', label: '抽選' }], rank, (id) => { rank = id; });
+  const draw = () => { let r = Math.random() * cfg.ranks.reduce((s, x) => s + x.weight, 0); return cfg.ranks.find((x) => (r -= x.weight) < 0) ?? cfg.ranks[0]; };
+  function toggle() {
+    if (chest.state === 'open') { chest.close(); lock(true); say.textContent = ''; return; }
+    if (chest.play(rank === 'draw' ? draw() : cfg.ranks.find((x) => x.id === rank))) { lock(true); say.textContent = ''; }
+  }
+  chest.on('opened', (r) => { lock(false); for (const b of document.querySelectorAll('.pick button')) b.disabled = true; open.textContent = 'もう一度'; say.textContent = r.label; }).on('closed', () => { lock(false); open.textContent = '開ける'; });
+  open.onclick = toggle; let down = null; canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 7 && !open.disabled) toggle(); down = null; });
+
+  const jitter = new THREE.Vector3(), look = target.clone(); let pull = 1;
+  function step(dt, draw = true) {
+    chest.update(dt); const d = chest.dim;
+    sun.intensity = 3.4 * d; scene.environmentIntensity = .75 * (.12 + .88 * d); scene.background.lerpColors(night, bg, d ** 1.9); scene.fog.color.copy(scene.background); renderer.toneMappingExposure = 1.3;
+    bloom.strength = .40 * (1 - d); bloom.enabled = d < .97;
+    // フタが開くと少し引いて見上げる(視点の向きは利用者の操作のまま)
+    const up = chest.state === 'closed' || chest.state === 'closing' ? 0 : Math.min(1, Math.max(0, (chest.t - 1.0) / .7)); look.y = target.y + .20 * up; controls.target.lerp(look, Math.min(1, dt * 4));
+    const want = 1 + .32 * up, next = pull + (want - pull) * Math.min(1, dt * 4); camera.position.sub(controls.target).multiplyScalar(next / pull).add(controls.target); pull = next; controls.update();
+    const a = chest.shake * .011, q = performance.now() / 1000; if (!draw) return; jitter.set(Math.sin(q * 71) * a, Math.sin(q * 93 + 1) * a, 0).applyQuaternion(camera.quaternion);
+    camera.position.add(jitter); composer.render(dt); camera.position.sub(jitter);
+  }
+  let last = performance.now(), run = !params.has('test');
+  const loop = (n) => { if (run) { step(Math.min(.05, (n - last) / 1000)); requestAnimationFrame(loop); } last = n; };
+  $('#wait').remove(); lock(false); requestAnimationFrame(loop);
+  window.chestDemo = { chest, cfg, step, camera, controls, renderer, load, setModel: async (id) => chest.setModel(await load(id)), reset() { chest.state = 'closed'; chest.seek(0); chest.dim = 1; } };
+  load(model === 'old' ? 'new' : 'old');
+}
+boot().catch((e) => { console.error(e); const w = $('#wait'); if (w) w.textContent = '宝箱を読み込めませんでした。https で開いているか確かめて、再読み込みしてください。'; });
