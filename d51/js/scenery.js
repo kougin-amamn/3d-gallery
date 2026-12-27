@@ -116,7 +116,7 @@ export class Scenery {
 
     // 前照灯: 暗いほど強く見せる
     const hl = this.headlight;
-    hl.spot.intensity = hl.cfg.intensity * p.headlightBoost; hl.beamMat.opacity = hl.cfg.beamOpacity * p.beamBoost;
+    hl.spot.intensity = hl.cfg.intensity * p.headlightBoost; hl.beamMat.uniforms.k.value = hl.cfg.beamOpacity * p.beamBoost;
     this.renderer.shadowMap.needsUpdate = true;
   }
 

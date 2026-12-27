@@ -1,7 +1,8 @@
 // D51 3Dモデル: 描画・光・カメラ・走行
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildD51, buildTrack, makeMaterials, makePlate } from './model.js';
+import { Loco } from './loco.js';
+import { buildTrack, makeMaterials } from './track.js';
 import { Headlight, Steam } from './effects.js';
 import { LocoSound } from './sound.js';
 import { GyroView } from './gyro.js';
@@ -9,11 +10,21 @@ import { Scenery } from './scenery.js';
 import { createStageUI } from '../../common/stage-ui.js';
 
 const $ = (id) => document.getElementById(id);
-const status = $('status');
+// 読み込み画面: 進み具合は受け取ったデータの量
+const loading = {
+  at(v) { const n = Math.round(Math.min(1, v) * 100); $('fill').style.transform = `scaleX(${n / 100})`; $('pct').textContent = `${n}%`; $('barOuter').setAttribute('aria-valuenow', n); },
+  say(t) { $('say').textContent = t; },
+  done() { this.at(1); $('status').classList.add('done'); },
+  fail(t) { $('status').className = 'fail'; this.say(t); $('pct').textContent = ''; },
+};
+const breathe = () => new Promise((r) => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 200); });   // 画面を描き直す間を空ける
 
 async function main() {
   const cfg = await (await fetch('data/d51.json')).json();
-  try { await Promise.race([document.fonts.load('600 120px Oswald'), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* 代替フォントで続行 */ }
+const soundCfg = await (await fetch('data/sound.json')).json();
+  const coarse = matchMedia('(pointer: coarse)').matches, Q = cfg.quality;
+  let loco = await Loco.load(cfg.loco, Q.levels[coarse ? Q.mobileStart : 0].model, (v) => loading.at(v * .8));
+  loading.at(.84); loading.say('線路と景色を用意しています'); await breathe();
 
   // 操作と設定(3d-gallery 共通の Stage UI)。選んだときの処理は下で作る関数を呼ぶ
   const seasonNames = Object.keys(cfg.scenery.seasons);
@@ -51,9 +62,7 @@ async function main() {
   // 空・霧・映り込み(環境)は背景(scenery.js)が選んだ時間帯に合わせて作る
 
   const M = makeMaterials(cfg);
-  const plate = makePlate(cfg.numbers[0], cfg.plate);
-  plate.mat = new THREE.MeshStandardMaterial({ map: plate.tex, roughness: cfg.plate.roughness, metalness: cfg.plate.metalness, name: 'plate' });
-  const loco = buildD51(cfg, M, plate); scene.add(loco.root);
+  scene.add(loco.root);
   const track = buildTrack(cfg, M); scene.add(track.group);
 
   const L = cfg.light;
@@ -110,13 +119,15 @@ async function main() {
   setView(null, true);
 
   // 走行
-  let running = false, dist = 0, paused = false; const speed = cfg.run.speed;
+  let running = false, dist = 0, v = 0, paused = false; const speed = cfg.run.speed;   // v = 今の速さ(m/s)。なめらかに上げ下げする
   const runBtn = ui.action('run');
   const setRun = (on) => { running = on; ui.setAction('run', { label: on ? '止める' : '走らせる', icon: on ? 'stop' : 'play', pressed: on }); renderer.shadowMap.needsUpdate = true; };
-  runBtn.addEventListener('click', () => { if (!running && sound.on) sound.whistle(cfg.sound.whistle.depart); setRun(!running); });
+  runBtn.addEventListener('click', () => { if (!running && sound.on) sound.whistle(soundCfg.whistle.depart); setRun(!running); });
 
   // 効果: 前照灯と蒸気(独立して切り替え)
-  const headlight = new Headlight(cfg.effects.headlight, M); scene.add(headlight.group);
+  const lamp = () => ({ bulb: loco.materials.lamp, lens: loco.materials.lens });
+  loco.materials.lamp.emissive.set(cfg.effects.headlight.color);
+  const headlight = new Headlight(cfg.effects.headlight, lamp()); scene.add(headlight.group);
   const steam = new Steam(cfg.effects.steam); scene.add(steam.mesh);
   // 蒸気は常に出す。前照灯は背景に合わせて自動(昼は消灯、夕暮れ・夜は点灯)
 
@@ -128,6 +139,8 @@ async function main() {
   const showBg = () => {
     const n = scenery.names[bgIdx]; scenery.apply(n);
     headlight.set(cfg.scenery.presets[n].headlight);   // 昼は消灯(光の計算ごと外す)、夕暮れ・夜は点灯
+    loco.setEnv(scene.environment, cfg.scenery.presets[n].locoEnv);
+    loco.setCabin(cfg.scenery.presets[n].fire > 0 ? .6 : 0);
     const k = cfg.scenery.presets[n].smokeLight;   // 暗い背景では煙も暗く
     steam.mat.uniforms.litColor.value.copy(lit0).multiplyScalar(k); steam.mat.uniforms.shadeColor.value.copy(shade0).multiplyScalar(k);
     ui.set('bg', bgIdx);
@@ -139,11 +152,11 @@ async function main() {
   const showSeason = () => { scenery.applySeason(seasonNames[seIdx]); ui.set('season', seIdx); };
   function pickSeason(i) { seIdx = i; showSeason(); }
   showSeason();
-  const R0 = cfg.wheels.find((w) => w.kind === 'driver').d / 2;
+  const R0 = cfg.loco.wheelDiameter / 2;
   let clock = 0;
 
   // 音(押したときに初めて鳴らせる)
-  const sound = new LocoSound(cfg.sound, cfg.wheels.map((w) => w.x));
+  const sound = new LocoSound(soundCfg, { wheels: cfg.loco.wheels, source: new THREE.Vector3(...cfg.loco.chimney) });
   sound.onWhistle = (on) => steam.gate('whistle', on);
   // 音は常に鳴らす。ブラウザの決まりで、最初に画面に触れた(押した)ときに鳴り始める
   const startSound = async () => {
@@ -161,7 +174,7 @@ async function main() {
   });
   const wUp = () => {
     if (!wh) return; const h = wh; wh = null; wBtn.setAttribute('aria-pressed', 'false');
-    const held = (performance.now() - wDown) / 1000, tap = cfg.sound.whistle.tap;
+    const held = (performance.now() - wDown) / 1000, tap = soundCfg.whistle.tap;
     if (held < 0.4) setTimeout(() => sound.whistleStop(h), (tap - held) * 1000); else sound.whistleStop(h);
   };
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) wBtn.addEventListener(ev, wUp);
@@ -182,7 +195,6 @@ async function main() {
   new ResizeObserver(resize).observe(canvas); resize();
 
   // 画質: 自動(重いと段階的に下げる)か手動。解像度・影・煙の量を変える
-  const Q = cfg.quality, coarse = matchMedia('(pointer: coarse)').matches;
   const modes = qModes;
   let qMode = 0, qLevel = coarse ? Q.mobileStart : 0, shadowFrame = 0;
   function applyQuality() {
@@ -191,8 +203,18 @@ async function main() {
     sun.castShadow = L.shadow > 0;
     if (L.shadow > 0 && sun.shadow.mapSize.x !== L.shadow) { sun.shadow.mapSize.set(L.shadow, L.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     steam.rateScale = L.steam; scenery.setSnowAmount(L.steam); scenery.terrain.lodDirty = true;
-    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = true; useModel(L.model);
     ui.set('quality', qMode); ui.note('quality', qMode === 0 ? '今は ' + L.name : '');
+  }
+  // 画質に合わせて機関車のモデル(標準・軽量)を入れ替える。読み込みが終わるまでは今のモデルのまま
+  let wanted = loco.name;
+  async function useModel(name) {
+    if (name === wanted) return; wanted = name;
+    try {
+      const next = await Loco.load(cfg.loco, name); if (wanted !== name) { next.dispose(); return; }
+      scene.remove(loco.root); loco.dispose(); loco = next; loco.materials.lamp.emissive.set(cfg.effects.headlight.color); scene.add(loco.root); loco.update(dist);
+      headlight.M = lamp(); showBg();
+    } catch (e) { console.warn('モデルを切り替えられません', e); wanted = loco.name; }
   }
   function pickQuality(i) {
     qMode = i;
@@ -211,14 +233,16 @@ async function main() {
       camera.fov = tween.from.f + (tween.to.f - tween.from.f) * e; camera.updateProjectionMatrix();
       if (tween.t >= 1) tween = null;
     }
-    if (running) {
-      dist += speed * dt; loco.update(dist); track.scroll(dist); scenery.scroll(dist);
+    const goal = running ? speed : 0;
+    v += Math.sign(goal - v) * Math.min(Math.abs(goal - v), speed * dt / (running ? cfg.run.accelSeconds : cfg.run.brakeSeconds));
+    if (v > 0) {
+      dist += v * dt; loco.update(dist); track.scroll(dist); scenery.scroll(dist);
       const every = Q.levels[qLevel].shadowEvery;   // 影は数フレームに1回だけ描き直す
       if (every > 0 && ++shadowFrame % every === 0) renderer.shadowMap.needsUpdate = true;
     }
     clock += dt;
-    steam.update(dt, running ? speed : 0, dist / R0, camera);
-    sound.update(dt, running, speed, dist / R0, dist);
+    steam.update(dt, v, dist / R0, camera);
+    sound.update(dt, v, dist, camera);
     headlight.update(camera, clock);
     scenery.tick(clock, dist, camera, controls.target, canvas.height);
     // 街路樹: 近くは細かい形、遠くは軽い形(数フレームおきに振り分け直す)
@@ -232,7 +256,7 @@ async function main() {
   renderer.setAnimationLoop((now) => {
     if (paused || document.hidden) { last = now; return; }
     // 毎秒の描画枚数の上限: 動いている間 60、止まって触っていない間 30(120Hz の画面でも 60 まで)
-    const active = running || dragging || tween || gyro.on;
+    const active = running || v > 0 || dragging || tween || gyro.on;
     const target = 1000 / (active ? Q.fpsActive : Q.fpsIdle);
     const iv = now - last;
     if (iv < target - 2) return;
@@ -247,9 +271,9 @@ async function main() {
     }
   });
 
-  status.hidden = true;
+  loading.at(.95); await breathe(); await renderer.compileAsync(scene, camera); renderer.render(scene, camera); loading.done();
   window.__d51 = {
-    ready: true, camera, controls, renderer, scene,
+    ready: true, get loco() { return loco; }, useModel, camera, controls, renderer, scene,
     pause() { paused = true; }, resume() { paused = false; },
     advance(sec) {
       for (let t = 0; t < sec; t += 1 / 30) { if (running) dist += speed / 30; clock += 1 / 30; steam.update(1 / 30, running ? speed : 0, dist / R0, camera); }
@@ -269,13 +293,12 @@ async function main() {
       const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
       for (const m of ms) { for (const k of ['map', 'roughnessMap', 'bumpMap']) m[k]?.dispose(); m.dispose(); }
     });
-    gyro.disable(); scenery.dispose(); headlight.dispose(); steam.dispose(); sound.dispose();
+    loco.dispose(); gyro.disable(); scenery.dispose(); headlight.dispose(); steam.dispose(); sound.dispose();
     scene.environment?.dispose(); renderer.dispose();
   });
 }
 
 main().catch((e) => {
   console.error(e);
-  status.hidden = false;
-  status.textContent = '読み込みに失敗しました: ' + (e && e.message ? e.message : e);
+  loading.fail('読み込めませんでした');
 });

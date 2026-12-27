@@ -27,16 +27,15 @@ export class Headlight {
     });
     this.glow = new THREE.Sprite(this.glowMat); this.glow.scale.setScalar(h.glowSize); this.glow.position.set(x + 0.03, y, z);
     this.glow.renderOrder = 10; this.group.add(this.glow);
-    // 光の筋: 先が開いた円錐。根元ほど濃い
-    const len = h.beamLength, r = len * Math.tan(h.angle * 0.8);
-    const geo = new THREE.ConeGeometry(r, len, 40, 1, true); geo.translate(0, -len / 2, 0); geo.rotateZ(Math.PI / 2);
-    const c = document.createElement('canvas'); c.width = 4; c.height = 128;
-    const g = c.getContext('2d'); const grd = g.createLinearGradient(0, 0, 0, 128);
-    grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.35, '#555555'); grd.addColorStop(1, '#000000');
-    g.fillStyle = grd; g.fillRect(0, 0, 4, 128);
-    const alpha = new THREE.CanvasTexture(c);
-    this.beamMat = new THREE.MeshBasicMaterial({ color: h.color, alphaMap: alpha, transparent: true, opacity: h.beamOpacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: true });
-    this.beam = new THREE.Mesh(geo, this.beamMat); this.beam.position.set(x - 0.02, y, z);
+    // 光の筋: 先が開いた円錐。縁は視線との角度でぼかし、先ほど薄くする
+    const len = h.beamLength, geo = new THREE.CylinderGeometry(0.17 + len * Math.tan(h.beamAngle), 0.17, len, 40, 1, true).translate(0, len / 2, 0).rotateZ(-Math.PI / 2);
+    this.beamMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: { tint: { value: new THREE.Color(h.color) }, k: { value: h.beamOpacity }, len: { value: len } },
+      vertexShader: 'varying vec3 n, e; varying float d; void main() { d = position.x; vec4 p = modelViewMatrix * vec4(position, 1.0); e = -p.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * p; }',
+      fragmentShader: 'uniform vec3 tint; uniform float k, len; varying vec3 n, e; varying float d; void main() { float f = pow(abs(dot(normalize(n), normalize(e))), 2.2), t = d / len; gl_FragColor = vec4(tint * k * f * pow(1.0 - t, 1.8) / (0.35 + t * 2.5), 1.0); }',
+    });
+    this.beam = new THREE.Mesh(geo, this.beamMat); this.beam.position.set(x - 0.02, y, z); this.beam.frustumCulled = false;
     this.beam.rotation.z = -h.tilt * Math.PI / 180; this.beam.renderOrder = 9; this.group.add(this.beam);
     this.forward = new THREE.Vector3(1, 0, 0); this.tmp = new THREE.Vector3();
     this.set(true);
@@ -54,7 +53,7 @@ export class Headlight {
     this.glowMat.opacity = Math.pow(f, 2.5) * (0.96 + 0.04 * Math.sin(t * 23));
     this.glow.scale.setScalar(this.cfg.glowSize * (0.6 + 0.6 * f));
   }
-  dispose() { this.glowMat.map.dispose(); this.glowMat.dispose(); this.beam.geometry.dispose(); this.beamMat.alphaMap.dispose(); this.beamMat.dispose(); }
+  dispose() { this.glowMat.map.dispose(); this.glowMat.dispose(); this.beam.geometry.dispose(); this.beamMat.dispose(); }
 }
 
 // ---------- 蒸気と煙 ----------
