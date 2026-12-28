@@ -1,0 +1,347 @@
+{
+ "note": "宮崎県の日南海岸(県道377号・旧国道220号)、堀切峠から道の駅フェニックスをへて内海の手前まで。x=東, z=南, y=海面からの高さ(m)。線形・標高・木の位置・岩の筋は国土地理院の地図と空中写真、道の設備と木の形は写真から。geo.json と PNG は地図から作った値。詳しくは docs/design/nichinan.md",
+ "start": 1262,
+ "far": 5200,
+ "fog": [
+  600,
+  9000
+ ],
+ "reach": 430,
+ "heap": 1,
+ "cloud": 0.62,
+ "road": {
+  "half": 3.55,
+  "lane": 3.1,
+  "shoulder": 1.0,
+  "crosswalks": [
+   1125,
+   1222.5
+  ],
+  "diamonds": [
+   1073,
+   1094,
+   1254,
+   1275
+  ],
+  "lawn": 0.9,
+  "stones": [
+   [
+    212,
+    1108
+   ],
+   [
+    1140,
+    1208
+   ],
+   [
+    1236,
+    1812
+   ]
+  ],
+  "stoneGap": 2.4,
+  "walk": [
+   [
+    1548,
+    1812,
+    9.4,
+    12.0
+   ]
+  ],
+  "signs": [
+   [
+    640,
+    -1
+   ],
+   [
+    1500,
+    1
+   ]
+  ],
+  "tufts": 260
+ },
+ "station": {
+  "s": 1150,
+  "d": -17.5,
+  "r": 9.5,
+  "h": 4.6,
+  "signS": 1046
+ },
+ "land": {
+  "lawn": "#6f8c38",
+  "dry": "#97964f",
+  "slope": "#56743a",
+  "light": "#7a944a",
+  "forest": "#48662d",
+  "dark": "#2f4a22",
+  "soil": "#8b7a5e",
+  "rock": "#8a7f72",
+  "wet": "#443d38",
+  "sand": "#c9bda3"
+ },
+ "palms": {
+  "high": [
+   40,
+   120,
+   260,
+   620
+  ],
+  "medium": [
+   30,
+   88,
+   200,
+   460
+  ],
+  "low": [
+   24,
+   64,
+   140,
+   320
+  ],
+  "small": 0.62,
+  "shadows": {
+   "high": 10,
+   "medium": 7,
+   "low": 5
+  },
+  "tone": {
+   "phx": [
+    0.92,
+    1.62,
+    1.75
+   ],
+   "was": [
+    0.95,
+    1.6,
+    1.65
+   ],
+   "cyc": [
+    0.95,
+    1.8,
+    1.6
+   ],
+   "bou": [
+    1,
+    1.25,
+    1.3
+   ],
+   "hib": [
+    1,
+    1.05,
+    1
+   ],
+   "pad": [
+    0.85,
+    0.85,
+    0.7
+   ],
+   "bro": [
+    1.45,
+    1.5,
+    1.55
+   ]
+  },
+  "tree": 0.55
+ },
+ "gardens": {
+  "note": "芝生の外側に植える南国の草木。gap は株の間隔(m)",
+  "gap": 7.5
+ },
+ "tuftReach": {
+  "high": 46,
+  "medium": 34,
+  "low": 22
+ },
+ "treeCount": {
+  "shrub": 1500,
+  "wood": 6500,
+  "hem": 900
+ },
+ "views": {
+  "sea": {
+   "pos": [
+    -4.4,
+    2.3,
+    -2.2
+   ],
+   "target": [
+    2.4,
+    1.6,
+    1.4
+   ]
+  },
+  "scene": {
+   "pos": [
+    -4.6,
+    1.9,
+    -8.4
+   ],
+   "target": [
+    1.7,
+    2.5,
+    2.6
+   ]
+  }
+ },
+ "ambience": {
+  "note": "岩に寄せる波と、ヤシの葉ずれ(推定)。形式は bike.json の sea と同じ",
+  "level": 0.15,
+  "fadeKmh": 45,
+  "bands": [
+   [
+    190,
+    0.5,
+    0.9,
+    8.6
+   ],
+   [
+    620,
+    0.5,
+    0.5,
+    6.4
+   ],
+   [
+    3400,
+    0.7,
+    0.14,
+    5.1
+   ]
+  ]
+ },
+ "times": {
+  "day": {
+   "label": "昼",
+   "tone": "dark",
+   "exposure": 0.95,
+   "environment": 1.0,
+   "stars": 0,
+   "lamps": 0,
+   "fog": "#b4d5ea",
+   "isles": "#8fabbd",
+   "sky": {
+    "top": "#1257b4",
+    "horizon": "#a9d4ee",
+    "ground": "#74806a",
+    "cloud": "#f6f8f9",
+    "disc": "#fff3d8",
+    "size": 0.99985,
+    "glow": 0.3
+   },
+   "sun": {
+    "from": [
+     0.62,
+     0.8,
+     0.3
+    ],
+    "color": "#fff1dc",
+    "intensity": 4.3
+   },
+   "sea": {
+    "deep": "#06407a",
+    "mid": "#0a7296",
+    "shallow": "#22a79c",
+    "sand": "#8d977f",
+    "reef": "#0a2c47",
+    "light": 0.95,
+    "glitter": 0.1,
+    "haze": 0.42
+   },
+   "bikeEnv": 2.3,
+   "haze": {
+    "near": "#7aa9d4",
+    "far": "#b0d2ea",
+    "sun": 0.05,
+    "length": 30000
+   }
+  },
+  "dusk": {
+   "label": "朝焼け",
+   "tone": "dark",
+   "exposure": 1.12,
+   "environment": 1.3,
+   "stars": 0,
+   "lamps": 0.35,
+   "fog": "#f0bfa0",
+   "isles": "#8a6470",
+   "sky": {
+    "top": "#4668a8",
+    "horizon": "#ffc498",
+    "ground": "#5a4a40",
+    "cloud": "#f0b49c",
+    "disc": "#ffcf8c",
+    "size": 0.99975,
+    "glow": 0.7
+   },
+   "sun": {
+    "from": [
+     0.9,
+     0.2,
+     0.2
+    ],
+    "color": "#ffbe86",
+    "intensity": 3.6
+   },
+   "sea": {
+    "deep": "#2c4a78",
+    "mid": "#5c7f98",
+    "shallow": "#8fae9f",
+    "sand": "#8a7f78",
+    "reef": "#26304c",
+    "light": 0.62,
+    "glitter": 1.3,
+    "haze": 0.8
+   },
+   "bikeEnv": 1.7,
+   "haze": {
+    "near": "#8f93b8",
+    "far": "#f0bea0",
+    "sun": 0.3,
+    "length": 26000
+   }
+  },
+  "night": {
+   "label": "夜",
+   "tone": "dark",
+   "exposure": 1.45,
+   "environment": 2.4,
+   "stars": 1.0,
+   "lamps": 1.0,
+   "fog": "#1a2a44",
+   "isles": "#0a1220",
+   "sky": {
+    "top": "#060d1e",
+    "horizon": "#1a2b48",
+    "ground": "#0a0d12",
+    "cloud": "#1b2638",
+    "disc": "#dfe6f2",
+    "size": 0.99988,
+    "glow": 0.12
+   },
+   "sun": {
+    "from": [
+     0.55,
+     0.62,
+     0.45
+    ],
+    "color": "#9db8e6",
+    "intensity": 1.5
+   },
+   "sea": {
+    "deep": "#061a30",
+    "mid": "#0d3a4e",
+    "shallow": "#1b5a66",
+    "sand": "#3a4650",
+    "reef": "#04101f",
+    "light": 0.55,
+    "glitter": 0.1,
+    "haze": 0.7
+   },
+   "bikeEnv": 8,
+   "haze": {
+    "near": "#152441",
+    "far": "#22344f",
+    "sun": 0.02,
+    "length": 30000
+   }
+  }
+ }
+}

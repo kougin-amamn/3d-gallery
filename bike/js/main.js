@@ -13,6 +13,7 @@ import { BikeSound } from './sound.js';
 import { makeRoute, buildIsland } from './island.js';
 import { loadTsunoshima, buildTsunoshima } from './tsunoshima.js';
 import { loadNishiizu, buildNishiizu } from './nishiizu.js';
+import { loadNichinan, buildNichinan } from './nichinan.js';
 import { createRide } from './ride.js';
 import { makeContact } from './contact.js';
 import { createSpec } from './spec.js';
@@ -29,7 +30,7 @@ async function main() {
   const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr, cbx400f: Cbx400f, dragstar250: Dragstar250, zephyr400: Zephyr400 }, IDS = Object.keys(cfg.bikes), kits = {};
   const kit = async (id) => kits[id] ??= Object.fromEntries(await Promise.all(['rig', 'sound', 'spec'].map(async (n) => [n, await json(`${cfg.bikes[id].data}${n}.json`)])));      // 動く部品・音・諸元
   let bikeId = params.get('bike') || store.get('bike-id'); if (!cfg.bikes[bikeId]) bikeId = cfg.start; let B = cfg.bikes[bikeId], K = await kit(bikeId);
-  const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], SCENES = { tsunoshima: [loadTsunoshima, buildTsunoshima], nishiizu: [loadNishiizu, buildNishiizu] }[course], pack = SCENES ? await SCENES[0](C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 西伊豆スカイライン / 架空の島
+  const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], SCENES = { tsunoshima: [loadTsunoshima, buildTsunoshima], nishiizu: [loadNishiizu, buildNishiizu], nichinan: [loadNichinan, buildNichinan] }[course], pack = SCENES ? await SCENES[0](C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 西伊豆スカイライン / 日南海岸 / 架空の島
   let qMode = params.get('q') || 'auto', qLevel = Q.levels[qMode] ? qMode : matchMedia('(pointer: coarse)').matches ? 'medium' : Q.start;
   const loadModel = async (name, on, id = bikeId) => KINDS[id].load(cfg.bikes[id].models[name].file, (await kit(id)).rig, (n) => on?.(n / cfg.bikes[id].models[name].bytes));
   let bike = await loadModel(Q.levels[qLevel].model, (v) => loading.at(v * .7)), using = Q.levels[qLevel].model, asked = `${bikeId}/${using}`;
