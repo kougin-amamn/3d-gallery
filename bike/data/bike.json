@@ -245,11 +245,11 @@
    "models": {
     "standard": {
      "file": "./models/cbr250rr.glb",
-     "bytes": 959444
+     "bytes": 1131828
     },
     "light": {
      "file": "./models/cbr250rr_light.glb",
-     "bytes": 587968
+     "bytes": 664984
     }
    },
    "drive": {

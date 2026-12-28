@@ -7,12 +7,23 @@ const DECALS = ['DecalR', 'DecalW', 'DecalS', 'DecalK'];
 export class Cbr250rr extends Hayabusa {
   finish(get, glass) {
     const m = this.materials; this.decals = Object.fromEntries(DECALS.map((n) => [n, get(n)])); Object.values(this.decals).forEach((g) => g.traverse((o) => { o.castShadow = false; if (o.isMesh) Object.assign(o.material, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -200, side: THREE.DoubleSide }); }));
-    glass(m.lens, .14); glass(m.screenc, .30); glass(m.clear ?? m.fl, .4); for (const k of ['fl', 'fr', 'rl', 'rr']) { glass(m[k], .36); m[k].emissive.set('#ff8a10'); } m.drl.emissive.set('#eef4ff'); m.exblk.roughness = .5; m.low.color.set('#aab2ba'); m.high.color.set('#aab2ba');
+    glass(m.lens, .10); m.lens.roughness = .02; glass(m.screenc, .30); glass(m.redlens, .55); m.redlens.color.set('#b00812'); m.redlens.emissive.set('#ff0000'); m.tail.emissive.set('#ff0000'); m.exblk.roughness = .5;
+    for (const k of ['fl', 'fr', 'rl', 'rr']) { glass(m[k], .26); m[k].emissive.set('#ff8a10'); m[k].roughness = .12; } m.drl.emissive.set('#eef4ff'); m.drl.color.set('#a9afb4'); m.drl.roughness = .22; m.drl.metalness = .35; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015;
+    for (const k of ['low', 'high', 'drl', 'tail', 'redlens', 'fl', 'fr', 'rl', 'rr']) grade(m[k]);
   }
   newMeter() { return makeMeter(); }
-  newLights() { return makeLights({ lamp: [0, .725, .84], tail: [0, .885, -.86], front: [.262, .818, .60], rear: [.095, .856, -.99] }); }
+  newLights() { return makeLights({ lamp: [0, .725, .84], eyes: [[-.125, .725, .80], [.125, .725, .80]], eye: .50, tail: [0, .888, -.865], tailSize: .42, front: [.276, .816, .622], rear: [.098, .857, -.99] }); }
   setColor(c) { for (const [k, v] of [['paint', c.paint], ['accent', c.accent]]) { const m = this.materials[k]; m.color.set(v.color); m.metalness = v.metal; m.roughness = v.rough; } for (const [n, g] of Object.entries(this.decals)) g.visible = n === c.decal; }      // 車体の色と柄
-  glow(on) { super.glow(on); this.materials.drl.emissiveIntensity = this.lamp === 'off' ? .1 : 5; }      // 細い灯りはライトと一緒に点く
+  glow(on) {         // ロー: 外側の反射板、ハイ: 内側も。細い灯りはライトと一緒に点く
+    super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? 1.5 : 0; m.high.emissiveIntensity = high ? 1.9 : lit ? .35 : 0; m.high.opacity = 1; m.drl.emissiveIntensity = lit ? 1.25 : 0; for (const k of ['fl', 'fr', 'rl', 'rr']) { if (m[k].emissiveIntensity > 3) m[k].emissive.set('#ff4600'); m[k].emissiveIntensity *= .30; m[k].opacity = Math.min(m[k].opacity, .75); }
+    const t = m.tail.emissiveIntensity; m.tail.emissiveIntensity = t ? .9 + t * .5 : 0; m.redlens.emissiveIntensity = t * .11;
+  }
+}
+
+// 灯りの部品の頂点カラーには、場所ごとの明るさ(反射板の刻み、光の粒)が入っている
+function grade(m) {
+  const base = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { base.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= clamp((vColor.r - .54) / .46, 0., 1.) * clamp((vColor.r - .30) / .70, 0., 1.);'); };
+  m.customProgramCacheKey = () => 'cbr-glow';
 }
 
 // 反転表示の液晶: 左から上へ回る回転計、速度、ギア。並びは実車の写真を参考にした
