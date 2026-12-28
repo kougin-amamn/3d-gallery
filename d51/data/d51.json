@@ -9,6 +9,25 @@
     "shadowMaterials": ["paint", "smokebox", "tender", "frame"],
     "wheels": [-1.09, -3.54, -5.09, -6.64, -8.19, -10.54, -13.23, -14.83, -16.72, -18.3],
     "chimney": [-2.22, 4.0, 0],
+    "weather": {
+      "note": "使用感。0〜1 で dust=土ぼこり soot=すす streak=水あかの筋 rust=さび wear=塗装のつやのむら oil=金属の油と曇り。新車のようにするには各素材を消す",
+      "colors": {"dust": "#5f554a", "soot": "#25221f", "lime": "#8d8678", "rust": "#4f3424"},
+      "paint": {"dust": 0.46, "soot": 0.75, "streak": 0.8, "rust": 0.25, "wear": 0.8},
+      "tender": {"dust": 0.46, "soot": 0.7, "streak": 0.9, "rust": 0.35, "wear": 0.8},
+      "smokebox": {"dust": 0.31, "soot": 0.8, "streak": 0.35, "rust": 0.45, "wear": 1.0},
+      "frame": {"dust": 0.59, "soot": 0.4, "streak": 0.3, "rust": 0.5, "wear": 0.8},
+      "coal": {"wear": 0.4},
+      "plate": {"dust": 0.12, "wear": 0.4},
+      "oxide": {"dust": 0.43, "wear": 0.6},
+      "rubber": {"dust": 0.43, "wear": 0.5},
+      "white": {"dust": 0.43, "soot": 0.4, "rust": 0.25, "wear": 0.7},
+      "steel": {"dust": 0.26, "rust": 0.12, "oil": 0.85},
+      "polished": {"dust": 0.14, "oil": 0.6},
+      "tread": {"dust": 0.12, "oil": 0.4},
+      "brass": {"dust": 0.19, "soot": 0.3, "oil": 0.55},
+      "bronze": {"dust": 0.31, "soot": 0.3, "oil": 0.7},
+      "copper": {"dust": 0.25, "soot": 0.35, "oil": 0.65}
+    },
     "models": {"standard": {"url": "models/d51.glb", "bytes": 1221188}, "light": {"url": "models/d51_light.glb", "bytes": 782316}}
   },
   "render": {"exposure": 1.05, "toneMapping": "Neutral", "envIntensity": 1.25, "background": "#dfe1e4", "fog": [40, 120], "dprStart": 1.5},
@@ -369,7 +388,7 @@
       },
       "water": {"deep": "#2b524b", "shallow": "#7d8a72", "mud": "#75694f"},
       "bark": "#4b3d30",
-      "nearMax": 90
+      "nearMax": 200
     }
   },
   "quality": {
