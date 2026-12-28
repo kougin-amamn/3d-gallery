@@ -1,6 +1,7 @@
 // 島の一周道路: 海沿いの2車線、ガードレール、電柱と街路灯、山の斜面と木、海、空。形も絵もコードで作る。
 // 道は時計回り。左側通行なので、バイクの左が海、右が山になる。
 import * as THREE from 'three';
+import { coastMap, seaMaterial, buildSeaside } from './seaside.js';
 import { SPECIES, foliageCards, foliagePixels, barkPixels, woodMesh } from './trees.js';
 
 const rng = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -22,9 +23,16 @@ export function makeRoute(R) {
 }
 
 // 地面の高さ: d は道の中心からの横の距離(海側が +)
+let beaches = [];     // [向き(rad), 広がり(rad)]
+const beachAt = (x, z) => { const a = Math.atan2(z, x); let b = 0; for (const [c, w] of beaches) b = Math.max(b, smooth(1.6 - 1.6 * Math.abs(Math.atan2(Math.sin(a - c), Math.cos(a - c))) / w)); return b; };
 function landAt(x, z, d, y) {
   const n1 = fbm(x * .013 + 3, z * .013), n3 = fbm(x * .11, z * .11);
-  if (d > 0) { const u = d - 5, w = 13 + 34 * n1 * n1 * 1.6, t = clamp(u / w); if (u <= 0) return y - .06 * clamp((d - 3.7) / .4); const e = smooth(t); return mix(y - .06 - .16 * Math.min(u, 3), -4, e) + (n3 - .5) * 3.4 * smooth(u / 4) * (1 - t * .5); }
+  if (d > 0) {
+    const u = d - 5; if (u <= 0) return y - .06 * clamp((d - 3.7) / .4);
+    const w = 13 + 34 * n1 * n1 * 1.6, t = clamp(u / w), e = smooth(t), bluff = mix(y - .06 - .16 * Math.min(u, 3), -4, e) + (n3 - .5) * 3.4 * smooth(u / 4) * (1 - t * .5), b = beachAt(x, z); if (!b) return bluff;
+    const foot = 7 + y * .9, sand = u < foot ? mix(y - .06, 2.0, smooth(u / foot)) : Math.max(-4, 2.0 - (u - foot) * .085 - Math.max(0, u - foot - 30) * .06);      // 砂浜: 土手を下りると、なだらかに水の中まで続く
+    return mix(bluff, sand + (n3 - .5) * .5 * smooth(u / 4), b);
+  }
   const u = -d - 5.3; if (u <= 0) return y; return y + 1.5 * smooth(u / 2.6) + 40 * (1 - Math.exp(-((Math.max(0, u - 2.5) / 62) ** 1.35))) * (.55 + .9 * fbm(x * .017 + 11, z * .017 + 5)) + (n3 - .5) * 3 * smooth(u / 9);
 }
 
@@ -32,7 +40,7 @@ function picture(w, h, draw, { repeat = true, srgb = true } = {}) { const c = do
 function dots(g, S, r, n, r0, r1, cols, flat = 1) { for (let i = 0; i < n; i++) { const x = r() * S, y = r() * S, a = r0 + r() * (r1 - r0), t = r() * 6.3; g.fillStyle = cols[Math.floor(r() * cols.length)]; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { if (x + dx < -a || x + dx > S + a || y + dy < -a || y + dy > S + a) continue; g.beginPath(); g.ellipse(x + dx, y + dy, a, a * flat, t, 0, 6.3); g.fill(); } } }
 
 export function buildIsland({ renderer, scene, route, cfg }) {
-  const bin = [], keep = (o) => (bin.push(o), o), g = new THREE.Group(); g.name = 'island'; scene.add(g);
+  beaches = cfg.coast.beaches; const bin = [], keep = (o) => (bin.push(o), o), g = new THREE.Group(); g.name = 'island'; scene.add(g);
   const std = (o) => keep(new THREE.MeshStandardMaterial(o)), tmp = {}, put = (geo, mat, o = {}) => { const m = new THREE.Mesh(keep(geo), mat); m.receiveShadow = true; Object.assign(m, o); g.add(m); return m; };
   // 断面 [[横, 高さ]...] を道に沿って伸ばす。横の + は海側
   function sweep(prof, { from = 0, to = route.length, step = 2, vScale = 1, uScale = 1, color, land = false, flip = false } = {}) {
@@ -77,36 +85,20 @@ export function buildIsland({ renderer, scene, route, cfg }) {
 
   // ---- 地面 ----
   const c1 = new THREE.Color(), pal = Object.fromEntries(Object.entries(cfg.land).map(([k, q]) => [k, new THREE.Color(q)]));
-  const paintLand = (x, y, z, d, steep = 0) => { const n = fbm(x * .06, z * .06), m = fbm(x * .4, z * .4); c1.copy(pal.grass).lerp(pal.dry, clamp((n - .42) * 2.6)).lerp(pal.deep, clamp((m - .55) * 2)); const rock = d > 0 ? clamp((d - 7) / 5) * clamp(1.25 - n) : clamp((steep - .62) * 4); c1.lerp(pal.rock, clamp(rock)); if (y < 1.7) c1.lerp(pal.sand, clamp((1.7 - y) / 1)); if (y < .35) c1.multiplyScalar(.68); c1.multiplyScalar(.82 + .36 * m); return [c1.r, c1.g, c1.b]; };
+  const paintLand = (x, y, z, d, steep = 0) => { const n = fbm(x * .06, z * .06), m = fbm(x * .4, z * .4); c1.copy(pal.grass).lerp(pal.dry, clamp((n - .42) * 2.6)).lerp(pal.deep, clamp((m - .55) * 2)); const bea = d > 0 ? beachAt(x, z) : 0, rock = d > 0 ? clamp((d - 7) / 5) * clamp(1.25 - n) * (1 - bea) : clamp((steep - .62) * 4); c1.lerp(pal.rock, clamp(rock)); { const top = 1.7 + bea * 1.1; if (y < top) c1.lerp(pal.sand, clamp((top - y) / 1)); } if (y < .35) c1.multiplyScalar(.68); c1.multiplyScalar(.82 + .36 * m); return [c1.r, c1.g, c1.b]; };
   const grain = keep(picture(512, 512, (c, S) => { const r = rng(7); c.fillStyle = '#c9c9c9'; c.fillRect(0, 0, S, S); dots(c, S, r, 240, 12, 54, ['rgba(150,150,150,.14)', 'rgba(240,240,240,.14)']); dots(c, S, r, 9000, .6, 2.4, ['rgba(110,110,110,.5)', 'rgba(250,250,250,.45)', 'rgba(170,170,170,.5)'], .4); }));
   const soil = std({ map: grain, bumpMap: grain, bumpScale: 1.4, vertexColors: true, roughness: 1, envMapIntensity: .55 }), out = [E + .28, E + .5, 4.5, 5.2, 6.2, 7.5, 9, 11, 13.5, 16], inn = [-16, -13, -10.5, -8.5, -7.2, -6.3, -5.7, -5.33];
   for (const pr of [out, inn]) put(sweep(pr.map((d) => [d, d === out[0] ? -.07 : 0]), { land: true, uScale: .22, vScale: .22, color: (x, y, z, d) => paintLand(x, y, z, d) }), soil);
-  const HALF = cfg.size / 2, N = cfg.cells, pos = [], col = [], uv = [], idx = [], H = new Float32Array((N + 1) ** 2), shore = new Uint8Array((N + 1) ** 2);
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = -HALF + cfg.size * i / N, z = -HALF + cfg.size * j / N, far = Math.hypot(x, z) > route.far, q = far ? { d: 200, y: 8 } : route.side(x, z), h = far ? -4 : landAt(x, z, q.d, q.y), a = Math.abs(q.d); H[j * (N + 1) + i] = h; shore[j * (N + 1) + i] = clamp((h + 4) / 8) * 255; pos.push(x, h - (a < 13.5 ? 2.2 * (1 - smooth((a - 9) / 4.5)) : 0), z); uv.push(x * .22, z * .22); col.push(q.d); }
+  const HALF = cfg.size / 2, N = cfg.cells, pos = [], col = [], uv = [], idx = [], H = new Float32Array((N + 1) ** 2);
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = -HALF + cfg.size * i / N, z = -HALF + cfg.size * j / N, far = Math.hypot(x, z) > route.far, q = far ? { d: 200, y: 8 } : route.side(x, z), h = far ? -4 : landAt(x, z, q.d, q.y), a = Math.abs(q.d); H[j * (N + 1) + i] = h; pos.push(x, h - (a < 13.5 ? 2.2 * (1 - smooth((a - 9) / 4.5)) : 0), z); uv.push(x * .22, z * .22); col.push(q.d); }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, e = c + 1; if (Math.max(H[a], H[b], H[c], H[e]) > -3.9) idx.push(a, c, b, b, c, e); }
   const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); tg.setIndex(idx); tg.computeVertexNormals(); { const nn = tg.attributes.normal, cc = []; for (let i = 0; i < col.length; i++) cc.push(...paintLand(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], col[i], 1 - nn.getY(i) + .35)); tg.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); } put(tg, soil);
   const heightAt = (x, z, hint) => { const q = route.side(x, z, hint); return landAt(x, z, q.d, q.y); };
 
   // ---- 海 ----
-  const shoreTex = keep(new THREE.DataTexture(shore, N + 1, N + 1, THREE.RedFormat)); shoreTex.magFilter = shoreTex.minFilter = THREE.LinearFilter; shoreTex.unpackAlignment = 1; shoreTex.needsUpdate = true;
-  const seaMat = keep(new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, deep: { value: new THREE.Color() }, shallow: { value: new THREE.Color() }, skyA: { value: new THREE.Color() }, skyB: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sunD: { value: new THREE.Vector3(0, 1, 0) }, fogC: { value: new THREE.Color() }, light: { value: 1 }, shore: { value: shoreTex }, span: { value: HALF * 2 } },
-    vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-    fragmentShader: `uniform float t, light, span; uniform vec3 deep, shallow, skyA, skyB, sunC, sunD, fogC; uniform sampler2D shore; varying vec3 w;
-      float h(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.2))) * 43758.5); }
-      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
-      vec2 wave(vec2 p, vec2 d, float k, float a, float s){ return d * a * cos(dot(p, d) * k + t * s); }
-      void main(){ vec3 e = cameraPosition - w; float dist = length(e); e /= dist; vec2 p = w.xz; float fine = 1. / (1. + dist * .02);
-        vec2 q = p + 9. * vec2(n(p * .03 + t * .04), n(p * .03 + 40. - t * .03)) + 2.5 * vec2(n(p * .13 - t * .06), n(p * .13 + 19.)); float far = 1. / (1. + dist * .006);
-        vec2 g = wave(q, vec2(.8, .6), .17, .035, .8) + wave(q, vec2(-.45, .89), .29, .03, 1.1) + wave(q, vec2(.98, -.2), .61, .035, 1.6); g *= far;
-        g += (vec2(n(q * .55 + t * .35), n(q * .55 + 31. - t * .3)) - .5) * .30 * (.35 + .65 * far) + (vec2(n(q * 1.7 + t * .7), n(q * 1.7 + 11. - t * .6)) - .5) * .34 * fine + (vec2(n(q * 5. - t), n(q * 5. + 17. + t * 1.2)) - .5) * .30 * fine * fine;
-        vec3 N = normalize(vec3(-g.x, 1., -g.y)); float f = .03 + .97 * pow(1. - max(dot(N, e), 0.), 5.); vec3 r = reflect(-e, N); vec3 sky = mix(skyB, skyA, pow(clamp(r.y, 0., 1.), .5));
-        vec2 uv = w.xz / span + .5; float land = (uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.) ? texture2D(shore, uv).r * 8. - 4. : -4.; float sh = smoothstep(-3.9, -.2, land);
-        vec3 c = mix(deep, shallow, sh * .85) * light * (.85 + .3 * n(p * .02)); c = mix(c, sky, min(f, .75)); c += sunC * (pow(max(dot(r, sunD), 0.), 260.) * 5. + pow(max(dot(r, sunD), 0.), 24.) * .10);
-        float line = sin(land * 5.5 + t * .9 + n(p * .3) * 4.); float foam = smoothstep(-1.5, -.1, land) * smoothstep(.35, .95, line * .5 + .5 + n(p * 1.6 + t * .2) * .35 - .1); foam = max(foam, smoothstep(-.55, .05, land + (n(p * .9 + t * .3) - .5) * .5)); c = mix(c, vec3(.92, .95, .96) * light, foam * .8);
-        c = mix(c, fogC, smoothstep(250., 1500., dist)); gl_FragColor = vec4(c, 1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }` }));
+  const C = cfg.coast, islets = C.islets.map(([ang, out, r, h], i) => { let k = 0, best = 9; for (let q = 0; q < route.n; q += 4) { const e = Math.atan2(route.P[q].z, route.P[q].x) - ang, w = Math.abs(Math.atan2(Math.sin(e), Math.cos(e))); if (w < best) { best = w; k = q; } } const R = Math.hypot(route.P[k].x, route.P[k].z) + out; return { x: Math.cos(ang) * R, z: Math.sin(ang) * R, r, h, p: i * 2.1 }; });
+  const sample = (x, z) => { const u = (x + HALF) / cfg.size * N, w = (z + HALF) / cfg.size * N; if (u < 0 || w < 0 || u >= N || w >= N) return -4; const i = Math.floor(u), j = Math.floor(w), k = j * (N + 1) + i; return mix(mix(H[k], H[k + 1], u - i), mix(H[k + N + 1], H[k + N + 2], u - i), w - j); };
+  const seaMat = keep(seaMaterial(keep(coastMap(C, sample, islets)), C.span, C.shelf)), side = buildSeaside({ parent: g, keep, coast: C, islets, route });
   const sea = put(new THREE.CircleGeometry(1900, 64).rotateX(-Math.PI / 2), seaMat); sea.receiveShadow = false; sea.name = 'sea';
   const isl = keep(new THREE.MeshBasicMaterial({ fog: false })); for (const [a, r, w, h] of cfg.isles) { const pts = [new THREE.Vector2(-w, 0)]; for (let i = 1; i < 60; i++) { const u = i / 60, k = Math.sin(u * Math.PI) ** .8 * (.55 + .45 * fbm(u * 5 + a * 9, a)); pts.push(new THREE.Vector2(-w + 2 * w * u, h * k)); } pts.push(new THREE.Vector2(w, 0)); const m = put(new THREE.ShapeGeometry(new THREE.Shape(pts)), isl); m.position.set(Math.cos(a) * r, -1, Math.sin(a) * r); m.lookAt(0, -1, 0); m.receiveShadow = false; }
 
@@ -125,12 +117,12 @@ export function buildIsland({ renderer, scene, route, cfg }) {
   }
   const attr = (o) => { const q = keep(new THREE.BufferGeometry()); for (const [k, n, s] of [['pos', 'position', 3], ['nrm', 'normal', 3], ['uv', 'uv', 2], ['col', 'color', 3]]) q.setAttribute(n, new THREE.BufferAttribute(o[k] instanceof Float32Array ? o[k] : new Float32Array(o[k]), s)); if (o.idx) q.setIndex(o.idx); return q; };
   const r = rng(41), groups = cfg.trees.map((T) => { const shape = SPECIES[T.name](T.seed), bark = std({ map: texOf(barkPixels(shape.bark), 64, 256), color: T.bark, vertexColors: true, roughness: .95 }), D = cfg.leafDensity; return { T, list: [], lods: [[1, 1, false], [.32, 1.55, true], [.09, 2.6, null]].map(([k, size, lite]) => ({ leaf: attr(foliageCards(shape, T.seed, D * k, size)), wood: lite === null ? null : attr(woodMesh(shape, lite)) })), bark, shape }; });
-  const tint = new THREE.Color(), addTree = (G, s, d) => { const f = route.at(s, tmp), x = f.x + f.tz * d, z = f.z - f.tx * d, q = route.side(x, z); if (Math.abs(q.d) < 7.6) return; const y = landAt(x, z, q.d, q.y); if (y < 2) return; const h = mix(...G.T.height, r()), m = new THREE.Matrix4().compose(new THREE.Vector3(x, y - .15, z), new THREE.Quaternion().setFromAxisAngle(UP, r() * 6.28), new THREE.Vector3(h * (.9 + r() * .25), h, h * (.9 + r() * .25))); tint.set(G.T.leaf).offsetHSL((r() - .5) * .03, (r() - .5) * .08, (r() - .5) * .07); G.list.push({ m, x, z, c: tint.clone() }); };
+  const tint = new THREE.Color(), addTree = (G, s, d, shore = false) => { const f = route.at(s, tmp), x = f.x + f.tz * d, z = f.z - f.tx * d, q = route.side(x, z); if (Math.abs(q.d) < 7.6) return; const y = landAt(x, z, q.d, q.y); if (y < 2) return; const h = mix(...G.T.height, r()), m = new THREE.Matrix4().compose(new THREE.Vector3(x, y - .15, z), new THREE.Quaternion().setFromAxisAngle(UP, r() * 6.28), new THREE.Vector3(h * (.9 + r() * .25), h, h * (.9 + r() * .25))); tint.set(G.T.leaf).offsetHSL((r() - .5) * .03, (r() - .5) * .08, (r() - .5) * .07); G.list.push({ m, x, z, shore, c: tint.clone() }); };
   const pick = (sideKey) => { const W = groups.map((G) => G.T[sideKey]), sum = W.reduce((a, b) => a + b, 0); let t = r() * sum; for (let i = 0; i < W.length; i++) { t -= W[i]; if (t <= 0) return groups[i]; } return groups[0]; };
-  for (let i = 0; i < cfg.treeCount.hill; i++) { const s = r() * route.length; if (fbm(s * .02, 5) < .34) continue; addTree(pick('hill'), s, -(8.2 + r() ** 1.5 * 95)); } for (let i = 0; i < cfg.treeCount.shore; i++) { const s = r() * route.length; if (fbm(s * .03, 9) > .5) addTree(pick('shore'), s, 8.4 + r() * 5); }
+  for (let i = 0; i < cfg.treeCount.hill; i++) { const s = r() * route.length; if (fbm(s * .02, 5) < .34) continue; addTree(pick('hill'), s, -(8.2 + r() ** 1.5 * 95)); } for (let i = 0; i < cfg.treeCount.shore; i++) { const s = r() * route.length; if (fbm(s * .03, 9) > .5) addTree(pick('shore'), s, 8.4 + r() * 5, true); }
   for (const G of groups) { G.sets = G.lods.map((q) => { const mk = (geo, mat) => { if (!geo) return null; const m = new THREE.InstancedMesh(geo, mat, Math.max(1, G.list.length)); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; g.add(m); bin.push(m); return m; }; const leaf = mk(q.leaf, leafMat[G.shape.foliage]); leaf.setColorAt(0, tint); return { leaf, wood: mk(q.wood, G.bark) }; }); }
   let detail = cfg.lod.high; const eyeDir = new THREE.Vector3();
-  function sortTrees(cam) { cam.getWorldDirection(eyeDir); for (const G of groups) { const n = [0, 0, 0]; for (const o of G.list) { const dx = o.x - cam.position.x, dz = o.z - cam.position.z, d = Math.hypot(dx, dz); if (d > 14 && (dx * eyeDir.x + dz * eyeDir.z) < -.05 * d) continue; const k = d < detail[0] ? 0 : d < detail[1] ? 1 : 2, S = G.sets[k]; S.leaf.setMatrixAt(n[k], o.m); S.leaf.setColorAt(n[k], o.c); S.wood?.setMatrixAt(n[k], o.m); n[k]++; } G.sets.forEach((S, k) => { for (const m of [S.leaf, S.wood]) if (m) { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }); } }
+  function sortTrees(cam) { cam.getWorldDirection(eyeDir); for (const G of groups) { const n = [0, 0, 0]; for (const o of G.list) { const dx = o.x - cam.position.x, dz = o.z - cam.position.z, d = Math.hypot(dx, dz); if (d > 14 && (dx * eyeDir.x + dz * eyeDir.z) < -.05 * d) continue; const k = d < detail[0] ? 0 : d < detail[1] || o.shore ? 1 : 2, S = G.sets[k]; S.leaf.setMatrixAt(n[k], o.m); S.leaf.setColorAt(n[k], o.c); S.wood?.setMatrixAt(n[k], o.m); n[k]++; } G.sets.forEach((S, k) => { for (const m of [S.leaf, S.wood]) if (m) { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }); } }
 
   // ---- 道ばたの草(バイクのまわりだけに置き、進んだ分だけ前へ送る) ----
   const bg = keep(new THREE.BufferGeometry()), bp = [], bn = []; for (let b = 0; b < 9; b++) { const a = b * 2.4, q = .03 + (b % 3) * .025, h = .16 + (b * 5 % 7) * .02, x = Math.cos(a) * q, z = Math.sin(a) * q, w = .009, c = Math.cos(a + 1.57) * w, s = Math.sin(a + 1.57) * w; bp.push(x - c, 0, z - s, x + c, 0, z + s, x * 3, h, z * 3); bn.push(0, 1, 0, 0, 1, 0, 0, 1, 0); } bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(bn, 3));
@@ -147,7 +139,8 @@ export function buildIsland({ renderer, scene, route, cfg }) {
       void main(){ vec3 v = normalize(d); float y = v.y, m = dot(v, sun); vec3 c = mix(b, a, pow(clamp(y, 0., 1.), .5)); c += disc * glow * (pow(max(m, 0.), 8.) * .35 + pow(max(m, 0.), 90.) * .5);
         vec2 p = v.xz / max(y + .10, .05) * 1.1; float q = n(p) * .5 + n(p * 2.1 + 4.) * .27 + n(p * 4.3) * .15 + n(p * 8.7) * .08; float cover = smoothstep(.50, .76, q) * smoothstep(.02, .2, y);
         if (stars > 0.) { vec3 k = v * 150., id = floor(k); float s = h(id.xy + id.z * 17.3); vec3 o = fract(k) - .5; c += stars * step(.985, s) * smoothstep(.3, 0., length(o)) * (.25 + 1.6 * pow(fract(s * 91.7), 4.)) * smoothstep(.02, .25, y) * (1. - cover); }
-        c += disc * smoothstep(size, size + .00006, m) * (1. - plain) * (1. - cover * .8) * 4.; c = mix(c, cl + disc * glow * pow(max(m, 0.), 6.) * .4, cover * .82); c = mix(c, low, smoothstep(0., -.03, y) * plain); gl_FragColor = vec4(c, 1.);
+        c += disc * smoothstep(size, size + .00006, m) * (1. - plain) * (1. - cover * .8) * 4.; c = mix(c, cl + disc * glow * pow(max(m, 0.), 6.) * .4, cover * .82);
+        vec2 pz = vec2(atan(v.z, v.x) * 7., y * 26.); float pile = n(pz) * .5 + n(pz * 2.2 + 7.) * .28 + n(pz * 4.7) * .15 + n(pz * 9.) * .07, bank = smoothstep(.0, .05, pile - .42 - y * 2.6 - .22 * n(vec2(pz.x * .35, 3.)) ) * smoothstep(-.005, .012, y) * (1. - plain); c = mix(c, mix(b, cl * 1.06, .45 + .55 * smoothstep(.30, .62, n(pz * 2.2 + vec2(7.3, 7.8)) * .6 + y * 3.)), bank * .85); c = mix(c, low, smoothstep(0., -.03, y) * plain); gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` })), dome = put(new THREE.SphereGeometry(2200, 32, 20), skyMat); dome.receiveShadow = false; dome.renderOrder = -1; dome.frustumCulled = false;
@@ -156,13 +149,13 @@ export function buildIsland({ renderer, scene, route, cfg }) {
     const t = now = cfg.times[id], u = skyMat.uniforms, w = seaMat.uniforms; sunFrom.set(...t.sun.from).normalize(); u.a.value.set(t.sky.top); u.b.value.set(t.sky.horizon); u.low.value.set(t.sky.ground); u.cl.value.set(t.sky.cloud); u.disc.value.set(t.sky.disc); u.sun.value.copy(sunFrom); u.size.value = t.sky.size; u.glow.value = t.sky.glow;
     if (!envs[id]) { u.stars.value = 0; u.plain.value = 1; const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(), m = new THREE.Mesh(keep(new THREE.SphereGeometry(50, 32, 20)), skyMat); es.add(m); envs[id] = keep(pm.fromScene(es, .01, 1, 100)); pm.dispose(); u.plain.value = 0; }
     u.stars.value = t.stars; scene.environment = envs[id].texture; scene.environmentIntensity = t.environment; renderer.toneMappingExposure = t.exposure; scene.fog.color.set(t.fog); isl.color.set(t.isles); sun.color.set(t.sun.color); sun.intensity = t.sun.intensity;
-    sunCol.value.set(t.sun.color).multiplyScalar(t.sun.intensity * .30); w.deep.value.set(t.sea.deep); w.shallow.value.set(t.sea.shallow); w.light.value = t.sea.light; w.skyA.value.copy(u.a.value); w.skyB.value.copy(u.b.value); w.sunC.value.set(t.sky.disc).multiplyScalar(t.sea.glitter); w.sunD.value.copy(sunFrom); w.fogC.value.set(t.fog);
+    sunCol.value.set(t.sun.color).multiplyScalar(t.sun.intensity * .30); w.deep.value.set(t.sea.deep); w.mid.value.set(t.sea.mid); w.sand.value.set(t.sea.sand); w.haze.value = t.sea.haze; side.setTime(t); w.shallow.value.set(t.sea.shallow); w.light.value = t.sea.light; w.skyA.value.copy(u.a.value); w.skyB.value.copy(u.b.value); w.sunC.value.set(t.sky.disc).multiplyScalar(t.sea.glitter); w.sunD.value.copy(sunFrom); w.fogC.value.set(t.fog);
     lampMat.emissiveIntensity = t.lamps * 7; poolMat.opacity = t.lamps * .5; poolMesh.visible = t.lamps > 0; eye.emissiveIntensity = .2 + t.lamps * .7; board.emissiveIntensity = t.lamps * .22;
   }
   let frame = 0; const at = new THREE.Vector3();
   return { group: g, sun, heightAt, get environment() { return envs[Object.keys(cfg.times).find((k) => cfg.times[k] === now)].texture; }, setTime, setDetail(k) { detail = cfg.lod[k]; frame = 0; },
     update(dt, s, bikePos, camera) {
-      seaMat.uniforms.t.value += dt; wind.value += dt * 1.2; sunView.value.copy(sunFrom).transformDirection(camera.matrixWorldInverse); dome.position.copy(camera.position); sun.target.position.copy(bikePos); sun.position.copy(bikePos).addScaledVector(sunFrom, 30); setTufts(s); if (frame++ % 10 === 0) sortTrees(camera);
+      seaMat.uniforms.t.value += dt; side.update(dt); wind.value += dt * 1.2; sunView.value.copy(sunFrom).transformDirection(camera.matrixWorldInverse); dome.position.copy(camera.position); sun.target.position.copy(bikePos); sun.position.copy(bikePos).addScaledVector(sunFrom, 30); setTufts(s); if (frame++ % 10 === 0) sortTrees(camera);
       if (now?.lamps) { const span = gap * 2, i = Math.round(s / span) % lampS.length, q = lampS[(i + lampS.length) % lampS.length], f = route.at(q, tmp); at.set(f.x + f.tz * (PD + 2.2), f.y + LH - .2, f.z - f.tx * (PD + 2.2)); near.position.copy(at); near.intensity = now.lamps * 90 * smooth(1 - Math.hypot(at.x - bikePos.x, at.z - bikePos.z) / Math.min(24, span * .5)); } else near.intensity = 0;
     },
     dispose() { scene.remove(g); sun.shadow.map?.dispose(); bin.forEach((x) => x.dispose()); } };

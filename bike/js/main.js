@@ -53,7 +53,7 @@ async function main() {
 
   // ---------- 音(ボタンを押してから鳴らす) ----------
   let sound = null, on = false; const exhaust = new THREE.Vector3();
-  async function setSound(next) { try { if (next && !sound) { sound = new BikeSound(new AudioContext(), K.sound); if (!ride.state.running) drive.running = false; } on = next; if (sound) await (on ? sound.ctx.resume() : sound.ctx.suspend()); if (on && !drive.running) { drive.start(); sound.start(); } } catch (e) { console.warn('音を出せません', e); on = false; } ui.setAction('sound', { icon: on ? 'sound' : 'soundOff', pressed: on }); }
+  async function setSound(next) { try { if (next && !sound) { sound = new BikeSound(new AudioContext(), { sea: cfg.sea, ...K.sound }); if (!ride.state.running) drive.running = false; } on = next; if (sound) await (on ? sound.ctx.resume() : sound.ctx.suspend()); if (on && !drive.running) { drive.start(); sound.start(); } } catch (e) { console.warn('音を出せません', e); on = false; } ui.setAction('sound', { icon: on ? 'sound' : 'soundOff', pressed: on }); }
   document.addEventListener('visibilitychange', () => { if (on && sound) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
 
   // ---------- 操作UI(3d-gallery 共通の Stage UI) ----------
@@ -103,7 +103,7 @@ async function main() {
     bikeId = id; B = cfg.bikes[id]; K = nextKit; store.set('bike-id', id); drive.use(B.drive); ride.tune(B.ride);
     document.querySelectorAll('[aria-labelledby="sui-speed-l"] button').forEach((b, i) => { b.textContent = B.ride.speeds[i]; }); setSpeed(speedAt);
     document.querySelector('.sui-title small').textContent = B.en; document.querySelector('.sui-title span').textContent = B.title; const shown = spec.shown; spec.remove(); spec = makeSpec(); if (shown) spec.open(); colorRow();
-    if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), K.sound); sound.started = true; } } if (viewId === 'cockpit') setView('cockpit');
+    if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), { sea: cfg.sea, ...K.sound }); sound.started = true; } } if (viewId === 'cockpit') setView('cockpit');
   }
   const colorRow = () => { document.getElementById('sui-color-l').closest('.sui-item').style.display = B.colors ? '' : 'none'; };
   let changing = false; async function useBike(id) { if (changing || id === bikeId) { ui.set('bike', IDS.indexOf(bikeId)); return; } changing = true; swap.disabled = true; swap.textContent = '読み込み中'; await useModel(Q.levels[qLevel].model, id); ui.set('bike', IDS.indexOf(bikeId)); swap.textContent = '乗り換え'; swap.disabled = false; changing = false; if (using !== Q.levels[qLevel].model) useModel(Q.levels[qLevel].model); }

@@ -12,6 +12,7 @@ export class BikeSound {
     this.body = g(1); this.loop.connect(this.body); e.pipe.forEach(([f, q, v]) => { const b = ctx.createBiquadFilter(), k = g(v, hp); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; this.body.connect(b); b.connect(k); }); this.tone = ctx.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.Q.value = .5; hp.connect(this.tone); this.tone.connect(this.engine); this.loop.start();
     this.air = g(0, this.engine); this.puff = g(.4, this.air); e.noise.forEach(([f, q, v]) => this.bed(f, q, v, this.puff)); this.gate = ctx.createBufferSource(); this.gate.buffer = this.pulses(true); this.gate.loop = true; this.gate.connect(g(e.puff, this.puff.gain)); this.gate.start();
     this.whine = ctx.createOscillator(); this.whine.type = 'triangle'; this.whineGain = g(0, this.near); this.whine.connect(this.whineGain); this.whine.start();
+    this.sea = g(0, limit); cfg.sea?.bands.forEach(([f, q, v, sec]) => { const swell = g(.55, this.sea), o = ctx.createOscillator(); o.frequency.value = 1 / sec; o.connect(g(.45, swell.gain)); o.start(); this.bed(f, q, v, swell); });   // 波: 帯ごとに違う長さで寄せて返す
     this.road = g(0, this.near); cfg.road.bands.forEach(([f, q, v]) => this.bed(f, q, v, this.road)); this.thunk = this.knock([95, 210, 640, 1500], 26); this.click = this.knock([2100, 3400, 5200], 160);
   }
   make(sec, fill) { const r = this.ctx.sampleRate, b = this.ctx.createBuffer(1, Math.ceil(sec * r), r); fill(b.getChannelData(0), r); return b; }
@@ -28,6 +29,7 @@ export class BikeSound {
   update(speed, drive, blinking = false) {       // call every frame
     const now = this.ctx.currentTime, e = this.cfg.engine, to = (p, x, s = .04) => p.setTargetAtTime(x, now, s), rpm = drive.rpm, rev = clamp(rpm / e.idleRpm, .3, 9), k = clamp((rpm - e.idleRpm) / 8500), p = drive.load, a = Math.abs(speed);
     to(this.engine.gain, rpm > 250 ? e.level * (1 + e.revGain * Math.sqrt(k) + e.loadGain * p) : 0, .03); if (rpm > 250) { to(this.loop.playbackRate, rev); to(this.gate.playbackRate, rev); } to(this.tone.frequency, 1500 + 2400 * k + 1600 * p, .06); to(this.air.gain, 1 + e.airRev * k + .5 * p, .06); to(this.whine.frequency, 700 + rpm * .62); to(this.whineGain.gain, rpm > 250 ? e.whine * (.15 + k) : 0);
+    if (this.cfg.sea) to(this.sea.gain, this.cfg.sea.level / (1 + a / this.cfg.sea.fadeKmh), .4);
     to(this.road.gain, this.cfg.road.level * (a / 100) ** 1.6, .15); if (drive.shifted) this.play(this.thunk, now, this.cfg.shift, .95 + Math.random() * .1); if (blinking !== this.tick) { this.tick = blinking; this.play(this.click, now, this.cfg.relay, blinking ? 1 : .84); }
   }
   place(camera, source) { const d = source.clone().sub(camera.position), L = d.length(), e = camera.matrixWorld.elements, side = (d.x * e[0] + d.y * e[1] + d.z * e[2]) / Math.max(L, .01), now = this.ctx.currentTime; this.near.gain.setTargetAtTime(clamp(4.2 / (L + 1), .25, 1.3), now, .1); this.pan.pan.setTargetAtTime(clamp(side, -1, 1) * .55, now, .1); }
