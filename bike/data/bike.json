@@ -245,11 +245,11 @@
    "models": {
     "standard": {
      "file": "./models/cbr250rr.glb",
-     "bytes": 947396
+     "bytes": 959444
     },
     "light": {
      "file": "./models/cbr250rr_light.glb",
-     "bytes": 575900
+     "bytes": 587968
     }
    },
    "drive": {
@@ -354,6 +354,21 @@
      "accent": {
       "color": "#a9bcc8",
       "metal": 0.05,
+      "rough": 0.42
+     }
+    },
+    {
+     "id": "black",
+     "label": "つや消し黒",
+     "decal": "DecalK",
+     "paint": {
+      "color": "#4a4d52",
+      "metal": 0.45,
+      "rough": 0.4
+     },
+     "accent": {
+      "color": "#17181a",
+      "metal": 0.35,
       "rough": 0.42
      }
     }

@@ -1,8 +1,8 @@
-// CBR250RR(MC51) の GLB。動き・チェーン・灯火の仕組みはハヤブサと同じで、違う所(3色の柄・液晶メーター・灯りの場所・目の上の細い灯り)だけをここに書く
+// CBR250RR(MC51) の GLB。動き・チェーン・灯火の仕組みはハヤブサと同じで、違う所(4色の柄・液晶メーター・灯りの場所・目の上の細い灯り)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
 
-const DECALS = ['DecalR', 'DecalW', 'DecalS'];
+const DECALS = ['DecalR', 'DecalW', 'DecalS', 'DecalK'];
 
 export class Cbr250rr extends Hayabusa {
   finish(get, glass) {
