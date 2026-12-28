@@ -5,11 +5,11 @@ import * as THREE from 'three';
 const TYPES = { float32: Float32Array, int16: Int16Array, uint16: Uint16Array, int8: Int8Array, uint8: Uint8Array };
 
 // ---------- 読み込み ----------
-export async function loadValley(cfg, onProgress = () => {}) {
+export async function loadValley(cfg, small = false, onProgress = () => {}) {   // small: スマホ用の小さい絵
   let done = 0; const step = () => onProgress(++done / (Object.keys(cfg.textures).length + 1));
   const tex = {}, loader = new THREE.TextureLoader();
   const jobs = Object.entries(cfg.textures).map(async ([k, t]) => {
-    const x = await loader.loadAsync(t.url); x.flipY = false; x.colorSpace = THREE.NoColorSpace; x.anisotropy = t.aniso ?? 4;
+    const x = await loader.loadAsync(small && t.small ? t.small : t.url); x.flipY = false; x.colorSpace = THREE.NoColorSpace; x.anisotropy = t.aniso ?? 4;
     x.wrapS = t.wrap?.includes('s') ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; x.wrapT = t.wrap?.includes('t') ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
     tex[k] = x; step();
   });
@@ -28,6 +28,7 @@ const LIGHT_PARS = /* glsl */`
 uniform vec3 uSky; uniform vec3 uGnd; uniform float uEve; uniform float uSnow; uniform float uTime; uniform vec3 uSunV; uniform vec3 uSunC; uniform float uBare; uniform float uDesat;
 float aoF = 1.0, shF = 1.0; vec3 backF = vec3(0.0);
 const vec3 SNOW = vec3(0.80, 0.85, 0.93);
+float crisp(float v, float mid, float k) { return max(0.06, (v - mid) * k + mid); }   // 明暗の差を強める(縮んだ絵がぼんやりするのを補う)
 vec3 toLin(vec3 c) { return c * c * (c * 0.305 + 0.682) + c * 0.0125; }
 `;
 const LIGHT_END = /* glsl */`#include <lights_fragment_end>
@@ -88,10 +89,10 @@ export class Valley {
         vec2 tu = vec2((vTile.x - uTile.x) / uTile.y, (vTile.y + uTile.z) / (2.0 * uTile.z));
         vec3 L = texture2D(uLight, tu).rgb; vec4 A = texture2D(uGround, tu);
         vec3 wn = inverseTransformDirection(normal, viewMatrix);
-        vec3 d1 = texture2D(uDetail, vTile / 4.0).rgb, d2 = texture2D(uDetail, vTile / 25.0 + 0.37).rgb, d3 = texture2D(uDetail, vTile / 160.0).rgb;
+        vec3 d1 = texture2D(uDetail, vTile / 4.0, -0.5).rgb, d2 = texture2D(uDetail, vTile / 25.0 + 0.37, -0.5).rgb, d3 = texture2D(uDetail, vTile / 160.0).rgb;
         float far1 = smoothstep(20.0, 110.0, vViewPosition.z);
         float gr = mix(d1.r, 0.5, far1 * 0.7);
-        vec3 c = mix(cGrass, cGrass2, smoothstep(0.35, 0.72, d2.b * 0.55 + d3.b * 0.5)) * (0.18 + 1.6 * gr) * (0.62 + 0.76 * d2.r);
+        vec3 c = mix(cGrass, cGrass2, smoothstep(0.35, 0.72, d2.b * 0.55 + d3.b * 0.5)) * (0.05 + 1.85 * gr) * (0.62 + 0.76 * d2.r);
         // 土手・急な所は土が見える
         float steep = smoothstep(0.90, 0.72, wn.y); c = mix(c, vec3(0.115, 0.085, 0.052) * (0.6 + 0.8 * d1.b), steep * smoothstep(0.42, 0.62, d2.b) * 0.8 * (1.0 - A.b));
         // 田んぼ
@@ -219,8 +220,8 @@ export class Valley {
       fNormal: `vec3 tn = texture2D(tN, vUv2).rgb * 2.0 - 1.0; normal = normalize(vR * tn.x * vFlip + vU * (tn.y + 0.12) + vF * max(tn.z, 0.1));`,
       fColor: /* glsl */`
         if (vFade < 0.999 && dither() > vFade) discard;
-        vec4 t = texture2D(tA, vUv2); float a = cover(t.a, vUv2, vec2(2048.0, 1024.0)); if (a < 0.02) discard; diffuseColor.a = a;
-        float lf = smoothstep(0.25, 0.75, t.g); vec3 c = mix(uBark, vLeaf, lf) * t.r * 1.75;
+        vec4 t = texture2D(tA, vUv2, -0.6); float a = cover(t.a, vUv2, vec2(textureSize(tA, 0))); if (a < 0.02) discard; diffuseColor.a = a;
+        t.r = crisp(t.r, 0.21, 2.0) * 1.08; float lf = smoothstep(0.25, 0.75, t.g); vec3 c = mix(uBark, vLeaf, lf) * t.r * 1.75;
         vec3 wn = inverseTransformDirection(normal, viewMatrix); c = mix(c, SNOW * (0.45 + 0.7 * t.r), uEverSnow * mix(0.35, 1.0, lf) * smoothstep(-0.05, 0.75, wn.y + (t.r - 0.5) * 0.7));
         diffuseColor.rgb = c; float y = vLt.w; aoF = mix(0.35 + 0.65 * vLt.x, 1.0, y * 0.45) * (0.45 + 0.55 * y); shF = mix(mix(0.18, 1.0, vLt.y), mix(0.12, 1.0, vLt.z), uEve); shF = mix(shF, 1.0, smoothstep(0.62, 1.0, y) * 0.75) * mix(0.55, 1.0, smoothstep(0.1, 0.7, y));
         backF = c * lf * (pow(max(0.0, dot(normalize(-vViewPosition), uSunV) * 0.5 + 0.5), 3.0) * 0.55 + 0.10);` }));
@@ -242,7 +243,7 @@ export class Valley {
     this.CU = { cA: { value: new THREE.Color() }, cB: { value: new THREE.Color() }, cEar: { value: new THREE.Color() }, cSus: { value: new THREE.Color() }, uSus: { value: 0 }, uFar: { value: 80 } };
     this.RU = { cA: { value: new THREE.Color() }, cB: { value: new THREE.Color() }, cEar: { value: new THREE.Color() }, uRow: { value: 4 }, uH: { value: 0.7 }, uCross: { value: 1 } };
     const F = (tall) => /* glsl */`
-        vec4 t = texture2D(uCards, vUv2); float a = cover(t.a, vUv2, vec2(1024.0)); if (a < 0.02) discard; diffuseColor.a = a; vec3 L = texture2D(uLight, vTu).rgb; aoF = (0.3 + 0.7 * L.r) * (0.45 + 0.55 * vY); shF = mix(L.g, L.b, uEve) * (0.6 + 0.4 * vY);
+        vec4 t = texture2D(uCards, vUv2, -0.5); float a = cover(t.a, vUv2, vec2(1024.0)); if (a < 0.02) discard; diffuseColor.a = a; vec3 L = texture2D(uLight, vTu).rgb; aoF = (0.3 + 0.7 * L.r) * (0.45 + 0.55 * vY); shF = mix(L.g, L.b, uEve) * (0.6 + 0.4 * vY);
         diffuseColor.rgb = mix(vCol, cEar, smoothstep(0.3, 0.7, t.g)) * (0.16 + 0.90 * t.r); diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, uSnow * smoothstep(0.35, 0.95, vY) * ${tall}); backF = diffuseColor.rgb * 0.22;`;
     const common = { alphaToCoverage: true, side: THREE.DoubleSide, fPars: ALPHA + 'uniform sampler2D uCards, uLight; uniform vec3 cEar; varying vec2 vUv2, vTu; varying vec3 vCol; varying float vY;', fNormal: 'normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * 1.4 + vec3(0.0, 0.0, 0.55));' };
     const tail = 'vTu = vec2((w.x + uDist - uTile.x) / uTile.y, (w.z + uTile.z) / (2.0 * uTile.z)); vY = position.y; vec4 mvPosition = viewMatrix * vec4(w, 1.0); gl_Position = projectionMatrix * mvPosition;';
@@ -275,7 +276,7 @@ export class Valley {
       fColor: /* glsl */`
         if (vFade > 0.001 && dither() <= vFade) discard;
         vec3 wn = inverseTransformDirection(normal, viewMatrix); float y = clamp(vY, 0.0, 1.0), sn; vec3 leaf = vColor; vec3 c;
-        if (vQ > 0.01) { vec2 u = vec2(vUv2.x, 1.0 - vUv2.y); vec4 t = texture2D(tS, u); float a = cover(t.a, u, vec2(1536.0, 256.0)); if (a < 0.02) discard; diffuseColor.a = a; c = mix(uBark, leaf, smoothstep(0.2, 0.7, t.g)) * t.r * 1.75 * (0.35 + 0.65 * (vQ - 0.5) * 2.0); sn = smoothstep(0.0, 0.8, wn.y + (t.r - 0.5) * 0.6); backF = c * (pow(max(0.0, dot(normalize(-vViewPosition), uSunV) * 0.5 + 0.5), 3.0) * 0.6 + 0.10); }
+        if (vQ > 0.01) { vec2 u = vec2(vUv2.x, 1.0 - vUv2.y); vec4 t = texture2D(tS, u, -0.5); float a = cover(t.a, u, vec2(1536.0, 256.0)); if (a < 0.02) discard; diffuseColor.a = a; t.r = crisp(t.r, 0.27, 1.4); c = mix(uBark, leaf, smoothstep(0.2, 0.7, t.g)) * t.r * 1.75 * (0.35 + 0.65 * (vQ - 0.5) * 2.0); sn = smoothstep(0.0, 0.8, wn.y + (t.r - 0.5) * 0.6); backF = c * (pow(max(0.0, dot(normalize(-vViewPosition), uSunV) * 0.5 + 0.5), 3.0) * 0.6 + 0.10); }
         else { diffuseColor.a = 1.0; c = uBark * (0.75 + 0.45 * fract(sin(floor(vUv2.x * 22.0) * 12.9) * 4375.5)); sn = smoothstep(0.3, 0.9, wn.y); }
         diffuseColor.rgb = mix(c, SNOW, uEverSnow * sn); vec3 L = texture2D(uLight, vTu).rgb; aoF = 0.40 + 0.60 * y; shF = 0.35 + 0.65 * y;` }));
     mat.name = 'near'; for (const m of this.near) m.material = mat;
@@ -301,14 +302,14 @@ export class Valley {
   makeFar(arr) {
     const p = arr('far_p'), n = arr('far_n'), a = arr('far_a'), [na, nr] = this.man.arrays.far_p.shape, idx = [];
     for (let i = 0; i < na; i++) for (let j = 0; j < nr - 1; j++) { const A = i * nr + j, B = ((i + 1) % na) * nr + j; idx.push(A, B, B + 1, A, B + 1, A + 1); }
-    const g = this.geo(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('aA', new THREE.BufferAttribute(a, 1, true)); g.setIndex(idx);
-    const mat = this.mat(lambert(this.U, { key: 'far', side: THREE.DoubleSide, uniforms: this.G, vPars: 'attribute float aA; varying float vA; varying vec3 vW;', vBegin: 'vA = aA; vW = transformed;',
+    const g = this.geo(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(p, 4)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('aA', new THREE.BufferAttribute(a, 1, true)); g.setIndex(idx);
+    const mat = this.mat(lambert(this.U, { key: 'far', side: THREE.DoubleSide, uniforms: this.G, vPars: 'attribute float aA; varying float vA; varying vec3 vW;', vBegin: 'vA = aA; transformed *= 0.1; vW = transformed;',
       fPars: 'varying float vA; varying vec3 vW; uniform sampler2D uCanopy, uDetail; uniform vec3 cForest, cForest2, cCedar, cGrass2; uniform vec2 uPeak;',
       fNormal: 'normal = normalize(vNormal);',
       fColor: /* glsl */`
-        vec3 wn = inverseTransformDirection(normal, viewMatrix); vec3 c1 = texture2D(uCanopy, vW.xz / 110.0).rgb, c2 = texture2D(uCanopy, vW.xz / 290.0 + 0.3).rgb; float m = texture2D(uDetail, vW.xz / 900.0).b, m2 = texture2D(uDetail, vW.zx / 340.0).b;
+        vec3 wn = inverseTransformDirection(normal, viewMatrix); vec3 c1 = texture2D(uCanopy, vW.xz / 110.0, -0.9).rgb, c2 = texture2D(uCanopy, vW.xz / 290.0 + 0.3, -0.7).rgb; float m = texture2D(uDetail, vW.xz / 900.0).b, m2 = texture2D(uDetail, vW.zx / 340.0).b;
         float ced = smoothstep(0.50, 0.56, m * 0.6 + m2 * 0.4 + (c1.g - 0.5) * 0.05) * smoothstep(420.0, 220.0, vW.y); vec3 br = mix(cForest, cForest2, smoothstep(0.25, 0.8, c1.g * 0.7 + m2 * 0.3));
-        vec3 c = mix(br, cCedar * (0.85 + 0.3 * c1.g), ced); float hi = smoothstep(360.0, 560.0, vW.y + m2 * 120.0); c = mix(c, cGrass2 * 0.8, hi * 0.6); float tx = mix(c1.r, c2.r, 0.35); c *= mix(0.30 + 1.05 * tx, 0.8, max(hi, uSnow) * 0.5);
+        vec3 c = mix(br, cCedar * (0.85 + 0.3 * c1.g), ced); float hi = smoothstep(360.0, 560.0, vW.y + m2 * 120.0); c = mix(c, cGrass2 * 0.8, hi * 0.6); float tx = mix(c1.r, c2.r, 0.35); c *= mix(0.14 + 1.35 * smoothstep(0.12, 0.80, tx), 0.8, max(hi, uSnow) * 0.5);
         float pk = smoothstep(uPeak.x, uPeak.y, vW.y + (m2 - 0.5) * 160.0 + (wn.y - 0.8) * 120.0); float sn = max(uSnow * mix(0.52, 0.24, ced) * (0.6 + 0.4 * c1.b), uSnow * smoothstep(170.0, 420.0, vW.y) * 0.62); sn = max(sn, pk * (0.55 + 0.45 * smoothstep(0.55, 0.85, wn.y))); c = mix(c, SNOW, sn);
         diffuseColor.rgb = c; aoF = vA; shF = 0.35 + 0.65 * vA;` }));
     mat.name = 'far'; const o = new THREE.Mesh(g, mat); o.name = 'mountains'; o.renderOrder = 2; o.frustumCulled = false; this.group.add(o); this.far = o;

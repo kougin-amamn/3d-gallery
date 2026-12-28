@@ -20,6 +20,21 @@ const loading = {
 };
 const breathe = () => new Promise((r) => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 200); });   // 画面を描き直す間を空ける
 
+// GPU で描くのにかかった時間(ミリ秒)。測れるブラウザだけ
+function gpuTimer(gl) {
+  const x = gl.getExtension('EXT_disjoint_timer_query_webgl2'), t = { ok: false, ms: 0, begin() {}, end() {} }; if (!x) return t;
+  let q = null, open = false, n = 0;
+  t.begin = () => {
+    if (q && gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+      const bad = gl.getParameter(x.GPU_DISJOINT_EXT), v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); q = null;
+      if (!bad && v > 0 && v < 1000) { t.ms = t.ms ? t.ms * 0.8 + v * 0.2 : v; t.ok = true; }
+    }
+    if (!q && ++n % 4 === 0) { q = gl.createQuery(); gl.beginQuery(x.TIME_ELAPSED_EXT, q); open = true; }
+  };
+  t.end = () => { if (open) { gl.endQuery(x.TIME_ELAPSED_EXT); open = false; } };
+  return t;
+}
+
 async function main() {
   const cfg = await (await fetch('data/d51.json')).json();
   let speedAt = cfg.run.start; try { const k = localStorage.getItem('d51-speed'); if (k !== null && cfg.run.speeds[k] > 0) speedAt = Number(k); } catch { /* 読めなければ最初の値 */ }
@@ -28,7 +43,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
   const coarse = matchMedia('(pointer: coarse)').matches, Q = cfg.quality;
   // 機関車と景色を同時に読む
   const part = [0, 0], load = (i, k) => (v) => { part[i] = v * k; loading.at(part[0] + part[1]); };
-  let [loco, valleyData] = await Promise.all([Loco.load(cfg.loco, Q.levels[coarse ? Q.mobileStart : 0].model, load(0, .3)), loadValley(cfg.scenery.valley, load(1, .5))]);
+  let [loco, valleyData] = await Promise.all([Loco.load(cfg.loco, Q.levels[coarse ? Q.mobileStart : 0].model, load(0, .3)), loadValley(cfg.scenery.valley, coarse, load(1, .5))]);
   loading.at(.84); loading.say('線路と景色を用意しています'); await breathe();
 
   // 操作と設定(3d-gallery 共通の Stage UI)。選んだときの処理は下で作る関数を呼ぶ
@@ -56,8 +71,8 @@ const soundCfg = await (await fetch('data/sound.json')).json();
 
   const R = cfg.render;
   const canvas = $('c');
-  // 画面密度の高い端末(スマホ)では MSAA を使わない(解像度が高いのでギザギザが目立たず、負荷は大きい)
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: devicePixelRatio < 2, powerPreference: 'high-performance' });
+  // MSAA は葉や草の縁の透け具合にも使うので、どの端末でも使う
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, R.dprStart));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = R.toneMapping === 'ACES' ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
@@ -227,9 +242,10 @@ const soundCfg = await (await fetch('data/sound.json')).json();
   function pickQuality(i) {
     qMode = i;
     if (qMode > 0) qLevel = qMode - 1; else qLevel = coarse ? Q.mobileStart : 0;
-    slowT = 0; applyQuality();
+    slowT = calmT = 0; applyQuality();
   }
-  let dragging = false, ema = 1000 / Q.fpsActive, slowT = 0;
+  let dragging = false, ema = 1000 / Q.fpsActive, slowT = 0, calmT = 0, retryAt = -1e9, wait = Q.retrySeconds;
+  const gpu = gpuTimer(renderer.getContext());
   controls.addEventListener('start', () => { dragging = true; ui.dragStart(); });
   controls.addEventListener('end', () => { dragging = false; ui.dragEnd(); });
   applyQuality();
@@ -260,7 +276,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     controls.update();
     renderer.render(scene, camera);
   }
-  let last = performance.now();
+  let last = performance.now(), cpuMs = 0;
   renderer.shadowMap.needsUpdate = true;
   renderer.setAnimationLoop((now) => {
     if (paused || document.hidden) { last = now; return; }
@@ -270,13 +286,17 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     const iv = now - last;
     if (iv < target - 2) return;
     const dt = Math.min(0.05, iv / 1000); last = now;
-    step(dt);
-    // 自動: 目標より大幅に遅い状態が2秒続いたら1段下げる
-    if (active) {
-      ema = ema * 0.9 + Math.min(iv, 200) * 0.1;
-      if (qMode === 0 && ema > target * 1.4 && qLevel < Q.levels.length - 1) {
-        slowT += iv; if (slowT > 2000) { qLevel++; slowT = 0; ema = target; applyQuality(); }
-      } else slowT = 0;
+    const cpu0 = performance.now(); gpu.begin(); step(dt); gpu.end(); cpuMs = cpuMs * 0.9 + (performance.now() - cpu0) * 0.1;
+    // 自動: 描くのにかかった時間で決める。重い状態が続いたら1段下げ、余裕が続いたら1段戻す
+    // ブラウザの都合で描画の間隔だけが空いたときは下げない(GPU の時間が測れない端末では、間隔で代用)
+    if (active && iv < 250) {
+      ema = ema * 0.9 + iv * 0.1; const work = gpu.ok ? Math.max(gpu.ms, cpuMs) : ema;
+      if (qMode === 0) {
+        slowT = work > Q.slowMs ? slowT + iv : 0; calmT = work < (gpu.ok ? Q.calmMs : 1000 / Q.fpsActive * 1.15) ? calmT + iv : 0;
+        const top = coarse ? Q.mobileStart : 0;
+        if (slowT > 2500 && qLevel < Q.levels.length - 1) { if (now - retryAt < 20000) wait *= 3; qLevel++; slowT = calmT = 0; gpu.ms = 0; ema = target; applyQuality(); }   // 戻してすぐ重くなったら、次に戻すまでを長くする
+        else if (calmT > wait * 1000 && qLevel > top) { qLevel--; slowT = calmT = 0; retryAt = now; gpu.ms = 0; applyQuality(); }
+      }
     }
   });
 
@@ -292,7 +312,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     view: setView,
     jump(m) { dist = m; loco.update(dist); track.scroll(dist); scenery.scroll(dist); scenery.terrain.lodDirty = true; renderer.shadowMap.needsUpdate = true; },   // 確認用: 沿線の好きな所へ移る(m)
     triangles: () => scenery.terrain.triangles(),
-    quality: () => ({ mode: modes[qMode], level: Q.levels[qLevel].name, frameMs: +ema.toFixed(1) }),
+    quality: () => ({ mode: modes[qMode], level: Q.levels[qLevel].name, frameMs: +ema.toFixed(1), gpuMs: gpu.ok ? +gpu.ms.toFixed(1) : null, cpuMs: +cpuMs.toFixed(1), size: [canvas.width, canvas.height] }),
     info() { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, programs: i.programs?.length }; },
   };
 
