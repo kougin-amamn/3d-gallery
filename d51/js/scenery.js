@@ -1,6 +1,6 @@
 // 背景: 空(雲・星)・山並み・地面。切り替えると日差しと映り込み(環境)も合わせて変える
 import * as THREE from 'three';
-import { Terrain } from './terrain.js';
+import { Valley } from './valley.js';
 import { Snowfall } from './snow.js';
 
 const SKY_VS = /* glsl */`
@@ -56,7 +56,7 @@ void main() {
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 export class Scenery {
-  constructor(renderer, scene, cfg, sun, M, headlight) {
+  constructor(renderer, scene, cfg, sun, M, headlight, valleyData) {
     this.renderer = renderer; this.scene = scene; this.cfg = cfg; this.sun = sun; this.M = M; this.headlight = headlight;
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.skyMat = new THREE.ShaderMaterial({
@@ -65,8 +65,9 @@ export class Scenery {
         uTime: { value: 0 }, uCover: { value: 0 }, uCloudAlpha: { value: 1 }, uCloudLit: { value: new THREE.Color() }, uCloudShade: { value: new THREE.Color() }, uStars: { value: 0 } },
       vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, fog: false,
     });
-    this.sky = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), this.skyMat); this.sky.renderOrder = -10; this.sky.name = 'sky';
-    this.terrain = new Terrain(cfg.terrain);
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(800, 48, 24), this.skyMat); this.sky.renderOrder = 10;   // 景色のあとに、すき間だけ描く
+    this.sky.name = 'sky';
+    this.terrain = new Valley(valleyData, cfg.valley, cfg.seasons); this.terrain.patchTrack(M);
     // 空からの照り返し(夜・夕方の暗い所を持ち上げる)と、運転室の火室の明かり
     this.hemi = new THREE.HemisphereLight('#ffffff', '#000000', 0);
     this.fire = new THREE.PointLight('#ff8a3a', 0, 7, 2); this.fire.position.set(...cfg.firePos);
@@ -99,7 +100,7 @@ export class Scenery {
     U.uCover.value = p.clouds.cover; U.uCloudAlpha.value = p.clouds.alpha; U.uCloudLit.value.set(p.clouds.lit); U.uCloudShade.value.set(p.clouds.shade);
     U.uStars.value = p.stars ? 1 : 0;   // 映り込み(環境)を作る前に
     this.scene.background = null;
-    this.scene.fog = new THREE.Fog(p.horizon, p.fog[0], p.fog[1]);
+    this.scene.fog = new THREE.Fog(p.fogColor ?? p.horizon, p.fog[0], p.fog[1]);
     // 日差し(月明かり)
     this.sun.color.set(p.sunColor); this.sun.intensity = p.sunIntensity;
     this.sun.position.copy(this.sun.target.position).add(new THREE.Vector3(...p.sunDir).normalize().multiplyScalar(this.cfg.sunDistance ?? 25));
@@ -111,6 +112,7 @@ export class Scenery {
     this.fire.intensity = p.fire;
     this.snowLight = p.snowLight; this.snow.set(this.snowing, this.snowAmount * (this.snowfallAmount ?? 1), this.snowLight);
     this.fill.color.set(p.fillColor); this.fill.intensity = p.fill;
+    this.terrain.setTime(p, U.sunDir.value);
     // 使わない光は外す(光の数だけすべての部品の計算が増える)
     this.fill.visible = p.fill > 0; this.fire.visible = p.fire > 0; this.hemi.visible = p.hemi > 0;
 
@@ -123,7 +125,7 @@ export class Scenery {
   // 季節(春・夏・秋・冬)。時間帯(青空・夕暮れ・夜)とは別に選べる
   applySeason(name) {
     const s = this.cfg.seasons[name]; this.seasonName = name;
-    this.terrain.setSeason(s);
+    this.terrain.setSeason(name);
     this.snowing = !!s.snowfall; this.snowfallAmount = s.snowfallAmount ?? 1; this.snow.set(this.snowing, this.snowAmount * this.snowfallAmount, this.snowLight);
     // 道床と枕木: 冬は雪で白っぽく
     this.ballast0 ??= this.M.ballast.color.clone(); this.sleeper0 ??= this.M.sleeper.color.clone();
@@ -137,10 +139,7 @@ export class Scenery {
   setSnowAmount(k) { this.snowAmount = k; this.snow.set(this.snowing, k * (this.snowfallAmount ?? 1), this.snowLight); }
   tick(t, dist, camera, target, heightPx) {
     this.skyMat.uniforms.uTime.value = t;
-    this._sd ??= new THREE.Vector3(); this._sc ??= new THREE.Color();
-    this._sd.copy(this.sun.position).sub(this.sun.target.position).normalize();
-    this._sc.copy(this.sun.color).multiplyScalar(this.sun.intensity * (this.cfg.presets[this.current]?.leafTranslucency ?? this.cfg.leafTranslucency));   // 逆光の透け: 夜の月明かりではほとんど透けない
-    this.terrain.tick(t, camera, this._sd, this._sc);
+    this.terrain.tick(t, camera);
     this.snow.update(t, dist, camera, target, heightPx);
   }
 

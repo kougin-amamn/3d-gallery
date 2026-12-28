@@ -1,111 +1,28 @@
 {
-  "meta": {
-    "title": "D51 蒸気機関車",
-    "units": "m",
-    "axes": "x=前, y=上, z=右",
-    "source": "機関車は models/ の GLB(写真と公表寸法から Blender で作成)。x=0 が前端のあたり"
-  },
+  "meta": {"title": "D51 蒸気機関車", "units": "m", "axes": "x=前, y=上, z=右", "source": "機関車は models/ の GLB(写真と公表寸法から Blender で作成)。x=0 が前端のあたり"},
   "loco": {
     "note": "x は編成の中央を置く位置。shadowMaterials は影を落とす素材",
     "x": -9.75,
     "wheelDiameter": 1.4,
     "smallWheelDiameter": 0.86,
     "cabinColor": "#ffb765",
-    "shadowMaterials": [
-      "paint",
-      "smokebox",
-      "tender",
-      "frame"
-    ],
-    "wheels": [
-      -1.09,
-      -3.54,
-      -5.09,
-      -6.64,
-      -8.19,
-      -10.54,
-      -13.23,
-      -14.83,
-      -16.72,
-      -18.3
-    ],
-    "chimney": [
-      -2.22,
-      4.0,
-      0
-    ],
-    "models": {
-      "standard": {
-        "url": "models/d51.glb",
-        "bytes": 1221188
-      },
-      "light": {
-        "url": "models/d51_light.glb",
-        "bytes": 782316
-      }
-    }
+    "shadowMaterials": ["paint", "smokebox", "tender", "frame"],
+    "wheels": [-1.09, -3.54, -5.09, -6.64, -8.19, -10.54, -13.23, -14.83, -16.72, -18.3],
+    "chimney": [-2.22, 4.0, 0],
+    "models": {"standard": {"url": "models/d51.glb", "bytes": 1221188}, "light": {"url": "models/d51_light.glb", "bytes": 782316}}
   },
-  "render": {
-    "exposure": 1.05,
-    "toneMapping": "Neutral",
-    "envIntensity": 1.25,
-    "background": "#dfe1e4",
-    "fog": [
-      40,
-      120
-    ],
-    "dprStart": 1.5
-  },
-  "light": {
-    "color": "#fff4e6",
-    "intensity": 2.2,
-    "dir": [
-      9,
-      14,
-      -7
-    ]
-  },
-  "track": {
-    "gauge": 1.067,
-    "from_x": 1100,
-    "to_x": -1120,
-    "sleeperStep": 0.62,
-    "sleeperRange": [
-      -330,
-      300
-    ]
-  },
-  "run": {
-    "speeds": [25, 40, 65, 85],
-    "start": 1,
-    "note": "speeds は km/h(85 は D51 の最高速度)。accelSeconds・brakeSeconds は 40km/h までにかかる秒数",
-    "accelSeconds": 3.2,
-    "brakeSeconds": 1.8
-  },
+  "render": {"exposure": 1.05, "toneMapping": "Neutral", "envIntensity": 1.25, "background": "#dfe1e4", "fog": [40, 120], "dprStart": 1.5},
+  "light": {"color": "#fff4e6", "intensity": 2.2, "dir": [9, 14, -7]},
+  "track": {"gauge": 1.067, "from_x": 1100, "to_x": -1120, "sleeperStep": 0.62, "sleeperRange": [-330, 300]},
+  "run": {"speeds": [25, 40, 65, 85], "start": 1, "note": "speeds は km/h(85 は D51 の最高速度)。accelSeconds・brakeSeconds は 40km/h までにかかる秒数", "accelSeconds": 3.2, "brakeSeconds": 1.8},
   "materials": {
-    "rail": {
-      "color": "#6f6c68",
-      "roughness": 0.4,
-      "metalness": 0.85
-    },
-    "sleeper": {
-      "color": "#5b4c40",
-      "roughness": 0.95,
-      "metalness": 0.0
-    },
-    "ballast": {
-      "color": "#6f675d",
-      "roughness": 1.0,
-      "metalness": 0.0
-    }
+    "rail": {"color": "#6f6c68", "roughness": 0.4, "metalness": 0.85},
+    "sleeper": {"color": "#5b4c40", "roughness": 0.95, "metalness": 0.0},
+    "ballast": {"color": "#6f675d", "roughness": 1.0, "metalness": 0.0}
   },
   "effects": {
     "headlight": {
-      "pos": [
-        -1.13,
-        3.71,
-        0
-      ],
+      "pos": [-1.13, 3.71, 0],
       "color": "#ffe6b8",
       "intensity": 160,
       "angle": 0.32,
@@ -127,27 +44,13 @@
       "emitters": [
         {
           "name": "chimney",
-          "pos": [
-            -2.22,
-            4.02,
-            0
-          ],
-          "vel": [
-            0,
-            2.2,
-            0
-          ],
+          "pos": [-2.22, 4.02, 0],
+          "vel": [0, 2.2, 0],
           "spread": 0.6,
           "jitter": 0.18,
-          "size": [
-            0.5,
-            3.4
-          ],
+          "size": [0.5, 3.4],
           "life": 3.6,
-          "runSize": [
-            0.9,
-            7.0
-          ],
+          "runSize": [0.9, 7.0],
           "runLife": 4.5,
           "alpha": 0.5,
           "runAlpha": 0.93,
@@ -162,22 +65,11 @@
         {
           "name": "whistle",
           "gate": "whistle",
-          "pos": [
-            -9.09,
-            3.72,
-            0.2
-          ],
-          "vel": [
-            0,
-            5.5,
-            0
-          ],
+          "pos": [-9.09, 3.72, 0.2],
+          "vel": [0, 5.5, 0],
           "spread": 0.6,
           "jitter": 0.04,
-          "size": [
-            0.12,
-            1.7
-          ],
+          "size": [0.12, 1.7],
           "life": 1.4,
           "alpha": 0.78,
           "shade": 1.12,
@@ -188,23 +80,12 @@
         },
         {
           "name": "drain",
-          "pos": [
-            -1.4,
-            0.36,
-            1.08
-          ],
+          "pos": [-1.4, 0.36, 1.08],
           "mirror": true,
-          "vel": [
-            2.4,
-            0.4,
-            1.3
-          ],
+          "vel": [2.4, 0.4, 1.3],
           "spread": 0.8,
           "jitter": 0.08,
-          "size": [
-            0.25,
-            1.6
-          ],
+          "size": [0.25, 1.6],
           "life": 1.3,
           "alpha": 0.55,
           "shade": 1.0,
@@ -216,22 +97,11 @@
         },
         {
           "name": "safety",
-          "pos": [
-            -8.25,
-            3.72,
-            0
-          ],
-          "vel": [
-            0,
-            2.6,
-            0
-          ],
+          "pos": [-8.25, 3.72, 0],
+          "vel": [0, 2.6, 0],
           "spread": 0.4,
           "jitter": 0.05,
-          "size": [
-            0.12,
-            1.2
-          ],
+          "size": [0.12, 1.2],
           "life": 2.0,
           "alpha": 0.35,
           "shade": 1.05,
@@ -242,22 +112,11 @@
         },
         {
           "name": "airpump",
-          "pos": [
-            -8.39,
-            2.1,
-            -1.25
-          ],
-          "vel": [
-            0,
-            0.9,
-            -0.4
-          ],
+          "pos": [-8.39, 2.1, -1.25],
+          "vel": [0, 0.9, -0.4],
           "spread": 0.4,
           "jitter": 0.05,
-          "size": [
-            0.12,
-            0.8
-          ],
+          "size": [0.12, 0.8],
           "life": 1.6,
           "alpha": 0.3,
           "shade": 1.0,
@@ -270,263 +129,154 @@
     }
   },
   "scenery": {
-    "firePos": [
-      -11.65,
-      3.0,
-      0
-    ],
-    "fillPos": [
-      12,
-      9,
-      -14
-    ],
-    "leafTranslucency": 0.35,
+    "firePos": [-11.65, 3.0, 0],
+    "fillPos": [12, 9, -14],
     "defaultSeason": "夏",
-    "snow": {
-      "count": 9000,
-      "box": [
-        70,
-        32,
-        70
-      ],
-      "floorY": -0.45,
-      "size": 0.09,
-      "color": "#ffffff",
-      "opacity": 0.95
-    },
+    "snow": {"count": 9000, "box": [70, 32, 70], "floorY": -0.45, "size": 0.09, "color": "#ffffff", "opacity": 0.95},
     "seasons": {
       "春": {
-        "tint": [
-          1.06,
-          1.1,
-          0.95
-        ],
-        "autumn": 0.0,
-        "snow": 0.0,
+        "ground": {
+          "cGrass": "#71844b",
+          "cGrass2": "#898f5f",
+          "cPad": "#5b4a35",
+          "cPad2": "#6a573e",
+          "cGravel": "#a8a69c",
+          "cForest": "#7b8f57",
+          "cForest2": "#9aa668",
+          "cCedar": "#3b4f35",
+          "cRoad": "#8a867c"
+        },
+        "snow": 0,
+        "treeSnow": 0,
         "bare": false,
-        "evergreenSnow": 0,
-        "cherryRich": true,
-        "trackSnow": 0,
+        "peakSnow": [330, 470],
         "leaf": {
-          "cherry": "#ef9fbb",
-          "zelkova": "#8fbf52",
-          "ginkgo": "#a8cc5c",
-          "cedar": "#3c5a30",
-          "pine": "#3f5f33"
-        }
+          "sugi": ["#3f5337", "#4b5d3c"],
+          "konara": ["#819754", "#a3b069"],
+          "keyaki": ["#8fa759", "#969d60"],
+          "sakura": ["#ffcfdd", "#ffe9ee"],
+          "matsu": ["#445838", "#50623f"],
+          "take": ["#7a864e", "#8e935b"],
+          "bush": ["#74884c", "#93a05d"]
+        },
+        "grass": ["#788c4d", "#8f965c", "#a39a62", "#c9b98a"],
+        "susuki": false,
+        "rice": {"row": 3, "h": 0.34, "a": "#84a651", "b": "#92b059", "ear": "#92b059", "water": true, "top": 0, "cross": 0},
+        "snowfall": false,
+        "snowfallAmount": 1.0,
+        "trackSnow": 0
       },
       "夏": {
-        "tint": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "autumn": 0.0,
-        "snow": 0.0,
+        "ground": {
+          "cGrass": "#59713c",
+          "cGrass2": "#717c49",
+          "cPad": "#526733",
+          "cPad2": "#62773d",
+          "cGravel": "#a8a69c",
+          "cForest": "#455f33",
+          "cForest2": "#596f3e",
+          "cCedar": "#31452d",
+          "cRoad": "#8a867c"
+        },
+        "snow": 0,
+        "treeSnow": 0,
         "bare": false,
-        "evergreenSnow": 0,
-        "trackSnow": 0,
+        "peakSnow": [9998, 9999],
         "leaf": {
-          "cherry": "#4f7a33",
-          "zelkova": "#467a2e",
-          "ginkgo": "#5c8a35",
-          "cedar": "#2c4526",
-          "pine": "#34502b"
-        }
+          "sugi": ["#354a30", "#405536"],
+          "konara": ["#4c6835", "#637c46"],
+          "keyaki": ["#58723e", "#637a44"],
+          "sakura": ["#526c3b", "#5f7542"],
+          "matsu": ["#3d5335", "#495d3b"],
+          "take": ["#72864b", "#839256"],
+          "bush": ["#526c3a", "#6c814b"]
+        },
+        "grass": ["#607b41", "#798a50", "#748551", "#c9b98a"],
+        "susuki": false,
+        "rice": {"row": 4, "h": 0.68, "a": "#6d8c44", "b": "#7b964e", "ear": "#95a45b", "water": false, "top": 0.4, "cross": 1},
+        "snowfall": false,
+        "snowfallAmount": 1.0,
+        "trackSnow": 0
       },
       "秋": {
-        "tint": [
-          1.0,
-          0.97,
-          0.92
-        ],
-        "autumn": 0.6,
-        "snow": 0.0,
+        "ground": {
+          "cGrass": "#7f8048",
+          "cGrass2": "#978653",
+          "cPad": "#94793f",
+          "cPad2": "#a3874b",
+          "cGravel": "#a8a69c",
+          "cForest": "#8a673a",
+          "cForest2": "#7f7a45",
+          "cCedar": "#384a30",
+          "cRoad": "#8a867c"
+        },
+        "snow": 0,
+        "treeSnow": 0,
         "bare": false,
-        "evergreenSnow": 0,
-        "trackSnow": 0,
+        "peakSnow": [560, 700],
         "leaf": {
-          "cherry": "#b5462e",
-          "zelkova": "#c8702a",
-          "ginkgo": "#ecc42c",
-          "cedar": "#3a4a28",
-          "pine": "#34502b"
-        }
+          "sugi": ["#3b4d32", "#485638"],
+          "konara": ["#a9713a", "#7f7f42"],
+          "keyaki": ["#b17f3e", "#93603a"],
+          "sakura": ["#a24a34", "#b87440"],
+          "matsu": ["#435538", "#50613f"],
+          "take": ["#7a864e", "#8e935b"],
+          "bush": ["#8f7a42", "#7d8547"]
+        },
+        "grass": ["#85884c", "#9c8b56", "#a7935e", "#e6dcc4"],
+        "susuki": true,
+        "rice": {"row": 5, "h": 0.74, "a": "#9b8a45", "b": "#a89352", "ear": "#cfae62", "water": false, "topColor": "#b89a55", "top": 0.42, "cross": 1},
+        "snowfall": false,
+        "snowfallAmount": 1.0,
+        "trackSnow": 0
       },
       "冬": {
-        "tint": [
-          0.95,
-          0.95,
-          0.97
-        ],
-        "autumn": 0.4,
-        "snow": 1.0,
-        "snowSlope": [
-          0.45,
-          0.78
-        ],
+        "ground": {
+          "cGrass": "#8b8058",
+          "cGrass2": "#9a8a62",
+          "cPad": "#776a50",
+          "cPad2": "#83755a",
+          "cGravel": "#a8a69c",
+          "cForest": "#6d5f50",
+          "cForest2": "#7a6a58",
+          "cCedar": "#374630",
+          "cRoad": "#8a867c"
+        },
+        "snow": 1,
+        "treeSnow": 0.42, "bark": "#7c7166",
         "bare": true,
-        "evergreenSnow": 0.5,
+        "peakSnow": [200, 330],
+        "leaf": {
+          "sugi": ["#36472f", "#405035"],
+          "konara": ["#6d5f50", "#7a6a58"],
+          "keyaki": ["#6d5f50", "#7a6a58"],
+          "sakura": ["#6d5f50", "#7a6a58"],
+          "matsu": ["#3e5035", "#48593a"],
+          "take": ["#707c4c", "#7e8553"],
+          "bush": ["#6f6248", "#82754f"]
+        },
+        "grass": ["#a3946a", "#b0a077", "#b3a27a", "#d8ccb0"],
+        "susuki": true,
+        "rice": {"row": 6, "h": 0.26, "a": "#a8966a", "b": "#b3a173", "ear": "#b3a173", "water": false, "top": 0, "cross": 0},
         "snowfall": true,
         "snowfallAmount": 1.0,
-        "trackSnow": 0.85,
-        "leaf": {
-          "cedar": "#3a4f35",
-          "pine": "#3c5637"
-        }
-      }
-    },
-    "terrain": {
-      "size": 3000,
-      "segments": 120,
-      "centerX": -10,
-      "floorY": -0.45,
-      "valleyHalf": 38,
-      "valleyVar": 45,
-      "valleyLength": 650,
-      "endSlope": 0.7,
-      "riseEnd": 480,
-      "nearSideStretch": 0.7,
-      "baseHeight": 10,
-      "peakHeight": 190,
-      "farBoost": 110,
-      "smallBumps": 0.8,
-      "forestStart": 55,
-      "grassTile": 7,
-      "shoulderLength": 2240,
-      "shoulderWidth": 8,
-      "poleSpacing": 40,
-      "poleRange": [
-        -420,
-        220
-      ],
-      "poleZ": 5.5,
-      "poleHeight": 8.5,
-      "wireSag": 0.45,
-      "colors": {
-        "grass": "#6f8a3a",
-        "dryGrass": "#8c8a4a",
-        "forest": "#26401f",
-        "forestLight": "#3b5a2a",
-        "rock": "#7a776b",
-        "pole": "#a19d94",
-        "wire": "#2b2b2b",
-        "bark": "#5b4636",
-        "leaf": "#4f7a33",
-        "barkBy": {
-          "cherry": "#5a3d33",
-          "zelkova": "#7a7266",
-          "ginkgo": "#6d655a",
-          "cedar": "#6b4a36",
-          "pine": "#6e4b38"
-        }
-      },
-      "streetTrees": {
-        "seed": 1,
-        "springSeed": 263,
-        "springWeights": {
-          "cherry": 14
-        },
-        "tile": 220,
-        "shift": 60,
-        "cardDensity": 260,
-        "offset": 9,
-        "offsetJitter": 4,
-        "secondRow": 0.18,
-        "secondRowOffset": 7,
-        "gapSmall": [
-          4,
-          8
-        ],
-        "gapMid": [
-          10,
-          20
-        ],
-        "gapLarge": [
-          30,
-          60
-        ],
-        "clusterSame": 0.75,
-        "species": [
-          {
-            "name": "cherry",
-            "weight": 3,
-            "height": [
-              6,
-              9
-            ]
-          },
-          {
-            "name": "zelkova",
-            "weight": 2,
-            "height": [
-              10,
-              14
-            ]
-          },
-          {
-            "name": "ginkgo",
-            "weight": 2,
-            "height": [
-              10,
-              14
-            ]
-          },
-          {
-            "name": "cedar",
-            "weight": 2,
-            "height": [
-              14,
-              19
-            ]
-          },
-          {
-            "name": "pine",
-            "weight": 1.5,
-            "height": [
-              7,
-              10
-            ]
-          }
-        ]
-      },
-      "poleFadeNear": 7.0,
-      "groundPatches": {
-        "note": "地面の草の濃淡(大小2つの大きさの斑)",
-        "scale": [
-          9,
-          38
-        ],
-        "amount": 0.22,
-        "dry": 0.35
+        "trackSnow": 0.85
       }
     },
     "presets": {
       "青空": {
         "headlight": false,
-        "clouds": {
-          "cover": 0.62,
-          "alpha": 0.95,
-          "lit": "#ffffff",
-          "shade": "#9ba7ba"
-        },
+        "clouds": {"cover": 0.62, "alpha": 0.95, "lit": "#ffffff", "shade": "#9ba7ba"},
         "top": "#2f73d1",
         "horizon": "#bcd8f0",
         "ground": "#5d6b3c",
         "sunColor": "#fff2dc",
         "sunIntensity": 3.0,
-        "sunDir": [
-          0.45,
-          0.75,
-          -0.5
-        ],
+        "sunDir": [0.45, 0.75, -0.5],
         "sunDisk": 1.5,
         "env": 1.0,
         "exposure": 1.0,
-        "fog": [
-          250,
-          1700
-        ],
+        "fog": [110, 2900],
         "groundBounce": 0.8,
         "hemi": 0.0,
         "hemiSky": "#bcd8f0",
@@ -539,34 +289,22 @@
         "headlightBoost": 1,
         "beamBoost": 1,
         "smokeLight": 1.0,
-        "leafTranslucency": 0.35,
-        "locoEnv": 1.7
+        "locoEnv": 1.7,
+        "valley": {"sky": 1.4, "bounce": 0.55, "bake": 0, "windows": 0, "wire": 0.8}
       },
       "夕暮れ": {
         "headlight": true,
-        "clouds": {
-          "cover": 0.6,
-          "alpha": 0.95,
-          "lit": "#ffb58a",
-          "shade": "#4f425c"
-        },
+        "clouds": {"cover": 0.6, "alpha": 0.95, "lit": "#ffb58a", "shade": "#4f425c"},
         "top": "#253264",
         "horizon": "#f2a25c",
         "ground": "#4d4634",
         "sunColor": "#ffb36b",
         "sunIntensity": 2.4,
-        "sunDir": [
-          0.75,
-          0.18,
-          -0.6
-        ],
+        "sunDir": [0.75, 0.18, -0.6],
         "sunDisk": 2.0,
         "env": 0.75,
         "exposure": 1.08,
-        "fog": [
-          200,
-          1400
-        ],
+        "fog": [80, 2300],
         "groundBounce": 0.6,
         "hemi": 0.25,
         "hemiSky": "#f2a25c",
@@ -579,34 +317,23 @@
         "headlightBoost": 2,
         "beamBoost": 1.8,
         "smokeLight": 0.8,
-        "leafTranslucency": 0.25,
-        "locoEnv": 1.5
+        "locoEnv": 1.5,
+        "valley": {"desat": 0.12, "sky": 0.95, "bounce": 0.4, "bake": 1, "windows": 0.5, "wire": 0.85, "skyColor": "#8d86a6"},
+        "fogColor": "#c79a86"
       },
       "夜": {
         "headlight": true,
-        "clouds": {
-          "cover": 0.55,
-          "alpha": 0.9,
-          "lit": "#33415f",
-          "shade": "#10141f"
-        },
+        "clouds": {"cover": 0.55, "alpha": 0.9, "lit": "#33415f", "shade": "#10141f"},
         "top": "#050b1c",
         "horizon": "#1a2747",
         "ground": "#1e2328",
         "sunColor": "#a9bfff",
         "sunIntensity": 1.6,
-        "sunDir": [
-          -0.3,
-          0.8,
-          -0.5
-        ],
+        "sunDir": [-0.3, 0.8, -0.5],
         "sunDisk": 0.8,
         "env": 0.5,
         "exposure": 1.2,
-        "fog": [
-          120,
-          1100
-        ],
+        "fog": [60, 1900],
         "groundBounce": 0.5,
         "hemi": 0.35,
         "hemiSky": "#5a74b8",
@@ -619,77 +346,47 @@
         "headlightBoost": 2,
         "beamBoost": 2.0,
         "smokeLight": 0.6,
-        "leafTranslucency": 0.04,
-        "locoEnv": 4.5
+        "locoEnv": 4.5,
+        "valley": {"desat": 0.5, "sky": 1.0, "bounce": 0.5, "bake": 0, "windows": 1.6, "wire": 0.5}
       }
     },
-    "sunDistance": 25
+    "sunDistance": 25,
+    "valley": {
+      "note": "上越線・利根川沿いの谷。形は tools/build_valley.py、木は tools/trees.py、絵は tools/textures.py が作る",
+      "manifest": "assets/valley.json",
+      "data": "assets/valley.bin.gz",
+      "textures": {
+        "ground": {"url": "textures/ground_a.webp", "wrap": "s", "aniso": 4},
+        "light": {"url": "textures/ground_l.webp", "wrap": "s", "aniso": 8},
+        "river": {"url": "textures/river.webp", "wrap": "s", "aniso": 4},
+        "detail": {"url": "textures/detail.webp", "wrap": "st", "aniso": 8},
+        "canopy": {"url": "textures/canopy.webp", "wrap": "st", "aniso": 8},
+        "waves": {"url": "textures/waves.webp", "wrap": "st", "aniso": 8},
+        "cards": {"url": "textures/cards.webp", "wrap": "s", "aniso": 2},
+        "trees": {"url": "textures/trees_a.webp", "wrap": "", "aniso": 2},
+        "treesN": {"url": "textures/trees_n.webp", "wrap": "", "aniso": 2},
+        "spray": {"url": "textures/spray.webp", "wrap": "", "aniso": 2}
+      },
+      "water": {"deep": "#2b524b", "shallow": "#7d8a72", "mud": "#75694f"},
+      "bark": "#4b3d30",
+      "nearMax": 90
+    }
   },
   "quality": {
     "fpsActive": 60,
     "fpsIdle": 30,
     "mobileStart": 1,
     "levels": [
-      {
-        "name": "高",
-        "dpr": 2.0,
-        "shadow": 2048,
-        "shadowEvery": 1,
-        "steam": 1.0,
-        "treeFull": 70,
-        "model": "standard"
-      },
-      {
-        "name": "中",
-        "dpr": 1.5,
-        "shadow": 2048,
-        "shadowEvery": 2,
-        "steam": 0.8,
-        "treeFull": 60,
-        "model": "light"
-      },
-      {
-        "name": "低",
-        "dpr": 1.15,
-        "shadow": 1024,
-        "shadowEvery": 3,
-        "steam": 0.6,
-        "treeFull": 25,
-        "model": "light"
-      },
-      {
-        "name": "最低",
-        "dpr": 0.9,
-        "shadow": 0,
-        "shadowEvery": 0,
-        "steam": 0.4,
-        "treeFull": 0,
-        "model": "light"
-      }
+      {"name": "高", "dpr": 2.0, "shadow": 2048, "shadowEvery": 1, "steam": 1.0, "treeFull": 44, "model": "standard", "grass": 1.0, "grassFar": 95, "rice": 340},
+      {"name": "中", "dpr": 1.5, "shadow": 2048, "shadowEvery": 2, "steam": 0.8, "treeFull": 36, "model": "light", "grass": 0.7, "grassFar": 75, "rice": 260},
+      {"name": "低", "dpr": 1.15, "shadow": 1024, "shadowEvery": 3, "steam": 0.6, "treeFull": 24, "model": "light", "grass": 0.4, "grassFar": 50, "rice": 180},
+      {"name": "最低", "dpr": 0.9, "shadow": 0, "shadowEvery": 0, "steam": 0.4, "treeFull": 0, "model": "light", "grass": 0.15, "grassFar": 32, "rice": 120}
     ]
   },
-  "gyro": {
-    "gain": 1.0,
-    "yawSign": 1,
-    "pitchSign": 1,
-    "smooth": 10
-  },
+  "gyro": {"gain": 1.0, "yawSign": 1, "pitchSign": 1, "smooth": 10},
   "view": {
     "note": "視点。home は最初の位置(左前方の低め)、操作の範囲、触ったあと戻るまでの時間",
-    "home": {
-      "pos": [
-        9.0,
-        2.2,
-        -4.6
-      ],
-      "target": [
-        -6.5,
-        1.9,
-        0.4
-      ],
-      "fov": 38,
-      "portraitZoom": 0.55
-    },
+    "home": {"pos": [9.0, 2.2, -4.6], "target": [-6.5, 1.9, 0.4], "fov": 38, "portraitZoom": 0.55},
     "fovStart": 35,
     "minDistance": 2.5,
     "maxDistance": 60,
@@ -697,20 +394,7 @@
     "rotateSpeed": 0.8,
     "zoomSpeed": 0.9,
     "damping": 0.08,
-    "targetBox": {
-      "x": [
-        -24,
-        6
-      ],
-      "y": [
-        0,
-        6
-      ],
-      "z": [
-        -6,
-        6
-      ]
-    },
+    "targetBox": {"x": [-24, 6], "y": [0, 6], "z": [-6, 6]},
     "tweenSeconds": 0.9
   },
   "shadow": {
@@ -719,19 +403,8 @@
     "bias": -0.0004,
     "normalBias": 0.02,
     "radius": 3,
-    "camera": {
-      "left": -14,
-      "right": 14,
-      "top": 8,
-      "bottom": -8,
-      "near": 1,
-      "far": 60
-    },
-    "target": [
-      -10,
-      0,
-      0
-    ],
+    "camera": {"left": -14, "right": 14, "top": 8, "bottom": -8, "near": 1, "far": 60},
+    "target": [-10, 0, 0],
     "distance": 25
   },
   "ui": {
@@ -739,10 +412,7 @@
     "title": "D51 蒸気機関車",
     "en": "Steam Locomotive",
     "accent": "#F2CF87",
-    "intro": {
-      "wide": "写真と公表寸法から測って作ったD51 498です。車輪とロッドは実物の仕組みどおりに動きます。1本指のドラッグで回転、2本指で拡大と移動(マウスは右ドラッグで移動、ホイールで拡大)。",
-      "narrow": "ドラッグで回転・2本指で拡大と移動"
-    },
+    "intro": {"wide": "写真と公表寸法から測って作ったD51 498です。車輪とロッドは実物の仕組みどおりに動きます。1本指のドラッグで回転、2本指で拡大と移動(マウスは右ドラッグで移動、ホイールで拡大)。", "narrow": "ドラッグで回転・2本指で拡大と移動"},
     "introSeconds": 7,
     "idleSeconds": 4
   }
