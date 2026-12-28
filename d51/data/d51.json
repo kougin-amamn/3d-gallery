@@ -76,7 +76,9 @@
     ]
   },
   "run": {
-    "speed": 11.0,
+    "speeds": [25, 40, 65, 85],
+    "start": 1,
+    "note": "speeds は km/h(85 は D51 の最高速度)。accelSeconds・brakeSeconds は 40km/h までにかかる秒数",
     "accelSeconds": 3.2,
     "brakeSeconds": 1.8
   },

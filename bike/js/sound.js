@@ -1,52 +1,34 @@
-// エンジンの音(Web Audio で合成)。並列2気筒・180° クランク: 720° の間に 0° と 180° で爆発する(間隔が不ぞろい)。
-// 1サイクル分の音を作って繰り返し、回転数は再生の速さで変える。
-export function createEngineSound() {
-  let ctx = null, src = null, gain = null, filt = null, baseRpm = 1300, on = false;
-  function cycleBuffer() {
-    const sr = ctx.sampleRate, cyc = 120 / baseRpm, n = Math.floor(sr * cyc), buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
-    const fire = [0, 0.25];   // サイクルの割合(180° / 720°)
-    for (const f of fire) {
-      const i0 = Math.floor(f * n);
-      for (let i = 0; i < n; i++) {
-        const t = ((i - i0 + n) % n) / sr, env = Math.exp(-t * 38);
-        d[i] += env * (0.9 * Math.sin(2 * Math.PI * 62 * t) + 0.55 * (Math.random() * 2 - 1) * Math.exp(-t * 90));
-      }
-    }
-    for (let i = 0; i < n; i++) d[i] += (Math.random() * 2 - 1) * 0.03;   // 機械の細かい音
-    return buf;
+// Eliminator 400 sound, made in the browser from measured values (data/sound.json). No audio files.
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), rand = () => Math.random() * 2 - 1;
+
+export class EliminatorSound {
+  constructor(ctx, cfg) {
+    this.ctx = ctx; this.cfg = cfg; this.started = false; this.tick = false;
+    const g = (v, to) => { const n = ctx.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }; this.g = g;
+    const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -9; limit.knee.value = 6; limit.ratio.value = 8; limit.attack.value = .003; limit.release.value = .14; limit.connect(g(cfg.volume, ctx.destination)); this.pan = ctx.createStereoPanner(); this.pan.connect(limit); this.near = g(1, this.pan);
+    this.white = this.make(4, (d) => { for (let i = 0; i < d.length; i++) d[i] = rand(); });
+    // a 180-degree twin fires twice in quick succession, then waits: one loop of 32 engine cycles, played faster for higher revs
+    const e = cfg.engine; this.engine = g(0, this.near); this.loop = ctx.createBufferSource(); this.loop.buffer = this.pulses(false); this.loop.loop = true; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = e.highpass; hp.Q.value = .8;
+    this.body = g(1); this.loop.connect(this.body); e.pipe.forEach(([f, q, v]) => { const b = ctx.createBiquadFilter(), k = g(v, hp); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; this.body.connect(b); b.connect(k); }); this.tone = ctx.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.Q.value = .5; hp.connect(this.tone); this.tone.connect(this.engine); this.loop.start();
+    this.air = g(0, this.engine); this.puff = g(.4, this.air); e.noise.forEach(([f, q, v]) => this.bed(f, q, v, this.puff)); this.gate = ctx.createBufferSource(); this.gate.buffer = this.pulses(true); this.gate.loop = true; this.gate.connect(g(e.puff, this.puff.gain)); this.gate.start();
+    this.whine = ctx.createOscillator(); this.whine.type = 'triangle'; this.whineGain = g(0, this.near); this.whine.connect(this.whineGain); this.whine.start();
+    this.road = g(0, this.near); cfg.road.bands.forEach(([f, q, v]) => this.bed(f, q, v, this.road)); this.thunk = this.knock([95, 210, 640, 1500], 26); this.click = this.knock([2100, 3400, 5200], 160);
   }
-  return {
-    get on() { return on; },
-    async start(idleRpm) {
-      baseRpm = idleRpm;
-      ctx ??= new (window.AudioContext || window.webkitAudioContext)();
-      await ctx.resume();
-      if (on) return;
-      on = true;
-      gain = ctx.createGain(); gain.gain.value = 0;
-      filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 700; filt.Q.value = 0.8;
-      filt.connect(gain).connect(ctx.destination);
-      // セルの音(0.6秒)
-      const st = ctx.createOscillator(), sg = ctx.createGain(); st.type = 'square'; st.frequency.value = 38;
-      sg.gain.setValueAtTime(0.05, ctx.currentTime); sg.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.6);
-      st.connect(sg).connect(ctx.destination); st.start(); st.stop(ctx.currentTime + 0.62);
-      src = ctx.createBufferSource(); src.buffer = cycleBuffer(); src.loop = true; src.playbackRate.value = 1.6;
-      src.connect(filt); src.start(ctx.currentTime + 0.5);
-      src.playbackRate.setTargetAtTime(1, ctx.currentTime + 0.7, 0.25);
-      gain.gain.setTargetAtTime(0.32, ctx.currentTime + 0.5, 0.05);
-    },
-    stop() {
-      if (!on) return; on = false;
-      const g = gain, s = src;
-      g.gain.setTargetAtTime(0, ctx.currentTime, 0.12); s.playbackRate.setTargetAtTime(0.4, ctx.currentTime, 0.3);
-      setTimeout(() => { try { s.stop(); } catch { } g.disconnect(); }, 900);
-    },
-    setRpm(rpm) {
-      if (!on || !src) return;
-      const k = rpm / baseRpm;
-      src.playbackRate.setTargetAtTime(k, ctx.currentTime, 0.1);
-      filt.frequency.setTargetAtTime(600 + k * 260, ctx.currentTime, 0.1);
-      gain.gain.setTargetAtTime(0.3 + Math.min(0.2, (k - 1) * 0.05), ctx.currentTime, 0.1);
-    },
-  };
+  make(sec, fill) { const r = this.ctx.sampleRate, b = this.ctx.createBuffer(1, Math.ceil(sec * r), r); fill(b.getChannelData(0), r); return b; }
+  bed(f, q, v, to) { const s = this.ctx.createBufferSource(), b = this.ctx.createBiquadFilter(); s.buffer = this.white; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(this.g(v, to)); s.start(0, Math.random() * 3); }
+  pulses(gate) {
+    const { idleRpm, uneven, jitter } = this.cfg.engine, N = 32, cyc = 120 / idleRpm; return this.make(N * cyc, (d, r) => { const n = d.length; for (let c = 0; c < N; c++) for (const [ph, a] of [[0, 1], [.25, uneven]]) { const at = Math.floor((c + ph + rand() * .004) / N * n), amp = a * (1 + rand() * jitter), len = Math.floor(r * (gate ? .03 : .02)); for (let i = 0; i < len; i++) { const t = i / r; d[(at + i + n) % n] += amp * (gate ? Math.exp(-t / .008) * clamp(t * 900) * 1.2 : Math.exp(-t / .0022) * clamp(t * 4000) - .40 * Math.exp(-t / .0055) * clamp(t * 1500)); } } });
+  }
+  knock(fs, k) { return this.make(.22, (d, r) => { for (let i = 0; i < d.length; i++) { const t = i / r; let s = rand() * .4 * Math.exp(-t * k * 5); fs.forEach((f, j) => { s += Math.sin(6.283 * f * t + j) * .5 / (j + 1) * Math.exp(-t * k * (1 + j * .7)); }); d[i] = s * clamp(t * 1500) * clamp((.22 - t) * 40); } }); }
+  play(buf, t, v, rate = 1) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.connect(this.g(v, this.near)); s.start(t); }
+
+  start(at = this.ctx.currentTime) {           // starter motor turning the engine over
+    if (this.started) return; this.started = true; const c = this.ctx, s = this.cfg.starter, t = at + .02, o = c.createOscillator(), f = c.createBiquadFilter(), g = this.g(0, this.near), w = c.createOscillator(), wg = c.createGain(); o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 1; o.connect(f); f.connect(g); o.frequency.setValueAtTime(140, t); o.frequency.linearRampToValueAtTime(s.pitch, t + .12); w.frequency.value = s.compressions; wg.gain.value = 40; w.connect(wg); wg.connect(o.frequency); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(s.level, t + .04); g.gain.setValueAtTime(s.level, t + s.seconds); g.gain.linearRampToValueAtTime(0, t + s.seconds + .10); o.start(t); w.start(t); o.stop(t + s.seconds + .2); w.stop(t + s.seconds + .2); this.play(this.click, t, .3, .6);
+  }
+  update(speed, drive, blinking = false) {       // call every frame
+    const now = this.ctx.currentTime, e = this.cfg.engine, to = (p, x, s = .04) => p.setTargetAtTime(x, now, s), rpm = drive.rpm, rev = clamp(rpm / e.idleRpm, .3, 9), k = clamp((rpm - e.idleRpm) / 8500), p = drive.load, a = Math.abs(speed);
+    to(this.engine.gain, rpm > 250 ? e.level * (1 + e.revGain * Math.sqrt(k) + e.loadGain * p) : 0, .03); if (rpm > 250) { to(this.loop.playbackRate, rev); to(this.gate.playbackRate, rev); } to(this.tone.frequency, 1500 + 2400 * k + 1600 * p, .06); to(this.air.gain, 1 + e.airRev * k + .5 * p, .06); to(this.whine.frequency, 700 + rpm * .62); to(this.whineGain.gain, rpm > 250 ? e.whine * (.15 + k) : 0);
+    to(this.road.gain, this.cfg.road.level * (a / 100) ** 1.6, .15); if (drive.shifted) this.play(this.thunk, now, this.cfg.shift, .95 + Math.random() * .1); if (blinking !== this.tick) { this.tick = blinking; this.play(this.click, now, this.cfg.relay, blinking ? 1 : .84); }
+  }
+  place(camera, source) { const d = source.clone().sub(camera.position), L = d.length(), e = camera.matrixWorld.elements, side = (d.x * e[0] + d.y * e[1] + d.z * e[2]) / Math.max(L, .01), now = this.ctx.currentTime; this.near.gain.setTargetAtTime(clamp(4.2 / (L + 1), .25, 1.3), now, .1); this.pan.pan.setTargetAtTime(clamp(side, -1, 1) * .55, now, .1); }
 }

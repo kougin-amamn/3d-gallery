@@ -14,6 +14,7 @@ data/
   works.json          作品の一覧(タイトル・説明・リンク・サムネイル)
 coaster/              ジェットコースター(詳しくは coaster/README.md)
 tank/                 10式戦車(詳しくは tank/README.md)
+bike/                 エリミネーター(詳しくは bike/README.md)
 solar-system/         太陽系ビューア(詳しくは solar-system/README.md)
 aquarium/             静かな水槽(詳しくは aquarium/README.md)
 shallows/             光の浅瀬(詳しくは shallows/README.md)

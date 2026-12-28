@@ -21,6 +21,8 @@ const breathe = () => new Promise((r) => { requestAnimationFrame(() => setTimeou
 
 async function main() {
   const cfg = await (await fetch('data/d51.json')).json();
+  let speedAt = cfg.run.start; try { const k = localStorage.getItem('d51-speed'); if (k !== null && cfg.run.speeds[k] > 0) speedAt = Number(k); } catch { /* 読めなければ最初の値 */ }
+  let speed = cfg.run.speeds[speedAt] / 3.6;   // 走るときの速さ(m/s)
 const soundCfg = await (await fetch('data/sound.json')).json();
   const coarse = matchMedia('(pointer: coarse)').matches, Q = cfg.quality;
   let loco = await Loco.load(cfg.loco, Q.levels[coarse ? Q.mobileStart : 0].model, (v) => loading.at(v * .8));
@@ -37,6 +39,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
       { id: 'run', label: '走らせる', icon: 'play', primary: true, toggle: true },
     ],
     sections: [
+      { en: 'Run', items: [{ id: 'speed', label: '時速', en: 'km/h', options: cfg.run.speeds.map(String), value: speedAt, onChange: (i) => pickSpeed(i) }] },
       { en: 'Scene', items: [
         { id: 'bg', label: '背景', en: 'Sky', options: Object.keys(cfg.scenery.presets), value: 0, onChange: (i) => pickBg(i) },
         { id: 'season', label: '季節', en: 'Season', options: seasonNames, value: seasonNames.indexOf(cfg.scenery.defaultSeason), onChange: (i) => pickSeason(i) },
@@ -119,8 +122,10 @@ const soundCfg = await (await fetch('data/sound.json')).json();
   setView(null, true);
 
   // 走行
-  let running = false, dist = 0, v = 0, paused = false; const speed = cfg.run.speed;   // v = 今の速さ(m/s)。なめらかに上げ下げする
+  let running = false, dist = 0, v = 0, paused = false; const RUN = cfg.run, rate = RUN.speeds[RUN.start] / 3.6;   // v = 今の速さ(m/s)。なめらかに上げ下げする
   const runBtn = ui.action('run');
+  function pickSpeed(i) { speed = RUN.speeds[i] / 3.6; ui.set('speed', i); try { localStorage.setItem('d51-speed', i); } catch { /* 保存できなくてもよい */ } }
+  ui.status.innerHTML = '<div class="readout"><b class="spd">0</b><small>km/h</small></div>'; const spdEl = ui.status.querySelector('.spd'); let spdShown = 0;
   const setRun = (on) => { running = on; ui.setAction('run', { label: on ? '止める' : '走らせる', icon: on ? 'stop' : 'play', pressed: on }); renderer.shadowMap.needsUpdate = true; };
   runBtn.addEventListener('click', () => { if (!running && sound.on) sound.whistle(soundCfg.whistle.depart); setRun(!running); });
 
@@ -234,7 +239,8 @@ const soundCfg = await (await fetch('data/sound.json')).json();
       if (tween.t >= 1) tween = null;
     }
     const goal = running ? speed : 0;
-    v += Math.sign(goal - v) * Math.min(Math.abs(goal - v), speed * dt / (running ? cfg.run.accelSeconds : cfg.run.brakeSeconds));
+    v += Math.sign(goal - v) * Math.min(Math.abs(goal - v), rate * dt / (running && goal > v ? RUN.accelSeconds : RUN.brakeSeconds));
+    const kmh = Math.round(v * 3.6); if (kmh !== spdShown) { spdShown = kmh; spdEl.textContent = kmh; }
     if (v > 0) {
       dist += v * dt; loco.update(dist); track.scroll(dist); scenery.scroll(dist);
       const every = Q.levels[qLevel].shadowEvery;   // 影は数フレームに1回だけ描き直す

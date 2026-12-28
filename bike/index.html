@@ -3,33 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>エリミネーター 夜の街角</title>
+<title>エリミネーター 島の一周道路</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common/stage-ui.css">
 <style>
-/* VOICE: 雨上がりの夜の街角に停めた黒いエリミネーター。主役は車体の形と、灯りの映り込み
-   PICTURE: 濃紺の夜、濡れた路面、ネオンと街灯の暖色
-   COLOUR and TYPE: アクセントは水色(ネオン)。数字は Oswald、文字は Zen Kaku Gothic New
-   LAYOUT: 共通の Stage UI。左上に題、右上に速さ、下の中央で視点、右下に操作、左下の歯車でハンドルと画質 */
+/* VOICE: 海沿いの島の道を走る、黒いエリミネーター。主役は車体と、流れる海と山
+   PICTURE: 左に海とガードレール、右に山と電柱。昼・夕方・夜
+   COLOUR and TYPE: アクセントはウインカーの橙。数字は Oswald、文字は Zen Kaku Gothic New
+   LAYOUT: 共通の Stage UI。左上に題、右上に時速(いつも表示)、下の中央で視点、右下に操作、左下の歯車で速さ・ウインカー・時間帯・画質 */
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #060a14; color: #eef1f6; font: 15px/1.5 "Zen Kaku Gothic New", system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #bcd3e2; color: #eef1f6; font: 15px/1.5 "Zen Kaku Gothic New", system-ui, sans-serif; }
 #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-#status { position: fixed; inset: 0; display: grid; place-items: center; color: #9fb3c8; letter-spacing: .08em; pointer-events: none; }
-#status[hidden], #toast[hidden] { display: none; }
+#toast[hidden] { display: none; }
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); max-width: min(92vw, 460px); padding: 10px 16px; border-radius: 12px; background: rgba(12, 14, 22, 0.86); font-size: 13.5px; text-align: center; pointer-events: none; }
 .readout { display: flex; align-items: baseline; gap: 5px; font-family: Oswald, "Zen Kaku Gothic New", sans-serif; }
 .readout[hidden] { display: none; }
 .readout .spd { font-size: 30px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: right; }
 .readout small { font-size: 12px; color: rgba(238, 241, 246, .7); }
 @media (max-width: 600px) { .readout .spd { font-size: 24px; } }
+@media (max-width: 600px) { .sui-actions { gap: 6px; } #ride { width: 48px; padding: 0; justify-content: center; } #ride span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }   /* スマホでは「走る」を絵だけにして1列に収める */
+.readout .gear { margin-left: 6px; min-width: 1.6em; font-size: 14px; font-weight: 500; }
+#rev { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#status{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#15171a;color:#f4efe4;transition:opacity .5s,visibility .5s}
+#status.done{opacity:0;visibility:hidden;pointer-events:none}#status p{margin:0}
+#status svg{width:112px;height:112px;animation:roll 2.4s linear infinite}#status.fail svg,#status.fail #barOuter,#status:not(.fail) #again{display:none}
+#barOuter{width:min(260px,70vw);height:4px;border-radius:2px;background:rgba(244,239,228,.18);overflow:hidden}#fill{height:100%;background:#FFB25A;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+#again{font:inherit;color:inherit;min-height:44px;padding:0 18px;border:1px solid #FFB25A;border-radius:8px;background:none;cursor:pointer}
+@keyframes roll{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#status{transition:none}#status svg{animation:none}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="夜の街角に停めたエリミネーター。ドラッグで回して見られます"></canvas>
-<div id="status">読み込み中…</div>
+<canvas id="c" aria-label="海沿いの道のエリミネーター。ドラッグで回して見られます"></canvas>
+<div id="status">
+<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#1b1c1e"/><circle cx="50" cy="50" r="33" fill="#15171a"/><g stroke="#8b9094" stroke-width="3.4"><path d="M50 50V17M50 50V83M50 50l31.4-10.2M50 50L18.6 60.2M50 50l31.4 10.2M50 50L18.6 39.8M50 50l19.4-26.7M50 50L30.6 76.7M50 50l19.4 26.7M50 50L30.6 23.3"/></g><circle cx="50" cy="50" r="33" fill="none" stroke="#8b9094" stroke-width="3"/><circle cx="50" cy="50" r="16" fill="none" stroke="#c9cdd0" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="#c9cdd0"/></svg>
+<p id="say" role="status">バイクを読み込んでいます</p><div id="barOuter" role="progressbar" aria-label="読み込み" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div><p id="pct">0%</p><button id="again" type="button" onclick="location.reload()">もう一度読み込む</button>
+</div>
 <div id="toast" role="status" hidden></div>
 <script type="importmap">
 { "imports": {
