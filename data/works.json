@@ -39,8 +39,8 @@
     },
     {
       "id": "bike",
-      "title": "エリミネーター・ハヤブサ・CBR250RR・CBX400F",
-      "en": "Eliminator / Hayabusa / CBR250RR / CBX400F",
+      "title": "バイクツーリング",
+      "en": "Motorcycle Touring",
       "href": "./bike/",
       "thumb": "./assets/thumbs/bike.jpg",
       "accent": "#FFB25A",
@@ -55,7 +55,7 @@
         "ロー・ハイのヘッドライト、ウインカー、空ぶかし"
       ],
       "controls": "ドラッグで回転・「走る」で発進・歯車からコース・乗り換え・色・時速・ウインカー・時間帯",
-      "version": "v4.0"
+      "version": "v4.1"
     },
     {
       "id": "tank",

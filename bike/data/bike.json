@@ -17,6 +17,7 @@
   }
  },
  "ui": {
+  "title": "バイクツーリング",
   "accent": "#FFB25A",
   "introSeconds": 7,
   "idleSeconds": 4

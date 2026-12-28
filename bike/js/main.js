@@ -68,7 +68,7 @@ async function main() {
   function useCourse(id) { if (id === course) return; store.set('bike-course', id); store.set('bike-id', bikeId); const u = new URL(location.href); u.searchParams.delete('course'); location.replace(u); }      // 景色ごと入れ替えるので、読み込み直す
   function toggleRide() { const go = !ride.state.running; ride.setRunning(go); if (go) { drive.start(); if (viewId !== 'cockpit' && viewId !== 'side') setView('rear'); } ui.setAction('ride', { label: go ? '止まる' : '走る', icon: go ? 'stop' : 'play', pressed: go }); }
   ui = createStageUI({
-    title: B.title, en: B.en, accent: U.accent, back: '../', intro: { ...C.intro, seconds: U.introSeconds }, idleSeconds: U.idleSeconds,
+    title: U.title, en: B.title, accent: U.accent, back: '../', intro: { ...C.intro, seconds: U.introSeconds }, idleSeconds: U.idleSeconds,
     nav: { label: '視点', items: V.list.map((v) => ({ id: v.id, label: v.label })), value: V.start, onChange: (id) => setView(id) },
     actions: [
       { id: 'lamp', label: 'ヘッドライト', icon: 'lamp', iconOnly: true, toggle: true, title: 'ヘッドライト: ロー → ハイ → 消灯 (L)', onClick: () => nextLamp() },
@@ -108,7 +108,7 @@ async function main() {
   function board(id, nextKit) {      // 乗り換え: 走り・音・諸元・題をそのバイクのものにする
     bikeId = id; B = cfg.bikes[id]; K = nextKit; store.set('bike-id', id); drive.use(B.drive); ride.tune(B.ride);
     document.querySelectorAll('[aria-labelledby="sui-speed-l"] button').forEach((b, i) => { b.textContent = B.ride.speeds[i]; }); setSpeed(speedAt);
-    document.querySelector('.sui-title small').textContent = B.en; document.querySelector('.sui-title span').textContent = B.title; const shown = spec.shown; spec.remove(); spec = makeSpec(); if (shown) spec.open(); colorRow();
+    document.querySelector('.sui-title small').textContent = B.title; const shown = spec.shown; spec.remove(); spec = makeSpec(); if (shown) spec.open(); colorRow();
     if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), { sea: cfg.sea, ...K.sound }); sound.started = true; } } if (viewId === 'cockpit') setView('cockpit');
   }
   const colorRow = () => { for (const k of IDS) if (cfg.bikes[k].colors) { ui.set('color-' + k, colorOf(k)); document.getElementById(`sui-color-${k}-l`).closest('.sui-item').style.display = k === bikeId ? '' : 'none'; } };
