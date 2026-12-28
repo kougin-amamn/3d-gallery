@@ -7,6 +7,7 @@ import { Drive } from './drive.js';
 import { EliminatorSound } from './sound.js';
 import { makeRoute, buildIsland } from './island.js';
 import { createRide } from './ride.js';
+import { createSpec } from './spec.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = (id) => document.getElementById(id), status = $('status'), params = new URLSearchParams(location.search);
 const loading = {
@@ -17,7 +18,7 @@ const breathe = () => new Promise((r) => { requestAnimationFrame(() => setTimeou
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* 保存できなくてもよい */ } } };
 
 async function main() {
-  const [cfg, rig, soundCfg] = await Promise.all(['bike', 'rig', 'sound'].map(async (n) => (await fetch(`./data/${n}.json`)).json()));
+  const [cfg, rig, soundCfg, specData] = await Promise.all(['bike', 'rig', 'sound', 'spec'].map(async (n) => (await fetch(`./data/${n}.json`)).json()));
   const V = cfg.view, Q = cfg.quality, R = cfg.ride, times = cfg.island.times;
   let qMode = params.get('q') || 'auto', qLevel = Q.levels[qMode] ? qMode : matchMedia('(pointer: coarse)').matches ? 'medium' : Q.start;
   const loadModel = (name, on) => Eliminator.load(cfg.models[name].file, rig, (n) => on?.(n / cfg.models[name].bytes));
@@ -73,12 +74,14 @@ async function main() {
     ],
   });
   const nextLamp = () => setLamp({ off: 'low', low: 'high', high: 'off' }[lamp]);
-  ui.status.innerHTML = '<div class="readout"><b class="spd">0</b><small>km/h</small><span class="gear">N</span></div>'; const spdEl = ui.status.querySelector('.spd'), gearEl = ui.status.querySelector('.gear');
+  ui.status.innerHTML = '<div class="readout"><b class="spd">0</b><small>km/h</small><span class="gear">N</span></div>'; const specButton = document.createElement('button'); specButton.type = 'button'; specButton.id = 'spec'; specButton.className = 'sui-glass'; specButton.textContent = '諸元'; specButton.title = '諸元(スペック)の表 (I)'; ui.status.append(specButton);
+  const spdEl = ui.status.querySelector('.spd'), gearEl = ui.status.querySelector('.gear');
+  let aside = 0; const spec = createSpec(specData, specButton, (open) => { aside = open ? 200 : 0; resize(); });      // 表を開いている間は、絵を左へ寄せる
   const rev = ui.action('rev'), hold = (v) => { if (v) drive.start(); drive.hold = v; rev.setAttribute('aria-pressed', String(v)); };
   rev.addEventListener('pointerdown', (e) => { try { rev.setPointerCapture(e.pointerId); } catch { /* 合成した操作 */ } hold(true); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) rev.addEventListener(k, () => hold(false)); rev.addEventListener('contextmenu', (e) => e.preventDefault());
   rev.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true); } }); rev.addEventListener('keyup', () => hold(false));
   controls.addEventListener('start', () => { tween = null; ui.dragStart(); }); controls.addEventListener('end', () => ui.dragEnd());
-  addEventListener('keydown', (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input')) return; const k = e.key.toLowerCase(); if (e.key === ' ') { e.preventDefault(); toggleRide(); } else if (k === 'l') nextLamp(); else if (k === 'm') setSound(!on); else if (k === 'r') hold(true); });
+  addEventListener('keydown', (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input')) return; const k = e.key.toLowerCase(); if (e.key === ' ') { e.preventDefault(); toggleRide(); } else if (k === 'l') nextLamp(); else if (k === 'm') setSound(!on); else if (k === 'r') hold(true); else if (k === 'i') spec.toggle(); });
   addEventListener('keyup', (e) => { if (e.key.toLowerCase() === 'r') hold(false); });
 
   // ---------- 画質 ----------
@@ -86,7 +89,7 @@ async function main() {
   function applyLevel(id) { qLevel = id; const L = Q.levels[id]; renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); const s = island.sun.shadow; s.mapSize.set(L.shadow, L.shadow); if (s.map) { s.map.dispose(); s.map = null; } island.setDetail(id); resize(); useModel(L.model); ui.note('quality', qMode === 'auto' ? '今は ' + L.name : ''); }
   function setQuality(id) { qMode = id; ui.set('quality', Q.options.findIndex((o) => o.id === id)); applyLevel(id === 'auto' ? qLevel : id); fps.length = 0; }
   const fps = []; function autoQuality(dt) { if (qMode !== 'auto') return; fps.push(dt); if (fps.length < 90) return; const avg = fps.reduce((a, b) => a + b) / fps.length; fps.length = 0; const order = ['low', 'medium', 'high'], i = order.indexOf(qLevel); if (avg > 1 / Q.downFps && i > 0) applyLevel(order[i - 1]); }
-  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); } addEventListener('resize', resize);
+  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; if (aside && innerWidth > 900) camera.setViewOffset(innerWidth, innerHeight, aside, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); } addEventListener('resize', resize);
   setTime(time); applyLevel(qLevel); ui.set('quality', Math.max(0, Q.options.findIndex((o) => o.id === qMode)));
 
   // ---------- 毎フレーム ----------
@@ -109,7 +112,7 @@ async function main() {
   let prev = performance.now(); renderer.setAnimationLoop((now) => { const dt = Math.min(.05, Math.max(0, (now - prev) / 1000)); prev = now; if (paused || document.hidden) return; frame(dt); autoQuality(dt); });
   addEventListener('pagehide', (e) => { if (e.persisted) return; renderer.setAnimationLoop(null); sound?.ctx.close(); island.dispose(); bike.dispose(); renderer.dispose(); });
 
-  window.__bike = { ready: true, renderer, scene, camera, controls, ride, route, island, drive, root, ui, cfg, frame, setView, setTime, setLamp, setSignal, setSpeed, toggleRide, useModel, get bike() { return bike; }, get sound() { return sound; }, get using() { return using; }, pause() { paused = true; }, resume() { paused = false; prev = performance.now(); },
+  window.__bike = { ready: true, renderer, scene, camera, controls, ride, route, island, drive, root, ui, cfg, frame, setView, setTime, setLamp, setSignal, setSpeed, toggleRide, useModel, get bike() { return bike; }, get sound() { return sound; }, spec, get using() { return using; }, pause() { paused = true; }, resume() { paused = false; prev = performance.now(); },
     advance(sec, step = 1 / 40, draw = true) { const r = renderer.render; if (!draw) renderer.render = () => {}; for (let k = 0; k < sec / step; k++) frame(step); renderer.render = r; },
     look(pos, target) { tween = null; flat.makeRotationY(root.rotation.y).setPosition(root.position); camera.position.set(...pos).applyMatrix4(flat); controls.target.set(...target).applyMatrix4(flat); controls.update(); } };
 }
