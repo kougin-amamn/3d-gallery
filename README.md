@@ -14,6 +14,7 @@ data/
   works.json          作品の一覧(タイトル・説明・リンク・サムネイル)
 world-views/          世界の絶景(場所ごとに1フォルダ)
   cappadocia/         カッパドキアの熱気球(設計は docs/design/cappadocia.md)
+  taj-mahal/          タージ・マハルの一日(設計は docs/design/taj-mahal.md)
 coaster/              ジェットコースター(詳しくは coaster/README.md)
 tank/                 10式戦車(詳しくは tank/README.md)
 bike/                 バイクツーリング(詳しくは bike/README.md)

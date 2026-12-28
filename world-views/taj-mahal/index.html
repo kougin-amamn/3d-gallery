@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>タージ・マハル 白い大理石の一日</title>
+<meta name="claude:search" content="インドのタージ・マハルを自分の足で歩いて回る3Dサイト。夜明けの大楼門から庭の水路、白い大理石の廟、夕暮れの川の舟、月夜の対岸、空からの眺めまで、一日の光の移り変わりとともにめぐる。A 3D virtual visit to the Taj Mahal from dawn to moonlight.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6b6a94">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="icon" href="data:,">
+</head><body>
+<canvas id="view" aria-label="タージ・マハルの3D景色"></canvas>
+<section id="title">
+  <h1>タージ・マハル<small>白い大理石の一日</small></h1>
+  <p>インド、アーグラ。まだ誰もいない夜明け前、大きな門が開きました。朝もやの庭を歩いて、白い廟に会いにいきましょう。</p>
+  <div id="load"><span class="track"><b id="bar"></b></span><span id="pct">0%</span></div>
+  <button id="go">門をくぐる</button>
+  <small class="note">音が出ます。公表された寸法と写真から測って作った再現です。壁の碑文は、植物の模様に置き換えています。</small>
+</section>
+<main id="hud">
+  <div id="gauge"><b id="clock">6:00</b><span>時刻</span><b><i id="far">340</i><em>m</em></b><span>廟まで</span></div>
+  <div id="tools">
+    <button id="snd" aria-pressed="false"><span>音</span></button><button id="spd"><span>歩み ふつう</span></button>
+    <label>空<select id="skysel" aria-label="空の時刻"><option value="auto">自動</option><option value="6.1">夜明け前</option><option value="6.8">日の出</option><option value="9">朝</option><option value="12.3">昼</option><option value="17.45">夕焼け</option><option value="21">月夜</option></select></label>
+    <button id="hide"><span>景色だけ</span></button><button id="full"><span>全画面</span></button>
+  </div>
+  <div id="place" aria-live="polite"><h2 id="pname"></h2><p id="ptext"></p></div>
+  <p id="tip">ドラッグで見まわす・ホイールで拡大</p>
+  <div id="fly"><button id="walk"><span>とまる</span></button></div>
+  <div id="route"><div id="line"><b id="fill"></b></div><nav id="nav" aria-label="見どころ"></nav></div>
+</main>
+<a id="back" href="../../" hidden aria-label="作品一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>一覧へ戻る</a>
+<div id="fade"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body></html>

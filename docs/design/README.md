@@ -12,6 +12,7 @@
 | 宝箱 | [treasure.md](treasure.md) | `treasure/` |
 | D51 蒸気機関車 | [d51.md](d51.md) | `d51/` |
 | 世界の絶景 カッパドキア | [cappadocia.md](cappadocia.md) | `world-views/cappadocia/` |
+| 世界の絶景 タージ・マハル | [taj-mahal.md](taj-mahal.md) | `world-views/taj-mahal/` |
 | 木漏れ日の水中林 | [forest.md](forest.md) | `forest/` |
 | 共通の操作UI(Stage UI) | [stage-ui.md](stage-ui.md) | `common/` |
 

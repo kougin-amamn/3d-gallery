@@ -22,6 +22,22 @@
       "version": "v0.1"
     },
     {
+      "id": "taj-mahal",
+      "title": "世界の絶景 タージ・マハル",
+      "en": "World Views / Taj Mahal",
+      "href": "./world-views/taj-mahal/",
+      "thumb": "./assets/thumbs/taj-mahal.jpg",
+      "accent": "#FFC39B",
+      "description": "インド・アーグラの白い大理石の廟を、一日かけて歩く作品。夜明け前の門をくぐり、水路の庭から廟の足元へ。夕暮れは川の舟から、夜は対岸から月明かりの姿を眺めます。実測の寸法と写真を参考に、建物・庭・石の彫りをBlenderで作りました。",
+      "features": [
+        "夜明け前から月夜まで、時刻とともに色を変える大理石",
+        "水路と水盤、川に映るさかさの廟",
+        "草花の浮き彫り、透かし彫り、色石の象嵌を間近で"
+      ],
+      "controls": "「門をくぐる」で出発・ドラッグで見まわす・ホイールで拡大・とまる／すすむ・下の名前で見どころへ",
+      "version": "v1.1"
+    },
+    {
       "id": "cappadocia",
       "title": "世界の絶景 カッパドキア",
       "en": "World Views / Cappadocia",
