@@ -900,6 +900,124 @@
      }
     }
    ]
+  },
+  "ninja1000": {
+    "title": "ニンジャ1000",
+    "en": "Kawasaki Ninja 1000",
+    "data": "./data/ninja1000/",
+    "models": {
+      "standard": {
+        "file": "./models/ninja1000.glb",
+        "bytes": 2157748
+      },
+      "light": {
+        "file": "./models/ninja1000_light.glb",
+        "bytes": 802348
+      }
+    },
+    "drive": {
+      "note": "変速比と減速比は公式の諸元。アイドリングは純正マフラーの録音から測った値(約1190)。始動直後の回転・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
+      "idle": 1190,
+      "cold": 1500,
+      "warm": 10,
+      "crank": 0.55,
+      "primary": 1.627,
+      "final": 2.733,
+      "gears": [
+        2.6,
+        1.95,
+        1.6,
+        1.388,
+        1.238,
+        1.107
+      ],
+      "wheel": 1.95,
+      "up": 4000,
+      "upHard": 8600,
+      "down": 2000,
+      "shift": 0.16,
+      "blip": 6000,
+      "redline": 11000,
+      "pull": 6.0,
+      "brake": 6.6
+    },
+    "ride": {
+      "speeds": [
+        50,
+        80,
+        100,
+        140
+      ],
+      "speed": 1,
+      "accel": 5.0,
+      "brake": 4.2,
+      "stop": 5.2,
+      "maxLeanDeg": 36,
+      "top": 78
+    },
+    "exhaust": [
+      -0.2,
+      0.49,
+      -0.72
+    ],
+    "views": {
+      "cockpit": {
+        "pos": [
+          0,
+          1.42,
+          -0.42
+        ],
+        "target": [
+          0,
+          1.02,
+          1.2
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "green",
+        "label": "緑×黒",
+        "paint": {
+          "color": "#0f9a1c",
+          "metal": 0.28,
+          "rough": 0.16
+        },
+        "accent": {
+          "color": "#1b1a1a",
+          "metal": 0.5,
+          "rough": 0.2
+        }
+      },
+      {
+        "id": "black",
+        "label": "黒×灰",
+        "paint": {
+          "color": "#07080a",
+          "metal": 0.25,
+          "rough": 0.12
+        },
+        "accent": {
+          "color": "#53575c",
+          "metal": 0.65,
+          "rough": 0.3
+        }
+      },
+      {
+        "id": "emerald",
+        "label": "深緑×灰",
+        "paint": {
+          "color": "#04592f",
+          "metal": 0.6,
+          "rough": 0.17
+        },
+        "accent": {
+          "color": "#3f4246",
+          "metal": 0.45,
+          "rough": 0.44
+        }
+      }
+    ]
   }
  },
  "ride": {
