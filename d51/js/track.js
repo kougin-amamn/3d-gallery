@@ -61,7 +61,7 @@ export function buildTrack(cfg, M) {
   const ballastTex = speckleTexture(11, cfg.materials.ballast.color, 0.55);
   M.ballast.map = ballastTex; M.ballast.color.set('#ffffff'); ballastTex.repeat.set(1.6, 1.6); ballastTex.anisotropy = 8;   // 浅い角度で縞が出ないように
   const ballast = new THREE.Mesh(bedGeo([[-2.2, -0.45], [-1.45, -0.16], [1.45, -0.16], [2.2, -0.45]], t.to_x, t.from_x), M.ballast); ballast.receiveShadow = true; g.add(ballast);
-  // 地面は背景(terrain.js)が受け持つ
+  // 地面は背景(valley.js)が受け持つ
   bakeMerge(g, { castShadow: false });
   return {
     group: g,

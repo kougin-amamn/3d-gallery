@@ -7,6 +7,7 @@ import { Headlight, Steam } from './effects.js';
 import { LocoSound } from './sound.js';
 import { GyroView } from './gyro.js';
 import { Scenery } from './scenery.js';
+import { loadValley } from './valley.js';
 import { createStageUI } from '../../common/stage-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +26,8 @@ async function main() {
   let speed = cfg.run.speeds[speedAt] / 3.6;   // 走るときの速さ(m/s)
 const soundCfg = await (await fetch('data/sound.json')).json();
   const coarse = matchMedia('(pointer: coarse)').matches, Q = cfg.quality;
-  let loco = await Loco.load(cfg.loco, Q.levels[coarse ? Q.mobileStart : 0].model, (v) => loading.at(v * .8));
+  let loco = await Loco.load(cfg.loco, Q.levels[coarse ? Q.mobileStart : 0].model, (v) => loading.at(v * .3));
+  const valleyData = await loadValley(cfg.scenery.valley, (v) => loading.at(.3 + v * .5));
   loading.at(.84); loading.say('線路と景色を用意しています'); await breathe();
 
   // 操作と設定(3d-gallery 共通の Stage UI)。選んだときの処理は下で作る関数を呼ぶ
@@ -79,7 +81,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
   sun.castShadow = true; scene.add(sun);
 
   const V = cfg.view;
-  const camera = new THREE.PerspectiveCamera(V.fovStart, 1, 0.1, 3000);
+  const camera = new THREE.PerspectiveCamera(V.fovStart, 1, 0.15, 4000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = V.damping;
   controls.minDistance = V.minDistance; controls.maxDistance = V.maxDistance; controls.maxPolarAngle = V.maxPolarDeg * Math.PI / 180;
@@ -137,7 +139,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
   // 蒸気は常に出す。前照灯は背景に合わせて自動(昼は消灯、夕暮れ・夜は点灯)
 
   // 背景(青空・夕暮れ・夜)
-  const scenery = new Scenery(renderer, scene, cfg.scenery, sun, M, headlight);
+  const scenery = new Scenery(renderer, scene, cfg.scenery, sun, M, headlight, valleyData);
   const lit0 = steam.mat.uniforms.litColor.value.clone(), shade0 = steam.mat.uniforms.shadeColor.value.clone();
   let bgIdx = 0;
   function pickBg(i) { bgIdx = i; showBg(); }
@@ -207,7 +209,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); resize();
     sun.castShadow = L.shadow > 0;
     if (L.shadow > 0 && sun.shadow.mapSize.x !== L.shadow) { sun.shadow.mapSize.set(L.shadow, L.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; }
-    steam.rateScale = L.steam; scenery.setSnowAmount(L.steam); scenery.terrain.lodDirty = true;
+    steam.rateScale = L.steam; scenery.setSnowAmount(L.steam); scenery.terrain.setDetail(L);
     renderer.shadowMap.needsUpdate = true; useModel(L.model);
     ui.set('quality', qMode); ui.note('quality', qMode === 0 ? '今は ' + L.name : '');
   }
@@ -251,7 +253,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     sound.update(dt, v, dist, camera);
     headlight.update(camera, clock);
     scenery.tick(clock, dist, camera, controls.target, canvas.height);
-    // 街路樹: 近くは細かい形、遠くは軽い形(数フレームおきに振り分け直す)
+    // 木: 近くは立体、遠くは絵の板(数フレームおきに振り分け直す)
     if (scenery.terrain.lodDirty || ++lodFrame % 8 === 0) scenery.terrain.updateLod(camera.position, Q.levels[qLevel].treeFull);
     if (!tween) gyro.update(dt);
     controls.update();
@@ -287,6 +289,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     },
     headlight, steam, sound, gyro, scenery,
     view: setView,
+    jump(m) { dist = m; loco.update(dist); track.scroll(dist); scenery.scroll(dist); scenery.terrain.lodDirty = true; renderer.shadowMap.needsUpdate = true; },   // 確認用: 沿線の好きな所へ移る(m)
     triangles: () => scenery.terrain.triangles(),
     quality: () => ({ mode: modes[qMode], level: Q.levels[qLevel].name, frameMs: +ema.toFixed(1) }),
     info() { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, programs: i.programs?.length }; },
