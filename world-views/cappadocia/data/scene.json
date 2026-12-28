@@ -421,6 +421,7 @@
     "targetMs": 28,
     "smoothMs": 21,
     "easeDpr": 1.1,
-    "minDpr": 0.8
+    "minDpr": 0.8,
+    "gain": 0.9
   }
 }

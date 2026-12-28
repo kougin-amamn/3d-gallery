@@ -209,11 +209,14 @@ async function boot() {
   }
   // ---------- 実行(重さに合わせて解像度を選ぶ。タイトル画面のうちに決め、次に開いたときも使う)
   const T = D.tuning, KEY = 'cappadocia-dpr'; let last = 0, manual = params.has('test'), win = [], skip = T.settleFrames, eased = false;
-  function setDpr(v) { v = Math.max(v, T.minDpr); if (dpr - v < .02) return; dpr = v; size(); skip = T.settleFrames; try { localStorage.setItem(KEY, dpr.toFixed(3)); } catch { } }
+  function setDpr(v) { dpr = v; size(); skip = T.settleFrames; win = []; try { localStorage.setItem(KEY, dpr.toFixed(3)); } catch { } }
+  let before = null; // 下げる前の値。下げても速くならなければ戻す(表示側の上限で遅いだけのとき、画質だけ落とさないため)
   function tune(ms) {
-    if (ms > 400) return; if (skip-- > 0) return; skip = 0; win.push(ms); if (win.length < T.window) return;
+    if (ms > 400 || eased) return; if (skip-- > 0) return; skip = 0; win.push(ms); if (win.length < T.window) return;
     const m = win.sort((a, b) => a - b)[win.length >> 1]; win = [];
-    if (m > T.heavyMs) setDpr(dpr * Math.max(.6, Math.sqrt(T.targetMs / m))); else if (m > T.smoothMs && !eased && dpr > T.easeDpr) { eased = true; setDpr(Math.max(T.easeDpr, dpr * .85)); }
+    if (before) { const b = before; before = null; if (m > b.m * T.gain) { eased = true; setDpr(b.dpr); return; } }
+    const heavy = m > T.heavyMs, floor = heavy ? T.minDpr : T.easeDpr; if (m <= T.smoothMs || dpr - floor < .02) return;
+    before = { dpr, m }; setDpr(Math.max(floor, dpr * (heavy ? Math.max(.6, Math.sqrt(T.targetMs / m)) : .85)));
   }
   function loop(now) { if (!manual) requestAnimationFrame(loop); const raw = now - last; last = now; update(Math.min(raw / 1000, .1)); render(); tune(raw); }
   document.addEventListener('visibilitychange', () => { last = performance.now(); if (sound.ctx) document.hidden ? sound.ctx.suspend() : sound.on && sound.ctx.resume(); });
