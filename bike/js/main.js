@@ -7,6 +7,7 @@ import { Hayabusa } from './hayabusa.js';
 import { Drive } from './drive.js';
 import { BikeSound } from './sound.js';
 import { makeRoute, buildIsland } from './island.js';
+import { loadTsunoshima, buildTsunoshima } from './tsunoshima.js';
 import { createRide } from './ride.js';
 import { createSpec } from './spec.js';
 
@@ -22,18 +23,18 @@ async function main() {
   const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa }, IDS = Object.keys(cfg.bikes), kits = {};
   const kit = async (id) => kits[id] ??= Object.fromEntries(await Promise.all(['rig', 'sound', 'spec'].map(async (n) => [n, await json(`${cfg.bikes[id].data}${n}.json`)])));      // 動く部品・音・諸元
   let bikeId = params.get('bike') || store.get('bike-id'); if (!cfg.bikes[bikeId]) bikeId = cfg.start; let B = cfg.bikes[bikeId], K = await kit(bikeId);
-  const V = cfg.view, Q = cfg.quality, R = cfg.ride, times = cfg.island.times;
+  const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], pack = C.data ? await loadTsunoshima(C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 架空の島
   let qMode = params.get('q') || 'auto', qLevel = Q.levels[qMode] ? qMode : matchMedia('(pointer: coarse)').matches ? 'medium' : Q.start;
   const loadModel = async (name, on, id = bikeId) => KINDS[id].load(cfg.bikes[id].models[name].file, (await kit(id)).rig, (n) => on?.(n / cfg.bikes[id].models[name].bytes));
   let bike = await loadModel(Q.levels[qLevel].model, (v) => loading.at(v * .7)), using = Q.levels[qLevel].model, asked = `${bikeId}/${using}`;
-  loading.at(.74); loading.say('島の道を用意しています'); await breathe();
+  loading.at(.74); loading.say(C.loading); await breathe();
 
   // ---------- 描画・道・バイク ----------
   const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(V.fov, innerWidth / innerHeight, .08, 4000);
-  const route = makeRoute(cfg.island.route); route.far = cfg.island.route.radius + 130;
-  const island = buildIsland({ renderer, scene, route, cfg: cfg.island }), ride = createRide(cfg, route), root = ride.root, drive = new Drive(B.drive); ride.tune(B.ride);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(V.fov, innerWidth / innerHeight, .08, pack?.cfg.far ?? 4000);
+  const route = pack ? pack.route : makeRoute(cfg.island.route); if (pack) route.start = pack.cfg.start; else route.far = cfg.island.route.radius + 130;
+  const island = pack ? buildTsunoshima({ renderer, scene, route, pack }) : buildIsland({ renderer, scene, route, cfg: cfg.island }), ride = createRide(cfg, route), root = ride.root, drive = new Drive(B.drive); ride.tune(B.ride);
   root.add(bike.object); scene.add(root);
 
   // ---------- 視点 ----------
@@ -61,9 +62,10 @@ async function main() {
   function setColor(i) { colorAt = i; store.set('bike-color', i); ui.set('color', i); dress(bike); }
   const U = cfg.ui; let speedAt = Number(store.get('bike-speed') ?? B.ride.speed); if (!(B.ride.speeds[speedAt] > 0)) speedAt = B.ride.speed; ride.setSpeed(B.ride.speeds[speedAt]);
   function setSpeed(i) { speedAt = i; ride.setSpeed(B.ride.speeds[i]); store.set('bike-speed', i); ui.set('speed', i); }
+  function useCourse(id) { if (id === course) return; store.set('bike-course', id); store.set('bike-id', bikeId); const u = new URL(location.href); u.searchParams.delete('course'); location.replace(u); }      // 景色ごと入れ替えるので、読み込み直す
   function toggleRide() { const go = !ride.state.running; ride.setRunning(go); if (go) { drive.start(); if (viewId !== 'cockpit' && viewId !== 'side') setView('rear'); } ui.setAction('ride', { label: go ? '止まる' : '走る', icon: go ? 'stop' : 'play', pressed: go }); }
   ui = createStageUI({
-    title: B.title, en: B.en, accent: U.accent, back: '../', intro: { ...U.intro, seconds: U.introSeconds }, idleSeconds: U.idleSeconds,
+    title: B.title, en: B.en, accent: U.accent, back: '../', intro: { ...C.intro, seconds: U.introSeconds }, idleSeconds: U.idleSeconds,
     nav: { label: '視点', items: V.list.map((v) => ({ id: v.id, label: v.label })), value: V.start, onChange: (id) => setView(id) },
     actions: [
       { id: 'lamp', label: 'ヘッドライト', icon: 'lamp', iconOnly: true, toggle: true, title: 'ヘッドライト: ロー → ハイ → 消灯 (L)', onClick: () => nextLamp() },
@@ -72,6 +74,7 @@ async function main() {
       { id: 'ride', label: '走る', icon: 'play', primary: true, toggle: true, title: '走る / 止まる (Space)', onClick: () => toggleRide() },
     ],
     sections: [
+      { en: 'Course', items: [{ id: 'course', label: 'コース', en: 'Course', options: COURSES.map((k) => cfg.courses[k].label), value: COURSES.indexOf(course), onChange: (i) => useCourse(COURSES[i]) }] },
       { en: 'Bike', items: [{ id: 'bike', label: 'バイク', en: 'Model', options: IDS.map((k) => cfg.bikes[k].title), value: IDS.indexOf(bikeId), onChange: (i) => useBike(IDS[i]) }, { id: 'color', label: '車体の色', en: 'Colour', options: COLORS.map((c) => c.label), value: colorAt, onChange: (i) => setColor(i) }] },
       { en: 'Ride', items: [{ id: 'speed', label: '時速', en: 'km/h', options: B.ride.speeds.map(String), value: speedAt, onChange: (i) => setSpeed(i) }] },
       { en: 'Lights', items: [{ id: 'lampSel', label: 'ヘッドライト', en: 'Headlight', options: LAMP_NAMES, value: 1, onChange: (i) => setLamp(LAMPS[i]) }, { id: 'signal', label: 'ウインカー', en: 'Signal', options: ['切', '左', '右'], value: 0, onChange: (i) => setSignal(SIGNALS[i]) }] },

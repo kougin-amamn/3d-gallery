@@ -20,15 +20,16 @@ export function coastMap(cfg, heightAt, islets) {
   const t = new THREE.DataTexture(out, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t;
 }
 
-export function seaMaterial(map, span, shelf) {
+// box = 岸の絵の [左, 奥, 幅, 奥行き]。tone が真なら、絵の青に入れた海底の明暗(0=藻場、1=砂)で色を決める
+export function seaMaterial(map, span, shelf, box = [-span / 2, -span / 2, span, span], tone = false) {
   const c = () => ({ value: new THREE.Color() });
-  return new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, deep: c(), mid: c(), shallow: c(), sand: c(), skyA: c(), skyB: c(), sunC: c(), fogC: c(), sunD: { value: new THREE.Vector3(0, 1, 0) }, light: { value: 1 }, haze: { value: .7 }, shore: { value: map }, span: { value: span }, shelf: { value: shelf } },
+  return new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, deep: c(), mid: c(), shallow: c(), sand: c(), skyA: c(), skyB: c(), sunC: c(), fogC: c(), sunD: { value: new THREE.Vector3(0, 1, 0) }, light: { value: 1 }, haze: { value: .7 }, shore: { value: map }, span: { value: span }, shelf: { value: shelf }, box: { value: new THREE.Vector4(...box) }, reef: c() }, defines: tone ? { TONE: '' } : {},
     vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-    fragmentShader: `uniform float t, light, span, shelf, haze; uniform vec3 deep, mid, shallow, sand, skyA, skyB, sunC, sunD, fogC; uniform sampler2D shore; varying vec3 w;
+    fragmentShader: `uniform float t, light, span, shelf, haze; uniform vec4 box; uniform vec3 reef, deep, mid, shallow, sand, skyA, skyB, sunC, sunD, fogC; uniform sampler2D shore; varying vec3 w;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.2))) * 43758.5); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
       void main(){ vec3 e = cameraPosition - w; float dist = length(e); e /= dist; vec2 p = w.xz; float up = max(e.y, .02);
-        vec4 m = texture2D(shore, p / span + .5); vec2 edge = abs(p / span); float inside = step(max(edge.x, edge.y), .5); float land = mix(-4., m.r * 8. - 4., inside), off = mix(1., m.g, inside);
+        vec2 uvs = (p - box.xy) / box.zw, edge = abs(uvs - .5); vec4 m = texture2D(shore, uvs); float inside = smoothstep(.5, .47, max(edge.x, edge.y)); float land = mix(-4., m.r * 8. - 4., inside), off = mix(1., m.g, inside);
         float wob = n(p * .035) - .5, near = off + wob * .10;                              // 0 = 岸、1 = 沖
         // うねり: 向きと長さの違う波を重ねる。遠くで細かい波がちらつかないように、画素より小さい波は消す
         vec2 q = p + 5. * vec2(n(p * .021 + t * .02), n(p * .021 + 37. - t * .02)), g = vec2(0.); float crest = 0., a = .070, k = .105, ang = .55, px = dist * dist * .0011 / (dist * up + 1.);
@@ -37,17 +38,38 @@ export function seaMaterial(map, span, shelf) {
         float f = .02 + .98 * pow(1. - max(dot(N, e), 0.), 5.); vec3 r = reflect(-e, N); r.y = abs(r.y); vec3 sky = mix(skyB, skyA, pow(clamp(r.y, 0., 1.), .45));
         // 水の色: 砂が透ける浅瀬 → 明るい青緑 → 深い青。沖にも潮目のむらを付ける
         vec3 c = mix(shallow, mid, smoothstep(.10, .52, near)); c = mix(c, deep, smoothstep(.42, 1.0, near + (n(p * .009 + 3.) - .5) * .30));
-        float reef = smoothstep(.56, .74, n(p * .045 + 20.) * .65 + n(p * .16) * .35) * smoothstep(.05, .2, near) * (1. - smoothstep(.45, .8, near)); c = mix(c, deep * .8 + mid * .25, reef * .55);
+        #ifdef TONE
+        float tone = mix(.36, m.b, inside), sandy = smoothstep(.10, .62, tone + (n(p * .05) - .5) * .06), bright = smoothstep(.52, 1.05, tone);
+        c = mix(reef, mix(deep, mid, .35 + .65 * smoothstep(.2, .6, tone)), sandy); c = mix(c, shallow, bright * .85); c = mix(c, mix(mid, shallow, .55), (1. - smoothstep(.0, .45, off)) * sandy * .6);
+        #else
+        float reef_ = smoothstep(.56, .74, n(p * .045 + 20.) * .65 + n(p * .16) * .35) * smoothstep(.05, .2, near) * (1. - smoothstep(.45, .8, near)); c = mix(c, deep * .8 + mid * .25, reef_ * .55);
+        #endif
         c = mix(c, sand, smoothstep(-1.7, -.1, land) * .62); float net = abs(n(p * .8 + t * .25) - n(p * .8 + 13. - t * .22)); c += shallow * smoothstep(.10, .0, net) * .30 * (1. - smoothstep(.06, .32, near)) / (1. + dist * .02);
         c *= light * (.90 + .2 * n(p * .006 + t * .01)); c += mid * light * max(crest - .16, 0.) * .9;            // 波の頭は光が透けて明るい
+        
+        #ifdef TONE
+        c = mix(c, sky, min(f, .42) * .8);
+        #else
         c = mix(c, sky, min(f, .50) * mix(.7, 1., smoothstep(.2, .7, near)));
+        #endif
+       
         float s0 = max(dot(r, sunD), 0.); vec3 half_ = normalize(e + sunD); float path = pow(max(dot(normalize(vec3(half_.x * .55, half_.y, half_.z * .55)), vec3(0., 1., 0.)), 0.), 40.);
         float twinkle = step(.955, h(floor(p * 2.2) + floor(t * 3. + h(floor(p * 2.2)) * 7.))) * smoothstep(30., 90., dist) * (1. - smoothstep(500., 1100., dist)); c += sunC * (pow(s0, 420.) * 7. + pow(s0, 60.) * .35 + path * (.07 + twinkle * 1.6));
         // 打ち寄せる波: 岸へ向かう筋と、行き来する波打ち際。泡は編み目状に切れる
         float lace = n(p * 1.1 + vec2(t * .12, 0.)) * .6 + n(p * 2.9 - t * .1) * .4, roll = off * shelf + wob * 9., line = fract(roll * .085 + t * .075), breaker = smoothstep(.0, .05, line) * (1. - smoothstep(.05, .34, line)) * (1. - smoothstep(9., 30., roll)) * step(land, -.02);
+        
+        #ifdef TONE
+        breaker *= smoothstep(.45, .62, n(p * .011 + 5.)) * (1. - smoothstep(4., 16., roll));      // 内海で波は小さい。所々だけ崩れる
+        #endif
         float foam = breaker * smoothstep(.36, .62, lace + breaker * .22); float tide = .28 * sin(t * .55 + n(p * .05) * 6.); foam = max(foam, smoothstep(-.75, -.1, land + tide * .8 + (lace - .5) * .7)); foam = max(foam, smoothstep(.30, .44, crest * calm) * smoothstep(.62, .8, lace) * smoothstep(.5, .9, near) * .55 / (1. + dist * .006));
         c = mix(c, vec3(.93, .96, .97) * (light * light * .85 + .13), clamp(foam, 0., 1.) * .88);
-        c = mix(c, fogC, smoothstep(350., 1800., dist) * haze); gl_FragColor = vec4(c, 1.);
+        
+        #ifdef TONE
+        c = mix(c, fogC, smoothstep(700., 5200., dist) * haze);
+        #else
+        c = mix(c, fogC, smoothstep(350., 1800., dist) * haze);
+        #endif
+        gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });

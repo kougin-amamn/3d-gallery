@@ -1,0 +1,79 @@
+// 背景の共通部分: 乱数と模様、道の線、空と光、木。island.js(架空の島)と tsunoshima.js(角島大橋)が使う
+import * as THREE from 'three';
+import { SPECIES, foliageCards, foliagePixels, barkPixels, woodMesh } from './trees.js';
+
+export const rng = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
+export const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+export const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = smooth(x - i), v = smooth(z - j); return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v); };
+export const fbm = (x, z) => noise(x, z) * .55 + noise(x * 2.1 + 7, z * 2.1 + 3) * .29 + noise(x * 4.3 + 1, z * 4.3 + 9) * .16;
+
+// 点列をなめらかにつなぎ、1m ごとの位置・向き・曲がりの強さにする
+export function lineOf(pts, closed = true) {
+  const curve = new THREE.CatmullRomCurve3(pts, closed, closed === true ? undefined : 'centripetal'); curve.arcLengthDivisions = Math.max(4000, pts.length * 12); const length = curve.getLength(), n = Math.round(length), P = curve.getSpacedPoints(n).slice(0, n), step = length / n;
+  const J = (i) => closed ? (i + n) % n : clamp(i, 0, n - 1), T = P.map((_, i) => P[J(i + 2)].clone().sub(P[J(i - 2)]).normalize()), yaw = T.map((t) => Math.atan2(t.x, t.z));
+  const K = yaw.map((_, i) => { const d = yaw[J(i + 5)] - yaw[J(i - 5)]; return Math.atan2(Math.sin(d), Math.cos(d)) / (10 * step); });     // 左へ曲がると +
+  const at = (s, o = {}) => { const f = closed ? ((s / step) % n + n) % n : clamp(s / step, 0, n - 1), i = Math.floor(f), j = J(i + 1), w = f - i; o.x = mix(P[i].x, P[j].x, w); o.y = mix(P[i].y, P[j].y, w); o.z = mix(P[i].z, P[j].z, w); let tx = mix(T[i].x, T[j].x, w), tz = mix(T[i].z, T[j].z, w); const l = Math.hypot(tx, tz); o.tx = tx / l; o.tz = tz / l; o.grade = mix(T[i].y, T[j].y, w); o.k = mix(K[i], K[j], w); return o; };     // 左向きは (tz, -tx)
+  const nearest = (x, z, from = 0, to = n, by = 1) => { let b = 1e12, bi = 0; for (let q = from; q < to; q += by) { const i = (q % n + n) % n, d = (P[i].x - x) ** 2 + (P[i].z - z) ** 2; if (d < b) { b = d; bi = q; } } return [bi, b]; };
+  const side = (x, z, hint) => { let i; if (hint == null) { i = nearest(x, z, 0, n, 6)[0]; i = nearest(x, z, i - 6, i + 7)[0]; } else i = nearest(x, z, hint - 40, hint + 41)[0]; i = (i % n + n) % n; const p = P[i], l = Math.hypot(T[i].x, T[i].z), dx = x - p.x, dz = z - p.z, d = (dx * T[i].z - dz * T[i].x) / l; return { i, y: p.y, d: Math.sign(d || 1) * Math.max(Math.abs(d), Math.hypot(dx, dz) * .999) }; };
+  return { length, n, step, P, at, side };
+}
+
+export function picture(w, h, draw, { repeat = true, srgb = true } = {}) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+export function dots(g, S, r, n, r0, r1, cols, flat = 1) { for (let i = 0; i < n; i++) { const x = r() * S, y = r() * S, a = r0 + r() * (r1 - r0), t = r() * 6.3; g.fillStyle = cols[Math.floor(r() * cols.length)]; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { if (x + dx < -a || x + dx > S + a || y + dy < -a || y + dy > S + a) continue; g.beginPath(); g.ellipse(x + dx, y + dy, a, a * flat, t, 0, 6.3); g.fill(); } } }
+
+// ---------- 木(近い・中くらい・遠い の3段の細かさ) ----------
+export function createForest({ parent: g, keep, bin, cfg }) {
+  const std = (o) => keep(new THREE.MeshStandardMaterial(o)), tint = new THREE.Color();
+  const texOf = (px, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0); const t = keep(new THREE.CanvasTexture(c)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
+  const leafTex = { broad: texOf(foliagePixels('broad'), 256, 256), needle: texOf(foliagePixels('needle'), 256, 256) }, leafMat = {}, wind = { value: 0 }, sunView = { value: new THREE.Vector3() }, sunCol = { value: new THREE.Color() }; for (const k of ['broad', 'needle']) {
+    const m = leafMat[k] = std({ map: leafTex[k], alphaTest: .4, side: THREE.DoubleSide, vertexColors: true, roughness: .8 });
+    m.onBeforeCompile = (q) => {      // 葉の裏も暗くしない。逆光では透けて明るく、風で枝先が少し揺れる
+      q.uniforms.wind = wind; q.uniforms.sunView = sunView; q.uniforms.sunCol = sunCol;
+      q.vertexShader = 'uniform float wind;\n' + q.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        float ph = instanceMatrix[3].x * .31 + instanceMatrix[3].z * .17, bend = max(position.y - .25, 0.) + length(position.xz) * .5;
+        transformed.x += (.5 * sin(wind + ph) + .3 * sin(wind * 2. + ph * 1.7) + .2 * sin(wind * 5. + ph * 3.1 + position.x * 11.)) * .022 * bend; transformed.z += .5 * cos(wind * .9 + ph) * .016 * bend;`);
+      q.fragmentShader = 'uniform vec3 sunView, sunCol;\n' + q.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1. : -1.; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+        .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * sunCol * (pow(max(dot(-normalize(vViewPosition), sunView), 0.), 3.) * .6 + .10);\n#include <opaque_fragment>');
+    }; m.customProgramCacheKey = () => 'island-leaf';
+  }
+  const attr = (o) => { const q = keep(new THREE.BufferGeometry()); for (const [k, n, s] of [['pos', 'position', 3], ['nrm', 'normal', 3], ['uv', 'uv', 2], ['col', 'color', 3]]) q.setAttribute(n, new THREE.BufferAttribute(o[k] instanceof Float32Array ? o[k] : new Float32Array(o[k]), s)); if (o.idx) q.setIndex(o.idx); return q; };
+  const groups = cfg.trees.map((T) => { const shape = SPECIES[T.name](T.seed), bark = std({ map: texOf(barkPixels(shape.bark), 64, 256), color: T.bark, vertexColors: true, roughness: .95 }), D = cfg.leafDensity; return { T, list: [], lods: [[1, 1, false], [.32, 1.55, true], [.09, 2.6, null]].map(([k, size, lite]) => ({ leaf: attr(foliageCards(shape, T.seed, D * k, size)), wood: lite === null ? null : attr(woodMesh(shape, lite)) })), bark, shape }; });
+  function finish() {
+    for (const G of groups) { G.sets = G.lods.map((q) => { const mk = (geo, mat) => { if (!geo) return null; const m = new THREE.InstancedMesh(geo, mat, Math.max(1, G.list.length)); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; g.add(m); bin.push(m); return m; }; const leaf = mk(q.leaf, leafMat[G.shape.foliage]); leaf.setColorAt(0, tint); return { leaf, wood: mk(q.wood, G.bark) }; }); }
+  }
+  let detail = cfg.lod.high; const eyeDir = new THREE.Vector3();
+  function sortTrees(cam) { cam.getWorldDirection(eyeDir); for (const G of groups) { const n = [0, 0, 0]; for (const o of G.list) { const dx = o.x - cam.position.x, dz = o.z - cam.position.z, d = Math.hypot(dx, dz); if (d > (cfg.treeFar ?? 1e9)) continue; if (d > 14 && (dx * eyeDir.x + dz * eyeDir.z) < -.05 * d) continue; const k = d < detail[0] ? 0 : d < detail[1] || o.shore ? 1 : 2, S = G.sets[k]; S.leaf.setMatrixAt(n[k], o.m); S.leaf.setColorAt(n[k], o.c); S.wood?.setMatrixAt(n[k], o.m); n[k]++; } G.sets.forEach((S, k) => { for (const m of [S.leaf, S.wood]) if (m) { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }); } }
+
+  return { groups, wind, sunView, sunCol, finish, sort: sortTrees, setDetail(k) { detail = cfg.lod[k]; } };
+}
+
+// ---------- 空と光 ----------
+export function createSky({ renderer, scene, parent: g, keep, cfg }) {
+  const skyMat = keep(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, low: { value: new THREE.Color() }, cl: { value: new THREE.Color() }, disc: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, stars: { value: 0 }, size: { value: .9998 }, glow: { value: 0 }, plain: { value: 0 } },
+    vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform vec3 a, b, low, cl, disc, sun; uniform float stars, size, glow, plain; varying vec3 d;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.2))) * 43758.5); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      vec2 pile_(vec2 pz, float y){ float pile = n(pz) * .5 + n(pz * 2.2 + 7.) * .28 + n(pz * 4.7) * .15 + n(pz * 9.) * .07; return vec2(smoothstep(.0, .05, pile - .42 - y * 2.6 - .22 * n(vec2(pz.x * .35, 3.))) * smoothstep(-.005, .012, y), .45 + .55 * smoothstep(.30, .62, n(pz * 2.2 + vec2(7.3, 7.8)) * .6 + y * 3.)); }
+      void main(){ vec3 v = normalize(d); float y = v.y, m = dot(v, sun); vec3 c = mix(b, a, pow(clamp(y, 0., 1.), .5)); c += disc * glow * (pow(max(m, 0.), 8.) * .35 + pow(max(m, 0.), 90.) * .5);
+        vec2 p = v.xz / max(y + .10, .05) * 1.1; float q = n(p) * .5 + n(p * 2.1 + 4.) * .27 + n(p * 4.3) * .15 + n(p * 8.7) * .08; float cover = smoothstep(.50, .76, q) * smoothstep(.02, .2, y);
+        if (stars > 0.) { vec3 k = v * 150., id = floor(k); float s = h(id.xy + id.z * 17.3); vec3 o = fract(k) - .5; c += stars * step(.985, s) * smoothstep(.3, 0., length(o)) * (.25 + 1.6 * pow(fract(s * 91.7), 4.)) * smoothstep(.02, .25, y) * (1. - cover); }
+        c += disc * smoothstep(size, size + .00006, m) * (1. - plain) * (1. - cover * .8) * 4.; c = mix(c, cl + disc * glow * pow(max(m, 0.), 6.) * .4, cover * .82);
+        // 水平線の入道雲。継ぎ目が出ないよう、前半分と後ろ半分を別に作って重ねる
+        float half_ = smoothstep(-.12, .12, v.x); if (y < .3 && plain < .5) { vec2 r1 = pile_(vec2(atan(v.z, v.x) * 7., y * 26.), y), r2 = pile_(vec2(atan(-v.z, -v.x) * 7. + 41., y * 26.), y), k = mix(r2, r1, half_); c = mix(c, mix(b, cl * 1.06, k.y), k.x * .85); }
+        c = mix(c, low, smoothstep(0., -.03, y) * plain); gl_FragColor = vec4(c, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` })), dome = new THREE.Mesh(keep(new THREE.SphereGeometry(2200, 32, 20)), skyMat); g.add(dome); dome.renderOrder = -1; dome.frustumCulled = false;
+  scene.fog = new THREE.Fog('#fff', 120, 1500); const sun = new THREE.DirectionalLight(); sun.castShadow = true; sun.shadow.bias = -.0003; sun.shadow.normalBias = .010; { const c = sun.shadow.camera; c.left = c.bottom = -4.2; c.right = c.top = 4.2; c.near = 1; c.far = 60; } g.add(sun, sun.target); const sunFrom = new THREE.Vector3(), envs = {}; let now = null;
+  function set(id) {
+    const t = now = cfg.times[id], u = skyMat.uniforms; sunFrom.set(...t.sun.from).normalize(); u.a.value.set(t.sky.top); u.b.value.set(t.sky.horizon); u.low.value.set(t.sky.ground); u.cl.value.set(t.sky.cloud); u.disc.value.set(t.sky.disc); u.sun.value.copy(sunFrom); u.size.value = t.sky.size; u.glow.value = t.sky.glow;
+    if (!envs[id]) { u.stars.value = 0; u.plain.value = 1; const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(), m = new THREE.Mesh(keep(new THREE.SphereGeometry(50, 32, 20)), skyMat); es.add(m); envs[id] = keep(pm.fromScene(es, .01, 1, 100)); pm.dispose(); u.plain.value = 0; }
+    u.stars.value = t.stars; scene.environment = envs[id].texture; scene.environmentIntensity = t.environment; renderer.toneMappingExposure = t.exposure; scene.fog.color.set(t.fog); sun.color.set(t.sun.color); sun.intensity = t.sun.intensity;
+    return t;
+  }
+  // 海の色を、いまの空と日に合わせる
+  function tintSea(w, t) { const u = skyMat.uniforms; for (const k of ['deep', 'mid', 'shallow', 'sand', 'reef']) if (w[k] && t.sea[k]) w[k].value.set(t.sea[k]); w.haze.value = t.sea.haze; w.light.value = t.sea.light; w.skyA.value.copy(u.a.value); w.skyB.value.copy(u.b.value); w.sunC.value.set(t.sky.disc).multiplyScalar(t.sea.glitter); w.sunD.value.copy(sunFrom); w.fogC.value.set(t.fog); }
+  return { sun, sunFrom, dome, set, tintSea, get now() { return now; }, get environment() { return envs[Object.keys(cfg.times).find((k) => cfg.times[k] === now)].texture; } };
+}
