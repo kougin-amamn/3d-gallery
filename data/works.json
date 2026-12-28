@@ -6,6 +6,22 @@
   },
   "works": [
     {
+      "id": "forest",
+      "title": "木漏れ日の水中林",
+      "en": "Sunlit Underwater Forest",
+      "href": "./forest/",
+      "thumb": "./assets/thumbs/forest.jpg",
+      "accent": "#8FD9B6",
+      "description": "流木を木々に見立てた水槽の中へもぐり、差し込む光とカージナルテトラの群れを眺める作品。水草水槽と魚の写真を参考にBlenderで森を作り、水面・光の網目・光の筋は同じ波から動かしています。",
+      "features": [
+        "水面の揺れと一緒に動く光の筋と、白砂の上の光の網目",
+        "木をよけて泳ぐテトラの群れ。触れるとふわりと散って戻る",
+        "水面の裏側に映る森と、朝・昼・夕・夜の光"
+      ],
+      "controls": "ドラッグで見まわす・ホイールで前後・下の名前で見る場所・魚に触れると散る",
+      "version": "v0.1"
+    },
+    {
       "id": "cappadocia",
       "title": "世界の絶景 カッパドキア",
       "en": "World Views / Cappadocia",
