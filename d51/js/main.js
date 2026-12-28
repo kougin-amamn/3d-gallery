@@ -26,8 +26,9 @@ async function main() {
   let speed = cfg.run.speeds[speedAt] / 3.6;   // 走るときの速さ(m/s)
 const soundCfg = await (await fetch('data/sound.json')).json();
   const coarse = matchMedia('(pointer: coarse)').matches, Q = cfg.quality;
-  let loco = await Loco.load(cfg.loco, Q.levels[coarse ? Q.mobileStart : 0].model, (v) => loading.at(v * .3));
-  const valleyData = await loadValley(cfg.scenery.valley, (v) => loading.at(.3 + v * .5));
+  // 機関車と景色を同時に読む
+  const part = [0, 0], load = (i, k) => (v) => { part[i] = v * k; loading.at(part[0] + part[1]); };
+  let [loco, valleyData] = await Promise.all([Loco.load(cfg.loco, Q.levels[coarse ? Q.mobileStart : 0].model, load(0, .3)), loadValley(cfg.scenery.valley, load(1, .5))]);
   loading.at(.84); loading.say('線路と景色を用意しています'); await breathe();
 
   // 操作と設定(3d-gallery 共通の Stage UI)。選んだときの処理は下で作る関数を呼ぶ

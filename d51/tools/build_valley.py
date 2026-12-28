@@ -217,12 +217,19 @@ bam=br&(mo>.38)&(t<34);add(bam&(u<.85),'take',11,15);r=br&~bam;add(r&(u<.40),'ko
 add((t>-7)&(t<=2)&clear&(d>48)&(u<.55),'bush',1.6,3.6)
 bk=(d>34)&(d<53)&clear&(np.abs(gz)>7.5);add(bk&(u<.42),'bush',1.2,2.8);add(bk&(u>.94)&(np.abs(gz)>15),'konara2',6,10);add(bk&(u>.90)&(u<.94)&(np.abs(gz)>15),'take',8,11)
 one=lambda s,z,sp,h:T.append((float(wrap(s)),float(hat(np.array(s),np.array(z)))-.2,z,h,SPN.index(sp)))
-for s in(96,107,118,131,384,398,412,520,534,680,694,708):one(s,16.5+rng.uniform(-1,1)*1.2,'sakura',rng.uniform(6.5,8.5))
-for s in(-96,-108,-121,-300,-315,-330,905,918,931,1050,1064):one(s,-16.5+rng.uniform(-1,1)*1.2,'sakura',rng.uniform(6.5,8.5))
+for s in(96,107,118,131,384,398,412,520,534,680,694,708):one(s,-19+rng.uniform(-1,1)*1.6,'sakura',rng.uniform(6.5,8.5))
+for s in(-96,-108,-121,-300,-315,-330,905,918,931,1050,1064):one(s,19+rng.uniform(-1,1)*1.6,'sakura',rng.uniform(6.5,8.5))
 for s,z in LOTS:
     one(s-15,z+rng.uniform(-6,6),'matsu',rng.uniform(5,7));one(s+16,z+math.copysign(7,z),'keyaki',rng.uniform(10,14));one(s+2,z+math.copysign(9,z),'sakura',6.5)
     for k in range(3):one(s-11+k*9,z-math.copysign(8.2,z),'bush',rng.uniform(1.2,1.9))
-T=np.array(T);print('木',len(T),{SPN[k]:int((T[:,4]==k).sum()) for k in range(9)})
+T=np.array(T)
+def inpad(s,z,m):   # 田(と縁 m メートル)の中か
+    k=np.zeros(len(s),bool)
+    for a,b,c,e_,*_ in PAD:
+        for o in(-P,0,P): k|=(s+o>a-m)&(s+o<b+m)&(z>c-m)&(z<e_+m)
+    return k
+bad=inpad(T[:,0],T[:,2],1.5)|(rd(T[:,0],T[:,2])[0]<34);print('田と川の中から除いた木',int(bad.sum()));T=T[~bad];assert not inpad(T[:,0],T[:,2],1.4).any()
+print('木',len(T),{SPN[k]:int((T[:,4]==k).sum()) for k in range(9)})
 # ---- 光: 空の見え方と影
 from embreex import rtcore_scene as rtcs
 from embreex.mesh_construction import TriangleMesh

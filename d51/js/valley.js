@@ -56,13 +56,17 @@ const ALPHA = /* glsl */`
 float cover(float a, vec2 uv, vec2 size) { vec2 dx = dFdx(uv * size), dy = dFdy(uv * size); float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy)))); a *= 1.0 + lod * 0.22; return clamp((a - 0.42) / max(fwidth(a), 0.02) + 0.5, 0.0, 1.0); }
 `;
 
+// 近くの木は立体、遠くの木は絵の板。境目の数メートルは、細かい網目で少しずつ入れ替える
+const FADE = 'float nearFade(vec3 w) { float d = length(w + vec3(uShift, 0.0, 0.0) - uNear.xyz); return uNear.w > 0.0 ? smoothstep(uNear.w * 0.72, uNear.w, d) : 1.0; }\n';
+const DITHER = '\nfloat dither() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); }';
+
 export class Valley {
   constructor(data, cfg, seasons) {
     this.cfg = cfg; this.seasons = seasons; this.data = data; const { man, arr, tex } = data; this.man = man;
     this.P = man.loop; this.group = new THREE.Group(); this.group.name = 'valley'; this.dist = 0; this.lodDirty = true; this.mats = []; this.geos = [];
     const v = (x) => ({ value: x });
     this.U = { uSky: v(new THREE.Color()), uGnd: v(new THREE.Color()), uEve: v(0), uSnow: v(0), uTime: v(0), uSunV: v(new THREE.Vector3(0, 1, 0)), uSunC: v(new THREE.Color()), uBare: v(0), uDesat: v(0) };
-    this.uDist = v(0); this.uNear = v(new THREE.Vector4(0, 0, 0, 0)); this.uNight = v(0);
+    this.uDist = v(0); this.uNear = v(new THREE.Vector4(0, 0, 0, 0)); this.uShift = v(0); this.lodDist = 0; this.uNight = v(0);
     this.G = { uLight: v(tex.light), uGround: v(tex.ground), uDetail: v(tex.detail), uCanopy: v(tex.canopy), uTile: v(new THREE.Vector4(man.s0, this.P, man.zMax, 0)),
       cGrass: v(new THREE.Color()), cGrass2: v(new THREE.Color()), cPad: v(new THREE.Color()), cPad2: v(new THREE.Color()), cGravel: v(new THREE.Color()), cForest: v(new THREE.Color()), cForest2: v(new THREE.Color()), cCedar: v(new THREE.Color()), cRoad: v(new THREE.Color()), uPeak: v(new THREE.Vector2(9999, 9999)) };
     this.chunks = Array.from({ length: man.chunks }, (_, k) => { const g = new THREE.Group(); g.userData.s = man.s0 + man.chunk * (k + 0.5); this.group.add(g); return g; });
@@ -166,6 +170,10 @@ export class Valley {
             rif = smoothstep(0.46, 0.66, texture2D(uDetail, vS / 71.0).b * 0.6 + texture2D(uDetail, vS / 190.0 + 0.4).b * 0.4 + (1.0 - dep) * 0.12); foam = smoothstep(0.54, 0.80, fs * 0.25 + rif * 0.08) * rif * smoothstep(0.02, 0.14, dep) * 0.52;
           #endif
           vec3 r = reflect(-V, n); r.y = abs(r.y) + 0.004; vec3 sky = mix(uHor, uTop, pow(r.y, 0.45));
+          #ifdef STILL
+            { vec2 cu = r.xz / (r.y + 0.25) * 0.16 + vS * 0.0016; float cl = smoothstep(0.46, 0.66, texture2D(uDetail, cu).b * 0.75 + texture2D(uDetail, cu * 2.7).b * 0.25); sky = mix(sky * 0.9, vec3(dot(uHor, vec3(0.34))) * 1.25, cl * 0.8); }   // 雲が映る
+          #endif
+         
           float hill = smoothstep(0.30, 0.14, r.y + 0.10 * (texture2D(uWaves, vec2(atan(r.z, r.x) * 0.8, 0.3)).b - 0.5)); vec3 rc = mix(sky, uHill, hill * 0.86);
           rc += uSunC * pow(max(dot(r, uSunW), 0.0), 420.0) * 9.0 * sh;
           float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
@@ -194,22 +202,23 @@ export class Valley {
   // ---------- 木(遠くは板に貼った絵) ----------
   makeTrees(arr, tex) {
     const { man } = this, n = man.species.length, cells = Array.from({ length: n }, () => new THREE.Vector4()), c1 = Array.from({ length: n }, () => new THREE.Color()), c2 = Array.from({ length: n }, () => new THREE.Color());
-    this.TU = { uCell: { value: cells }, uC1: { value: c1 }, uC2: { value: c2 }, uBark: { value: new THREE.Color(this.cfg.bark) }, tA: { value: tex.trees }, tN: { value: tex.treesN }, uNear: this.uNear, uEverSnow: { value: 0 } };
+    this.TU = { uCell: { value: cells }, uC1: { value: c1 }, uC2: { value: c2 }, uBark: { value: new THREE.Color(this.cfg.bark) }, tA: { value: tex.trees }, tN: { value: tex.treesN }, uNear: this.uNear, uShift: this.uShift, uHas: { value: new Array(n).fill(1) }, uEverSnow: { value: 0 } };
     const T = this.treeP = arr('tree_p'), I = this.treeI = arr('tree_i'), st = this.treeStart = man.arrays.tree_p.start;
     const mat = this.mat(lambert(this.U, { key: 'tree', alphaToCoverage: true, side: THREE.DoubleSide, uniforms: this.TU,
-      vPars: `attribute vec4 iP; attribute vec4 iI; uniform vec4 uCell[${n}]; uniform vec3 uC1[${n}]; uniform vec3 uC2[${n}]; uniform vec4 uNear; varying vec2 vUv2; varying vec3 vLeaf; varying vec4 vLt; varying vec3 vR, vU, vF; varying float vFlip;`,
+      vPars: `attribute vec4 iP; attribute vec4 iI;  uniform vec4 uCell[${n}]; uniform vec3 uC1[${n}]; uniform vec3 uC2[${n}]; uniform vec4 uNear; uniform float uShift, uHas[${n}]; varying vec2 vUv2; varying vec3 vLeaf; varying vec4 vLt; varying vec3 vR, vU, vF; varying float vFlip, vFade; ${FADE}`,
       vProject: /* glsl */`
         int sp = int(iI.x * 255.0 + 0.5); float rnd = iI.y; vec4 cl = uCell[sp]; vec3 w = (modelMatrix * vec4(iP.xyz, 1.0)).xyz;
-        vec3 tc = cameraPosition - w; float dn = length(w - uNear.xyz); vec3 fw = normalize(vec3(tc.x, 0.0, tc.z)); vec3 rt = vec3(fw.z, 0.0, -fw.x); vec3 cu = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+        vec3 tc = cameraPosition - w; vFade = nearFade(w); vFade = max(vFade, 1.0 - uHas[sp]); vec3 fw = normalize(vec3(tc.x, 0.0, tc.z)); vec3 rt = vec3(fw.z, 0.0, -fw.x); vec3 cu = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
         vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), cu, 0.25)); vFlip = fract(rnd * 7.0) > 0.5 ? 1.0 : -1.0;
-        float h = iP.w * step(uNear.w, dn), wd = h * cl.z * (0.88 + 0.3 * fract(rnd * 13.0)); w += rt * position.x * wd + up * position.y * h * cl.w;
+        float h = iP.w * step(0.001, vFade), wd = h * cl.z * (0.88 + 0.3 * fract(rnd * 13.0)); w += rt * position.x * wd + up * position.y * h * cl.w;
         vUv2 = vec2((cl.x + 0.5 + position.x * vFlip * 0.985) / 8.0, (cl.y + 1.0 - position.y * 0.985) / 2.0);
         vLeaf = mix(uC1[sp], uC2[sp], smoothstep(0.15, 0.85, fract(rnd * 5.0))) * (0.80 + 0.4 * fract(rnd * 3.0)); float e = floor(iI.w * 255.0 / 16.0 + 0.01); vLt = vec4(iI.z, mod(iI.w * 255.0 + 0.5, 16.0) > 8.0 ? 1.0 : 0.0, e > 7.5 ? 1.0 : 0.0, position.y);
         vR = (viewMatrix * vec4(rt, 0.0)).xyz; vU = (viewMatrix * vec4(up, 0.0)).xyz; vF = (viewMatrix * vec4(fw, 0.0)).xyz;
         vec4 mvPosition = viewMatrix * vec4(w, 1.0); gl_Position = projectionMatrix * mvPosition;`,
-      fPars: ALPHA + 'uniform sampler2D tA, tN; uniform vec3 uBark; uniform float uEverSnow; varying vec2 vUv2; varying vec3 vLeaf; varying vec4 vLt; varying vec3 vR, vU, vF; varying float vFlip;',
+      fPars: ALPHA + 'uniform sampler2D tA, tN; uniform vec3 uBark; uniform float uEverSnow; varying vec2 vUv2; varying vec3 vLeaf; varying vec4 vLt; varying vec3 vR, vU, vF; varying float vFlip, vFade;' + DITHER,
       fNormal: `vec3 tn = texture2D(tN, vUv2).rgb * 2.0 - 1.0; normal = normalize(vR * tn.x * vFlip + vU * (tn.y + 0.12) + vF * max(tn.z, 0.1));`,
       fColor: /* glsl */`
+        if (vFade < 0.999 && dither() > vFade) discard;
         vec4 t = texture2D(tA, vUv2); float a = cover(t.a, vUv2, vec2(2048.0, 1024.0)); if (a < 0.02) discard; diffuseColor.a = a;
         float lf = smoothstep(0.25, 0.75, t.g); vec3 c = mix(uBark, vLeaf, lf) * t.r * 1.75;
         vec3 wn = inverseTransformDirection(normal, viewMatrix); c = mix(c, SNOW * (0.45 + 0.7 * t.r), uEverSnow * mix(0.35, 1.0, lf) * smoothstep(-0.05, 0.75, wn.y + (t.r - 0.5) * 0.7));
@@ -253,16 +262,18 @@ export class Valley {
 
   // ---------- 近くの木(立体) ----------
   makeNear(arr, tex) {
+    this.nearGroup = new THREE.Group(); this.group.add(this.nearGroup);
     this.near = this.man.species.map((sp, i) => {
       const g = this.geo(new THREE.BufferGeometry()), w = this.man.arrays[`near_${sp}_i`].wood; g.setAttribute('position', new THREE.BufferAttribute(arr(`near_${sp}_p`), 3)); g.setAttribute('normal', new THREE.BufferAttribute(arr(`near_${sp}_n`), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(arr(`near_${sp}_u`), 2)); g.setAttribute('aQ', new THREE.BufferAttribute(arr(`near_${sp}_q`), 1)); g.setIndex(new THREE.BufferAttribute(arr(`near_${sp}_i`), 1));
-      const m = new THREE.InstancedMesh(g, null, this.cfg.nearMax); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.name = 'near-' + sp; m.renderOrder = 1; this.group.add(m); return m;
+      const m = new THREE.InstancedMesh(g, null, this.cfg.nearMax); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.name = 'near-' + sp; m.renderOrder = 1; this.nearGroup.add(m); return m;
     });
-    const mat = this.mat(lambert(this.U, { key: 'near', alphaToCoverage: true, side: THREE.DoubleSide, uniforms: { tS: { value: tex.spray }, uBark: this.TU.uBark, uEverSnow: this.TU.uEverSnow, uDist: this.uDist, uLight: this.G.uLight, uTile: this.G.uTile },
-      vPars: 'attribute float aQ; uniform float uTime, uDist; uniform vec4 uTile; varying vec2 vUv2, vTu; varying float vQ, vY; varying vec3 vN2;',
-      vBegin: 'vQ = aQ; vY = position.y; vUv2 = uv; { vec4 b = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); vTu = vec2((b.x + uDist - uTile.x) / uTile.y, (b.z + uTile.z) / (2.0 * uTile.z)); transformed.xz += vec2(0.006, 0.004) * position.y * sin(uTime * 1.3 + b.z + position.y * 7.0) * step(0.01, aQ); } vN2 = normalize(normalMatrix * mat3(instanceMatrix) * normal);',
-      fPars: ALPHA + 'uniform sampler2D tS, uLight; uniform vec3 uBark; uniform float uEverSnow; varying vec2 vUv2, vTu; varying float vQ, vY; varying vec3 vN2;',
+    const mat = this.mat(lambert(this.U, { key: 'near', alphaToCoverage: true, side: THREE.DoubleSide, uniforms: { tS: { value: tex.spray }, uBark: this.TU.uBark, uEverSnow: this.TU.uEverSnow, uDist: this.uDist, uLight: this.G.uLight, uTile: this.G.uTile, uNear: this.uNear, uShift: this.uShift },
+      vPars: 'attribute float aQ; uniform vec4 uNear; uniform float uShift; varying float vFade; ' + FADE + 'uniform float uTime, uDist; uniform vec4 uTile; varying vec2 vUv2, vTu; varying float vQ, vY; varying vec3 vN2;',
+      vBegin: 'vQ = aQ; vY = position.y; vUv2 = uv; { vec4 b = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); vFade = nearFade(b.xyz); vTu = vec2((b.x + uDist - uTile.x) / uTile.y, (b.z + uTile.z) / (2.0 * uTile.z)); transformed.xz += vec2(0.006, 0.004) * position.y * sin(uTime * 1.3 + b.z + position.y * 7.0) * step(0.01, aQ); } vN2 = normalize(normalMatrix * mat3(instanceMatrix) * normal);',
+      fPars: ALPHA + 'uniform sampler2D tS, uLight; uniform vec3 uBark; uniform float uEverSnow; varying vec2 vUv2, vTu; varying float vQ, vY, vFade; varying vec3 vN2;' + DITHER,
       fNormal: 'if (vQ > 0.01) normal = normalize(vN2);',
       fColor: /* glsl */`
+        if (vFade > 0.001 && dither() <= vFade) discard;
         vec3 wn = inverseTransformDirection(normal, viewMatrix); float y = clamp(vY, 0.0, 1.0), sn; vec3 leaf = vColor; vec3 c;
         if (vQ > 0.01) { vec2 u = vec2(vUv2.x, 1.0 - vUv2.y); vec4 t = texture2D(tS, u); float a = cover(t.a, u, vec2(1536.0, 256.0)); if (a < 0.02) discard; diffuseColor.a = a; c = mix(uBark, leaf, smoothstep(0.2, 0.7, t.g)) * t.r * 1.75 * (0.35 + 0.65 * (vQ - 0.5) * 2.0); sn = smoothstep(0.0, 0.8, wn.y + (t.r - 0.5) * 0.6); backF = c * (pow(max(0.0, dot(normalize(-vViewPosition), uSunV) * 0.5 + 0.5), 3.0) * 0.6 + 0.10); }
         else { diffuseColor.a = 1.0; c = uBark * (0.75 + 0.45 * fract(sin(floor(vUv2.x * 22.0) * 12.9) * 4375.5)); sn = smoothstep(0.3, 0.9, wn.y); }
@@ -271,11 +282,12 @@ export class Valley {
   }
   // カメラから dist m 以内の木は立体、それより遠い木は絵の板(数フレームおきに振り分け直す)
   updateLod(cam, dist) {
-    this.lodDirty = false; const c = [0, 0, 0, 0, 0, 0, 0, 0, 0], M = this._m ??= new THREE.Matrix4(), q = this._q ??= new THREE.Quaternion(), Y = this._y ??= new THREE.Vector3(0, 1, 0), S = this._s ??= new THREE.Vector3(), O = this._o ??= new THREE.Vector3(), col = this._c ??= new THREE.Color();
+    this.lodDirty = false; this.lodDist = this.dist; this.uShift.value = 0; this.nearGroup.position.x = 0; const R = dist + 3;   // 次の振り分けまでに近づく木も先に用意する
+    const c = [0, 0, 0, 0, 0, 0, 0, 0, 0], M = this._m ??= new THREE.Matrix4(), q = this._q ??= new THREE.Quaternion(), Y = this._y ??= new THREE.Vector3(0, 1, 0), S = this._s ??= new THREE.Vector3(), O = this._o ??= new THREE.Vector3(), col = this._c ??= new THREE.Color();
     if (dist > 0) for (let k = 0; k < this.chunks.length; k++) {
-      const cx = this.chunks[k].position.x; if (Math.abs(cx - cam.x) > this.man.chunk / 2 + dist) continue;
+      const cx = this.chunks[k].position.x; if (Math.abs(cx - cam.x) > this.man.chunk / 2 + R) continue;
       for (let i = this.treeStart[k]; i < this.treeStart[k + 1]; i++) {
-        const T = this.treeP, x = T[i * 4] + cx, y = T[i * 4 + 1], z = T[i * 4 + 2]; if ((x - cam.x) ** 2 + (y - cam.y) ** 2 + (z - cam.z) ** 2 >= dist * dist) continue;
+        const T = this.treeP, x = T[i * 4] + cx, y = T[i * 4 + 1], z = T[i * 4 + 2]; if ((x - cam.x) ** 2 + (y - cam.y) ** 2 + (z - cam.z) ** 2 >= R * R) continue;
         const sp = this.treeI[i * 4], m = this.near[sp], r = this.treeI[i * 4 + 1] / 255; if (c[sp] >= this.cfg.nearMax || this.bareNow[sp]) { continue; }
         const h = T[i * 4 + 3]; M.compose(O.set(x, y, z), q.setFromAxisAngle(Y, r * 40), S.set(h, h, h)); m.setMatrixAt(c[sp], M);
         const f = (v) => v - Math.floor(v), e = f(r * 5), t = Math.min(1, Math.max(0, (e - 0.15) / 0.7)); col.copy(this.TU.uC1.value[sp]).lerp(this.TU.uC2.value[sp], t * t * (3 - 2 * t)).multiplyScalar(0.8 + 0.4 * f(r * 3)); m.setColorAt(c[sp], col); c[sp]++;
@@ -316,7 +328,7 @@ export class Valley {
     for (const k of ['cGrass', 'cGrass2', 'cPad', 'cPad2', 'cGravel', 'cForest', 'cForest2', 'cCedar', 'cRoad']) C(G[k], s.ground[k]);
     G.uPeak.value.set(...s.peakSnow); this.U.uSnow.value = s.snow; this.U.uBare.value = s.bare ? 1 : 0; TU.uEverSnow.value = s.treeSnow; TU.uBark.value.set(s.bark ?? this.cfg.bark);
     this.bareNow = man.species.map((sp) => s.bare && !!man.cells[sp + '_bare']);
-    man.species.forEach((sp, i) => { const c = man.cells[this.bareNow[i] ? sp + '_bare' : sp]; TU.uCell.value[i].set(c.cell[0], c.cell[1], c.w, c.h); const l = s.leaf[sp.replace('2', '')] ?? s.leaf.konara; TU.uC1.value[i].set(l[0]); TU.uC2.value[i].set(l[1]); });
+    man.species.forEach((sp, i) => { const c = man.cells[this.bareNow[i] ? sp + '_bare' : sp]; TU.uCell.value[i].set(c.cell[0], c.cell[1], c.w, c.h); const l = s.leaf[sp.replace('2', '')] ?? s.leaf.konara; TU.uC1.value[i].set(l[0]); TU.uC2.value[i].set(l[1]); TU.uHas.value[i] = this.bareNow[i] ? 0 : 1; });
     C(CU.cA, s.grass[0]); C(CU.cB, s.grass[1]); C(CU.cSus, s.grass[2]); C(CU.cEar, s.grass[3]); CU.uSus.value = s.susuki ? 1 : 0;
     C(RU.cA, s.rice.a); C(RU.cB, s.rice.b); C(RU.cEar, s.rice.ear); C(this.riceTop, s.rice.topColor ?? s.rice.a); RU.uRow.value = s.rice.row; RU.uH.value = s.rice.h; RU.uCross.value = s.rice.cross; for (const p of this.pads) { p.visible = s.rice.water || s.rice.top > 0; p.material = s.rice.water ? this.padMat : this.topMat; p.position.y = s.rice.water ? 0 : s.rice.top; p.renderOrder = s.rice.water ? 3 : 0; }
     this.lodDirty = true; this.tone();
@@ -333,7 +345,8 @@ export class Valley {
   setDetail(L) { this.detail = L; this.CU.uFar.value = L.grassFar; for (const m of this.grass) m.geometry.instanceCount = Math.floor(m.geometry.userData.full * L.grass); this.scroll(this.dist); this.lodDirty = true; }
 
   scroll(dist) {
-    this.dist = dist; this.uDist.value = dist % this.P; const P = this.P, D = this.detail ?? { grassFar: 80, rice: 260 };
+    this.dist = dist; this.uDist.value = dist % this.P; const sh = dist - this.lodDist; this.uShift.value = sh; this.nearGroup.position.x = -sh; if (Math.abs(sh) > 1.5) this.lodDirty = true;   // 立体の木も毎コマ流す
+    const P = this.P, D = this.detail ?? { grassFar: 80, rice: 260 };
     for (let k = 0; k < this.chunks.length; k++) {
       const g = this.chunks[k], x = ((((g.userData.s - dist + P / 2) % P) + P) % P) - P / 2; g.position.x = x; const a = Math.abs(x) - this.man.chunk / 2;
       this.grass[k].visible = a < D.grassFar * 1.6 && D.grass !== 0; this.rice[k].visible = this.rice[k].geometry.userData.full > 0 && a < D.rice;
