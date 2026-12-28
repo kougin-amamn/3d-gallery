@@ -106,21 +106,22 @@ LL,WL,ML,MW,NN=mat('l',lit(.80)),mat('w',lit(.55)),mat('ml',emi((1,1,1))),mat('m
 def mk(name,V,F,sh,cn):
     m=bpy.data.meshes.new(name);m.from_pydata(V.tolist(),[],F.tolist());a=m.attributes.new('shade','FLOAT','POINT');a.data.foreach_set('value',np.asarray(sh,'f'));a=m.attributes.new('cn','FLOAT_VECTOR','POINT');a.data.foreach_set('vector',np.asarray(cn*.5+.5,'f').ravel());m.materials.append(LL);ob=bpy.data.objects.new(name,m);sc.collection.objects.link(ob);return ob
 cam=bpy.data.cameras.new('c');cam.type='ORTHO';co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;co.rotation_euler=(math.pi/2,0,0)
+RS=1536
 def shoot(obs,bx,bz,W,H):   # カメラは -y から。正射影
     hw=(bx[1]-bx[0]);hz=(bz[1]-bz[0]);sc.render.resolution_x=W;sc.render.resolution_y=H;sc.render.pixel_aspect_x=1;sc.render.pixel_aspect_y=1
-    sq=max(hw,hz);sc.render.resolution_x=sc.render.resolution_y=768;cam.ortho_scale=sq;co.location=((bx[0]+bx[1])/2,-8,(bz[0]+bz[1])/2);out=[]
-    for k,(ml,mw,spp) in enumerate(((LL,WL,28),(ML,MW,12),(NN,NN,12))):
+    sq=max(hw,hz);sc.render.resolution_x=sc.render.resolution_y=RS;cam.ortho_scale=sq;co.location=((bx[0]+bx[1])/2,-8,(bz[0]+bz[1])/2);out=[]
+    for k,(ml,mw,spp) in enumerate(((LL,WL,20),(ML,MW,8),(NN,NN,8))):
         for ob,isleaf in obs: ob.data.materials[0]=ml if isleaf else mw
-        sc.cycles.samples=spp;sc.render.filepath=f'/tmp/_t{k}.png';bpy.ops.render.render(write_still=True);im=Image.open(f'/tmp/_t{k}.png').convert('RGBA');cw=int(768*hw/sq);ch=int(768*hz/sq);x0=(768-cw)//2;y0=(768-ch)//2
+        sc.cycles.samples=spp;sc.render.filepath=f'/tmp/_t{k}.png';bpy.ops.render.render(write_still=True);im=Image.open(f'/tmp/_t{k}.png').convert('RGBA');cw=int(RS*hw/sq);ch=int(RS*hz/sq);x0=(RS-cw)//2;y0=(RS-ch)//2
         a=np.asarray(im.crop((x0,y0,x0+cw,y0+ch)),float)/255;a[...,:3]*=a[...,3:];p=[np.asarray(Image.fromarray(a[...,c].astype('f')).resize((W,H),Image.BOX if cw>W else Image.BILINEAR)) for c in range(4)];p=np.stack(p,-1);p[...,:3]/=np.maximum(p[...,3:],1e-3);out.append(p)
     return out
 def bleed(rgb,a):   # 縁の外へ色を広げる(縮小したとき黒い縁が出ないように)
     import cv2
     m=(a>.35).astype('f');c=rgb*m[...,None]
-    for s in(2,6,18,60):
+    for s in(2,6,18,60,120):
         w_=cv2.GaussianBlur(m,(0,0),s);b=cv2.GaussianBlur(c,(0,0),s)/np.maximum(w_,1e-4)[...,None];k=(m<.5)&(w_>.004);c[k]=b[k];m[k]=1
     return c
-CW,CH,COLS=256,512,8;rows=2;A=np.zeros((rows*CH,COLS*CW,4));N=np.zeros((rows*CH,COLS*CW,3))+.5;meta={};npz={}
+CW,CH,COLS=512,1024,8;rows=2;A=np.zeros((rows*CH,COLS*CW,4));N=np.zeros((rows*CH,COLS*CW,3))+.5;meta={};npz={}
 cells=[(n,f,l,False) for n,f,l in SP]
 def place(idx,name,out,bx,bz):
     r,c=divmod(idx,COLS);y,x=r*CH,c*CW;a=np.clip(out[0][...,3]*1.12,0,1);lum=out[0][...,0];rgb=bleed(np.stack([lum,out[1][...,0],lum*0],-1),a);n=bleed(out[2][...,:3],a)
@@ -142,8 +143,8 @@ for name,fn,(kind,n,size,cl,dr) in SP:
     nv,nf,nu=tubes(t,{'take':0,'bush':2}.get(name,1),(7,4,3,3));P=np.array([p for p,_ in t.tips]);D=np.array([d for _,d in t.tips]);npz[name+'_v'],npz[name+'_f'],npz[name+'_u'],npz[name+'_p'],npz[name+'_d']=nv,nf,nu,P,D
 for name,b,bx,bz in keep:
     b.hide_render=False;place(idx,name+'_bare',shoot([(b,0)],bx,bz,CW,CH),bx,bz);idx+=1;bpy.data.objects.remove(b)
-Image.fromarray((np.clip(A,0,1)*255).astype('u1'),'RGBA').save(os.path.join(TX,'trees_a.webp'),quality=88,method=6,exact=True)
-Image.fromarray((np.clip(N,0,1)*255).astype('u1')).save(os.path.join(TX,'trees_n.webp'),quality=88,method=6)
+im=Image.fromarray((np.clip(A,0,1)*255).astype('u1'),'RGBA');im.save(os.path.join(TX,'trees_a.webp'),quality=82,method=6,exact=True);im.resize((2048,1024),Image.BOX).save(os.path.join(TX,'trees_a_s.webp'),quality=86,method=6,exact=True)
+Image.fromarray((np.clip(N,0,1)*255).astype('u1')).resize((2048,1024),Image.BOX).save(os.path.join(TX,'trees_n.webp'),quality=88,method=6)
 # ---- 近くの木の枝葉(1枝ぶん)
 S=np.zeros((256,256*6,4))
 def spray(kind):

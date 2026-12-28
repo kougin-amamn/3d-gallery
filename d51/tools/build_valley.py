@@ -255,18 +255,19 @@ def sunv(p,n,dr,m,sp):
     d=nrm(np.array(dr,float));s=np.zeros(len(p))
     for k in range(m): s+=1-occ(p+n*.08,nrm(d+rng.normal(0,sp,(len(p),3))),260)
     return s/m
-W,Hh=2048,640;us=S0+(np.arange(W)+.5)/W*P;vz=-ZM+(np.arange(Hh)+.5)/Hh*2*ZM;US,VZ=np.meshgrid(us,vz);y,d,pd,em,rv=height(US,VZ);yt=hat(US.ravel(),VZ.ravel());gx=np.gradient(yt.reshape(Hh,W),P/W,axis=1);gz_=np.gradient(yt.reshape(Hh,W),2*ZM/Hh,axis=0);n=nrm(np.stack([-gx,np.ones_like(gx),-gz_],-1)).reshape(-1,3);p=np.stack([US.ravel(),yt,VZ.ravel()],1)
-hs=(np.arange(W*Hh).reshape(Hh,W)[::2,::2]).ravel();ao=sky(p[hs],n[hs],36).reshape(Hh//2,W//2);ao=cv2.GaussianBlur(cv2.resize(ao.astype('f4'),(W,Hh),interpolation=cv2.INTER_LINEAR),(0,0),.8)
-L=[ao]+[cv2.GaussianBlur(sunv(p,n,SUN[k],3,.008).reshape(Hh,W).astype('f4'),(0,0),.6) for k in('day','eve')];print('影',[float(x.mean()) for x in L],flush=True)
-u8=lambda a:(np.clip(a,0,1)*255+.5).astype('u1');Image.fromarray(np.stack([u8(x) for x in L],-1)).save(f'{TX}/ground_l.webp',quality=90,method=6)
-tt=np.abs(VZ)-foot(US,VZ);wood=np.clip(ss(-1,5,tt),0,1)*(d>46);grav=1-ss(33,41,d+4*pn(US,VZ,14,71,2));Image.fromarray(np.stack([u8(grav),u8(pd),u8(wood),u8(1-.8*ss(2.6,2.0,rv)*(d>44))],-1),'RGBA').save(f'{TX}/ground_a.webp',quality=90,method=6,exact=True)
-_,ix=rd(US[::2,::4],VZ[::2,::4]);tg=ct[ix];dep=np.clip((WY-y[::2,::4])/1.8,0,1);Image.fromarray(np.stack([u8(dep),u8(tg[...,0]*.5+.5),u8(tg[...,1]*.5+.5)],-1)).save(f'{TX}/river.webp',lossless=True)
+W,Hh=4096,1280;us=S0+(np.arange(W)+.5)/W*P;vz=-ZM+(np.arange(Hh)+.5)/Hh*2*ZM;US,VZ=np.meshgrid(us,vz);y,d,pd,em,rv=height(US,VZ);yt=hat(US.ravel(),VZ.ravel());gx=np.gradient(yt.reshape(Hh,W),P/W,axis=1);gz_=np.gradient(yt.reshape(Hh,W),2*ZM/Hh,axis=0);n=nrm(np.stack([-gx,np.ones_like(gx),-gz_],-1)).reshape(-1,3);p=np.stack([US.ravel(),yt,VZ.ravel()],1)
+hs=(np.arange(W*Hh).reshape(Hh,W)[::2,::2]).ravel();ao=sky(p[hs],n[hs],36).reshape(Hh//2,W//2);ao=cv2.GaussianBlur(cv2.resize(ao.astype('f4'),(W,Hh),interpolation=cv2.INTER_LINEAR),(0,0),1.4)
+L=[ao]+[cv2.GaussianBlur(sunv(p,n,SUN[k],3,.008).reshape(Hh,W).astype('f4'),(0,0),.75) for k in('day','eve')];print('影',[float(x.mean()) for x in L],flush=True)
+u8=lambda a:(np.clip(a,0,1)*255+.5).astype('u1');Image.fromarray(np.stack([u8(x) for x in L],-1)).save(f'{TX}/ground_l.webp',quality=84,method=6)
+tt=np.abs(VZ)-foot(US,VZ);wood=np.clip(ss(-1,5,tt),0,1)*(d>46);grav=1-ss(33,41,d+4*pn(US,VZ,14,71,2));Image.fromarray(np.stack([u8(grav),u8(pd),u8(wood),u8(1-.8*ss(2.6,2.0,rv)*(d>44))],-1),'RGBA').save(f'{TX}/ground_a.webp',quality=88,method=6,exact=True)
+for f in('ground_l','ground_a'): Image.open(f'{TX}/{f}.webp').resize((2048,640),Image.BOX).save(f'{TX}/{f}_s.webp',quality=88,method=6,exact=True)   # スマホ用
+_,ix=rd(US[::4,::8],VZ[::4,::8]);tg=ct[ix];dep=np.clip((WY-y[::4,::8])/1.8,0,1);Image.fromarray(np.stack([u8(dep),u8(tg[...,0]*.5+.5),u8(tg[...,1]*.5+.5)],-1)).save(f'{TX}/river.webp',lossless=True)
 # 頂点の明るさ
 _c=np.repeat(MV.reshape(-1,3,3).mean(1),3,0);LP=MV+(_c-MV)*.28   # 部材の端はほかの部材に埋まるので、少し内側で光を調べる
 key=np.round(np.concatenate([LP*50,MN*4],1)).astype(int);uq,ia,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();up=LP[ia];un=MN[ia];MA=np.stack([sky(up,un,32,25),sunv(up,un,SUN['day'],4,.01),sunv(up,un,SUN['eve'],4,.01)],1)[inv]
 mid=T[:,:3]+np.stack([0*T[:,3],T[:,3]*.7,0*T[:,3]],1);un=np.tile([0,1.,0],(len(T),1));off=np.array([nrm(np.array(SUN[k])) for k in('day','eve')]);TA=np.stack([sky(mid+un*(T[:,3:4]*.35),un,20,60)]+[1-occ(mid+o*T[:,3:4]*.42,np.tile(o,(len(T),1)),260) for o in off],1);print('木の明るさ',TA.mean(0))
 # ---- 遠い山(動かない)
-na,nr=360,44;th=np.linspace(0,2*np.pi,na,endpoint=False);rr=np.concatenate([[0,25,50,80],np.linspace(115,2100,nr-4)**1.0]);c_,s_=np.cos(th),np.sin(th);inn=1/((np.abs(c_)/770)**5+(np.abs(s_)/214)**5)**.2
+na,nr=720,80;th=np.linspace(0,2*np.pi,na,endpoint=False);rr=np.concatenate([[0,25,50,80],np.linspace(115,2100,nr-4)**1.0]);c_,s_=np.cos(th),np.sin(th);inn=1/((np.abs(c_)/770)**5+(np.abs(s_)/214)**5)**.2
 R=inn[:,None]+rr[None];X=R*c_[:,None];Z=R*s_[:,None]
 def n2(x,z,c,seed,o=4): return pn(x*0+((x-S0)%P)+S0,z,c,seed,o) 
 def ridged(x,z,c,seed,o=5):
@@ -280,7 +281,7 @@ def peak(a,r0,h,w):   # 名のある山に似せた峰
     global Y
     cx,cz=math.cos(a)*r0,math.sin(a)*r0;q=np.hypot(X-cx,Z-cz)/w*(1+.28*RA);Y=np.maximum(Y,h*(1-q**.8*.60)+(RB*.62+RA*.45+rs*.22-.35)*h*.42*np.clip(q*2.2,.18,1))
 for a,r0,h,w in((3.42,1750,560,560),(3.05,1900,640,520),(2.62,1650,470,430),(0.16,1850,700,640),(-.22,1980,760,560),(.62,1700,480,480),(1.75,1500,430,480),(4.4,1500,440,520)): peak(a,r0,h,w)
-Y[:,0]=-26;FV=np.stack([X,Y,Z],-1);nx=np.zeros_like(FV);A_=np.roll(FV,-1,0)-np.roll(FV,1,0);B_=np.gradient(FV,axis=1);nx=nrm(np.cross(B_,A_));nx*=np.sign(nx[...,1:2]);cv=Y-cv2.GaussianBlur(Y.astype('f4'),(0,0),2.2);FA=np.clip(.80+cv/55,.35,1)
+Y+=ss(120,420,rf)*(9*ridged(X,Z,95,210,3)+4*ridged(X,Z,42,240,2));Y[:,0]=-26;FV=np.stack([X,Y,Z],-1);nx=np.zeros_like(FV);A_=np.roll(FV,-1,0)-np.roll(FV,1,0);B_=np.gradient(FV,axis=1);nx=nrm(np.cross(B_,A_));nx*=np.sign(nx[...,1:2]);cv=Y-cv2.GaussianBlur(Y.astype('f4'),(0,0),4.2);FA=np.clip(.80+cv/55,.35,1)
 # ---- 草むら・稲
 G=[];N=105000;s=rng.uniform(S0,S0+P,N);z=rng.choice([-1,1],N)*(2.45+rng.beta(1.0,2.2,N)*13);d,_=rd(s,z);pdm=height(s,z)[2];k=(d>36)&(pdm<.2)&(road(s,z)>2.6)&((np.abs(z)>2.7)|(rng.random(N)<.35));k&=~((np.abs(s)<66)&(np.abs(z)<3.4))&~((np.abs(s-800)<66)&(np.abs(z)<3.4))
 s,z=s[k],z[k];G=np.stack([s,hat(s,z)-.04,z,rng.uniform(.2,.55,len(s))*np.where(np.abs(z)>4,1.35,.8),rng.random(len(s))],1)
@@ -322,7 +323,7 @@ WV=np.array(WIRE).reshape(-1,2,3);o,st,k=bychunk(np.clip(WV.mean(1)[:,0],S0,S0+P
 o,st,k=bychunk(T[:,0]);A=T[o].copy();put('tree_p',np.stack([A[:,0]-cc(k),A[:,1],A[:,2],A[:,3]],1),'<f4',start=st);put('tree_i',np.stack([A[:,4],rng.integers(0,256,len(A)),TA[o,0]*255,np.round(TA[o,1])*15+np.round(TA[o,2])*240],1),'u1')
 o,st,k=bychunk(G[:,0]);A=G[o];put('grass_p',np.round(np.stack([A[:,0]-cc(k),A[:,1],A[:,2],A[:,3]],1)*100),'<i2',start=st);put('grass_k',A[:,4]*127,'u1')
 o,st,k=bychunk(wrap(RC[:,0]));A=RC[o];put('rice_p',np.round(np.stack([wrap(A[:,0])-cc(k),A[:,1],A[:,2],A[:,3]+A[:,4]*.9],1)*100),'<i2',start=st)
-put('far_p',FV,'<f4',shape=[na,nr]);put('far_n',np.concatenate([i8(nx),np.zeros((*nx.shape[:2],1))],-1),'i1');put('far_a',FA*255,'u1')
+put('far_p',np.round(np.concatenate([FV,FV[...,:1]*0],-1)*10),'<i2',shape=[na,nr]);put('far_n',np.concatenate([i8(nx),np.zeros((*nx.shape[:2],1))],-1),'i1');put('far_a',FA*255,'u1')
 for sp,(V,Nn,U,Q,I) in NT.items():
     put(f'near_{sp}_p',V,'<f4');put(f'near_{sp}_n',np.concatenate([i8(Nn),np.zeros((len(Nn),1))],1),'i1');put(f'near_{sp}_u',U,'<f4');put(f'near_{sp}_q',Q,'<f4');put(f'near_{sp}_i',I,'<u2',wood=int((Q<=0).sum() and (I.max(1)<(Q<=0).sum()).sum()*3))
 json.dump({'note':'tools/build_valley.py が書き出す。手で直さない','loop':P,'s0':S0,'chunk':CH,'chunks':NC,'zMax':ZM,'waterY':WY,'dx':DX,'bridges':[[-62,62],[738,862]],'crossing':[297.3,302.7],'species':SPN,'cells':meta,'atlas':[8,2],'paddies':[[round(v,2) for v in q] for q in PAD],'arrays':man},open(f'{AS}/valley.json','w'),ensure_ascii=False,separators=(',',':'))
