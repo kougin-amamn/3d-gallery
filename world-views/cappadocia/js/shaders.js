@@ -37,9 +37,9 @@ void main(){
   vec3 a=texture2D(uAlb,vT).rgb;
   float k1=1.-smoothstep(80.,1100.,dist), k2=1.-smoothstep(15.,220.,dist);
   vec3 w=abs(n); w=pow(w,vec3(2.)); w/=(w.x+w.y+w.z);
-  vec3 dx=texture2D(uDet,vW.zy*vec2(.034,.010)).rgb, dz=texture2D(uDet,vW.xy*vec2(.034,.010)).rgb, dy=texture2D(uDet,vW.xz*.034).rgb;
-  vec3 ex=texture2D(uDet,vW.zy*.21).rgb, ez=texture2D(uDet,vW.xy*.21).rgb, ey=texture2D(uDet,vW.xz*.21).rgb;
-  float st=(dx.g*w.x+dz.g*w.z)+dy.r*w.y-.5, fi=ex.r*w.x+ey.r*w.y+ez.r*w.z-.5;
+  vec3 X=dFdx(vW),Y=dFdy(vW); float st=0.,fi=0.; vec2 s1=vec2(.034,.010);
+  if(k1>0.) st=textureGrad(uDet,vW.zy*s1,X.zy*s1,Y.zy*s1).g*w.x+textureGrad(uDet,vW.xy*s1,X.xy*s1,Y.xy*s1).g*w.z+textureGrad(uDet,vW.xz*.034,X.xz*.034,Y.xz*.034).r*w.y-.5;
+  if(k2>0.) fi=textureGrad(uDet,vW.zy*.21,X.zy*.21,Y.zy*.21).r*w.x+textureGrad(uDet,vW.xz*.21,X.xz*.21,Y.xz*.21).r*w.y+textureGrad(uDet,vW.xy*.21,X.xy*.21,Y.xy*.21).r*w.z-.5;
   a*=clamp(1.+st*.62*k1+fi*1.0*k2,.35,1.6);
   vec3 l1=texture2D(uL1,vT).rgb; l1*=l1; vec3 l2=texture2D(uL2,vT).rgb; l2*=l2;
   float sun=dot(vec4(l1,l2.r),uSunW);
@@ -55,8 +55,9 @@ void main(){
   vec3 n=faceN(vW); float dist=distance(vW,cameraPosition);
   vec3 a=pow(vC.rgb,vec3(2.2)); float k1=1.-smoothstep(60.,700.,dist),k2=1.-smoothstep(12.,160.,dist);
   vec3 w=abs(n)+1e-4; w/=(w.x+w.y+w.z);
-  float st=texture2D(uDet,vW.zy*vec2(.055,.012)).g*w.x+texture2D(uDet,vW.xy*vec2(.055,.012)).g*w.z+.5*w.y-.5;
-  float fi=texture2D(uDet,vW.zy*.17).r*w.x+texture2D(uDet,vW.xz*.17).r*w.y+texture2D(uDet,vW.xy*.17).r*w.z-.5;
+  vec3 X=dFdx(vW),Y=dFdy(vW); float st=0.,fi=0.; vec2 s1=vec2(.055,.012);
+  if(k1>0.) st=textureGrad(uDet,vW.zy*s1,X.zy*s1,Y.zy*s1).g*w.x+textureGrad(uDet,vW.xy*s1,X.xy*s1,Y.xy*s1).g*w.z+.5*w.y-.5;
+  if(k2>0.) fi=textureGrad(uDet,vW.zy*.17,X.zy*.17,Y.zy*.17).r*w.x+textureGrad(uDet,vW.xz*.17,X.xz*.17,Y.xz*.17).r*w.y+textureGrad(uDet,vW.xy*.17,X.xy*.17,Y.xy*.17).r*w.z-.5;
   float rk=step(vC.a,.5),cap=smoothstep(.12,.2,vC.a)*step(vC.a,.35); a*=clamp(1.+rk*(st*.5*k1*(1.-cap)+fi*1.2*k2+cap*(texture2D(uDet,vW.xz*.06+vW.y*.04).r-.5)*.8*k1),.35,1.6);
   float sun=dot(vL1,uSunW)*clamp(1.+rk*(st*.6*k1*(1.-cap)+fi*1.3*k2),.2,1.8);
   vec3 c=a*(uAmb*vL2.x+uSunC*(sun+vL2.y*.4*(uSunW.y+uSunW.z+uSunW.w)));

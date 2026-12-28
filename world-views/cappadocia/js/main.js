@@ -1,11 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as S from './shaders.js';
+import { createPost } from './post.js';
 import { Sound } from './audio.js';
 
 const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -18,11 +15,13 @@ async function boot() {
   const D = await (await fetch('data/scene.json')).json();
   const mobile = params.get('q') ? params.get('q') === 'mobile' : (matchMedia('(pointer:coarse)').matches || innerWidth < 700);
   const Q = mobile ? D.quality.mobile : D.quality.high;
+  if (location.pathname.includes('/world-views/')) $('#back').hidden = false; // 一覧の中で開いたときだけ
   const canvas = $('#view');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
   catch (e) { $('#load').textContent = 'この端末では3D表示(WebGL)を使えないようです。'; return; }
   let dpr = Math.min(devicePixelRatio || 1, Q.maxDpr);
+  if (!params.has('test')) try { const v = +localStorage.getItem('cappadocia-dpr'); if (v >= D.tuning.minDpr) dpr = Math.min(dpr, v); } catch { }
   renderer.setPixelRatio(dpr); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.info.autoReset = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(64, 1, .08, 40000);
 
@@ -101,9 +100,8 @@ async function boot() {
   const fg2 = fg.clone(); fg2.scale(1.5, 4.2, 1); const iFl = inst(fg2, fMat(false), nB); const iF = new THREE.InstancedBufferAttribute(new Float32Array(nB * 2), 2); iFl.geometry.setAttribute('iF', iF); iFl.renderOrder = 9;
 
   // ---------- 画面効果
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.msaa }), comp = new EffectComposer(renderer, rt), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .34, .75, 1.15);
-  comp.addPass(new RenderPass(scene, camera)); comp.addPass(bloom); comp.addPass(new OutputPass());
-  function size() { const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.fov = baseFov(); camera.updateProjectionMatrix(); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); comp.setPixelRatio(dpr); comp.setSize(w, h); bloom.setSize(w * dpr * Q.bloom, h * dpr * Q.bloom); }
+  const post = createPost(renderer, scene, camera, { msaa: Q.msaa, bloomScale: Q.bloom });
+  function size() { const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.fov = baseFov(); camera.updateProjectionMatrix(); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); post.setSize(w * dpr, h * dpr); }
   const st = { prog: .004, lap: 0, speed: R.speed, off: 0, voff: 0, fire: 0, autoFire: 0, burn: false, vent: false, yaw: 0, pitch: -.03, ty: 0, tp: -.03, free: false, idle: 99, outside: false, started: false, paused: false, sky: 'auto', el: -5.5, zoom: 1, basketYaw: 0, t: 0, place: null, orbit: .6, orbitP: .12 };
   const baseFov = () => (innerWidth / innerHeight < .8 ? 78 : innerWidth / innerHeight < 1.3 ? 70 : 62) / st.zoom;
   addEventListener('resize', size); size();
@@ -169,7 +167,7 @@ async function boot() {
     for (const t of treeCells) { const d = camera.position.distanceTo(t.c); t.lods[0].visible = d < Q.nearTrees; t.lods[1].visible = d >= Q.nearTrees && d < Q.farTrees; }
     st.jump = false; clear = own.position.y - clear; sound.update(st.fire, clear); hud();
   }
-  const render = () => { renderer.info.reset(); comp.render(); };
+  const render = () => { renderer.info.reset(); post.render(); };
 
   // ---------- 表示
   const ui = document.body, places = D.places, elp = { name: $('#pname'), text: $('#ptext'), box: $('#place') }; let shown = '', hudT = 0;
@@ -203,11 +201,23 @@ async function boot() {
   addEventListener('keydown', e => { if (!st.started || e.target.matches('button,select')) return; if (e.code === 'Space' || e.key === 'ArrowUp') { st.burn = true; $('#burn').classList.add('on'); e.preventDefault(); } if (e.key === 'ArrowDown') { st.vent = true; $('#vent').classList.add('on'); e.preventDefault(); } if (e.key === 'ArrowLeft') { st.ty += .12; st.free = true; } if (e.key === 'ArrowRight') { st.ty -= .12; st.free = true; } if (e.key === 'Escape') ui.classList.remove('clean'); });
   addEventListener('keyup', e => { if (e.code === 'Space' || e.key === 'ArrowUp') { st.burn = false; $('#burn').classList.remove('on'); } if (e.key === 'ArrowDown') { st.vent = false; $('#vent').classList.remove('on'); } });
 
-  // ---------- 実行(重い端末では解像度を下げる)
-  let last = 0, slow = 0, manual = params.has('test');
-  function loop(now) { if (!manual) requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, .1); update(dt); render(); if (st.t > 4 && raw < .5) { slow = raw > .030 ? slow + 1 : Math.max(0, slow - 2); if (slow > 70 && dpr > .8) { dpr = Math.max(.8, dpr * .85); size(); slow = 0; } } }
+  // ---------- 準備:全部の形・素材・画像を先に1回描いて、飛びはじめてからの引っかかりをなくす
+  async function warmUp() {
+    const back = []; scene.traverse(o => { if (o.isMesh) { back.push([o, o.visible, o.frustumCulled, o.count]); o.visible = true; o.frustumCulled = false; if (o.isInstancedMesh && o.count === 0) o.count = 1; } });
+    render(); for (const [o, v, f, n] of back) { o.visible = v; o.frustumCulled = f; if (o.isInstancedMesh) o.count = n; }
+    const g = renderer.getContext(), px = new Uint8Array(4); renderer.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); // 描き終わるまで待つ
+  }
+  // ---------- 実行(重さに合わせて解像度を選ぶ。タイトル画面のうちに決め、次に開いたときも使う)
+  const T = D.tuning, KEY = 'cappadocia-dpr'; let last = 0, manual = params.has('test'), win = [], skip = T.settleFrames, eased = false;
+  function setDpr(v) { v = Math.max(v, T.minDpr); if (dpr - v < .02) return; dpr = v; size(); skip = T.settleFrames; try { localStorage.setItem(KEY, dpr.toFixed(3)); } catch { } }
+  function tune(ms) {
+    if (ms > 400) return; if (skip-- > 0) return; skip = 0; win.push(ms); if (win.length < T.window) return;
+    const m = win.sort((a, b) => a - b)[win.length >> 1]; win = [];
+    if (m > T.heavyMs) setDpr(dpr * Math.max(.6, Math.sqrt(T.targetMs / m))); else if (m > T.smoothMs && !eased && dpr > T.easeDpr) { eased = true; setDpr(Math.max(T.easeDpr, dpr * .85)); }
+  }
+  function loop(now) { if (!manual) requestAnimationFrame(loop); const raw = now - last; last = now; update(Math.min(raw / 1000, .1)); render(); tune(raw); }
   document.addEventListener('visibilitychange', () => { last = performance.now(); if (sound.ctx) document.hidden ? sound.ctx.suspend() : sound.on && sound.ctx.resume(); });
-  light(st.el); st.jump = true; update(.016); render(); ui.classList.add('ready'); $('#hud').inert = true;
+  light(st.el); st.jump = true; update(.016); await warmUp(); st.jump = true; update(.016); render(); ui.classList.add('ready'); $('#hud').inert = true;
   if (matchMedia('(pointer:coarse)').matches) $('#tip').textContent = 'なぞって見まわす・つまんで拡大';
   window.__cappadocia = { ready: true, renderer, scene, camera, state: st, list, len, begin, goto, start() { st.started = true; ui.classList.add('fly'); $('#hud').inert = false; }, pause() { manual = true; }, advance(s) { for (let i = 0; i < Math.ceil(s / .05); i++) update(.05); }, render, own, ground, ys, gs, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures }) };
   if (!manual) requestAnimationFrame(t => { last = t; loop(t); });

@@ -413,5 +413,14 @@
     "launchCount": 16,
     "seed": 11,
     "own": 1
+  },
+  "tuning": {
+    "window": 20,
+    "settleFrames": 8,
+    "heavyMs": 36,
+    "targetMs": 28,
+    "smoothMs": 21,
+    "easeDpr": 1.1,
+    "minDpr": 0.8
   }
 }
