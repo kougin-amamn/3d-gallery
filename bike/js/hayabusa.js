@@ -7,19 +7,18 @@ const X = new THREE.Vector3(1, 0, 0), clamp = (v, a, b) => Math.min(b, Math.max(
 
 export class Hayabusa {
   static async load(url, rig, onProgress) {       // rig = data/rig.json; onProgress(bytes received)
-    return new Hayabusa(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url, (e) => onProgress?.(e.loaded)), rig);
+    return new this(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url, (e) => onProgress?.(e.loaded)), rig);
   }
   constructor(gltf, rig) {
     this.object = gltf.scene; this.rig = rig; this.speed = 0; this.distance = 0; this.last = 0; this.parked = 1; this.nod = 0; this.nodV = 0; this.brake = 0; this.blink = 0; this.signal = 'off'; this.lamp = 'off'; this.shake = 0; this.bank = 0; this.steering = 0;
     const get = (n) => gltf.scene.getObjectByName(n); this.lean = get('Lean'); this.steer = get('Steer'); this.front = get('WheelF'); this.rear = get('WheelR'); this.stand = get('Stand');
-    const mats = new Map(), own = { LampLow: 'low', LampHigh: 'high', HeadLens: 'lens', TailLamp: 'tail', SigFL: 'fl', SigRL: 'rl', SigFR: 'fr', SigRR: 'rr' }; this.materials = {};
+    const mats = new Map(), own = { LampLow: 'low', LampHigh: 'high', LampPos: 'drl', HeadLens: 'lens', TailLamp: 'tail', SigFL: 'fl', SigRL: 'rl', SigFR: 'fr', SigRR: 'rr' }; this.materials = {};
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const src = o.material; let key = src.name; for (let p = o; p; p = p.parent) if (own[p.name]) key = own[p.name];
       if (!mats.has(key)) { const m = src.clone(); m.name = key; shade(m); mats.set(key, m); this.materials[key] = m; } o.material = mats.get(key);
     });
     const m = this.materials, glass = (x, o) => Object.assign(x, { transparent: true, opacity: o, depthWrite: false, roughness: .04, metalness: 0 });
-    m.paint.roughness = .07; m.paint.metalness = .1; m.gold.roughness = .22; Object.assign(m.decal, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -500 }); get('Decal').traverse((o) => { o.castShadow = false; });
-    glass(m.lens, .16); glass(m.smoke, .52); glass(m.high, .55); for (const k of ['fl', 'fr', 'rl', 'rr']) { glass(m[k], .34); m[k].emissive.set('#ff8a10'); }
+    this.finish(get, glass);
     m.low.emissive.set('#eef4ff'); m.high.emissive.set('#eef4ff'); m.tail.emissive.set('#ff0a04');
     for (const k of ['LampLow', 'LampHigh', 'HeadLens']) get(k).traverse((o) => { o.castShadow = false; });
     // chain: two link shapes repeated along the measured path
@@ -28,8 +27,16 @@ export class Hayabusa {
     this.chain.forEach(({ q }) => this.lean.add(q));
     // stand: folded in the model, opened by turning from its folded line to a line that reaches the ground when the bike leans on it
     const s = rig.stand, a = new THREE.Vector3(...s.foot).sub(new THREE.Vector3(...s.pivot)), L = a.length(), t = Math.tan(s.lean * Math.PI / 180), out = .115, down = s.pivot[1] - (s.pivot[0] + out) * t - .006; this.open = new THREE.Quaternion().setFromUnitVectors(a.clone().normalize(), new THREE.Vector3(out, -down, Math.sqrt(Math.max(0, L * L - out * out - down * down))).normalize()); this.shut = new THREE.Quaternion();
-    this.axis = new THREE.Vector3(...rig.steer.axis); this.meter = makeMeter(); this.lean.add(this.meter.mesh); this.lights = makeLights(); this.lean.add(this.lights.head); this.lean.add(this.lights.back); this.dark = 0; this.setDistance(0); this.pose(); this.setLights('off', 0);
+    this.axis = new THREE.Vector3(...rig.steer.axis); this.meter = this.newMeter(); this.lean.add(this.meter.mesh); this.lights = this.newLights(); this.lean.add(this.lights.head); this.lean.add(this.lights.back); this.dark = 0; this.setDistance(0); this.pose(); this.setLights('off', 0);
   }
+  // 車種ごとに違う所(cbr250rr.js が置き換える)
+  finish(get, glass) {
+    const m = this.materials;
+    m.paint.roughness = .07; m.paint.metalness = .1; m.gold.roughness = .22; Object.assign(m.decal, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -500 }); get('Decal').traverse((o) => { o.castShadow = false; });
+    glass(m.lens, .16); glass(m.smoke, .52); glass(m.high, .55); for (const k of ['fl', 'fr', 'rl', 'rr']) { glass(m[k], .34); m[k].emissive.set('#ff8a10'); }
+  }
+  newMeter() { return makeMeter(); }
+  newLights() { return makeLights(); }
   setEnv(map, k) { for (const x of Object.values(this.materials)) { x.envMap = map; x.envMapIntensity = k; } }
   setColor(c) { const m = this.materials; for (const [k, v] of [['paint', c.paint], ['gold', c.accent], ['decal', c.mark]]) { m[k].color.set(v.color); m[k].metalness = v.metal; m[k].roughness = v.rough; } }      // one entry of the colours in the settings
   setDistance(d) {
@@ -89,12 +96,13 @@ function makeMeter() {
 }
 
 const BEAM = 9;
-function makeLights() {                    // always present, so switching never recompiles shaders
-  const head = new THREE.Group(), back = new THREE.Group(), bin = [], O = [0, .82, .91];
+const PLACES = { lamp: [0, .82, .91], tail: [0, .775, -1.09], front: [.235, .80, .82], rear: [.165, .735, -.93] };      // 灯りの場所。左右は front と rear の x を反転
+export function makeLights({ lamp: O, tail: T, front: F, rear: B } = PLACES) {      // always present, so switching never recompiles shaders
+  const head = new THREE.Group(), back = new THREE.Group(), bin = [], flip = ([x, y, z]) => [-x, y, z];
   const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), r = k.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [.1, .7], [.28, .2], [.6, .045], [1, 0]].forEach(([s, a]) => r.addColorStop(s, `rgba(255,255,255,${a})`)); k.fillStyle = r; k.fillRect(0, 0, 128, 128); const map = new THREE.CanvasTexture(c); bin.push(map);
   const spot = (angle, soft, y, z) => { const s = new THREE.SpotLight('#eaf1ff', 0, 140, angle, soft, 1.35); s.position.set(...O); s.target.position.set(0, O[1] + y, O[2] + z); head.add(s, s.target); bin.push(s); return s; }; const low = spot(.46, 1, -1.9, 14), high = spot(.27, .8, -.35, 14);
   const glow = (color, p, dir, size, par) => { const m = new THREE.SpriteMaterial({ map, color, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 }), o = new THREE.Sprite(m), d = new THREE.Vector3(), w = new THREE.Vector3(); o.position.set(...p); par.add(o); bin.push(m); o.userData.v = 0; o.onBeforeRender = (_r, _s, cam) => { d.copy(cam.position).sub(o.getWorldPosition(w)).normalize(); const f = Math.max(0, d.dot(w.set(0, 0, dir).transformDirection(par.matrixWorld))); o.scale.setScalar(size * (.35 + .65 * f * f)); m.opacity = o.userData.v * Math.min(1, .08 + f); }; return o; };
-  const gh = glow('#e6eeff', [0, O[1], O[2] + .06], 1, .85, head), gt = glow('#ff2a18', [0, .775, -1.09], -1, .60, back), sig = { left: [glow('#ff9418', [.235, .80, .82], 1, .34, head), glow('#ff9418', [.165, .735, -.93], -1, .30, back)], right: [glow('#ff9418', [-.235, .80, .82], 1, .34, head), glow('#ff9418', [-.165, .735, -.93], -1, .30, back)] };
+  const gh = glow('#e6eeff', [0, O[1], O[2] + .06], 1, .85, head), gt = glow('#ff2a18', T, -1, .60, back), sig = { left: [glow('#ff9418', F, 1, .34, head), glow('#ff9418', B, -1, .30, back)], right: [glow('#ff9418', flip(F), 1, .34, head), glow('#ff9418', flip(B), -1, .30, back)] };
   const red = new THREE.PointLight('#ff2010', 0, 2.6, 2); red.position.set(0, .66, -1.5); back.add(red); const amber = { left: new THREE.PointLight('#ff8c14', 0, 2.2, 2), right: new THREE.PointLight('#ff8c14', 0, 2.2, 2) }; amber.left.position.set(.62, .62, -1.1); amber.right.position.set(-.62, .62, -1.1); back.add(amber.left, amber.right); bin.push(red, amber.left, amber.right);
   const cone = new THREE.CylinderGeometry(1.7, .07, BEAM, 32, 1, true).translate(0, BEAM / 2, 0).rotateX(Math.PI / 2), air = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec3 n, e; varying float z; void main(){ z = position.z; vec4 p = modelViewMatrix * vec4(position, 1.); e = -p.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * p; }', fragmentShader: `uniform float k; varying vec3 n, e; varying float z; void main(){ float f = pow(abs(dot(normalize(n), normalize(e))), 2.2), t = z / ${BEAM}.; gl_FragColor = vec4(vec3(.86, .92, 1.) * k * f * .10 * pow(1. - t, 1.8) / (.35 + t * 2.5), 1.); }` }), beam = new THREE.Mesh(cone, air); beam.position.set(...O); head.add(beam); bin.push(cone, air);
   return { head, back, set({ low: l, high: h, tail, left, right, dark }) {

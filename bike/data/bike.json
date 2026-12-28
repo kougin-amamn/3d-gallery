@@ -237,6 +237,127 @@
      }
     }
    ]
+  },
+  "cbr250rr": {
+   "title": "CBR250RR",
+   "en": "Honda CBR250RR",
+   "data": "./data/cbr250rr/",
+   "models": {
+    "standard": {
+     "file": "./models/cbr250rr.glb",
+     "bytes": 947396
+    },
+    "light": {
+     "file": "./models/cbr250rr_light.glb",
+     "bytes": 575900
+    }
+   },
+   "drive": {
+    "note": "変速比と減速比は公式の諸元。アイドリングは録音から測った値(始動直後 約1460、その後 約1520)。変速の時機と加速は推定。wheel は後輪1回転で進む距離(m)",
+    "idle": 1520,
+    "cold": 1460,
+    "warm": 6,
+    "crank": 0.55,
+    "primary": 2.781,
+    "final": 3.0,
+    "gears": [
+     3.272,
+     2.285,
+     1.772,
+     1.428,
+     1.208,
+     1.041
+    ],
+    "wheel": 1.93,
+    "up": 6200,
+    "upHard": 12800,
+    "down": 3600,
+    "shift": 0.18,
+    "blip": 8500,
+    "redline": 14000,
+    "pull": 3.8,
+    "brake": 6.0
+   },
+   "ride": {
+    "speeds": [
+     40,
+     60,
+     80,
+     120
+    ],
+    "speed": 1,
+    "accel": 3.6,
+    "brake": 3.4,
+    "stop": 4.8,
+    "maxLeanDeg": 38,
+    "top": 70
+   },
+   "exhaust": [
+    -0.2,
+    0.58,
+    -0.78
+   ],
+   "views": {
+    "cockpit": {
+     "pos": [
+      0,
+      1.33,
+      -0.36
+     ],
+     "target": [
+      0,
+      1.0,
+      1.3
+     ]
+    }
+   },
+   "colors": [
+    {
+     "id": "red",
+     "label": "赤×青×白",
+     "decal": "DecalR",
+     "paint": {
+      "color": "#c30a1e",
+      "metal": 0.1,
+      "rough": 0.1
+     },
+     "accent": {
+      "color": "#c30a1e",
+      "metal": 0.1,
+      "rough": 0.1
+     }
+    },
+    {
+     "id": "white",
+     "label": "白×赤紫",
+     "decal": "DecalW",
+     "paint": {
+      "color": "#e6e8ea",
+      "metal": 0.05,
+      "rough": 0.12
+     },
+     "accent": {
+      "color": "#e6e8ea",
+      "metal": 0.05,
+      "rough": 0.12
+     }
+    },
+    {
+     "id": "silver",
+     "label": "つや消し銀",
+     "decal": "DecalS",
+     "paint": {
+      "color": "#69635e",
+      "metal": 0.55,
+      "rough": 0.42
+     },
+     "accent": {
+      "color": "#a9bcc8",
+      "metal": 0.05,
+      "rough": 0.42
+     }
+    }
+   ]
   }
  },
  "ride": {
