@@ -1,4 +1,4 @@
-// 接地影: タイヤが路面に触れる所のすぐ下に、小さく濃い影を敷く(太陽の影だけだと浮いて見えるため)。3台共通。
+// 接地影: タイヤが路面に触れる所のすぐ下に、小さく濃い影を敷く(太陽の影だけだと浮いて見えるため)。全車共通。
 import * as THREE from 'three';
 export function makeContact(cfg) {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), im = x.createImageData(64, 64);

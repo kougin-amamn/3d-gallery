@@ -1,10 +1,11 @@
-// バイク(エリミネーター・ハヤブサ・CBR250RR)で走る島の一周道路: 読み込み・描画・視点・画質・操作UI・音。調整値は data/bike.json と data/<バイク>/*.json、設計は docs/design/bike.md。
+// バイク(エリミネーター・ハヤブサ・CBR250RR・CBX400F)で走る島の一周道路: 読み込み・描画・視点・画質・操作UI・音。調整値は data/bike.json と data/<バイク>/*.json、設計は docs/design/bike.md。
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createStageUI } from '../../common/stage-ui.js';
 import { Eliminator } from './model.js';
 import { Hayabusa } from './hayabusa.js';
 import { Cbr250rr } from './cbr250rr.js';
+import { Cbx400f } from './cbx400f.js';
 import { Drive } from './drive.js';
 import { BikeSound } from './sound.js';
 import { makeRoute, buildIsland } from './island.js';
@@ -22,7 +23,7 @@ const breathe = () => new Promise((r) => { requestAnimationFrame(() => setTimeou
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* 保存できなくてもよい */ } } };
 
 async function main() {
-  const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr }, IDS = Object.keys(cfg.bikes), kits = {};
+  const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr, cbx400f: Cbx400f }, IDS = Object.keys(cfg.bikes), kits = {};
   const kit = async (id) => kits[id] ??= Object.fromEntries(await Promise.all(['rig', 'sound', 'spec'].map(async (n) => [n, await json(`${cfg.bikes[id].data}${n}.json`)])));      // 動く部品・音・諸元
   let bikeId = params.get('bike') || store.get('bike-id'); if (!cfg.bikes[bikeId]) bikeId = cfg.start; let B = cfg.bikes[bikeId], K = await kit(bikeId);
   const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], pack = C.data ? await loadTsunoshima(C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 架空の島
