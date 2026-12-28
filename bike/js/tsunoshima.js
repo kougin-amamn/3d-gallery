@@ -2,12 +2,10 @@
 // x=東, z=南, y=海面からの高さ。橋は本土側(s=0)から角島側へ伸び、横の + は進む向きの左(南)。
 import * as THREE from 'three';
 import { seaMaterial } from './seaside.js';
-import { rng, clamp, smooth, mix, fbm, picture, dots, lineOf, createForest, createSky } from './world.js';
+import { rng, clamp, smooth, mix, fbm, picture, dots, lineOf, pixels, createForest, createSky } from './world.js';
 
 const V3 = (p) => new THREE.Vector3(...p), UP = new THREE.Vector3(0, 1, 0);
 
-// 絵(PNG)の画素をそのまま数値として読む
-async function pixels(url) { const b = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return { w: b.width, h: b.height, data: g.getImageData(0, 0, b.width, b.height).data }; }
 export async function loadTsunoshima(base) {
   const cfg = await (await fetch(base + 'course.json')).json(), [ground, sea] = await Promise.all([cfg.maps.ground, cfg.maps.sea].map((m) => pixels(base + m.file)));
   const route = lineOf(cfg.route.map(V3)); route.lane = 3.1; return { cfg, route, ground, sea };

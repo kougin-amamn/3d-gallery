@@ -1,4 +1,4 @@
-// 背景の共通部分: 乱数と模様、道の線、空と光、木。island.js(架空の島)と tsunoshima.js(角島大橋)が使う
+// 背景の共通部分: 乱数と模様、道の線、空と光、木。island.js(架空の島)・tsunoshima.js(角島大橋)・nishiizu.js(西伊豆スカイライン)が使う
 import * as THREE from 'three';
 import { SPECIES, foliageCards, foliagePixels, barkPixels, woodMesh } from './trees.js';
 
@@ -20,6 +20,8 @@ export function lineOf(pts, closed = true) {
 }
 
 export function picture(w, h, draw, { repeat = true, srgb = true } = {}) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+// 絵(PNG)の画素をそのまま数値として読む
+export async function pixels(url) { const b = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return { w: b.width, h: b.height, data: g.getImageData(0, 0, b.width, b.height).data }; }
 export function dots(g, S, r, n, r0, r1, cols, flat = 1) { for (let i = 0; i < n; i++) { const x = r() * S, y = r() * S, a = r0 + r() * (r1 - r0), t = r() * 6.3; g.fillStyle = cols[Math.floor(r() * cols.length)]; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { if (x + dx < -a || x + dx > S + a || y + dy < -a || y + dy > S + a) continue; g.beginPath(); g.ellipse(x + dx, y + dy, a, a * flat, t, 0, 6.3); g.fill(); } } }
 
 // ---------- 木(近い・中くらい・遠い の3段の細かさ) ----------
@@ -38,30 +40,30 @@ export function createForest({ parent: g, keep, bin, cfg }) {
     }; m.customProgramCacheKey = () => 'island-leaf';
   }
   const attr = (o) => { const q = keep(new THREE.BufferGeometry()); for (const [k, n, s] of [['pos', 'position', 3], ['nrm', 'normal', 3], ['uv', 'uv', 2], ['col', 'color', 3]]) q.setAttribute(n, new THREE.BufferAttribute(o[k] instanceof Float32Array ? o[k] : new Float32Array(o[k]), s)); if (o.idx) q.setIndex(o.idx); return q; };
-  const groups = cfg.trees.map((T) => { const shape = SPECIES[T.name](T.seed), bark = std({ map: texOf(barkPixels(shape.bark), 64, 256), color: T.bark, vertexColors: true, roughness: .95 }), D = cfg.leafDensity; return { T, list: [], lods: [[1, 1, false], [.32, 1.55, true], [.09, 2.6, null]].map(([k, size, lite]) => ({ leaf: attr(foliageCards(shape, T.seed, D * k, size)), wood: lite === null ? null : attr(woodMesh(shape, lite)) })), bark, shape }; });
+  const groups = cfg.trees.map((T) => { const shape = SPECIES[T.name](T.seed), bark = std({ map: texOf(barkPixels(shape.bark), 64, 256), color: T.bark, vertexColors: true, roughness: .95 }), D = cfg.leafDensity * (T.dense ?? 1); return { T, list: [], lods: [[1, 1, false], [.32, 1.55, true], [.09, 2.6, null]].map(([k, size, lite]) => ({ leaf: attr(foliageCards(shape, T.seed, D * k, size)), wood: lite === null ? null : attr(woodMesh(shape, lite)) })), bark, shape }; });
   function finish() {
     for (const G of groups) { G.sets = G.lods.map((q) => { const mk = (geo, mat) => { if (!geo) return null; const m = new THREE.InstancedMesh(geo, mat, Math.max(1, G.list.length)); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; g.add(m); bin.push(m); return m; }; const leaf = mk(q.leaf, leafMat[G.shape.foliage]); leaf.setColorAt(0, tint); return { leaf, wood: mk(q.wood, G.bark) }; }); }
   }
   let detail = cfg.lod.high; const eyeDir = new THREE.Vector3();
-  function sortTrees(cam) { cam.getWorldDirection(eyeDir); for (const G of groups) { const n = [0, 0, 0]; for (const o of G.list) { const dx = o.x - cam.position.x, dz = o.z - cam.position.z, d = Math.hypot(dx, dz); if (d > (cfg.treeFar ?? 1e9)) continue; if (d > 14 && (dx * eyeDir.x + dz * eyeDir.z) < -.05 * d) continue; const k = d < detail[0] ? 0 : d < detail[1] || o.shore ? 1 : 2, S = G.sets[k]; S.leaf.setMatrixAt(n[k], o.m); S.leaf.setColorAt(n[k], o.c); S.wood?.setMatrixAt(n[k], o.m); n[k]++; } G.sets.forEach((S, k) => { for (const m of [S.leaf, S.wood]) if (m) { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }); } }
+  function sortTrees(cam) { cam.getWorldDirection(eyeDir); for (const G of groups) { const n = [0, 0, 0]; for (const o of G.list) { const dx = o.x - cam.position.x, dz = o.z - cam.position.z, d = Math.hypot(dx, dz); if (d > (G.T.reach ?? cfg.treeFar ?? 1e9)) continue; if (d > 14 && (dx * eyeDir.x + dz * eyeDir.z) < -.05 * d) continue; const k = d < detail[0] ? 0 : d < detail[1] || o.shore ? 1 : 2, S = G.sets[k]; S.leaf.setMatrixAt(n[k], o.m); S.leaf.setColorAt(n[k], o.c); S.wood?.setMatrixAt(n[k], o.m); n[k]++; } G.sets.forEach((S, k) => { for (const m of [S.leaf, S.wood]) if (m) { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }); } }
 
   return { groups, wind, sunView, sunCol, finish, sort: sortTrees, setDetail(k) { detail = cfg.lod[k]; } };
 }
 
 // ---------- 空と光 ----------
 export function createSky({ renderer, scene, parent: g, keep, cfg }) {
-  const skyMat = keep(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, low: { value: new THREE.Color() }, cl: { value: new THREE.Color() }, disc: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, stars: { value: 0 }, size: { value: .9998 }, glow: { value: 0 }, plain: { value: 0 } },
+  const skyMat = keep(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, low: { value: new THREE.Color() }, cl: { value: new THREE.Color() }, disc: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, stars: { value: 0 }, size: { value: .9998 }, glow: { value: 0 }, plain: { value: 0 }, heap: { value: cfg.heap ?? 1 }, thin: { value: cfg.cloud ?? .82 } },
     vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform vec3 a, b, low, cl, disc, sun; uniform float stars, size, glow, plain; varying vec3 d;
+    fragmentShader: `uniform vec3 a, b, low, cl, disc, sun; uniform float stars, size, glow, plain, heap, thin; varying vec3 d;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.2))) * 43758.5); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
       vec2 pile_(vec2 pz, float y){ float pile = n(pz) * .5 + n(pz * 2.2 + 7.) * .28 + n(pz * 4.7) * .15 + n(pz * 9.) * .07; return vec2(smoothstep(.0, .05, pile - .42 - y * 2.6 - .22 * n(vec2(pz.x * .35, 3.))) * smoothstep(-.005, .012, y), .45 + .55 * smoothstep(.30, .62, n(pz * 2.2 + vec2(7.3, 7.8)) * .6 + y * 3.)); }
       void main(){ vec3 v = normalize(d); float y = v.y, m = dot(v, sun); vec3 c = mix(b, a, pow(clamp(y, 0., 1.), .5)); c += disc * glow * (pow(max(m, 0.), 8.) * .35 + pow(max(m, 0.), 90.) * .5);
         vec2 p = v.xz / max(y + .10, .05) * 1.1; float q = n(p) * .5 + n(p * 2.1 + 4.) * .27 + n(p * 4.3) * .15 + n(p * 8.7) * .08; float cover = smoothstep(.50, .76, q) * smoothstep(.02, .2, y);
         if (stars > 0.) { vec3 k = v * 150., id = floor(k); float s = h(id.xy + id.z * 17.3); vec3 o = fract(k) - .5; c += stars * step(.985, s) * smoothstep(.3, 0., length(o)) * (.25 + 1.6 * pow(fract(s * 91.7), 4.)) * smoothstep(.02, .25, y) * (1. - cover); }
-        c += disc * smoothstep(size, size + .00006, m) * (1. - plain) * (1. - cover * .8) * 4.; c = mix(c, cl + disc * glow * pow(max(m, 0.), 6.) * .4, cover * .82);
+        c += disc * smoothstep(size, size + .00006, m) * (1. - plain) * (1. - cover * .8) * 4.; c = mix(c, cl + disc * glow * pow(max(m, 0.), 6.) * .4, cover * thin);
         // 水平線の入道雲。継ぎ目が出ないよう、前半分と後ろ半分を別に作って重ねる
-        float half_ = smoothstep(-.12, .12, v.x); if (y < .3 && plain < .5) { vec2 r1 = pile_(vec2(atan(v.z, v.x) * 7., y * 26.), y), r2 = pile_(vec2(atan(-v.z, -v.x) * 7. + 41., y * 26.), y), k = mix(r2, r1, half_); c = mix(c, mix(b, cl * 1.06, k.y), k.x * .85); }
+        float half_ = smoothstep(-.12, .12, v.x); if (heap > 0. && y < .3 && plain < .5) { vec2 r1 = pile_(vec2(atan(v.z, v.x) * 7., y * 26.), y), r2 = pile_(vec2(atan(-v.z, -v.x) * 7. + 41., y * 26.), y), k = mix(r2, r1, half_); c = mix(c, mix(b, cl * 1.06, k.y), k.x * .85); }
         c = mix(c, low, smoothstep(0., -.03, y) * plain); gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

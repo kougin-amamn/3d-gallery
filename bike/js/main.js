@@ -10,6 +10,7 @@ import { Drive } from './drive.js';
 import { BikeSound } from './sound.js';
 import { makeRoute, buildIsland } from './island.js';
 import { loadTsunoshima, buildTsunoshima } from './tsunoshima.js';
+import { loadNishiizu, buildNishiizu } from './nishiizu.js';
 import { createRide } from './ride.js';
 import { makeContact } from './contact.js';
 import { createSpec } from './spec.js';
@@ -26,7 +27,7 @@ async function main() {
   const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr, cbx400f: Cbx400f }, IDS = Object.keys(cfg.bikes), kits = {};
   const kit = async (id) => kits[id] ??= Object.fromEntries(await Promise.all(['rig', 'sound', 'spec'].map(async (n) => [n, await json(`${cfg.bikes[id].data}${n}.json`)])));      // 動く部品・音・諸元
   let bikeId = params.get('bike') || store.get('bike-id'); if (!cfg.bikes[bikeId]) bikeId = cfg.start; let B = cfg.bikes[bikeId], K = await kit(bikeId);
-  const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], pack = C.data ? await loadTsunoshima(C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 架空の島
+  const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], SCENES = { tsunoshima: [loadTsunoshima, buildTsunoshima], nishiizu: [loadNishiizu, buildNishiizu] }[course], pack = SCENES ? await SCENES[0](C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 西伊豆スカイライン / 架空の島
   let qMode = params.get('q') || 'auto', qLevel = Q.levels[qMode] ? qMode : matchMedia('(pointer: coarse)').matches ? 'medium' : Q.start;
   const loadModel = async (name, on, id = bikeId) => KINDS[id].load(cfg.bikes[id].models[name].file, (await kit(id)).rig, (n) => on?.(n / cfg.bikes[id].models[name].bytes));
   let bike = await loadModel(Q.levels[qLevel].model, (v) => loading.at(v * .7)), using = Q.levels[qLevel].model, asked = `${bikeId}/${using}`;
@@ -37,13 +38,13 @@ async function main() {
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(V.fov, innerWidth / innerHeight, .08, pack?.cfg.far ?? 4000);
   const route = pack ? pack.route : makeRoute(cfg.island.route); if (pack) route.start = pack.cfg.start; else route.far = cfg.island.route.radius + 130;
-  const island = pack ? buildTsunoshima({ renderer, scene, route, pack }) : buildIsland({ renderer, scene, route, cfg: cfg.island }), ride = createRide(cfg, route), root = ride.root, drive = new Drive(B.drive); ride.tune(B.ride);
+  const island = pack ? SCENES[1]({ renderer, scene, route, pack }) : buildIsland({ renderer, scene, route, cfg: cfg.island }), ride = createRide(cfg, route), root = ride.root, drive = new Drive(B.drive); ride.tune(B.ride);
   const contact = makeContact(cfg.contact); contact.fit(bike); root.add(bike.object, contact.group); scene.add(root);
 
   // ---------- 視点 ----------
   let tilt = 0;
   const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false; controls.minDistance = V.minDistance; controls.maxDistance = V.maxDistance; controls.maxPolarAngle = THREE.MathUtils.degToRad(V.maxPolarDeg);
-  const views = Object.fromEntries(V.list.map((v) => [v.id, v])), viewOf = (id) => B.views?.[id] ?? views[id], flat = new THREE.Matrix4(); let tween = null, viewId = V.start, ui = null;
+  const views = Object.fromEntries(V.list.map((v) => [v.id, v])), viewOf = (id) => B.views?.[id] ?? pack?.cfg.views?.[id] ?? views[id], flat = new THREE.Matrix4(); let tween = null, viewId = V.start, ui = null;
   function viewPose(id) { const v = viewOf(id), k = camera.aspect < 1 && id !== 'cockpit' ? Math.min(V.portraitMax, V.portraitK / camera.aspect) : 1; flat.makeRotationY(root.rotation.y).setPosition(root.position); const target = new THREE.Vector3(...v.target), pos = new THREE.Vector3(...v.pos).sub(target).multiplyScalar(k).add(target); return { pos: pos.applyMatrix4(flat), target: target.applyMatrix4(flat) }; }
   function setView(id, instant = false) { viewId = id; tilt = 0; controls.minDistance = id === 'cockpit' ? .3 : V.minDistance; if (instant) { const to = viewPose(id); camera.position.copy(to.pos); controls.target.copy(to.target); controls.update(); tween = null; } else tween = { t: 0, id, fromPos: camera.position.clone(), fromTarget: controls.target.clone() }; ui?.navSet(id); }
 
@@ -57,7 +58,7 @@ async function main() {
 
   // ---------- 音(ボタンを押してから鳴らす) ----------
   let sound = null, on = false; const exhaust = new THREE.Vector3();
-  async function setSound(next) { try { if (next && !sound) { sound = new BikeSound(new AudioContext(), { sea: cfg.sea, ...K.sound }); if (!ride.state.running) drive.running = false; } on = next; if (sound) await (on ? sound.ctx.resume() : sound.ctx.suspend()); if (on && !drive.running) { drive.start(); sound.start(); } } catch (e) { console.warn('音を出せません', e); on = false; } ui.setAction('sound', { icon: on ? 'sound' : 'soundOff', pressed: on }); }
+  async function setSound(next) { try { if (next && !sound) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); if (!ride.state.running) drive.running = false; } on = next; if (sound) await (on ? sound.ctx.resume() : sound.ctx.suspend()); if (on && !drive.running) { drive.start(); sound.start(); } } catch (e) { console.warn('音を出せません', e); on = false; } ui.setAction('sound', { icon: on ? 'sound' : 'soundOff', pressed: on }); }
   document.addEventListener('visibilitychange', () => { if (on && sound) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
 
   // ---------- 操作UI(3d-gallery 共通の Stage UI) ----------
@@ -109,7 +110,7 @@ async function main() {
     bikeId = id; B = cfg.bikes[id]; K = nextKit; store.set('bike-id', id); drive.use(B.drive); ride.tune(B.ride);
     document.querySelectorAll('[aria-labelledby="sui-speed-l"] button').forEach((b, i) => { b.textContent = B.ride.speeds[i]; }); setSpeed(speedAt);
     document.querySelector('.sui-title small').textContent = B.title; const shown = spec.shown; spec.remove(); spec = makeSpec(); if (shown) spec.open(); colorRow();
-    if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), { sea: cfg.sea, ...K.sound }); sound.started = true; } } if (viewId === 'cockpit') setView('cockpit');
+    if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); sound.started = true; } } if (viewId === 'cockpit') setView('cockpit');
   }
   const colorRow = () => { for (const k of IDS) if (cfg.bikes[k].colors) { ui.set('color-' + k, colorOf(k)); document.getElementById(`sui-color-${k}-l`).closest('.sui-item').style.display = k === bikeId ? '' : 'none'; } };
   let changing = false; async function useBike(id) { if (changing || id === bikeId) { ui.set('bike', IDS.indexOf(bikeId)); return; } changing = true; swap.disabled = true; swap.textContent = '読み込み中'; await useModel(Q.levels[qLevel].model, id); ui.set('bike', IDS.indexOf(bikeId)); swap.textContent = '乗り換え'; swap.disabled = false; changing = false; if (using !== Q.levels[qLevel].model) useModel(Q.levels[qLevel].model); }
@@ -132,7 +133,7 @@ async function main() {
     if (viewId === 'cockpit' && !tween && !calm) camera.rotateZ(st.bank * .45);
     island.update(dt, st.s, root.position, camera); if (on && sound) { sound.update(kmh, drive, signal !== 'off' && !!bike.lit); sound.place(camera, exhaust.set(...B.exhaust).applyMatrix4(root.matrixWorld)); }
     const text = Math.round(kmh) + '|' + (drive.gear || 'N'); if (text !== shown) { shown = text; spdEl.textContent = Math.round(kmh); gearEl.textContent = drive.gear ? drive.gear + '速' : 'N'; }
-    renderer.render(scene, camera);
+    island.render ? island.render(camera) : renderer.render(scene, camera);
   }
   setView(params.get('view') in views ? params.get('view') : V.start, true);
   loading.at(.93); await breathe(); await renderer.compileAsync(scene, camera); frame(0); loading.done();
