@@ -38,22 +38,6 @@
       "version": "v1.1"
     },
     {
-      "id": "shallows",
-      "title": "光の浅瀬",
-      "en": "Sunlit Shallows",
-      "href": "./shallows/",
-      "thumb": "./assets/thumbs/shallows.jpg",
-      "accent": "#9BE7DE",
-      "description": "晴れた日の浅い海の中から、揺れる水面と光の筋、砂の上の光の網目を眺める作品。水面・網目・光の筋はすべて同じ波から計算しています。夜明けから夜まで、8分かけてゆっくり移ろいます。",
-      "features": [
-        "水中から見上げる水面と、空が丸く見える「スネルの窓」",
-        "水面の揺れと一緒に動く光の網目と光の筋",
-        "夜明け・朝・昼・夕・夜の移ろいと、水の音"
-      ],
-      "controls": "眺めるだけ・右下で水の音・歯車から時間帯と速さ",
-      "version": "v0.1"
-    },
-    {
       "id": "bike",
       "title": "バイクツーリング",
       "en": "Motorcycle Touring",
