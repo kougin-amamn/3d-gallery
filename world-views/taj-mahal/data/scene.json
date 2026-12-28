@@ -35,8 +35,9 @@
   "targetMs": 28,
   "smoothMs": 21,
   "easeDpr": 1.1,
-  "minDpr": 0.8,
-  "gain": 0.9
+  "minDpr": 0.9,
+  "gain": 0.9,
+  "restoreDpr": 1.0
  },
  "shadow": {
   "near": {
@@ -757,12 +758,46 @@
   }
  ],
  "relief": {
-  "dado": 1.7,
-  "plinth": 1.5,
+  "dado": 1.5,
+  "plinth": 1.15,
   "jali": 1.0,
   "floor": 0.6,
   "surr": 0.7,
   "walk": 1.0,
   "pave": 0.9
+ },
+ "meters": {
+  "marble": [
+   6,
+   6
+  ],
+  "joint": [
+   6,
+   6
+  ],
+  "floor": [
+   4,
+   4
+  ],
+  "surr": [
+   4,
+   4
+  ],
+  "plinth": [
+   5.6,
+   6
+  ],
+  "dado": [
+   3.2,
+   3.2
+  ],
+  "facade": [
+   16.46,
+   28.44
+  ],
+  "band": [
+   6,
+   6
+  ]
  }
 }

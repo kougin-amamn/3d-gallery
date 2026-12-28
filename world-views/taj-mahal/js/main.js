@@ -14,29 +14,29 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 async function boot() {
   const D = await (await fetch('data/scene.json')).json();
   if (location.pathname.includes('/world-views/')) $('#back').hidden = false; // 一覧の中で開いたときだけ
-  const mobile = params.get('q') ? params.get('q') === 'mobile' : (matchMedia('(pointer:coarse)').matches || innerWidth < 700), Q = mobile ? D.quality.mobile : D.quality.high, T = D.tuning, KEY = 'taj-dpr';
+  const mobile = params.get('q') ? params.get('q') === 'mobile' : (matchMedia('(pointer:coarse)').matches || innerWidth < 700), Q = mobile ? D.quality.mobile : D.quality.high, T = D.tuning, KEY = 'taj-dpr-2';
   const canvas = $('#view'); let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch (e) { $('#load').textContent = 'この端末では3D表示(WebGL)を使えないようです。'; return; }
-  let dpr = Math.min(devicePixelRatio || 1, Q.maxDpr); if (!params.has('test')) try { const v = +localStorage.getItem(KEY); if (v >= T.minDpr) dpr = Math.min(dpr, v); } catch { }
+  let dpr = Math.min(devicePixelRatio || 1, Q.maxDpr); if (!params.has('test')) try { const v = +localStorage.getItem(KEY); if (v >= T.minDpr) dpr = Math.min(dpr, Math.max(v, T.restoreDpr)); /* 前回下げた解像度を引きずりすぎない */ } catch { }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.info.autoReset = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, .15, 14000);
 
   // ---------- 読み込み
-  let done = 0; const total = 27, step = p => p.then(v => { const k = Math.round(++done / total * 100); $('#bar').style.width = k + '%'; $('#pct').textContent = k + '%'; return v; });
+  let done = 0; const total = 28, step = p => p.then(v => { const k = Math.round(++done / total * 100); $('#bar').style.width = k + '%'; $('#pct').textContent = k + '%'; return v; });
   const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); const tl = new THREE.TextureLoader();
   const tex = (f, o = {}) => step(tl.loadAsync('assets/' + f).then(t => { if (o.srgb !== false) t.colorSpace = THREE.SRGBColorSpace; if (o.rep !== false) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = mobile ? 4 : 12; if (o.mirror) t.wrapS = THREE.MirroredRepeatWrapping; if (mobile && !o.keep && t.image.width >= 1500) { const c = document.createElement('canvas'); c.width = t.image.width >> 1; c.height = t.image.height >> 1; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; } return t; })); // スマホでは大きな絵を半分にして記憶量を抑える
   const names = ['marble', 'facade', 'band', 'joint', 'plinth', 'floor', 'redfac', 'red', 'redplain', 'pave', 'walk', 'dado', 'jali', 'chev', 'surr'], carved = ['plinth', 'floor', 'pave', 'walk', 'dado', 'jali', 'surr'];
   const [gT, gTree, trees, tDet, tGar, ...maps] = await Promise.all([step(gl.loadAsync('assets/taj.glb')), step(gl.loadAsync('assets/trees.glb')), step(fetch('data/trees.json').then(r => r.json())), tex('detail.png', { srgb: false }), tex(`garden${Q.suffix}.jpg`, { rep: false, keep: true }), ...names.map(n => tex(n + '.jpg', { mirror: n === 'facade' })), ...carved.map(n => tex(n + '_n.jpg', { srgb: false }))]);
-  const flatN = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); flatN.needsUpdate = true;
+  const tStone = await tex('stone.jpg', { srgb: false }); const flatN = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); flatN.needsUpdate = true;
 
   // ---------- 共通の値
   const C3 = () => ({ value: new THREE.Color() }), U = { uZen: C3(), uMid: C3(), uHor: C3(), uGlow: C3(), uAmb: C3(), uSunC: C3(), uGnd: C3(), uSunD: { value: V3(1, 0, 0) }, uGlowD: { value: V3(1, 0, 0) }, uMoonD: { value: V3(0, -1, 0) }, uMoonK: { value: 0 }, uHaze: { value: 1 }, uMist: { value: 1 }, uTime: { value: 0 }, uGlowK: { value: 1 }, uDisc: { value: 1 }, uStar: { value: 0 }, uNight: { value: 0 }, uClipY: { value: -1e5 }, uDet: { value: tDet }, uSA: { value: null }, uSB: { value: null }, uMA: { value: new THREE.Matrix4() }, uMB: { value: new THREE.Matrix4() }, uTx: { value: new THREE.Vector2(1 / Q.shadowNear, 1 / Q.shadowFar) }, uRef: { value: null }, uMir: { value: new THREE.Matrix4() }, uMirY: { value: -.06 } };
   const DS = THREE.DoubleSide, mat = (v, f, u = {}, o = {}) => new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, vertexShader: v, fragmentShader: f, side: DS, ...o });
-  const M = {}, red = /red|pave|walk/; names.forEach((n, i) => { const k = carved.indexOf(n), R = D.relief[n]; M[n] = mat(S.stoneV, S.stoneF, { uMap: { value: maps[i] }, uNrm: { value: k < 0 ? flatN : maps[names.length + k] }, uRelief: { value: k < 0 ? 0 : R }, uMarble: { value: red.test(n) ? 0 : 1 }, uPolish: { value: n === 'floor' ? .5 : red.test(n) ? .04 : n === 'surr' ? .15 : .30 } }); });
-  M.trim = mat(S.stoneV, S.stoneF, { uMap: { value: maps[0] }, uNrm: { value: flatN }, uRelief: { value: 0 }, uMarble: { value: 1 }, uPolish: { value: .05 } });
+  const M = {}, red = /red|pave|walk/; names.forEach((n, i) => { const k = carved.indexOf(n), R = D.relief[n]; M[n] = mat(S.stoneV, S.stoneF, { uMap: { value: maps[i] }, uNrm: { value: k < 0 ? flatN : maps[names.length + k] }, uRelief: { value: k < 0 ? 0 : R }, uStone: { value: tStone }, uMeter: { value: new THREE.Vector2(...(D.meters[n] || [0, 0])) }, uMarble: { value: red.test(n) ? 0 : 1 }, uPolish: { value: n === 'floor' ? .5 : red.test(n) ? .04 : n === 'surr' ? .15 : .30 } }); });
+  M.trim = mat(S.stoneV, S.stoneF, { uMap: { value: maps[0] }, uNrm: { value: flatN }, uRelief: { value: 0 }, uStone: { value: tStone }, uMeter: { value: new THREE.Vector2(6, 6) }, uMarble: { value: 1 }, uPolish: { value: .05 } });
   M.gold = mat(S.stoneV, S.goldF); M.water = mat(S.waterV, S.waterF); M.land = mat(S.landV, S.landF); const mTree = mat(S.treeV, S.treeF);
   const casters = [], water = [], all = [];
-  gT.scene.traverse(o => { if (!o.isMesh) return; const k = o.name.split(/[|_]/)[0].replace(/\d+$/, ''); const m = M[k]; if (!m) { console.warn('素材なし', o.name); return; } if (k === 'land') o.geometry.computeVertexNormals(); o.material = m; if (k === 'water') water.push(o); else if (!/^(land|trim|dado|jali|walk|surr)$/.test(k)) casters.push(o); // 薄い飾りは影の計算から外して軽くする
+  gT.scene.traverse(o => { if (!o.isMesh) return; const k = o.name.split(/[|_]/)[0].replace(/\d+$/, ''); const m = M[k]; if (!m) { console.warn('素材なし', o.name); return; } if (k === 'land') o.geometry.computeVertexNormals(); o.material = m; if (k === 'water') water.push(o); else if (!/^(land|dado|jali|walk|surr)$/.test(k)) casters.push(o); // 薄い飾りは影の計算から外して軽くする
     all.push(o); }); scene.add(gT.scene);
   const plane = (w, h, x, y, z, m, seg = 1) => { const g = new THREE.PlaneGeometry(w, h, seg, seg); g.rotateX(-Math.PI / 2); g.translate(x, y, z); const o = new THREE.Mesh(g, m); scene.add(o); return o; };
   plane(300, 300, 0, 0, 205.9, mat(S.waterV.replace('uniform mat4 uMir;', '').replace('varying vec4 vR;', '').replace('vR=uMir*w;', ''), S.groundF, { uMap: { value: tGar } }), 4);

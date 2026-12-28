@@ -16,21 +16,26 @@ vec3 fog(vec3 col,vec3 wp){
 `;
 export const SHADOW = /* glsl */`
 uniform highp sampler2DShadow uSA,uSB; uniform mat4 uMA,uMB; uniform vec2 uTx;
-float pcf(highp sampler2DShadow s,vec3 c,float t){ float r=0.; r+=texture(s,c+vec3(-.5,-1.2,0.)*t); r+=texture(s,c+vec3(1.2,-.5,0.)*t); r+=texture(s,c+vec3(.5,1.2,0.)*t); r+=texture(s,c+vec3(-1.2,.5,0.)*t); return r*.25; }
-float shadow(vec3 p,vec3 n){ vec3 a=(uMA*vec4(p+n*.09,1.)).xyz; if(all(greaterThan(a,vec3(.01)))&&all(lessThan(a,vec3(.99)))) return pcf(uSA,a-vec3(0.,0.,.0004),uTx.x);
+float pcf(highp sampler2DShadow s,vec3 c,float t){ // 円状に散らした8点の平均で、影の縁をなめらかに
+  float r=0.; r+=texture(s,c+vec3(.62,.25,0.)*t); r+=texture(s,c+vec3(-.25,.62,0.)*t); r+=texture(s,c+vec3(-.62,-.25,0.)*t); r+=texture(s,c+vec3(.25,-.62,0.)*t);
+  r+=texture(s,c+vec3(1.35,1.5,0.)*t); r+=texture(s,c+vec3(-1.5,1.35,0.)*t); r+=texture(s,c+vec3(-1.35,-1.5,0.)*t); r+=texture(s,c+vec3(1.5,-1.35,0.)*t); r*=.125; return smoothstep(.06,.94,r); }
+float shadow(vec3 p,vec3 n){ vec3 a=(uMA*vec4(p+n*.06,1.)).xyz; if(all(greaterThan(a,vec3(.01)))&&all(lessThan(a,vec3(.99)))) return pcf(uSA,a-vec3(0.,0.,.0004),uTx.x);
   vec3 b=(uMB*vec4(p+n*.32,1.)).xyz; if(all(greaterThan(b,vec3(.01)))&&all(lessThan(b,vec3(.99)))) return pcf(uSB,b-vec3(0.,0.,.0007),uTx.y); return 1.; }
 `;
 const W = 'varying vec3 vW;', CLIP = 'if(vW.y<uClipY) discard;';
-export const stoneV = `attribute vec4 color; ${W} varying vec3 vN; varying vec2 vU; varying vec4 vC; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normal; vU=uv; vC=color; gl_Position=projectionMatrix*viewMatrix*w; }`;
-export const stoneF = COMMON + SHADOW + `${W} varying vec3 vN; varying vec2 vU; varying vec4 vC; uniform sampler2D uMap,uNrm; uniform float uMarble,uPolish,uRelief;
+// centroid: 輪郭の画素で、向きや陰りの値が三角形の外へはみ出さないようにする
+export const stoneV = `attribute vec4 color; ${W} centroid varying vec3 vN; varying vec2 vU; centroid varying vec4 vC; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normal; vU=uv; vC=color; gl_Position=projectionMatrix*viewMatrix*w; }`;
+export const stoneF = COMMON + SHADOW + `${W} centroid varying vec3 vN; varying vec2 vU; centroid varying vec4 vC; uniform sampler2D uMap,uNrm; uniform float uMarble,uPolish,uRelief; uniform sampler2D uStone; uniform vec2 uMeter;
 // 法線マップ:石の彫り・目地・石ごとのわずかな傾き
 vec3 relief(vec3 n,float dist){ vec3 a=dFdx(vW),b=dFdy(vW); vec2 p=dFdx(vU),q=dFdy(vU); vec3 b1=cross(b,n),a1=cross(n,a); vec3 T=b1*p.x+a1*q.x,B=b1*p.y+a1*q.y; float m=max(dot(T,T),dot(B,B)); if(!(m>1e-20)) return n;
   vec3 t=texture2D(uNrm,vU).xyz*2.-1.; t.xy*=uRelief*(1.-.7*smoothstep(30.,140.,dist)); return normalize((T*t.x+B*t.y)*inversesqrt(m)+n*max(t.z,.05)); }
 void main(){ ${CLIP}
-  vec3 n=normalize(vN+1e-6); vec3 v=normalize(cameraPosition-vW); if(dot(n,v)<0.) n=-n; float dist=distance(cameraPosition,vW); vec3 g0=n; if(uRelief>0.) n=relief(n,dist);
+  // 裏表は、なめらかにした向きでなく実際の面で決める(丸い縁が白く光るのを防ぐ)
+  vec3 n=normalize(vN+1e-6); vec3 v=normalize(cameraPosition-vW); vec3 fc=cross(dFdx(vW),dFdy(vW)); if(dot(fc,v)<0.) fc=-fc; if(dot(n,fc)<0.) n=-n; float dist=distance(cameraPosition,vW); vec3 g0=n; if(uRelief>0.) n=relief(n,dist);
   vec4 vc=clamp(vC,0.,1.); vec3 a=texture2D(uMap,vU).rgb*vc.rgb; float ao=vc.a*vc.a*.955+.045; // 輪郭で補間が範囲外に出ると白く光るので抑える
-  float d1=texture2D(uDet,(abs(n.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y))*.23).b-.5,d2=texture2D(uDet,(abs(n.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y))*.021+.3).b-.5; a*=1.+d1*.10*(1.-smoothstep(20.,120.,dist))+d2*mix(.16,.09,uMarble);
-  if(dist<14.){ float g=texture2D(uDet,(abs(g0.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y))*2.3).b-.5; a*=1.+g*mix(.16,.07,uMarble)*(1.-smoothstep(5.,14.,dist)); } // 近くでは石の粒
+  float d1=texture2D(uDet,(abs(n.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y))*.23).b-.5,d2=texture2D(uDet,(abs(n.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y))*.021+.3).b-.5; a*=1.+d1*mix(.10,.025,uMarble)*(1.-smoothstep(20.,120.,dist))+d2*mix(.16,.09,uMarble);
+  if(dist<14.){ float g=texture2D(uDet,(abs(g0.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y))*2.3).b-.5; a*=1.+g*.16*(1.-uMarble)*(1.-smoothstep(5.,14.,dist)); } // 近くでは石の粒
+  if(uMeter.x>0.&&dist<40.){ vec2 m=vU*uMeter; float s1=texture2D(uStone,m*.91).r-.5,s2=texture2D(uStone,mat2(.80,.60,-.60,.80)*m*.31+.37).r-.5; a*=1.+(s1*.20*(1.-smoothstep(6.,22.,dist))+s2*.13)*(1.-smoothstep(22.,40.,dist)); } // 磨いた大理石の細かい筋
   float nl=dot(n,uSunD); float sh=nl>0.&&dot(g0,uSunD)>-.05?shadow(vW,g0):0.;
   vec3 sky=uAmb*ao*(.80+.20*n.y+.35*dot(n-g0,normalize(vec3(uGlowD.x,.9,uGlowD.z))))+uGnd*ao*max(.42-.42*n.y,0.)*.34*dot(uAmb+uSunC*.4,vec3(.33));
   vec3 c=a*(sky+uSunC*max(nl,0.)*sh);
@@ -38,7 +43,7 @@ void main(){ ${CLIP}
   c+=uMarble*a*uSunC*vec3(1.,.80,.62)*(.055*ao+.05*smoothstep(-.35,.25,nl)*(1.-max(nl,0.))*ao);
   vec3 r=reflect(-v,n); float f=.03+.32*pow(1.-clamp(dot(n,v),.06,1.),5.); c+=uPolish*(skyCol(vec3(r.x,abs(r.y),r.z))*f*ao+uSunC*sh*pow(max(dot(r,uSunD),0.),48.)*.35);
   gl_FragColor=safe(fog(c,vW)); }`;
-export const goldF = COMMON + SHADOW + `${W} varying vec3 vN; varying vec2 vU; varying vec4 vC; void main(){ ${CLIP} vec3 n=normalize(vN+1e-6),v=normalize(cameraPosition-vW); if(dot(n,v)<0.)n=-n; vec3 r=reflect(-v,n); vec3 a=vec3(.86,.60,.26)*clamp(vC.rgb,0.,1.);
+export const goldF = COMMON + SHADOW + `${W} centroid varying vec3 vN; varying vec2 vU; centroid varying vec4 vC; void main(){ ${CLIP} vec3 n=normalize(vN+1e-6),v=normalize(cameraPosition-vW); if(dot(n,v)<0.)n=-n; vec3 r=reflect(-v,n); vec3 a=vec3(.86,.60,.26)*clamp(vC.rgb,0.,1.);
   vec3 e=r.y>0.?skyCol(r):uGnd*.35*dot(uAmb,vec3(.6)); vec3 c=a*(e*(.35+.65*clamp(vC.a,0.,1.))+uSunC*(pow(max(dot(r,uSunD),0.),22.)*2.2+max(dot(n,uSunD),0.)*.25)); gl_FragColor=safe(fog(c,vW)); }`;
 export const groundF = COMMON + SHADOW + `${W} uniform sampler2D uMap; void main(){ ${CLIP} vec2 q=abs(vec2(vW.x,vW.z-204.)); if((q.x<2.5&&q.y>16.3&&vW.z>58.6&&vW.z<349.9)||(q.y<2.5&&q.x>16.3&&q.x<145.9)) discard; float dist=distance(cameraPosition,vW); vec2 t=vec2((vW.x+150.)/300.,1.-(vW.z-55.9)/300.); vec3 a=texture2D(uMap,t).rgb; vec3 d=texture2D(uDet,vW.xz*.31).rgb-.5,e=texture2D(uDet,vW.xz*1.7).rgb-.5;
   float gr=smoothstep(.0,.06,a.g-a.r); float k=1.-smoothstep(12.,90.,dist); a*=1.+(d.b*.45+e.b*.9*gr+e.r*.3*(1.-gr))*k+(texture2D(uDet,vW.xz*.013).b-.5)*.3; vec3 n=vec3(0.,1.,0.);

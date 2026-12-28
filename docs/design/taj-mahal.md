@@ -35,6 +35,13 @@ MIT Libraries Dome「detail, paved walkways in the garden, 1967」(G. E. Kidder 
 
 模様は `tex.py`(平らな図)と `relief.py`(凹凸のある石)。凹凸の強さは `data/scene.json` の `relief`。
 
+## v1.2 大理石の質感
+- 石の筋: 流れの向きがあり、太さ・濃さが変わって途中で消える筋を計算(`tex.py` の `veinfield`)。石1枚ごとに別の場所から切り出し、向きも変える
+- 近く(約20m以内)では、1px≒1mm の細かい筋 `stone.jpg` を重ねる。素材ごとの実寸は `data/scene.json` の `meters`
+- 浮き彫りの法線マップ: 2倍で描いて縮め、色を間引かない JPEG(4:4:4)で保存
+- 影の縁を8点の平均でなめらかに。枠や縁取りも影を落とす
+- 前回下げた解像度を引き継ぐのは 1.0 倍まで(`tuning.restoreDpr`)
+
 ## 作り方
 - 形は `build/taj.py`(寸法は `spec.py`)で作り、Blender で確認。くぼみや軒下の暗さは Blender の Cycles で焼き込み
 - 太陽と月は、アーグラの緯度から実際の動きを計算。影は廟のまわりを細かく、庭全体を粗く、2枚の影の地図で描く
@@ -45,6 +52,7 @@ MIT Libraries Dome「detail, paved walkways in the garden, 1967」(G. E. Kidder 
 - 壁の碑文は、文字を写さず植物の模様に置き換えた
 - 廟の中には入れない。人、観光用の設備、周囲の町は作っていない
 - 月の高さは、対岸から廟と一緒に見える夜を選んだ
+
 
 ## 作り直す手順(制作用の一式 taj-mahal.zip の build フォルダで。このリポジトリには入れていない)
 `tex.py` → `relief.py` → `taj.py` → `env.py` → `bake.py` → `raw.py` → `pack.mjs`
