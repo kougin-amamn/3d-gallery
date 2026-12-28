@@ -38,11 +38,11 @@
    "models": {
     "standard": {
      "file": "./models/eliminator.glb",
-     "bytes": 1011608
+     "bytes": 1500064
     },
     "light": {
      "file": "./models/eliminator_light.glb",
-     "bytes": 513832
+     "bytes": 587724
     }
    },
    "drive": {
@@ -98,11 +98,11 @@
    "models": {
     "standard": {
      "file": "./models/hayabusa.glb",
-     "bytes": 1153140
+     "bytes": 1501100
     },
     "light": {
      "file": "./models/hayabusa_light.glb",
-     "bytes": 615028
+     "bytes": 669852
     }
    },
    "drive": {
@@ -250,11 +250,11 @@
    "models": {
     "standard": {
      "file": "./models/cbr250rr.glb",
-     "bytes": 1744604
+     "bytes": 2095980
     },
     "light": {
      "file": "./models/cbr250rr_light.glb",
-     "bytes": 765096
+     "bytes": 794204
     }
    },
    "drive": {
