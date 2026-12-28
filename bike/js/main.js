@@ -10,6 +10,7 @@ import { BikeSound } from './sound.js';
 import { makeRoute, buildIsland } from './island.js';
 import { loadTsunoshima, buildTsunoshima } from './tsunoshima.js';
 import { createRide } from './ride.js';
+import { makeContact } from './contact.js';
 import { createSpec } from './spec.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = (id) => document.getElementById(id), status = $('status'), params = new URLSearchParams(location.search);
@@ -36,7 +37,7 @@ async function main() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(V.fov, innerWidth / innerHeight, .08, pack?.cfg.far ?? 4000);
   const route = pack ? pack.route : makeRoute(cfg.island.route); if (pack) route.start = pack.cfg.start; else route.far = cfg.island.route.radius + 130;
   const island = pack ? buildTsunoshima({ renderer, scene, route, pack }) : buildIsland({ renderer, scene, route, cfg: cfg.island }), ride = createRide(cfg, route), root = ride.root, drive = new Drive(B.drive); ride.tune(B.ride);
-  root.add(bike.object); scene.add(root);
+  const contact = makeContact(cfg.contact); contact.fit(bike); root.add(bike.object, contact.group); scene.add(root);
 
   // ---------- 視点 ----------
   let tilt = 0;
@@ -100,7 +101,7 @@ async function main() {
     try {
       const next = await loadModel(name, null, id), nextKit = await kit(id); if (asked !== want) { next.dispose(); return; }
       const old = bike, other = id !== bikeId; for (const k of ['speed', 'last', 'parked', 'bank', 'steering']) next[k] = old[k]; next.setDistance(old.distance); next.pose(); dress(next, id); next.setEnv(island.environment, times[time].bikeEnv); next.setLights(lamp, darkness());
-      root.add(next.object); root.remove(old.object); try { await renderer.compileAsync(scene, camera); } finally { old.dispose(); } bike = next; using = name; if (other) board(id, nextKit); setLamp(lamp); setSignal(signal);
+      root.add(next.object); root.remove(old.object); try { await renderer.compileAsync(scene, camera); } finally { old.dispose(); } bike = next; contact.fit(bike); using = name; if (other) board(id, nextKit); setLamp(lamp); setSignal(signal);
     } catch (e) { console.warn('モデルを切り替えられません', e); asked = `${bikeId}/${using}`; }
   }
   function board(id, nextKit) {      // 乗り換え: 走り・音・諸元・題をそのバイクのものにする

@@ -1,4 +1,9 @@
 {
+ "contact": {
+  "lift": 0.012,
+  "tyre": { "size": [0.26, 0.5], "opacity": 0.85 },
+  "body": { "size": [0.75, 1.9], "opacity": 0.4 }
+ },
  "ui": {
   "accent": "#FFB25A",
   "introSeconds": 7,
@@ -245,11 +250,11 @@
    "models": {
     "standard": {
      "file": "./models/cbr250rr.glb",
-     "bytes": 1131828
+     "bytes": 1744604
     },
     "light": {
      "file": "./models/cbr250rr_light.glb",
-     "bytes": 664984
+     "bytes": 765096
     }
    },
    "drive": {

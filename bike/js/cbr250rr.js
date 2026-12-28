@@ -29,7 +29,7 @@ function grade(m) {
 // 反転表示の液晶: 左から上へ回る回転計、速度、ギア。並びは実車の写真を参考にした
 const DASH = { c: [0, .925, .560], n: [0, .55, -.835], u: [0, .835, .55] }, W = .094, H = .082, PX = 512, PY = 446;
 function makeMeter() {
-  const mesh = new THREE.Group(); mesh.name = 'Meter'; const canvas = document.createElement('canvas'); canvas.width = PX; canvas.height = PY; const g = canvas.getContext('2d'), map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+  const mesh = new THREE.Group(); mesh.name = 'Meter'; const canvas = document.createElement('canvas'); canvas.width = PX * 2; canvas.height = PY * 2; const g = canvas.getContext('2d'); g.scale(2, 2); const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const n = new THREE.Vector3(...DASH.n), u = new THREE.Vector3(...DASH.u), r = new THREE.Vector3(-1, 0, 0), geo = new THREE.PlaneGeometry(W, H), mat = new THREE.MeshBasicMaterial({ map, transparent: true }), o = new THREE.Mesh(geo, mat); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, u, n)); o.position.set(...DASH.c).addScaledVector(n, .0075).addScaledVector(u, .004); mesh.add(o);
   const INK = '#f4e6c8', DIM = '#3a372f', edge = [[78, 14], [330, 14], [440, 118], [440, 352], [372, 434], [96, 434], [40, 366], [40, 104]], P = [];      // 回転計の目盛りの道: 左下から左を上がり、上を右へ
   for (let i = 0; i <= 160; i++) { const k = i / 160; P.push(k < .42 ? [92 - Math.sin(k / .42 * 1.4) * 22, 372 - k / .42 * 236] : [72 + ((k - .42) / .58) ** 1.12 * 330 + 2, 136 - Math.sin((k - .42) / .58 * 1.55) * 76]); }
