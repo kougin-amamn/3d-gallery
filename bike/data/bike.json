@@ -1,7 +1,5 @@
 {
  "ui": {
-  "title": "エリミネーター",
-  "en": "Kawasaki Eliminator",
   "accent": "#FFB25A",
   "intro": {
    "wide": "島を一周する海沿いの道。「走る」で発進し、曲がりで車体が傾きます。速さと時間帯は歯車から選べます。",
@@ -10,57 +8,225 @@
   "introSeconds": 7,
   "idleSeconds": 4
  },
- "models": {
-  "standard": {
-   "file": "./models/eliminator.glb",
-   "bytes": 1011608
+ "start": "eliminator",
+ "bikes": {
+  "eliminator": {
+   "title": "エリミネーター",
+   "en": "Kawasaki Eliminator",
+   "data": "./data/eliminator/",
+   "models": {
+    "standard": {
+     "file": "./models/eliminator.glb",
+     "bytes": 1011608
+    },
+    "light": {
+     "file": "./models/eliminator_light.glb",
+     "bytes": 513832
+    }
+   },
+   "drive": {
+    "note": "変速比と減速比は公式の諸元。変速の時機は推定",
+    "idle": 1350,
+    "cold": 1630,
+    "warm": 14,
+    "crank": 0.55,
+    "primary": 2.218,
+    "final": 3.071,
+    "gears": [
+     2.928,
+     2.055,
+     1.619,
+     1.333,
+     1.153,
+     1.037
+    ],
+    "wheel": 2.03,
+    "up": 4300,
+    "upHard": 6900,
+    "down": 2300,
+    "shift": 0.28,
+    "blip": 6800,
+    "redline": 11500,
+    "pull": 3.4,
+    "brake": 5.2
+   },
+   "ride": {
+    "speeds": [
+     30,
+     50,
+     70,
+     100
+    ],
+    "speed": 1,
+    "accel": 3.0,
+    "brake": 2.6,
+    "stop": 4.2,
+    "maxLeanDeg": 27,
+    "top": 60
+   },
+   "exhaust": [
+    -0.2,
+    0.35,
+    -0.7
+   ]
   },
-  "light": {
-   "file": "./models/eliminator_light.glb",
-   "bytes": 513832
+  "hayabusa": {
+   "title": "ハヤブサ",
+   "en": "Suzuki Hayabusa",
+   "data": "./data/hayabusa/",
+   "models": {
+    "standard": {
+     "file": "./models/hayabusa.glb",
+     "bytes": 1153140
+    },
+    "light": {
+     "file": "./models/hayabusa_light.glb",
+     "bytes": 615028
+    }
+   },
+   "drive": {
+    "note": "変速比と減速比は公式の諸元。アイドリングは録音から測った値(始動直後 約1560、暖まると約1310)。変速の時機と加速は推定。wheel は後輪1回転で進む距離(m)",
+    "idle": 1310,
+    "cold": 1560,
+    "warm": 25,
+    "crank": 0.55,
+    "primary": 1.596,
+    "final": 2.388,
+    "gears": [
+     2.615,
+     1.937,
+     1.526,
+     1.285,
+     1.136,
+     1.043
+    ],
+    "wheel": 1.95,
+    "up": 3900,
+    "upHard": 8800,
+    "down": 1900,
+    "shift": 0.16,
+    "blip": 6500,
+    "redline": 11000,
+    "pull": 6.5,
+    "brake": 7.0
+   },
+   "ride": {
+    "speeds": [
+     50,
+     80,
+     120,
+     180
+    ],
+    "speed": 1,
+    "accel": 5.5,
+    "brake": 4.5,
+    "stop": 5.5,
+    "maxLeanDeg": 36,
+    "top": 85
+   },
+   "exhaust": [
+    -0.28,
+    0.52,
+    -0.92
+   ],
+   "views": {
+    "cockpit": {
+     "pos": [
+      0,
+      1.36,
+      -0.42
+     ],
+     "target": [
+      0,
+      1.02,
+      1.4
+     ]
+    }
+   },
+   "colors": [
+    {
+     "id": "gold",
+     "label": "黒×金",
+     "paint": {
+      "color": "#050608",
+      "metal": 0.1,
+      "rough": 0.07
+     },
+     "accent": {
+      "color": "#b8690f",
+      "metal": 0.7,
+      "rough": 0.24
+     },
+     "mark": {
+      "color": "#5d6166",
+      "metal": 0.5,
+      "rough": 0.38
+     }
+    },
+    {
+     "id": "red",
+     "label": "銀×赤",
+     "paint": {
+      "color": "#8d9398",
+      "metal": 0.75,
+      "rough": 0.34
+     },
+     "accent": {
+      "color": "#8f0712",
+      "metal": 0.6,
+      "rough": 0.22
+     },
+     "mark": {
+      "color": "#17181a",
+      "metal": 0.2,
+      "rough": 0.4
+     }
+    },
+    {
+     "id": "blue",
+     "label": "白×青",
+     "paint": {
+      "color": "#e4e7e9",
+      "metal": 0.05,
+      "rough": 0.1
+     },
+     "accent": {
+      "color": "#0b2fa0",
+      "metal": 0.6,
+      "rough": 0.22
+     },
+     "mark": {
+      "color": "#33363b",
+      "metal": 0.4,
+      "rough": 0.4
+     }
+    },
+    {
+     "id": "black",
+     "label": "黒",
+     "paint": {
+      "color": "#050608",
+      "metal": 0.1,
+      "rough": 0.07
+     },
+     "accent": {
+      "color": "#0d0e10",
+      "metal": 0.4,
+      "rough": 0.2
+     },
+     "mark": {
+      "color": "#4a4d52",
+      "metal": 0.5,
+      "rough": 0.38
+     }
+    }
+   ]
   }
  },
- "drive": {
-  "note": "変速比と減速比は公式の諸元。変速の時機は推定",
-  "idle": 1350,
-  "cold": 1630,
-  "warm": 14,
-  "crank": 0.55,
-  "primary": 2.218,
-  "final": 3.071,
-  "gears": [
-   2.928,
-   2.055,
-   1.619,
-   1.333,
-   1.153,
-   1.037
-  ],
-  "wheel": 2.03,
-  "up": 4300,
-  "upHard": 6900,
-  "down": 2300,
-  "shift": 0.28,
-  "blip": 6800,
-  "redline": 11500,
-  "pull": 3.4,
-  "brake": 5.2
- },
  "ride": {
-  "note": "speeds は km/h。曲がりでは maxLeanDeg で通れる速さまで自動で落とす。offset は道の中心から左への寄り(m)",
-  "speeds": [
-   30,
-   50,
-   70,
-   100
-  ],
-  "speed": 1,
+  "note": "offset は道の中心から左への寄り(m)。speeds(km/h)・加減速・傾きの上限はバイクごとに bikes に書く。曲がりでは maxLeanDeg で通れる速さまで自動で落とす",
   "start": 345,
-  "offset": 1.75,
-  "accel": 3.0,
-  "brake": 2.6,
-  "stop": 4.2,
-  "maxLeanDeg": 27
+  "offset": 1.75
  },
  "island": {
   "note": "道は中心からの距離に波(bends: 波の数・高さ・ずれ)を足した輪。slopes は道の高さ(m)の波。きつい曲がりの基準は半径(m)",

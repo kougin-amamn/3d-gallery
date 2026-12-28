@@ -1,13 +1,13 @@
-// Eliminator 400 sound, made in the browser from measured values (data/sound.json). No audio files.
+// Engine sound of either bike, made in the browser from measured values (data/<bike>/sound.json). No audio files.
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), rand = () => Math.random() * 2 - 1;
 
-export class EliminatorSound {
+export class BikeSound {
   constructor(ctx, cfg) {
     this.ctx = ctx; this.cfg = cfg; this.started = false; this.tick = false;
     const g = (v, to) => { const n = ctx.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }; this.g = g;
     const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -9; limit.knee.value = 6; limit.ratio.value = 8; limit.attack.value = .003; limit.release.value = .14; limit.connect(g(cfg.volume, ctx.destination)); this.pan = ctx.createStereoPanner(); this.pan.connect(limit); this.near = g(1, this.pan);
     this.white = this.make(4, (d) => { for (let i = 0; i < d.length; i++) d[i] = rand(); });
-    // a 180-degree twin fires twice in quick succession, then waits: one loop of 32 engine cycles, played faster for higher revs
+    // pulses = [place in the two-turn cycle, strength] of each cylinder: one loop of 32 engine cycles, played faster for higher revs
     const e = cfg.engine; this.engine = g(0, this.near); this.loop = ctx.createBufferSource(); this.loop.buffer = this.pulses(false); this.loop.loop = true; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = e.highpass; hp.Q.value = .8;
     this.body = g(1); this.loop.connect(this.body); e.pipe.forEach(([f, q, v]) => { const b = ctx.createBiquadFilter(), k = g(v, hp); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; this.body.connect(b); b.connect(k); }); this.tone = ctx.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.Q.value = .5; hp.connect(this.tone); this.tone.connect(this.engine); this.loop.start();
     this.air = g(0, this.engine); this.puff = g(.4, this.air); e.noise.forEach(([f, q, v]) => this.bed(f, q, v, this.puff)); this.gate = ctx.createBufferSource(); this.gate.buffer = this.pulses(true); this.gate.loop = true; this.gate.connect(g(e.puff, this.puff.gain)); this.gate.start();
@@ -17,7 +17,7 @@ export class EliminatorSound {
   make(sec, fill) { const r = this.ctx.sampleRate, b = this.ctx.createBuffer(1, Math.ceil(sec * r), r); fill(b.getChannelData(0), r); return b; }
   bed(f, q, v, to) { const s = this.ctx.createBufferSource(), b = this.ctx.createBiquadFilter(); s.buffer = this.white; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(this.g(v, to)); s.start(0, Math.random() * 3); }
   pulses(gate) {
-    const { idleRpm, uneven, jitter } = this.cfg.engine, N = 32, cyc = 120 / idleRpm; return this.make(N * cyc, (d, r) => { const n = d.length; for (let c = 0; c < N; c++) for (const [ph, a] of [[0, 1], [.25, uneven]]) { const at = Math.floor((c + ph + rand() * .004) / N * n), amp = a * (1 + rand() * jitter), len = Math.floor(r * (gate ? .03 : .02)); for (let i = 0; i < len; i++) { const t = i / r; d[(at + i + n) % n] += amp * (gate ? Math.exp(-t / .008) * clamp(t * 900) * 1.2 : Math.exp(-t / .0022) * clamp(t * 4000) - .40 * Math.exp(-t / .0055) * clamp(t * 1500)); } } });
+    const { idleRpm, pulses, jitter, wander } = this.cfg.engine, N = 32, cyc = 120 / idleRpm; return this.make(N * cyc, (d, r) => { const n = d.length; for (let c = 0; c < N; c++) for (const [ph, a] of pulses) { const at = Math.floor((c + ph + rand() * wander) / N * n), amp = a * (1 + rand() * jitter), len = Math.floor(r * (gate ? .03 : .02)); for (let i = 0; i < len; i++) { const t = i / r; d[(at + i + n) % n] += amp * (gate ? Math.exp(-t / .008) * clamp(t * 900) * 1.2 : Math.exp(-t / .0022) * clamp(t * 4000) - .40 * Math.exp(-t / .0055) * clamp(t * 1500)); } } });
   }
   knock(fs, k) { return this.make(.22, (d, r) => { for (let i = 0; i < d.length; i++) { const t = i / r; let s = rand() * .4 * Math.exp(-t * k * 5); fs.forEach((f, j) => { s += Math.sin(6.283 * f * t + j) * .5 / (j + 1) * Math.exp(-t * k * (1 + j * .7)); }); d[i] = s * clamp(t * 1500) * clamp((.22 - t) * 40); } }); }
   play(buf, t, v, rate = 1) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.connect(this.g(v, this.near)); s.start(t); }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>エリミネーター 島の一周道路</title>
+<title>エリミネーターとハヤブサ 島の一周道路</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
@@ -34,12 +34,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #bcd3e2; col
 #again{font:inherit;color:inherit;min-height:44px;padding:0 18px;border:1px solid #FFB25A;border-radius:8px;background:none;cursor:pointer}
 @keyframes roll{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#status{transition:none}#status svg{animation:none}}
-/* 諸元のボタン: 時速の下 */
-.sui-status{position:relative}#spec{position:absolute;right:0;top:calc(100% + 6px);min-height:44px;padding:0 16px;border-radius:22px;color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer;pointer-events:auto}#spec:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* 乗り換えと諸元のボタン: 時速の下 */
+.sui-status{position:relative}.pair{position:absolute;right:0;top:calc(100% + 6px);display:flex;gap:6px}#spec,#swap{min-height:44px;padding:0 14px;border-radius:22px;color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer;pointer-events:auto;white-space:nowrap}#swap:disabled{opacity:.7;cursor:progress}#swap:focus-visible,#spec:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="海沿いの道のエリミネーター。ドラッグで回して見られます"></canvas>
+<canvas id="c" aria-label="海沿いの道のバイク。ドラッグで回して見られます"></canvas>
 <div id="status">
 <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#1b1c1e"/><circle cx="50" cy="50" r="33" fill="#15171a"/><g stroke="#8b9094" stroke-width="3.4"><path d="M50 50V17M50 50V83M50 50l31.4-10.2M50 50L18.6 60.2M50 50l31.4 10.2M50 50L18.6 39.8M50 50l19.4-26.7M50 50L30.6 76.7M50 50l19.4 26.7M50 50L30.6 23.3"/></g><circle cx="50" cy="50" r="33" fill="none" stroke="#8b9094" stroke-width="3"/><circle cx="50" cy="50" r="16" fill="none" stroke="#c9cdd0" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="#c9cdd0"/></svg>
 <p id="say" role="status">バイクを読み込んでいます</p><div id="barOuter" role="progressbar" aria-label="読み込み" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div><p id="pct">0%</p><button id="again" type="button" onclick="location.reload()">もう一度読み込む</button>

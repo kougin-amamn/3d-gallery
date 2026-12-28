@@ -2,6 +2,7 @@
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export class Drive {
   constructor(cfg) { this.cfg = cfg; this.rpm = 0; this.gear = 0; this.load = 0; this.running = false; this.time = 0; this.shift = 0; this.shifted = false; this.hold = false; }
+  use(cfg) { this.cfg = cfg; this.shift = 0; }      // 乗り換えたときの変速比など
   start() { if (!this.running) { this.running = true; this.time = 0; } }
   ratio(g) { const c = this.cfg; return c.primary * c.final * c.gears[g - 1] / c.wheel * 60 / 3.6; }          // crank rpm per km/h
   update(dt, speed, pull) {              // pull: -1 braking .. 1 full power
