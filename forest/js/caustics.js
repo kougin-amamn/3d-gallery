@@ -1,4 +1,4 @@
-// 光の網目: 水面の格子を屈折させて底へ移し、上から見た1枚の画像に描く(「光の浅瀬」と同じ方式)
+// 光の網目: 水面の格子を屈折させて底へ移し、上から見た1枚の画像に描く
 import * as THREE from 'three';
 import { caustVert, caustFrag } from './shaders.js';
 

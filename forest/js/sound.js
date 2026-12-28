@@ -1,4 +1,4 @@
-// 水の音: Web Audio で合成する(「光の浅瀬」と同じ音)。音の素材ファイルは使わない
+// 水の音: Web Audio で合成する。音の素材ファイルは使わない
 export function createSound() {
   let ctx = null, master = null, low = null, hiss = null, on = false, day = 1;
 
