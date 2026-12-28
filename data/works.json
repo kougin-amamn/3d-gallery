@@ -6,6 +6,22 @@
   },
   "works": [
     {
+      "id": "cappadocia",
+      "title": "世界の絶景 カッパドキア",
+      "en": "World Views / Cappadocia",
+      "href": "./world-views/cappadocia/",
+      "thumb": "./assets/thumbs/cappadocia.jpg",
+      "accent": "#FF9B45",
+      "description": "トルコの奇岩の谷を、熱気球のかごに乗って飛ぶ作品。まだ暗い草原を離陸し、柱岩の谷で日の出を迎え、薔薇色の岩肌、石造りの村、岩山の城をめぐります。空撮写真と映像を参考に、地形・気球・光をBlenderで作りました。",
+      "features": [
+        "夜明け前から朝まで移り変わる空と光",
+        "78機の気球と一緒に飛ぶ",
+        "バーナーで上昇、かごからも外からも眺められる"
+      ],
+      "controls": "「搭乗する」で離陸・ドラッグで見まわす・バーナーを押している間は上昇・下の名前で見どころへ",
+      "version": "v1.0"
+    },
+    {
       "id": "shallows",
       "title": "光の浅瀬",
       "en": "Sunlit Shallows",

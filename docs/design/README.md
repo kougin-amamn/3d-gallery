@@ -11,6 +11,7 @@
 | 機械式時計 | [clock.md](clock.md) | `clock/` |
 | 宝箱 | [treasure.md](treasure.md) | `treasure/` |
 | D51 蒸気機関車 | [d51.md](d51.md) | `d51/` |
+| 世界の絶景 カッパドキア | [cappadocia.md](cappadocia.md) | `world-views/cappadocia/` |
 | 共通の操作UI(Stage UI) | [stage-ui.md](stage-ui.md) | `common/` |
 
 ## 運用
