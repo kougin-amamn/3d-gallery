@@ -1,0 +1,154 @@
+[
+  {
+    "view": "石段",
+    "old": 826204,
+    "next": 500470,
+    "reduction": 39,
+    "oldShown": [
+      5,
+      22,
+      247,
+      833
+    ],
+    "newShown": [
+      4,
+      31,
+      239,
+      833
+    ],
+    "grassDropped": 0
+  },
+  {
+    "view": "鳥居",
+    "old": 516614,
+    "next": 313898,
+    "reduction": 39,
+    "oldShown": [
+      5,
+      37,
+      326,
+      176
+    ],
+    "newShown": [
+      2,
+      31,
+      335,
+      176
+    ],
+    "grassDropped": 0
+  },
+  {
+    "view": "門",
+    "old": 354440,
+    "next": 180430,
+    "reduction": 49,
+    "oldShown": [
+      5,
+      17,
+      171,
+      18
+    ],
+    "newShown": [
+      1,
+      27,
+      165,
+      18
+    ],
+    "grassDropped": 0
+  },
+  {
+    "view": "境内",
+    "old": 134892,
+    "next": 63458,
+    "reduction": 53,
+    "oldShown": [
+      2,
+      5,
+      158,
+      9
+    ],
+    "newShown": [
+      0,
+      15,
+      150,
+      9
+    ],
+    "grassDropped": 0
+  },
+  {
+    "view": "拝殿",
+    "old": 137070,
+    "next": 103066,
+    "reduction": 25,
+    "oldShown": [
+      0,
+      15,
+      135,
+      112
+    ],
+    "newShown": [
+      0,
+      15,
+      135,
+      112
+    ],
+    "grassDropped": 0
+  },
+  {
+    "view": "本殿",
+    "old": 181146,
+    "next": 88248,
+    "reduction": 51,
+    "oldShown": [
+      2,
+      14,
+      119,
+      3
+    ],
+    "newShown": [
+      0,
+      20,
+      115,
+      3
+    ],
+    "grassDropped": 0
+  },
+  {
+    "view": "俯瞰",
+    "old": 266,
+    "next": 266,
+    "reduction": 0,
+    "oldShown": [
+      0,
+      0,
+      133,
+      0
+    ],
+    "newShown": [
+      0,
+      0,
+      133,
+      0
+    ],
+    "grassDropped": 0
+  },
+  {
+    "view": "龍船閣",
+    "old": 274310,
+    "next": 146670,
+    "reduction": 47,
+    "oldShown": [
+      3,
+      17,
+      195,
+      33
+    ],
+    "newShown": [
+      1,
+      17,
+      197,
+      33
+    ],
+    "grassDropped": 0
+  }
+]
