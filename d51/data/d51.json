@@ -377,7 +377,7 @@
       "textures": {
         "ground": {"url": "textures/ground_a.webp", "small": "textures/ground_a_s.webp", "wrap": "s", "aniso": 4},
         "light": {"url": "textures/ground_l.webp", "small": "textures/ground_l_s.webp", "wrap": "s", "aniso": 8},
-        "river": {"url": "textures/river.webp", "wrap": "s", "aniso": 4},
+        "stream": {"url": "textures/stream.webp", "wrap": "st", "aniso": 8},
         "detail": {"url": "textures/detail.webp", "wrap": "st", "aniso": 8},
         "canopy": {"url": "textures/canopy.webp", "wrap": "st", "aniso": 8},
         "waves": {"url": "textures/waves.webp", "wrap": "st", "aniso": 8},
@@ -386,7 +386,7 @@
         "treesN": {"url": "textures/trees_n.webp", "wrap": "", "aniso": 2},
         "spray": {"url": "textures/spray.webp", "wrap": "", "aniso": 2}
       },
-      "water": {"deep": "#2b524b", "shallow": "#7d8a72", "mud": "#75694f"},
+      "water": {"deep": "#2f473f", "shallow": "#626f5a", "mud": "#75694f"},
       "bark": "#4b3d30",
       "nearMax": 200
     }

@@ -71,7 +71,7 @@ export class Valley {
     this.G = { uLight: v(tex.light), uGround: v(tex.ground), uDetail: v(tex.detail), uCanopy: v(tex.canopy), uTile: v(new THREE.Vector4(man.s0, this.P, man.zMax, 0)),
       cGrass: v(new THREE.Color()), cGrass2: v(new THREE.Color()), cPad: v(new THREE.Color()), cPad2: v(new THREE.Color()), cGravel: v(new THREE.Color()), cForest: v(new THREE.Color()), cForest2: v(new THREE.Color()), cCedar: v(new THREE.Color()), cRoad: v(new THREE.Color()), uPeak: v(new THREE.Vector2(9999, 9999)) };
     this.chunks = Array.from({ length: man.chunks }, (_, k) => { const g = new THREE.Group(); g.userData.s = man.s0 + man.chunk * (k + 0.5); this.group.add(g); return g; });
-    this.makeTerrain(arr); this.makeStatic(arr); this.makeWater(tex); this.makeTrees(arr, tex); this.makeCards(arr, tex); this.makeNear(arr, tex); this.makeFar(arr);
+    this.makeTerrain(arr); this.makeStatic(arr); this.makeWater(arr, tex); this.makeTrees(arr, tex); this.makeCards(arr, tex); this.makeNear(arr, tex); this.makeFar(arr);
     this.scroll(0);
   }
 
@@ -143,6 +143,8 @@ export class Valley {
           float ru = smoothstep(0.70, 0.84, f * 0.65 + d * 0.35 + ed * 0.09 + (0.4 - vLt.r) * 0.08); c = mix(c, vec3(0.105, 0.050, 0.026) * (0.6 + 0.9 * f), ru * 0.45);
           c = mix(c, vec3(0.12, 0.115, 0.10), smoothstep(0.6, 1.0, wn.y) * 0.30 * smoothstep(0.35, 0.65, d)); c *= 1.0 + rvt * 0.10; diffuseColor.rgb = c;
           vec3 hv = normalize(normalize(vViewPosition) + uSunV); backF = vec3(0.10) * pow(max(dot(normal, hv), 0.0), 28.0) * (1.0 - ru);
+        } else if (vK > 5.5) {   // 石: 水ぎわはぬれて暗く、上は乾いて明るい
+          float f = texture2D(uDetail, uv / 1.1).b; vec3 c = c0 * (0.62 + 0.45 * d + 0.40 * f); c *= mix(0.42, 1.0, smoothstep(-11.52, -11.30, vP.y + (f - 0.5) * 0.12)); c = mix(c, vec3(0.045, 0.055, 0.028), smoothstep(-11.40, -11.62, vP.y) * 0.5); diffuseColor.rgb = c;
         } else if (vK > 4.5) {   // コンクリート: 型枠の継ぎ目、雨だれ、水ぎわの黒ずみとこけ
           float f = texture2D(uDetail, uv / 1.7).b, sk = texture2D(uDetail, vec2((vP.x + vP.z) / 2.3, vP.y / 16.0)).b, wall = 1.0 - smoothstep(0.4, 0.8, aw.y), y = fract(vP.y / 0.9), jl = smoothstep(0.018, 0.006, min(y, 1.0 - y) * 0.9) * wall;
           vec3 c = c0 * (0.80 + 0.28 * d + 0.14 * f); c *= 1.0 - 0.30 * jl; c *= mix(1.0, 0.74, smoothstep(0.40, 0.80, sk) * wall * smoothstep(-14.0, -7.0, vP.y)); c = mix(c, vec3(0.060, 0.068, 0.042), smoothstep(-9.6, -11.4, vP.y + (d - 0.5) * 2.2) * 0.72); diffuseColor.rgb = c;
@@ -160,46 +162,65 @@ export class Valley {
   }
 
   // ---------- 川と、水を張った田 ----------
-  makeWater(tex) {
+  makeWater(arr, tex) {
     const { man } = this;
-    this.W = { ...this.U, uDist: this.uDist, uRiver: { value: tex.river }, uWaves: { value: tex.waves }, uDetail: this.G.uDetail, uLight: this.G.uLight, uTile: this.G.uTile, uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uHill: { value: new THREE.Color() }, uSunW: { value: new THREE.Vector3(0, 1, 0) }, uDeep: { value: new THREE.Color(this.cfg.water.deep) }, uShallow: { value: new THREE.Color(this.cfg.water.shallow) }, uMud: { value: new THREE.Color(this.cfg.water.mud) } };
+    this.W = { ...this.U, uDist: this.uDist, uStream: { value: tex.stream }, uWaves: { value: tex.waves }, cGravel: this.G.cGravel, uWater: { value: man.waterY }, uDetail: this.G.uDetail, uLight: this.G.uLight, uTile: this.G.uTile, uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uHill: { value: new THREE.Color() }, uSunW: { value: new THREE.Vector3(0, 1, 0) }, uDeep: { value: new THREE.Color(this.cfg.water.deep) }, uShallow: { value: new THREE.Color(this.cfg.water.shallow) }, uMud: { value: new THREE.Color(this.cfg.water.mud) } };
     const mk = (still) => this.mat(new THREE.ShaderMaterial({ fog: true, uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), this.W), defines: still ? { STILL: 1 } : {},
-      vertexShader: /* glsl */`uniform float uDist; varying vec3 vW; varying vec2 vS; 
+      vertexShader: /* glsl */`uniform float uDist; varying vec3 vW; varying vec2 vS;
+        #ifndef STILL
+          attribute vec4 aR; attribute vec4 aF; varying vec4 vR; varying vec4 vF; uniform float uWater;
+        #endif
         #include <fog_pars_vertex>
-        void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vS = vec2(w.x + uDist, w.z); vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+        void main() {
+          #ifdef STILL
+            vec4 w = modelMatrix * vec4(position, 1.0);
+          #else
+            vec4 w = modelMatrix * vec4(aR.x, uWater, aR.y, 1.0); vR = aR; vF = vec4(aF.xy * 0.001, normalize(aF.zw));
+          #endif
+          vW = w.xyz; vS = vec2(w.x + uDist, w.z); vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
         }`,
-      fragmentShader: /* glsl */`uniform vec4 uTile; uniform sampler2D uRiver, uWaves, uLight, uDetail; uniform vec3 uTop, uHor, uHill, uSunW, uDeep, uShallow, uMud, uSky, uSunC; uniform float uTime, uEve;
+      fragmentShader: /* glsl */`uniform vec4 uTile; uniform sampler2D uStream, uWaves, uLight, uDetail; uniform vec3 uTop, uHor, uHill, uSunW, uDeep, uShallow, uMud, uSky, uSunC, cGravel; uniform float uTime, uEve;
         varying vec3 vW; varying vec2 vS;
         #include <common>
         #include <fog_pars_fragment>
+        #ifndef STILL
+          varying vec4 vR; varying vec4 vF;
+        #endif
         void main() {
           vec2 tu = vec2((vS.x - uTile.x) / uTile.y, (vS.y + uTile.z) / (2.0 * uTile.z)); vec3 L = texture2D(uLight, tu).rgb; float sh = mix(L.g, L.b, uEve);
-          vec3 V = normalize(cameraPosition - vW); float dc = length(cameraPosition - vW), foam = 0.0; vec3 n; vec3 base;
+          vec3 V = normalize(cameraPosition - vW); float dc = length(cameraPosition - vW); vec3 li = uSunC * max(uSunW.y, 0.0) * sh + uSky * (0.3 + 0.7 * L.r); vec3 n, c;
           #ifdef STILL
-            vec2 w = texture2D(uWaves, vS / 3.1 + uTime * 0.012).rg - 0.5; n = normalize(vec3(w.x * 0.05, 1.0, w.y * 0.05)); base = uMud * (0.8 + 0.4 * texture2D(uWaves, vS / 19.0).b);
-          #else
-            vec3 R0 = texture2D(uRiver, tu).rgb; vec2 f = R0.gb * 2.0 - 1.0; float dep = R0.r; vec2 q = vec2(dot(vS, f), dot(vS, vec2(-f.y, f.x)));   // 流れに沿った座標
-            float ph = uTime * 0.16, p1 = fract(ph), p2 = fract(ph + 0.5), k = abs(p1 - 0.5) * 2.0, sp = 6.5;
-            #define FL(p, o) (texture2D(uWaves, (vS - f * p * sp) / 7.0 + o).rgb * 0.55 + texture2D(uWaves, (vS - f * p * sp * 1.15).yx / 2.6 + o * 1.7).rgb * 0.45)
-            vec3 w = mix(FL(p1, 0.0), FL(p2, 0.43), k); float rif = texture2D(uWaves, vS / 88.0).b; rif = smoothstep(0.50, 0.68, rif + (1.0 - dep) * 0.13);
-            vec2 g = (w.rg - 0.5) * mix(0.16, 0.42, rif) / (1.0 + dc * 0.008); n = normalize(vec3(g.x, 1.0, g.y));
-            base = mix(uShallow, uDeep, smoothstep(0.05, 0.85, dep)); float fs = 0.0; for (int i = 0; i < 4; i++) { vec2 o = vS + f * (float(i) - 1.5) * 0.55; vec2 a1 = o - f * p1 * sp, a2 = o - f * p2 * sp; fs += mix(texture2D(uDetail, a1 / 8.3).b * 0.6 + texture2D(uDetail, a1 / 3.1).b * 0.4, texture2D(uDetail, a2 / 8.3 + 0.31).b * 0.6 + texture2D(uDetail, a2 / 3.1 + 0.2).b * 0.4, k); }   // 流れの向きにならして筋にする
-            rif = smoothstep(0.46, 0.66, texture2D(uDetail, vS / 71.0).b * 0.6 + texture2D(uDetail, vS / 190.0 + 0.4).b * 0.4 + (1.0 - dep) * 0.12); foam = smoothstep(0.54, 0.80, fs * 0.25 + rif * 0.08) * rif * smoothstep(0.02, 0.14, dep) * 0.52;
-          #endif
-          vec3 r = reflect(-V, n); r.y = abs(r.y) + 0.004; vec3 sky = mix(uHor, uTop, pow(r.y, 0.45));
-          #ifdef STILL
+            vec2 w = texture2D(uWaves, vS / 3.1 + uTime * 0.012).rg - 0.5; n = normalize(vec3(w.x * 0.05, 1.0, w.y * 0.05)); vec3 base = uMud * (0.8 + 0.4 * texture2D(uWaves, vS / 19.0).b);
+            vec3 r = reflect(-V, n); r.y = abs(r.y) + 0.004; vec3 sky = mix(uHor, uTop, pow(r.y, 0.45));
             { vec2 cu = r.xz / (r.y + 0.25) * 0.16 + vS * 0.0016; float cl = smoothstep(0.46, 0.66, texture2D(uDetail, cu).b * 0.75 + texture2D(uDetail, cu * 2.7).b * 0.25); sky = mix(sky * 0.9, vec3(dot(uHor, vec3(0.34))) * 1.25, cl * 0.8); }   // 雲が映る
+            float hill = smoothstep(0.30, 0.14, r.y + 0.10 * (texture2D(uWaves, vec2(atan(r.z, r.x) * 0.8, 0.3)).b - 0.5)); vec3 rc = mix(sky, uHill, hill * 0.86);
+            rc += uSunC * pow(max(dot(r, uSunW), 0.0), 420.0) * 9.0 * sh;
+            float F = min(1.0, (0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0)) * 1.3 + 0.16);   // 浅く張った水は空を明るく映す
+            c = mix(base * li, rc, F);
+          #else
+            // 川の座標 q=(横, 流れ) で模様を流す。流れに沿って伸ばし、速さの違う層を重ねる
+            vec2 q = vR.zw; float dep = max(vF.x, 0.0), A = clamp(vF.y, 0.0, 1.0), rough = mix(0.42, 1.0, A), t = uTime; vec2 T = vF.zw, N = vec2(-T.y, T.x);
+            vec3 s1 = texture2D(uStream, vec2(q.x / 16.0, (q.y - t * 1.10) / 32.0)).rgb, s2 = texture2D(uStream, vec2(q.x / 6.4 + 0.31, (q.y - t * 1.45) / 10.6667)).rgb, s3 = texture2D(uStream, vec2(-q.x / 2.1333, (q.y - t * 0.85) / 3.2)).rgb;
+            vec2 g = ((s1.rg - 0.5) * vec2(0.9, 0.55) + (s2.rg - 0.5) * vec2(0.8, 0.6) + (s3.rg - 0.5) * vec2(0.45, 0.4) * smoothstep(60.0, 12.0, dc)) * rough * smoothstep(-0.02, 0.12, dep) * mix(1.25, 2.1, smoothstep(25.0, 110.0, dc));
+            vec2 gw = N * g.x + T * g.y; n = normalize(vec3(-gw.x, 1.0, -gw.y));
+            // 川底: 石が透けて見え、深いほど青緑に沈む。水面の傾きでゆらぐ
+            float path = dep * (1.0 + 0.8 / max(V.y, 0.35)); vec2 bp = vS - V.xz / max(V.y, 0.3) * dep * 0.45 + gw * dep * 1.6;
+            float st = mix(texture2D(uDetail, bp / 4.0).g, texture2D(uDetail, bp / 11.0 + 0.2).g, 0.45); vec3 bed = cGravel * (0.16 + 0.66 * st) * mix(vec3(1.0), vec3(0.72, 0.74, 0.52), smoothstep(0.05, 0.5, dep) * 0.75);
+            float ca = texture2D(uStream, vec2(q.x / 3.2, (q.y - t * 0.35) / 4.0)).b * texture2D(uStream, vec2(-q.x / 4.0 + 0.4, (q.y - t * 0.55) / 5.3333)).b; bed *= 1.0 + sh * 0.9 * (ca - 0.25) * smoothstep(0.02, 0.2, dep) * smoothstep(1.2, 0.4, dep);
+            vec3 tr = exp(-path * vec3(0.88, 0.52, 0.68)); vec3 body = bed * tr * li + mix(uShallow, uDeep, smoothstep(0.1, 1.3, dep)) * (1.0 - tr) * li;
+            // 映り込み: 空・雲と、谷の両側の森(上の縁は木の形にぎざぎざ)
+            vec3 r = reflect(-V, n); r.y = abs(r.y) + 0.004; vec3 sky = mix(uHor, uTop, pow(r.y, 0.45)); { vec2 cu = r.xz / (r.y + 0.25) * 0.16; sky = mix(sky, vec3(dot(uHor, vec3(0.34))) * 1.15, smoothstep(0.46, 0.68, texture2D(uDetail, cu).b) * 0.6); }
+            float az = atan(r.z, r.x), side = abs(r.z) / (length(r.xz) + 1e-3), top = 0.13 + 0.30 * side + 0.10 * (texture2D(uDetail, vec2(az * 0.55, 0.3)).b - 0.5) + 0.035 * (texture2D(uDetail, vec2(az * 4.0, 0.7)).r - 0.5);
+            float hill = smoothstep(top + 0.03, top - 0.03, r.y); vec3 rc = mix(sky, uHill * (0.55 + 0.9 * texture2D(uDetail, vec2(az * 2.5, r.y * 2.2)).r) * mix(0.7, 1.15, smoothstep(0.0, top, r.y)), hill * 0.94);
+            float gl = smoothstep(120.0, 20.0, dc); rc += uSunC * (pow(max(dot(r, uSunW), 0.0), mix(60.0, 380.0, gl)) * mix(0.8, 7.0, gl)) * sh * (1.0 - hill * 0.0);
+            float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0); F = F / (1.0 + 1.4 * rough * F);   // 波立つ面は、浅い角度でも鏡になりきらない
+            c = mix(body, rc, F * smoothstep(0.0, 0.05, dep + 0.02));
+            // 泡: 瀬・石のまわり・橋脚の下流。細かい筋が重なり、濃い所ほど白く残る
+            float f1 = texture2D(uStream, vec2(q.x / 9.1429, (q.y - t * 1.35) / 21.3333)).b, f2 = texture2D(uStream, vec2(q.x / 3.5556 + 0.5, (q.y - t * 1.05) / 8.0)).b, f3 = texture2D(uStream, vec2(-q.x / 1.28, (q.y - t * 1.2) / 2.1333)).b;
+            float fp = f1 * 0.42 + f2 * 0.36 + f3 * 0.22, th = 0.90 - A * 0.56, fm = smoothstep(th - 0.08, th + 0.18, fp) * smoothstep(0.04, 0.25, A) * smoothstep(0.0, 0.06, dep); fm = max(fm, 0.35 * smoothstep(0.62, 0.80, fp) * smoothstep(0.10, 0.02, dep) * step(0.004, dep));   // 岸ぎわの細い泡
+            c = mix(c, vec3(0.74, 0.79, 0.80) * li * (0.78 + 0.32 * f3), fm * (0.55 + 0.4 * f2)); c = mix(c, body * 0.6 + vec3(0.30, 0.40, 0.38) * li * 0.4, 0.35 * A * (1.0 - fm));   // 泡を含んだ水は白っぽく濁る
           #endif
-         
-          float hill = smoothstep(0.30, 0.14, r.y + 0.10 * (texture2D(uWaves, vec2(atan(r.z, r.x) * 0.8, 0.3)).b - 0.5)); vec3 rc = mix(sky, uHill, hill * 0.86);
-          rc += uSunC * pow(max(dot(r, uSunW), 0.0), 420.0) * 9.0 * sh;
-          float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
-          #ifdef STILL
-            F = min(1.0, F * 1.3 + 0.16);   // 浅く張った水は空を明るく映す
-          #endif
-          vec3 li = uSunC * max(uSunW.y, 0.0) * sh + uSky * (0.3 + 0.7 * L.r);
-          vec3 c = mix(base * li, rc, F); c = mix(c, vec3(0.78, 0.82, 0.84) * li, foam);
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -210,8 +231,10 @@ export class Valley {
     this.topMat = this.mat(lambert(this.U, { key: 'ricetop', uniforms: { ...this.G, uDist: this.uDist, cEar: this.riceTop = { value: new THREE.Color() } }, vPars: 'varying vec2 vS; uniform float uDist;', vNormal: 'objectNormal = vec3(0.0, 1.0, 0.0);', vBegin: 'vS = (modelMatrix * vec4(position, 1.0)).xz + vec2(uDist, 0.0);',
       fPars: 'varying vec2 vS; uniform sampler2D uLight, uDetail; uniform vec4 uTile; uniform vec3 cEar;',
       fColor: 'vec3 L = texture2D(uLight, vec2((vS.x - uTile.x) / uTile.y, (vS.y + uTile.z) / (2.0 * uTile.z))).rgb; vec3 a = texture2D(uDetail, vS * vec2(0.6, 1.5) / 3.0).rgb; float b = texture2D(uDetail, vS / 37.0).b; diffuseColor.rgb = cEar * (0.15 + 0.95 * a.r) * (0.75 + 0.5 * b); aoF = 0.3 + 0.6 * L.r; shF = mix(L.g, L.b, uEve);' })); this.pads = [];
-    const g = new THREE.PlaneGeometry(man.chunk, man.zMax * 1.2, 1, 1).rotateX(-Math.PI / 2);
-    for (let k = 0; k < man.chunks; k++) this.add(k, g, this.waterMat, 'river', 3).position.y = man.waterY;
+    const rp = arr('river_p'), rd = arr('river_d'), { rows, cols } = man.arrays.river_p, nv = rows * cols, idx = [];
+    for (let i = 0; i < rows - 1; i++) for (let j = 0; j < cols - 1; j++) { const a = i * cols + j, b = a + cols; idx.push(a, a + 1, b + 1, a, b + 1, b); }
+    const ri = new THREE.BufferAttribute(new Uint16Array(idx), 1);
+    for (let k = 0; k < man.chunks; k++) { const g = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(rp.subarray(k * nv * 4, (k + 1) * nv * 4), 4); g.setAttribute('position', p); g.setAttribute('aR', p); g.setAttribute('aF', new THREE.BufferAttribute(rd.subarray(k * nv * 4, (k + 1) * nv * 4), 4)); g.setIndex(ri); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, man.waterY, 0), 160); this.add(k, g, this.waterMat, 'river', 3); }
     const by = man.chunks && Array.from({ length: man.chunks }, () => []);
     for (const [a, b, c, e, l] of man.paddies) { const m = ((((a + b) / 2 - man.s0) % this.P) + this.P) % this.P, k = Math.min(man.chunks - 1, Math.floor(m / man.chunk)), off = m - (a + b) / 2 + man.s0 - this.chunks[k].userData.s; by[k].push([a + off + 0.1, b + off - 0.1, c + 0.1, e - 0.1, l + 0.07]); }
     by.forEach((q, k) => { if (!q.length) return; const p = []; for (const [a, b, c, e, l] of q) p.push(a, l, c, a, l, e, b, l, e, a, l, c, b, l, e, b, l, c); const x = new THREE.BufferGeometry(); x.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); this.pads.push(this.add(k, x, this.padMat, 'paddy-water', 3)); });

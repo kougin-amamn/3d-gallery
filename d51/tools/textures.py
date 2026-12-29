@@ -31,6 +31,14 @@ gx=np.roll(h,-2,1)-np.roll(h,2,1);gy=np.roll(h,-2,0)-np.roll(h,2,0);lit=np.clip(
 w=np.zeros((512,512));Y,X=np.mgrid[0:512,0:512]/512*2*np.pi
 for k in range(90): a=rng.integers(-22,23);b=rng.integers(-22,23);q=math.hypot(a,b);w+=np.sin(a*X+b*Y+rng.uniform(0,6.28))/(1+q)**1.15*(q>2)
 gx=(np.roll(w,-1,1)-np.roll(w,1,1));gy=(np.roll(w,-1,0)-np.roll(w,1,0));k=.33/np.sqrt((gx**2+gy**2).mean());Image.fromarray(np.stack([u8(.5+.5*gx*k),u8(.5+.5*gy*k),u8(.5+w/w.std()*.17)],-1)).save(f'{TX}/waves.webp',quality=90,method=6)
+# 川の水面(R,G=傾き B=泡の筋模様)。周期のある雑音を周波数の側で作る
+def fft(n,lo,hi,p,seed,ax=1.):
+    r=np.random.default_rng(seed);k=np.fft.fftfreq(n)*n;K=np.hypot(k[None]*ax,k[:,None]);A=np.where((K>=lo)&(K<=hi),np.maximum(K,1)**-p,0);z=np.fft.ifft2(A*np.exp(2j*np.pi*r.random((n,n)))).real;return z/z.std()
+h=fft(n,3,300,1.75,51);h=-np.abs(h+.35*fft(n,8,300,1.6,52))**.9*.8+.35*fft(n,30,420,1.5,53)   # とがった波頭
+gx=(np.roll(h,-1,1)-np.roll(h,1,1));gy=(np.roll(h,-1,0)-np.roll(h,1,0));k_=.30/np.sqrt((gx**2+gy**2).mean())
+wx,wy=fft(n,2,14,1.6,61)*26,fft(n,2,14,1.6,62)*26;Yy,Xx=np.mgrid[0:n,0:n];wp=lambda a:cv2.remap(a.astype('f4'),((Xx+wx)%n).astype('f4'),((Yy+wy)%n).astype('f4'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
+fl=1-np.abs(wp(fft(n,5,120,1.35,63)));f2=1-np.abs(wp(fft(n,18,400,1.25,64)));fo=np.clip(.55*fl+.45*f2,-1,1)*.5+.5;fo=fo*.75+.25*(fft(n,60,512,.9,65)*.2+.5);fo=np.argsort(np.argsort(fo.ravel(),kind='stable')).reshape(n,n)/n**2   # 0〜1 に均等
+Image.fromarray(np.stack([u8(.5+.5*np.clip(gx*k_,-1,1)),u8(.5+.5*np.clip(gy*k_,-1,1)),u8(fo)],-1)).save(f'{TX}/stream.webp',quality=90,method=6)
 # 札: 8段(512x128)。0,1=草 2=すすき 3=苗 4=青田 5=稲穂 6=切り株 7=予備。RGB=色のもと(R=明るさ G=穂の度合い)
 C=np.zeros((1024,1024,4),'u1')
 def blade(img,x,y0,h,b,w,c,ear=0):
