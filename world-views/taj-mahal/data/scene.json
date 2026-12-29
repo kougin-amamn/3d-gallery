@@ -767,7 +767,9 @@
   "block": 1.0,
   "strips": 1.2,
   "panel": 1.15,
-  "orn": 2.2
+  "orn": 2.2,
+  "redstrip": 1.2,
+  "redpanel": 1.2
  },
  "meters": {
   "marble": [
@@ -821,6 +823,18 @@
   "orn": [
    0.8,
    0.8
+  ],
+  "spang": [
+   6.6,
+   6.2
+  ],
+  "spanw": [
+   2.1,
+   2.3
+  ],
+  "scriptg": [
+   20,
+   8
   ]
  }
 }

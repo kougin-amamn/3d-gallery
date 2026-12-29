@@ -22,10 +22,10 @@ async function boot() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, .15, 14000);
 
   // ---------- 読み込み
-  let done = 0; const total = 35, step = p => p.then(v => { const k = Math.round(++done / total * 100); $('#bar').style.width = k + '%'; $('#pct').textContent = k + '%'; return v; });
+  let done = 0; const total = 42, step = p => p.then(v => { const k = Math.round(++done / total * 100); $('#bar').style.width = k + '%'; $('#pct').textContent = k + '%'; return v; });
   const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); const tl = new THREE.TextureLoader();
   const tex = (f, o = {}) => step(tl.loadAsync('assets/' + f).then(t => { if (o.srgb !== false) t.colorSpace = THREE.SRGBColorSpace; if (o.rep !== false) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = mobile ? 4 : 12; if (o.mirror) t.wrapS = THREE.MirroredRepeatWrapping; if (mobile && !o.keep && t.image.width >= 1500) { const c = document.createElement('canvas'); c.width = t.image.width >> 1; c.height = t.image.height >> 1; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; } return t; })); // スマホでは大きな絵を半分にして記憶量を抑える
-  const names = ['marble', 'block', 'joint', 'floor', 'redfac', 'red', 'redplain', 'pave', 'walk', 'dado', 'jali', 'surr', 'strips', 'panel', 'script', 'spana', 'spanb', 'spand', 'orn'], carved = ['block', 'floor', 'pave', 'walk', 'dado', 'jali', 'surr', 'strips', 'panel', 'orn'];
+  const names = ['marble', 'block', 'joint', 'floor', 'red', 'redplain', 'pave', 'walk', 'dado', 'jali', 'surr', 'strips', 'panel', 'script', 'spana', 'spanb', 'spand', 'orn', 'redstrip', 'redpanel', 'rednet', 'spang', 'spanw', 'scriptg'], carved = ['block', 'floor', 'pave', 'walk', 'dado', 'jali', 'surr', 'strips', 'panel', 'orn', 'redstrip', 'redpanel'];
   const [gT, gTree, trees, tDet, tGar, ...maps] = await Promise.all([step(gl.loadAsync('assets/taj.glb')), step(gl.loadAsync('assets/trees.glb')), step(fetch('data/trees.json').then(r => r.json())), tex('detail.png', { srgb: false }), tex(`garden${Q.suffix}.jpg`, { rep: false, keep: true }), ...names.map(n => tex(n + '.jpg')), ...carved.map(n => tex(n + '_n.jpg', { srgb: false }))]);
   const tStone = await tex('stone.jpg', { srgb: false }); const flatN = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); flatN.needsUpdate = true;
 
@@ -52,13 +52,15 @@ async function boot() {
 
   // ---------- 影(廟のまわりを細かく、庭全体を粗く)
   const depthMat = new THREE.MeshBasicMaterial({ side: DS, colorWrite: false });
-  const shadow = (n, cfg) => { const t = new THREE.WebGLRenderTarget(n, n, { depthTexture: new THREE.DepthTexture(n, n, THREE.UnsignedIntType) }); t.depthTexture.compareFunction = THREE.LessEqualCompare; t.depthTexture.minFilter = t.depthTexture.magFilter = THREE.LinearFilter; const r = cfg.radius, c = new THREE.OrthographicCamera(-r, r, r, -r, 1, 900); return { t, c, ctr: V3(...cfg.center) }; };
-  const sA = shadow(Q.shadowNear, D.shadow.near), sB = shadow(Q.shadowFar, D.shadow.far), BIAS = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), lastD = V3(); U.uSA.value = sA.t.depthTexture; U.uSB.value = sB.t.depthTexture;
-  const hideFor = [];
+  const shadow = (n, cfg) => { const t = new THREE.WebGLRenderTarget(n, n, { depthTexture: new THREE.DepthTexture(n, n, THREE.UnsignedIntType) }); t.depthTexture.compareFunction = THREE.LessEqualCompare; t.depthTexture.minFilter = t.depthTexture.magFilter = THREE.LinearFilter; const r = cfg.radius, c = new THREE.OrthographicCamera(-r, r, r, -r, 1, 900); return { t, c, n: 0, ctr: V3(...cfg.center) }; };
+  const sA = shadow(Q.shadowNear, D.shadow.near), sB = shadow(Q.shadowFar, D.shadow.far), BIAS = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); U.uSA.value = sA.t.depthTexture; U.uSB.value = sB.t.depthTexture;
+  let shadowN = 0;
   function shadows(force) {
-    if (!force && lastD.distanceToSquared(U.uSunD.value) < 1.2e-5) return; lastD.copy(U.uSunD.value); const vis = []; scene.traverse(o => { if (o.isMesh) vis.push([o, o.visible]); });
+    const due = [sA, sB].filter(s => force || !s.last || s.last.distanceToSquared(U.uSunD.value) > 1.2e-5); if (!due.length) return;
+    const now = force || due.length < 2 ? due : [due.sort((a, b) => a.n - b.n)[0]]; // 太陽が動くときは、2枚の影の地図を1コマに1枚ずつ描き直して軽くする
+    for (const s of now) { s.last = (s.last || V3()).copy(U.uSunD.value); s.n = ++shadowN; } const vis = []; scene.traverse(o => { if (o.isMesh) vis.push([o, o.visible]); });
     for (const [o] of vis) o.visible = false; for (const o of casters) o.visible = true; for (const t of treeCells) if (t.inside) t.lods[1].visible = true; scene.overrideMaterial = depthMat;
-    for (const [s, u] of [[sA, U.uMA], [sB, U.uMB]]) { for (const o of casters) if (o.userData.nearOnly) o.visible = s === sA; s.c.position.copy(s.ctr).addScaledVector(U.uSunD.value, 450); s.c.up.set(0, 1, 0); s.c.lookAt(s.ctr); s.c.updateMatrixWorld(); u.value.copy(BIAS).multiply(s.c.projectionMatrix).multiply(s.c.matrixWorldInverse); renderer.setRenderTarget(s.t); renderer.clear(); renderer.render(scene, s.c); }
+    for (const [s, u] of [[sA, U.uMA], [sB, U.uMB]]) { if (!now.includes(s)) continue;  for (const o of casters) if (o.userData.nearOnly) o.visible = s === sA; s.c.position.copy(s.ctr).addScaledVector(U.uSunD.value, 450); s.c.up.set(0, 1, 0); s.c.lookAt(s.ctr); s.c.updateMatrixWorld(); u.value.copy(BIAS).multiply(s.c.projectionMatrix).multiply(s.c.matrixWorldInverse); renderer.setRenderTarget(s.t); renderer.clear(); renderer.render(scene, s.c); }
     scene.overrideMaterial = null; renderer.setRenderTarget(null); for (const [o, v] of vis) o.visible = v;
   }
   // ---------- 水面の映り込み
