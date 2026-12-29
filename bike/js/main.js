@@ -19,6 +19,8 @@ import { loadNichinan, buildNichinan } from './nichinan.js';
 import { createRide } from './ride.js';
 import { makeContact } from './contact.js';
 import { createSpec } from './spec.js';
+import { createMetal } from './metal.js';
+import { createVapor } from './vapor.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = (id) => document.getElementById(id), status = $('status'), params = new URLSearchParams(location.search);
 const loading = {
@@ -45,6 +47,7 @@ async function main() {
   const route = pack ? pack.route : makeRoute(cfg.island.route); if (pack) route.start = pack.cfg.start; else route.far = cfg.island.route.radius + 130;
   const island = pack ? SCENES[1]({ renderer, scene, route, pack }) : buildIsland({ renderer, scene, route, cfg: cfg.island }), ride = createRide(cfg, route), root = ride.root, drive = new Drive(B.drive); ride.tune(B.ride);
   const contact = makeContact(cfg.contact); contact.fit(bike); root.add(bike.object, contact.group); scene.add(root);
+  const metal = createMetal(renderer, cfg.metal, root), vapor = createVapor({ renderer, scene, root, cfg: cfg.vapor }); metal.fit(bike, B.heat); vapor.use(B);      // 金属の映り込みと、排気の湯気・かげろう
 
   // ---------- 視点 ----------
   let tilt = 0;
@@ -57,9 +60,9 @@ async function main() {
   const LAMPS = ['off', 'low', 'high'], LAMP_NAMES = ['消灯', 'ロー', 'ハイ'], SIGNALS = ['off', 'left', 'right'];
   let time = params.get('time') || store.get('bike-time'); if (!times[time]) time = 'day'; let lamp = 'low', signal = 'off';
   const darkness = () => ({ day: 0, dusk: .55, night: 1 }[time]);
-  function setLamp(id) { lamp = id; bike.setLights(lamp, darkness()); bike.setEnv(island.environment, times[time].bikeEnv); ui?.set('lampSel', LAMPS.indexOf(id)); ui?.setAction('lamp', { pressed: id !== 'off', label: `ヘッドライト ${LAMP_NAMES[LAMPS.indexOf(id)]}` }); }
+  function setLamp(id) { lamp = id; bike.setLights(lamp, darkness()); bike.setEnv(island.environment, times[time].bikeEnv); metal.light(bike, time, times[time]); ui?.set('lampSel', LAMPS.indexOf(id)); ui?.setAction('lamp', { pressed: id !== 'off', label: `ヘッドライト ${LAMP_NAMES[LAMPS.indexOf(id)]}` }); }
   function setSignal(id) { signal = id; bike.setSignal(id); ui?.set('signal', SIGNALS.indexOf(id)); }
-  function setTime(id) { time = id; store.set('bike-time', id); island.setTime(id); document.querySelector('.sui')?.classList.toggle('sui--light', times[id].tone === 'light'); if (id !== 'day' && lamp === 'off') lamp = 'low'; setLamp(lamp); }
+  function setTime(id) { time = id; store.set('bike-time', id); island.setTime(id); vapor.setTime(id); document.querySelector('.sui')?.classList.toggle('sui--light', times[id].tone === 'light'); if (id !== 'day' && lamp === 'off') lamp = 'low'; setLamp(lamp); }
 
   // ---------- 音(ボタンを押してから鳴らす) ----------
   let sound = null, on = false; const exhaust = new THREE.Vector3();
@@ -107,19 +110,19 @@ async function main() {
     const want = asked = `${id}/${name}`; if (want === `${bikeId}/${using}`) return;
     try {
       const next = await loadModel(name, null, id), nextKit = await kit(id); if (asked !== want) { next.dispose(); return; }
-      const old = bike, other = id !== bikeId; for (const k of ['speed', 'last', 'parked', 'bank', 'steering']) next[k] = old[k]; next.setDistance(old.distance); next.pose(); dress(next, id); next.setEnv(island.environment, times[time].bikeEnv); next.setLights(lamp, darkness());
+      const old = bike, other = id !== bikeId; for (const k of ['speed', 'last', 'parked', 'bank', 'steering']) next[k] = old[k]; next.setDistance(old.distance); next.pose(); dress(next, id); metal.fit(next, cfg.bikes[id].heat); next.setEnv(island.environment, times[time].bikeEnv); metal.light(next, time, times[time]); next.setLights(lamp, darkness());
       root.add(next.object); root.remove(old.object); try { await renderer.compileAsync(scene, camera); } finally { old.dispose(); } bike = next; contact.fit(bike); using = name; if (other) board(id, nextKit); setLamp(lamp); setSignal(signal);
     } catch (e) { console.warn('モデルを切り替えられません', e); asked = `${bikeId}/${using}`; }
   }
   function board(id, nextKit) {      // 乗り換え: 走り・音・諸元・題をそのバイクのものにする
-    bikeId = id; B = cfg.bikes[id]; K = nextKit; store.set('bike-id', id); drive.use(B.drive); ride.tune(B.ride);
+    bikeId = id; B = cfg.bikes[id]; K = nextKit; vapor.use(B); store.set('bike-id', id); drive.use(B.drive); ride.tune(B.ride);
     document.querySelectorAll('[aria-labelledby="sui-speed-l"] button').forEach((b, i) => { b.textContent = B.ride.speeds[i]; }); setSpeed(speedAt);
     document.querySelector('.sui-title small').textContent = B.title; const shown = spec.shown; spec.remove(); spec = makeSpec(); if (shown) spec.open(); colorRow();
     if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); sound.started = true; } } if (viewId === 'cockpit') setView('cockpit');
   }
   const colorRow = () => { for (const k of IDS) if (cfg.bikes[k].colors) { ui.set('color-' + k, colorOf(k)); document.getElementById(`sui-color-${k}-l`).closest('.sui-item').style.display = k === bikeId ? '' : 'none'; } };
   let changing = false; async function useBike(id) { if (changing || id === bikeId) { ui.set('bike', IDS.indexOf(bikeId)); return; } changing = true; swap.disabled = true; swap.textContent = '読み込み中'; await useModel(Q.levels[qLevel].model, id); ui.set('bike', IDS.indexOf(bikeId)); swap.textContent = '乗り換え'; swap.disabled = false; changing = false; if (using !== Q.levels[qLevel].model) useModel(Q.levels[qLevel].model); }
-  function applyLevel(id) { qLevel = id; const L = Q.levels[id]; renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); const s = island.sun.shadow; s.mapSize.set(L.shadow, L.shadow); if (s.map) { s.map.dispose(); s.map = null; } island.setDetail(id); resize(); if (!changing) useModel(L.model); ui.note('quality', qMode === 'auto' ? '今は ' + L.name : ''); }
+  function applyLevel(id) { qLevel = id; const L = Q.levels[id]; renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); const s = island.sun.shadow; s.mapSize.set(L.shadow, L.shadow); if (s.map) { s.map.dispose(); s.map = null; } island.setDetail(id); vapor.setDetail(id); resize(); if (!changing) useModel(L.model); ui.note('quality', qMode === 'auto' ? '今は ' + L.name : ''); }
   function setQuality(id) { qMode = id; ui.set('quality', Q.options.findIndex((o) => o.id === id)); applyLevel(id === 'auto' ? qLevel : id); fps.length = 0; }
   const fps = []; function autoQuality(dt) { if (qMode !== 'auto') return; fps.push(dt); if (fps.length < 90) return; const avg = fps.reduce((a, b) => a + b) / fps.length; fps.length = 0; const order = ['low', 'medium', 'high'], i = order.indexOf(qLevel); if (avg > 1 / Q.downFps && i > 0) applyLevel(order[i - 1]); }
   function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; if (aside && innerWidth > 900) camera.setViewOffset(innerWidth, innerHeight, aside, 0, innerWidth, innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); } addEventListener('resize', resize);
@@ -134,18 +137,18 @@ async function main() {
   function frame(dt) {
     ride.update(dt); const st = ride.state, kmh = st.v * 3.6; bike.speed = kmh; bike.bank = st.bank; bike.steering = st.steer; drive.update(dt, kmh, st.pull); bike.update(dt, drive); follow();
     if (tween) { tween.t = Math.min(1, tween.t + dt / V.blend); const k = tween.t * tween.t * (3 - 2 * tween.t), to = viewPose(tween.id); camera.position.lerpVectors(tween.fromPos, to.pos, k); controls.target.lerpVectors(tween.fromTarget, to.target, k); if (tween.t >= 1) tween = null; }
-    controls.update(); const floor = island.heightAt(camera.position.x, camera.position.z, Math.round(st.s / route.step)) + .14; if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(controls.target); }
+    metal.update(); vapor.update(dt, bike, drive); controls.update(); const floor = island.heightAt(camera.position.x, camera.position.z, Math.round(st.s / route.step)) + .14; if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(controls.target); }
     if (viewId === 'cockpit' && !tween && !calm) camera.rotateZ(st.bank * .45);
     island.update(dt, st.s, root.position, camera); if (on && sound) { sound.update(kmh, drive, signal !== 'off' && !!bike.lit); sound.place(camera, exhaust.set(...B.exhaust).applyMatrix4(root.matrixWorld)); }
     const text = Math.round(kmh) + '|' + (drive.gear || 'N'); if (text !== shown) { shown = text; spdEl.textContent = Math.round(kmh); gearEl.textContent = drive.gear ? drive.gear + '速' : 'N'; }
-    island.render ? island.render(camera) : renderer.render(scene, camera);
+    island.render ? island.render(camera) : renderer.render(scene, camera); vapor.after(camera, bike);
   }
   setView(params.get('view') in views ? params.get('view') : V.start, true);
   loading.at(.93); await breathe(); await renderer.compileAsync(scene, camera); frame(0); loading.done();
   let prev = performance.now(); renderer.setAnimationLoop((now) => { const dt = Math.min(.05, Math.max(0, (now - prev) / 1000)); prev = now; if (paused || document.hidden) return; frame(dt); autoQuality(dt); });
-  addEventListener('pagehide', (e) => { if (e.persisted) return; renderer.setAnimationLoop(null); sound?.ctx.close(); island.dispose(); bike.dispose(); renderer.dispose(); });
+  addEventListener('pagehide', (e) => { if (e.persisted) return; renderer.setAnimationLoop(null); sound?.ctx.close(); island.dispose(); metal.dispose(); vapor.dispose(); bike.dispose(); renderer.dispose(); });
 
-  window.__bike = { ready: true, renderer, scene, camera, controls, ride, route, island, drive, root, ui, cfg, frame, setView, setTime, setLamp, setSignal, setSpeed, setColor, toggleRide, useModel, useBike, get bike() { return bike; }, get sound() { return sound; }, get spec() { return spec; }, get bikeId() { return bikeId; }, get using() { return using; }, pause() { paused = true; }, resume() { paused = false; prev = performance.now(); },
+  window.__bike = { ready: true, renderer, scene, camera, controls, ride, route, island, metal, vapor, drive, root, ui, cfg, frame, setView, setTime, setLamp, setSignal, setSpeed, setColor, toggleRide, useModel, useBike, get bike() { return bike; }, get sound() { return sound; }, get spec() { return spec; }, get bikeId() { return bikeId; }, get using() { return using; }, pause() { paused = true; }, resume() { paused = false; prev = performance.now(); },
     advance(sec, step = 1 / 40, draw = true) { const r = renderer.render; if (!draw) renderer.render = () => {}; for (let k = 0; k < sec / step; k++) frame(step); renderer.render = r; },
     look(pos, target) { tween = null; flat.makeRotationY(root.rotation.y).setPosition(root.position); camera.position.set(...pos).applyMatrix4(flat); controls.target.set(...target).applyMatrix4(flat); controls.update(); } };
 }

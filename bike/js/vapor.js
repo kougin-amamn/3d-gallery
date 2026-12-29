@@ -1,0 +1,43 @@
+// 排気の湯気とかげろう(全車共通)。4ストロークの実車に合わせ、始動した直後だけ白く見え、暖まるとほとんど消える。
+// 量は水温(始動からの時間)・アクセル・時間帯で決まり、走ると後ろに残る。調整値は data/bike.json の vapor、排気口は各バイクの tips
+import * as THREE from 'three';
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export function createVapor({ renderer, scene, root, cfg }) {
+  const N = cfg.count, quad = new THREE.PlaneGeometry(1, 1), geo = new THREE.InstancedBufferGeometry(); geo.index = quad.index; geo.setAttribute('position', quad.attributes.position); geo.setAttribute('uv', quad.attributes.uv); geo.instanceCount = 0;
+  const A = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage), I = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage); geo.setAttribute('at', A); geo.setAttribute('info', I);      // 場所と大きさ / 濃さ・向き・種・赤い光
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S; { const g = c.getContext('2d'), im = g.createImageData(S, S), h = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, n = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const r = Math.hypot(x / S - .5, y / S - .5) * 2, f = n(x / 26, y / 26) * .5 + n(x / 12 + 9, y / 12) * .3 + n(x / 6, y / 6 + 5) * .2, k = clamp((1 - r) * 1.5) * clamp((f - .22 - r * .25) * 2.6), o = (y * S + x) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = 255 * k * k * (3 - 2 * k); } g.putImageData(im, 0, 0); }
+  const map = new THREE.CanvasTexture(c), mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: map }, color: { value: new THREE.Color() } },
+    vertexShader: 'attribute vec4 at, info; varying vec2 v; varying vec3 f; void main(){ float s = sin(info.y), c = cos(info.y); v = uv; f = vec3(info.x, info.w, position.y); vec4 p = viewMatrix * vec4(at.xyz, 1.); p.xy += mat2(c, s, -s, c) * position.xy * at.w; gl_Position = projectionMatrix * p; }',
+    fragmentShader: 'uniform sampler2D map; uniform vec3 color; varying vec2 v; varying vec3 f; void main(){ float a = texture2D(map, v).a * f.x; gl_FragColor = vec4(color * (.86 + .28 * f.z) + vec3(1., .10, .05) * f.y, a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }), mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 6; scene.add(mesh);
+
+  // かげろう: 描き終えた画面の、排気口の後ろだけを写し取り、ゆらして描き直す
+  const HZ = 384, grab = Object.assign(new THREE.FramebufferTexture(HZ, HZ), { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter }), hot = new THREE.Scene(), hazeM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { map: { value: grab }, org: { value: new THREE.Vector2() }, time: { value: 0 }, k: { value: 0 }, px: { value: 1 } },
+    vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D map; uniform vec2 org; uniform float time, k, px; varying vec2 v; void main(){ vec2 q = v - vec2(.5, .42); float m = smoothstep(.5, .08, length(q * vec2(1., .9))) * k; vec2 w = vec2(sin(v.y * 34. - time * 9. + 3. * sin(v.x * 9.)) + .6 * sin(v.y * 71. - time * 15.), .6 * sin(v.x * 29. + v.y * 21. - time * 11.)) * px * m; gl_FragColor = vec4(texture2D(map, (gl_FragCoord.xy + w - org) / ${HZ}.).rgb, smoothstep(0., .25, m)); }` }), haze = new THREE.Mesh(quad, hazeM); haze.frustumCulled = false; hot.add(haze);
+
+  const P = Array.from({ length: N }, () => ({ life: 0 })), pos = new THREE.Vector3(), dir = new THREE.Vector3(), vel = new THREE.Vector3(), old = root.position.clone(), tip = new THREE.Vector3(), lean = new THREE.Matrix4(), size = new THREE.Vector2(), tail = new THREE.Vector3(), day = new THREE.Color(); let tips = [], rich = 1, due = 0, turn = 0, time = 'day', heat = 0, clock = 0, haze_ = true, red = 0, last = 0, rpm = 0;
+  const out = (t, bike) => { lean.makeRotationZ(bike.lean.rotation.z).premultiply(root.matrixWorld); tip.set(...t.at).applyMatrix4(lean); dir.set(...t.dir).normalize().transformDirection(lean); };
+  return {
+    mesh, use(B) { tips = B.tips ?? []; rich = B.vapor ?? 1; }, setTime(id) { time = id; mat.uniforms.color.value.set(cfg.color[id]); }, setDetail(id) { haze_ = id === 'high'; geo.userData.max = id === 'low' ? N / 2 : N; },
+    get amount() { return last; },
+    update(dt, bike, drive, wind = cfg.wind) {
+      if (!dt) return; clock += dt; const T = drive.time - drive.cfg.crank, on = drive.running && T > 0 && tips.length; vel.copy(root.position).sub(old).divideScalar(dt); old.copy(root.position); if (vel.lengthSq() > 4e3) vel.set(0, 0, 0);
+      const speed = vel.length(), warm = on ? 1 - Math.exp(-T / cfg.warm) : 0, blip = on ? clamp((drive.rpm - rpm) / dt / 9000) : 0; heat += ((on ? .25 + .75 * warm : 0) - heat) * Math.min(1, dt * .8);
+      const amount = on ? ((1 - warm) * cfg.cold + warm * cfg.idle + cfg.load * Math.max(clamp(drive.load), blip)) * cfg.times[time] * rich : 0; last = amount; rpm = drive.rpm;
+      red = time === 'night' ? .55 : time === 'dusk' ? .10 : 0; due += on ? cfg.rate * Math.sqrt(tips.length) * dt * (.5 + drive.rpm / 3000) : 0; tail.set(0, .75, -1.2).applyMatrix4(root.matrixWorld);
+      while (due > 1) { due--; const p = P[turn = (turn + 1) % N], t = tips[Math.floor(Math.random() * tips.length)]; out(t, bike); const j = .012; p.life = p.full = cfg.life * (.7 + .6 * Math.random()) * clamp(.35 + amount * 1.4, .35, 1); p.x = tip.x + (Math.random() - .5) * j; p.y = tip.y + (Math.random() - .5) * j; p.z = tip.z + (Math.random() - .5) * j; const back = Math.random() * dt; p.x -= vel.x * back; p.z -= vel.z * back; const v = cfg.speed * (.7 + .6 * Math.random()) * (1 + drive.rpm / 5000); p.vx = vel.x * .35 + dir.x * v; p.vy = dir.y * v; p.vz = vel.z * .35 + dir.z * v; p.r = Math.random() * 6.3; p.w = (Math.random() - .5) * 1.2; p.a = amount * (.6 + .8 * Math.random()); p.s = .045 + .02 * Math.random(); }
+      let n = 0; for (const p of P) { if (p.life <= 0) continue; p.life -= dt; const age = 1 - p.life / p.full, drag = Math.exp(-dt * 2.6); p.vx = wind[0] + (p.vx - wind[0]) * drag; p.vz = wind[1] + (p.vz - wind[1]) * drag; p.vy = cfg.rise + (p.vy - cfg.rise) * drag; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.w * dt; const s = p.s + cfg.spread * Math.pow(clamp(age), .7) * (1 + speed * .02), k = p.a * smooth(age / .03) * Math.pow(1 - clamp(age), 1.6) * Math.min(1, .75 / (1 + speed * .12) + .25); if (k < .002) continue; const d = Math.hypot(p.x - tail.x, p.y - tail.y, p.z - tail.z); A.setXYZW(n, p.x, p.y, p.z, s); I.setXYZW(n, k, p.r, 0, red * Math.min(1, bike.materials.tail.emissiveIntensity) * .045 / (1 + d * d * 5)); if (++n >= (geo.userData.max ?? N)) break; }
+      geo.instanceCount = n; mesh.visible = n > 0; A.needsUpdate = I.needsUpdate = true;
+    },
+    // 画面を描き終えたあとに呼ぶ
+    after(camera, bike) {
+      const slow = clamp(1 - vel.length() / 5); if (!haze_ || heat < .1 || slow < .05 || !tips.length) return; renderer.getDrawingBufferSize(size); const near = tips.map((t) => { out(t, bike); return pos.copy(tip).addScaledVector(dir, .20).clone(); }).filter((p, i, a) => i === a.reduce((b, q, j) => q.distanceTo(camera.position) < a[b].distanceTo(camera.position) ? j : b, 0))[0]; near.y += .09;
+      const dist = near.distanceTo(camera.position), ndc = near.clone().project(camera); if (ndc.z > 1 || Math.abs(ndc.x) > 1.2 || Math.abs(ndc.y) > 1.2) return; const px = size.y / (2 * Math.tan(camera.fov * Math.PI / 360) * dist); if (px * .42 > HZ * .92) return;
+      const ox = Math.round(clamp((ndc.x * .5 + .5) * size.x - HZ / 2, 0, size.x - HZ)), oy = Math.round(clamp((ndc.y * .5 + .5) * size.y - HZ / 2, 0, size.y - HZ)); if (size.x < HZ || size.y < HZ) return; renderer.copyFramebufferToTexture(grab, new THREE.Vector2(ox, oy)); const u = hazeM.uniforms; u.org.value.set(ox, oy); u.time.value = clock; u.k.value = heat * slow; u.px.value = cfg.haze * px * .001; haze.position.copy(near); haze.quaternion.copy(camera.quaternion); haze.scale.set(.36, .42, 1); const keep = renderer.autoClear; renderer.autoClear = false; renderer.render(hot, camera); renderer.autoClear = keep;
+    },
+    dispose() { geo.dispose(); quad.dispose(); mat.dispose(); hazeM.dispose(); map.dispose(); grab.dispose(); },
+  };
+}
+const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
