@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>貴船神社</title>
+<meta name="claude:search" content="貴船神社の本宮を3Dで見るページ。朱塗りの灯籠が並ぶ石段、鳥居、門、拝殿、本殿を見て回り、朝・昼・夜を切り替えられる。夜は灯籠や提灯に明かりがつく。3Dビューア、神社、夜景。">
+<style>
+:root{color-scheme:dark;--bg:#16211b;--ink:#f4f1e6;--red:#c8321a;--sub:#c5cfba}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:var(--ink);background:#16211be6;border:0;border-radius:4px;min-height:44px;padding:8px 14px;cursor:pointer;flex:none}
+button:hover{background:#3a4d40}button:focus-visible,summary:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:#16211b}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#wait{position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:var(--bg);text-align:center;padding:24px;z-index:2}#wait h1{font-size:34px;margin:0}#say{margin:0}#bar{width:min(300px,80vw);height:6px;background:#2b3a30;border-radius:3px;overflow:hidden;margin:auto}#fill{height:100%;width:0;background:var(--red)}
+#times{position:fixed;left:16px;top:16px;display:flex;gap:6px}#times button{min-width:64px;font-size:18px;font-weight:700}#times button[aria-pressed=true]{background:var(--red);color:#fff}
+details{position:fixed;right:16px;top:16px;text-align:right}summary{list-style:none;display:inline-block;background:#16211be6;border-radius:4px;padding:10px 14px;min-height:44px;cursor:pointer}summary::-webkit-details-marker{display:none}
+#set{margin-top:6px;background:#16211be6;border-radius:4px;padding:10px;text-align:left}#quality{display:flex;gap:6px}#quality button{background:#2b3a30}#quality button[aria-pressed=true]{background:var(--ink)}#fps{margin:8px 0 0;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+#views{position:fixed;left:16px;right:16px;bottom:16px;display:flex;gap:6px;overflow-x:auto;padding:3px}
+@media(max-width:600px){#times{left:8px;top:8px}#times button{min-width:52px}details{right:8px;top:8px}#views{left:8px;right:8px;bottom:8px}}
+#back{position:fixed;left:16px;top:16px;width:44px;height:44px;border-radius:4px;background:#16211be6;color:var(--ink);display:grid;place-items:center;z-index:3}#back:hover{background:#3a4d40}#back:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}#back svg{width:22px;height:22px}#times{left:68px}
+@media(max-width:600px){#back{left:8px;top:8px}#times{left:58px}}
+</style><script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script></head><body>
+<canvas id="view" aria-label="貴船神社の3Dモデル。ドラッグで向きを変え、ホイールやピンチで近づけます"></canvas>
+<div id="wait"><h1>貴船神社</h1><p id="say" role="status">準備しています</p><div id="bar" role="progressbar" aria-label="読み込み" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div></div>
+<a id="back" href="../../" aria-label="作品一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div id="ui" hidden><nav id="times" aria-label="時間"></nav>
+<details><summary>画質</summary><div id="set"><div id="quality" role="group" aria-label="画質"></div><p id="fps"></p></div></details>
+<nav id="views" aria-label="見る場所"></nav></div>
+<script type="module" src="./src/main.js"></script></body></html>

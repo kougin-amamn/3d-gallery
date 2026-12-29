@@ -54,6 +54,22 @@
       "version": "v1.1"
     },
     {
+      "id": "kifune",
+      "title": "世界の絶景 貴船神社",
+      "en": "World Views / Kifune Shrine",
+      "href": "./world-views/kifune/",
+      "thumb": "./assets/thumbs/kifune.jpg",
+      "accent": "#E2553A",
+      "description": "京都・貴船の山あいに建つ、水の神さまの社。朱塗りの灯籠が並ぶ石段を上り、門をくぐって、拝殿や本殿、桂の御神木を見て回ります。写真と資料を参考に、社殿・石段・木々をBlenderで作りました。夜は灯籠や提灯に明かりがともります。",
+      "features": [
+        "朱塗りの灯籠が続く石段と、石を積んだ境内",
+        "朝・昼・夜の光。夜は灯籠の明かりが石段や木々を照らす",
+        "鳥居・門・拝殿・本殿・龍船閣など8つの見る場所"
+      ],
+      "controls": "下の名前で見る場所・左上で時間・ドラッグで回転・ホイールで拡大",
+      "version": "v1.0"
+    },
+    {
       "id": "bike",
       "title": "バイクツーリング",
       "en": "Motorcycle Touring",

@@ -1,0 +1,5 @@
+[
+{"name": "朝", "sun": [62, 31, 26], "sunColor": "#ffc183", "sunPower": 4.4, "top": "#8fb4dc", "side": "#f7dcb8", "fog": "#ecdcc6", "fogNear": 14, "fogFar": 170, "skyLight": "#cfdcee", "groundLight": "#6a5a44", "fill": 1.1, "env": 0.45, "lamps": 0.14, "exposure": 0.78, "stars": 0, "sky": 1.7},
+{"name": "昼", "sun": [25, 62, 40], "sunColor": "#fff0d8", "sunPower": 4.4, "top": "#6fa3d8", "side": "#dbe9f3", "fog": "#d3e2ec", "fogNear": 50, "fogFar": 280, "skyLight": "#cfe2f5", "groundLight": "#55553c", "fill": 1.5, "env": 0.5, "lamps": 0, "exposure": 0.8, "stars": 0, "sky": 1.6},
+{"name": "夜", "sun": [-30, 60, 30], "sunColor": "#8fb2ff", "sunPower": 0.32, "top": "#060d20", "side": "#1b2c4c", "fog": "#101c33", "fogNear": 25, "fogFar": 380, "skyLight": "#5577bb", "groundLight": "#141a22", "fill": 0.4, "env": 0.5, "lamps": 1, "exposure": 1.0, "stars": 1, "sky": 1.0}
+]
