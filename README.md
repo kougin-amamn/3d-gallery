@@ -14,7 +14,7 @@ data/
   works.json          作品の一覧(タイトル・説明・リンク・サムネイル)
 world-views/          世界の絶景(場所ごとに1フォルダ)
   cappadocia/         カッパドキアの熱気球(設計は docs/design/cappadocia.md)
-  samarkand/          サマルカンドのレギスタン広場(設計は docs/design/samarkand.md)
+  samarkand/          サマルカンドの青い小道・レギスタン広場・金の広間(設計は docs/design/samarkand.md)
   taj-mahal/          タージ・マハルの一日(設計は docs/design/taj-mahal.md)
   kifune/             貴船神社(設計は docs/design/kifune.md)
 coaster/              ジェットコースター(詳しくは coaster/README.md)

@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>サマルカンド 青の都</title>
-<meta name="claude:search" content="ウズベキスタン、サマルカンドのレギスタン広場を歩く3Dサイト。青いタイルの三つの神学校を、朝から夕闇、灯りのともる夜までめぐる。A 3D virtual walk through the Registan square of Samarkand from morning to night.">
+<meta name="claude:search" content="ウズベキスタン、サマルカンドの青いタイルの墓廟の小道シャーヒ・ズィンダ、レギスタン広場、金の天井の広間を歩く3Dサイト。朝の光から灯りのともる夜までめぐる。A 3D virtual walk through Samarkand: the Shah-i-Zinda alley, the Registan square and the gilded hall of Tilya-Kori.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b4a78">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/style.css"><link rel="icon" href="data:,">
 </head><body>
-<canvas id="view" aria-label="サマルカンド、レギスタン広場の3D景色"></canvas>
+<canvas id="view" aria-label="サマルカンドの3D景色"></canvas>
 <section id="title">
   <h1>サマルカンド<small>青の都</small></h1>
-  <p>ウズベキスタン、シルクロードの町。青いタイルの三つの神学校に囲まれた広場を、朝の光から、灯りがともる夜まで歩きましょう。</p>
+  <p>ウズベキスタン、シルクロードの町。青いタイルの墓廟が並ぶ小道から、三つの神学校に囲まれた広場へ、そして金の天井の広間へ。朝の光から、灯りがともる夜まで歩きましょう。</p>
   <div id="load"><span class="track"><b id="bar"></b></span><span id="pct">0%</span></div>
-  <button id="go">広場へ下りる</button>
-  <small class="note">音が出ます。実測図と写真から測って作った再現です。壁の文字は、読めない模様に置き換えています。</small>
+  <button id="go">小道から歩く</button>
+  <small class="note">音が出ます。写真と図から起こした再現です。広場の壁の文字は読めない模様に、小道と広間の書はクルアーンの章句を組んだものに置き換えています。</small>
 </section>
 <main id="hud">
-  <div id="gauge"><b id="clock">6:00</b><span>時刻</span><b><i id="far">120</i><em>m</em></b><span>門まで</span></div>
+  <div id="gauge"><b id="clock">6:00</b><span>時刻</span><b><i id="far">120</i><em>m</em></b><span id="farlab">門まで</span></div>
   <div id="tools">
     <button id="snd" aria-pressed="false"><span>音</span></button><button id="spd"><span>歩み ふつう</span></button>
     <label>空<select id="skysel" aria-label="空の時刻"><option value="auto">自動</option><option value="9">朝</option><option value="13">昼</option><option value="17.9">夕日</option><option value="18.86">夕闇</option><option value="20.3">夜</option></select></label>
