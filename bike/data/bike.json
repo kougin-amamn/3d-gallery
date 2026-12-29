@@ -1018,6 +1018,100 @@
         }
       }
     ]
+  },
+  "nm4": {
+    "title": "NM4-01",
+    "en": "Honda NM4-01",
+    "data": "./data/nm4/",
+    "models": {
+      "standard": {
+        "file": "./models/nm4.glb",
+        "bytes": 154916
+      },
+      "light": {
+        "file": "./models/nm4_light.glb",
+        "bytes": 92284
+      }
+    },
+    "drive": {
+      "note": "変速比と減速比は公式の諸元。DCT の D モードを真似て早めに変速する。アイドリング・回転の上限・変速の時機は推定。wheel は後輪1回転で進む距離(m)",
+      "idle": 1200,
+      "cold": 1450,
+      "warm": 10,
+      "crank": 0.5,
+      "primary": 1.921,
+      "final": 2.294,
+      "gears": [
+        2.666,
+        1.904,
+        1.454,
+        1.2,
+        1.033,
+        0.864
+      ],
+      "wheel": 1.985,
+      "up": 2900,
+      "upHard": 6000,
+      "down": 1700,
+      "shift": 0.08,
+      "blip": 4600,
+      "redline": 7000,
+      "pull": 3.6,
+      "brake": 5.4
+    },
+    "ride": {
+      "speeds": [
+        40,
+        60,
+        80,
+        110
+      ],
+      "speed": 1,
+      "accel": 3.2,
+      "brake": 3.0,
+      "stop": 4.4,
+      "maxLeanDeg": 30,
+      "top": 52
+    },
+    "exhaust": [
+      -0.24,
+      0.39,
+      -1.0
+    ],
+    "views": {
+      "cockpit": {
+        "pos": [
+          0,
+          1.3,
+          -0.36
+        ],
+        "target": [
+          0,
+          1.0,
+          1.2
+        ]
+      }
+    },
+    "colors": [
+      {
+        "id": "black",
+        "label": "艶消しの黒",
+        "paint": {
+          "color": "#1a1b1e",
+          "metal": 0.45,
+          "rough": 0.48
+        }
+      },
+      {
+        "id": "white",
+        "label": "白",
+        "paint": {
+          "color": "#e9ecef",
+          "metal": 0.15,
+          "rough": 0.22
+        }
+      }
+    ]
   }
  },
  "ride": {
