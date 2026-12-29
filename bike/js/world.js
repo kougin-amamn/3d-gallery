@@ -56,12 +56,17 @@ export function createSky({ renderer, scene, parent: g, keep, cfg }) {
     vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform vec3 a, b, low, cl, disc, sun; uniform float stars, size, glow, plain, heap, thin; varying vec3 d;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.2))) * 43758.5); }
-      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
-      vec2 pile_(vec2 pz, float y){ float pile = n(pz) * .5 + n(pz * 2.2 + 7.) * .28 + n(pz * 4.7) * .15 + n(pz * 9.) * .07; return vec2(smoothstep(.0, .05, pile - .42 - y * 2.6 - .22 * n(vec2(pz.x * .35, 3.))) * smoothstep(-.005, .012, y), .45 + .55 * smoothstep(.30, .62, n(pz * 2.2 + vec2(7.3, 7.8)) * .6 + y * 3.)); }
+      // 雲: 格子ごとに向きの違う傾きをつなぐ模様を、回しながら重ねる(縦横のマス目が見えないように)
+      vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); float t = fract((q.x + q.y) * q.z) * 6.2832; return vec2(cos(t), sin(t)); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p), w = f*f*f*(f*(f*6.-15.)+10.); return mix(mix(dot(h2(i), f), dot(h2(i+vec2(1,0)), f-vec2(1,0)), w.x), mix(dot(h2(i+vec2(0,1)), f-vec2(0,1)), dot(h2(i+vec2(1,1)), f-vec2(1,1)), w.x), w.y); }
+      const mat2 turn = mat2(.80, .60, -.60, .80);
+      float body(vec2 p){ p += .55 * vec2(n(p * .7 + 3.1), n(p * .7 + 17.7)); vec2 r = turn * p * 2.6; p += .20 * vec2(n(r + 7.7), n(r + 31.3)); float s = n(p); p = turn * p * 2.03 + 5.2; s += .5 * n(p); p = turn * p * 2.07 + 1.7; return s + .27 * n(p); }
+      float edge(vec2 p){ p = turn * p * 7.3; float s = n(p); p = turn * p * 2.1 + 9.1; s += .5 * n(p); p = turn * p * 2.2 + 2.3; return s + .26 * n(p); }
+      vec2 pile_(vec2 q, float y){ float s = body(q * vec2(.55, .8)) + .30 * edge(q * .55), top = .60 * n(vec2(q.x * .33, 3.7)) + .42 * n(vec2(q.x * .9, 8.1)); float a = smoothstep(.0, .10, s * .55 + top + .02 - y * 5.5) * smoothstep(-.002, .016, y + .010 * n(vec2(q.x * 1.7, 1.))); return vec2(a, smoothstep(-.35, .45, s * .9 + y * 5. - .15)); }
       void main(){ vec3 v = normalize(d); float y = v.y, m = dot(v, sun); vec3 c = mix(b, a, pow(clamp(y, 0., 1.), .5)); c += disc * glow * (pow(max(m, 0.), 8.) * .35 + pow(max(m, 0.), 90.) * .5);
-        vec2 p = v.xz / max(y + .10, .05) * 1.1; float q = n(p) * .5 + n(p * 2.1 + 4.) * .27 + n(p * 4.3) * .15 + n(p * 8.7) * .08; float cover = smoothstep(.50, .76, q) * smoothstep(.02, .2, y);
+        vec2 p = v.xz / max(y + .13, .06) * 1.05, toSun = normalize(sun.xz + vec2(1e-4)) * .16; float cover = 0., lee = 0.; if (y > .015) { float q = body(p); if (q > -.30) { float fine = edge(p); cover = smoothstep(.0, .36, q - .09 + .27 * fine) * smoothstep(.015, .16, y); if (cover > 0.) lee = clamp((body(p + toSun) - q) * 1.9 + .12 + max(q, 0.) * .8 - fine * .35, 0., 1.); } }
         if (stars > 0.) { vec3 k = v * 150., id = floor(k); float s = h(id.xy + id.z * 17.3); vec3 o = fract(k) - .5; c += stars * step(.985, s) * smoothstep(.3, 0., length(o)) * (.25 + 1.6 * pow(fract(s * 91.7), 4.)) * smoothstep(.02, .25, y) * (1. - cover); }
-        c += disc * smoothstep(size, size + .00006, m) * (1. - plain) * (1. - cover * .8) * 4.; c = mix(c, cl + disc * glow * pow(max(m, 0.), 6.) * .4, cover * thin);
+        c += disc * smoothstep(size, size + .00006, m) * (1. - plain) * (1. - cover * .8) * 4.; vec3 puff = mix(cl * 1.05, mix(cl, a, .42) * .84, lee * smoothstep(.2, 1., cover)) + disc * glow * pow(max(m, 0.), 6.) * .4; c = mix(c, puff, cover * thin);
         // 水平線の入道雲。継ぎ目が出ないよう、前半分と後ろ半分を別に作って重ねる
         float half_ = smoothstep(-.12, .12, v.x); if (heap > 0. && y < .3 && plain < .5) { vec2 r1 = pile_(vec2(atan(v.z, v.x) * 7., y * 26.), y), r2 = pile_(vec2(atan(-v.z, -v.x) * 7. + 41., y * 26.), y), k = mix(r2, r1, half_); c = mix(c, mix(b, cl * 1.06, k.y), k.x * .85); }
         c = mix(c, low, smoothstep(0., -.03, y) * plain); gl_FragColor = vec4(c, 1.);
