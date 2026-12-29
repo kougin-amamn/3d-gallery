@@ -31,6 +31,7 @@
     "env": 1.75,
     "heat": 0.9
    },
+   "bright": { "names": ["rotor", "ftube", "castsil"], "self": 0.3, "tone": 1, "max": 0.8, "metal": 0.35, "rough": 0.2, "env": 1.7 },
    "alu": {
     "names": [
      "alu",
@@ -1273,11 +1274,11 @@
    "models": {
     "standard": {
      "file": "./models/nightster.glb",
-     "bytes": 2286524
+     "bytes": 2537152
     },
     "light": {
      "file": "./models/nightster_light.glb",
-     "bytes": 784260
+     "bytes": 832844
     }
    },
    "drive": {
@@ -1358,42 +1359,42 @@
      "id": "red",
      "label": "赤",
      "paint": {
-      "color": "#8e0b10",
-      "metal": 0.45,
-      "rough": 0.16
+      "color": "#ad070b",
+      "metal": 0,
+      "rough": 0.14
      },
      "side": {
-      "color": "#1c0c0e",
-      "metal": 0.4,
-      "rough": 0.3
+      "color": "#1c0b0c",
+      "metal": 0,
+      "rough": 0.16
      }
     },
     {
      "id": "gray",
      "label": "灰",
      "paint": {
-      "color": "#54585c",
-      "metal": 0.6,
-      "rough": 0.2
+      "color": "#6c6e70",
+      "metal": 0.05,
+      "rough": 0.18
      },
      "side": {
-      "color": "#26282b",
-      "metal": 0.4,
-      "rough": 0.32
+      "color": "#1f2021",
+      "metal": 0,
+      "rough": 0.2
      }
     },
     {
      "id": "black",
      "label": "黒",
      "paint": {
-      "color": "#060708",
-      "metal": 0.15,
+      "color": "#070708",
+      "metal": 0,
       "rough": 0.1
      },
      "side": {
-      "color": "#1d1f22",
-      "metal": 0.4,
-      "rough": 0.36
+      "color": "#232426",
+      "metal": 0,
+      "rough": 0.2
      }
     }
    ]

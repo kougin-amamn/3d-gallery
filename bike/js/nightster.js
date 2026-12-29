@@ -6,12 +6,15 @@ const SIG = ['fl', 'fr', 'rl', 'rr'];
 
 export class Nightster extends Hayabusa {
   constructor(gltf, rig) {        // 計器と前の灯りはハンドルと一緒に回る
-    super(gltf, rig); this.turn(0); this.object.updateMatrixWorld(true); this.steer.attach(this.meter.mesh); this.steer.attach(this.lights.head); this.pose();
+    super(gltf, rig); this.turn(0); this.object.updateMatrixWorld(true); this.object.traverse((o) => { if (o.isMesh && o.material === this.materials.accent2) fade(o); }); this.steer.attach(this.meter.mesh); this.steer.attach(this.lights.head); this.pose();
   }
   finish(get, glass) {
-    const m = this.materials; glass(m.lens, .12); m.lens.roughness = .02; if (m.clear) glass(m.clear, .28);
-    for (const k of SIG) { glass(m[k], .34); m[k].roughness = .08; } for (const k of ['low', 'high']) { m[k].color.set('#8d9499'); m[k].roughness = .14; } m.drl.color.set('#c6cbcf'); m.drl.emissive.set('#eef4ff'); m.tail.color.set('#a80c0c'); m.tail.roughness = .14;
-    m.chrome.roughness = .08; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; for (const k of ['low', 'high', 'drl', ...SIG]) grade(m[k]);
+    const m = this.materials; glass(m.lens, .10); m.lens.roughness = .02; if (m.clear) glass(m.clear, .28);
+    for (const k of SIG) { glass(m[k], .34); m[k].roughness = .08; } for (const k of ['low', 'high']) { m[k].color.set('#8d9499'); m[k].roughness = .14; } m.drl.color.set('#c6cbcf'); m.drl.emissive.set('#eef4ff'); m.tail.color.set('#e01008'); m.tail.roughness = .14;
+    m.red.color.set('#e01008'); m.amber.color.set('#ff8a00'); m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015;
+    for (const [k, c, metal, rough] of TONES) if (m[k]) { m[k].color.set(c); m[k].metalness = metal; m[k].roughness = rough; }
+    Object.assign(m.accent2, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -40 });
+    for (const [k, x] of Object.entries(m)) neutral(x, k === 'accent2'); for (const k of ['low', 'high', 'drl', ...SIG]) grade(m[k]);
   }
   newMeter() { return makeMeter(); }
   newLights() {       // 尾灯は左右の後ろの合図が兼ねるので、赤い光を両側に置く
@@ -19,16 +22,39 @@ export class Nightster extends Hayabusa {
   }
   setColor(c) { const m = this.materials; for (const [k, v] of [['paint', c.paint], ['accent2', c.side]]) { m[k].color.set(v.color); m[k].metalness = v.metal; m[k].roughness = v.rough; } }
   glow(on) {         // ロー: 下の鏡、ハイ: 上も。まわりの細い輪はいつも点く。後ろの合図は尾灯とブレーキ灯を兼ね、合図のときだけだいだいに変わる
-    super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high', back = m.tail.emissiveIntensity; m.low.emissiveIntensity = lit ? .85 : 0; m.high.emissiveIntensity = high ? 1.6 : lit ? .04 : 0; m.high.opacity = 1; m.drl.emissiveIntensity = lit ? 1.7 : 0; m.tail.emissiveIntensity = 0;
+    super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high', back = m.tail.emissiveIntensity; m.low.emissiveIntensity = lit ? .5 : 0; m.high.emissiveIntensity = high ? 1.6 : lit ? .04 : 0; m.high.opacity = 1; m.drl.emissiveIntensity = lit ? 1.7 : 0; m.tail.emissiveIntensity = 0;
     const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['fr', R]]) { m[k].emissive.set('#ff6a08'); m[k].emissiveIntensity = v ? 2.6 : lit ? .7 : 0; m[k].opacity = v ? .9 : lit ? .6 : .34; m[k].color.set(v || lit ? '#ff9a3a' : '#cfd4d6'); }
     for (const [k, v] of [['rl', L], ['rr', R]]) { const red = !v && back > 0; m[k].emissive.set(v ? '#ff6a08' : '#ff0a04'); m[k].emissiveIntensity = v ? 2.6 : red ? .9 + back * .4 : 0; m[k].opacity = v || red ? .92 : .34; m[k].color.set(v ? '#ff9a3a' : red ? '#ff3a28' : '#cfd4d6'); }
   }
 }
 
+// 写真の色に合わせた値: [材質, 色, 金属らしさ, 粗さ]
+const TONES = [['blackgl', '#0b0b0c', 0, .13], ['coverblk', '#2a2b2d', 0, .44], ['forkblk', '#1d1e20', 0, .42], ['wheelblk', '#141415', 0, .38], ['frame', '#101011', 0, .34], ['gauge', '#0d0d0e', 0, .5], ['plastic', '#1b1c1d', 0, .55], ['exblk', '#2f3032', .2, .40], ['seat', '#2b2a29', 0, .62], ['rubber', '#171718', 0, .8], ['plate2', '#121213', 0, .5], ['satinblk', '#1c1d1e', 0, .45], ['rotor', '#d2d3d4', .3, .28], ['ftube', '#dcddde', .3, .16], ['castsil', '#b9babb', .3, .36]];
+
+// 黒や銀の部品が空の青に染まって紺色に見えないよう、映り込みと空の光の色みだけを抑える(明るさは変えない)
+function neutral(m, faded) {
+  const base = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => {
+    base.call(m, s, r); const lum = (v) => `${v} = mix(vec3(dot(${v}, vec3(.30, .59, .11))), ${v}, .1);`;
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#if defined(RE_IndirectDiffuse)
+      ${lum('irradiance')} ${lum('iblIrradiance')}
+      #endif
+      #if defined(RE_IndirectSpecular)
+      ${lum('radiance')}
+      #endif
+      #include <lights_fragment_end>`);
+    if (faded) { s.vertexShader = 'attribute float fade; varying float vFade;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = fade;'); s.fragmentShader = 'varying float vFade;\n' + s.fragmentShader.replace('#include <color_fragment>', '').replace('#include <alphamap_fragment>', 'diffuseColor.a *= vFade;\n#include <alphamap_fragment>'); }
+  };
+  m.customProgramCacheKey = () => `${key}-nightster${faded ? '-fade' : ''}`;
+}
+// タンクの横の濃い面は、前が濃く後ろへ向かって薄くなる
+function fade(o) {
+  const p = o.geometry.attributes.position, v = new THREE.Vector3(), a = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); a[i] = THREE.MathUtils.smoothstep(v.z, -.15, .17) * .97; } o.geometry.setAttribute('fade', new THREE.BufferAttribute(a, 1));
+}
+
 // 灯りの部品の頂点カラーには、場所ごとの明るさ(反射鏡の明るい所と暗い所)が入っている
 function grade(m) {
   const base = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { base.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= clamp((vColor.r - .10) / .90, 0., 1.);'); };
-  m.customProgramCacheKey = () => 'nightster-glow';
+  m.customProgramCacheKey = () => 'nightster-glow2';
 }
 
 // 丸い計器: 左から上を回って右下まで続く灰色の帯の速度計、中に警告灯、下に液晶。帯の形・灯りの並び・針の色は実車の計器の写真から読んだ。写真はマイル表示なので、キロの目盛りは同じ角度の幅に置き直したもの
