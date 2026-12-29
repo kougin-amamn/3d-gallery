@@ -245,7 +245,6 @@
   "high": {
    "dpr": 1.75,
    "tile": 1024,
-   "ss": 3,
    "msaa": 4,
    "bloom": 0.5,
    "shadow": 3072
@@ -253,7 +252,6 @@
   "mobile": {
    "dpr": 1.6,
    "tile": 512,
-   "ss": 3,
    "msaa": 4,
    "bloom": 0.35,
    "shadow": 2048
@@ -1423,5 +1421,10 @@
     ]
    ]
   }
+ },
+ "sizes": {
+  "assets/registan.bin": 9214756,
+  "assets/alley.bin": 5995888,
+  "assets/hall.bin": 3363600
  }
 }
