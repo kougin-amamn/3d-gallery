@@ -122,20 +122,37 @@ export class Valley {
 
   // ---------- 橋・家・柱・石 ----------
   makeStatic(arr) {
-    const p = arr('stat_p'), n = arr('stat_n'), c = arr('stat_c'), a = arr('stat_a'), st = this.man.arrays.stat_p.start;
+    const p = arr('stat_p'), n = arr('stat_n'), c = arr('stat_c'), a = arr('stat_a'), t = arr('stat_t'), st = this.man.arrays.stat_p.start;
     const mat = this.mat(lambert(this.U, { key: 'static', side: THREE.DoubleSide, uniforms: { uNight: this.uNight, uDetail: this.G.uDetail },
-      vPars: 'attribute vec4 aCol; attribute vec4 aLit; varying vec4 vC; varying vec3 vLt; varying vec3 vP;', vBegin: 'vC = aCol; vLt = aLit.rgb; transformed *= 0.01; vP = transformed;',
-      fPars: 'varying vec4 vC; varying vec3 vLt; varying vec3 vP; uniform float uNight; uniform sampler2D uDetail; vec3 glowF = vec3(0.0);',
+      vPars: 'attribute vec4 aCol; attribute vec4 aLit; attribute vec4 aT; varying vec4 vC; varying vec3 vLt; varying vec3 vP; varying vec3 vT; flat varying float vK;', vBegin: 'vT = aT.xyz * 0.001; vK = aT.w; vC = aCol; vLt = aLit.rgb; transformed *= 0.01; vP = transformed;',
+      fPars: 'varying vec4 vC; varying vec3 vLt; varying vec3 vP; varying vec3 vT; flat varying float vK; uniform float uNight; uniform sampler2D uDetail; vec2 bump = vec2(0.0); float rvt = 0.0;',
+      // 鋲: 板に沿った座標(m)から丸い頭を並べ、向きを少し変えて光らせる
+      fNormal: /* glsl */`if (vK > 0.5 && vK < 4.5 && abs(vK - 2.0) > 0.4) {
+        vec2 g; if (vK > 3.5) g = (fract(vT.xy / 0.125 + 0.5) - 0.5) * 0.125; else { g.x = (fract(vT.x / 0.11) - 0.5) * 0.11; g.y = vK < 1.5 ? abs(vT.y) - (vT.z - 0.045) : vT.y; }
+        float px = max(fwidth(vT.x), fwidth(vT.y)), r = 0.021, l = length(g), k = 1.0 - smoothstep(0.012, 0.030, px);
+        if (k > 0.0) { rvt = (1.0 - smoothstep(r - px, r + px, l)) * k; vec2 b = g / r * rvt; if (vK < 1.5) b.y *= sign(vT.y);
+          vec3 p1 = dFdx(-vViewPosition), p2 = dFdy(-vViewPosition); vec2 u1 = dFdx(vT.xy), u2 = dFdy(vT.xy); float det = u1.x * u2.y - u1.y * u2.x;
+          if (abs(det) > 1e-12) { vec3 T = normalize((p1 * u2.y - p2 * u1.y) * sign(det)), B = normalize((p2 * u1.x - p1 * u2.x) * sign(det)); normal = normalize(normal + (T * b.x + B * b.y) * 0.85); } } }`,
       fColor: /* glsl */`
         vec3 wn = inverseTransformDirection(normal, viewMatrix); vec3 aw = abs(wn); vec2 uv = aw.y > 0.7 ? vP.xz : aw.x > aw.z ? vP.zy : vP.xy;
         float d = texture2D(uDetail, uv / 6.0).b, d1 = texture2D(uDetail, uv * vec2(1.0, 0.22) / 2.4).b;
-        diffuseColor.rgb = toLin(vC.rgb) * (0.72 + 0.35 * d + 0.25 * d1);
+        vec3 c0 = toLin(vC.rgb); diffuseColor.rgb = c0 * (0.72 + 0.35 * d + 0.25 * d1);
+        if (vK > 0.5 && vK < 4.5) {   // 塗装した鉄: むらは弱く、流れ汚れ・すき間の黒ずみ・縁と鋲まわりのさび
+          float f = texture2D(uDetail, uv / 1.3).b, sk = texture2D(uDetail, vec2((vP.x + vP.z * 1.7) / 1.1, vP.y / 9.0)).b, ed = vK < 3.5 ? smoothstep(0.035, 0.0, vT.z - abs(vT.y)) : 0.0;
+          vec3 c = c0 * (0.90 + 0.20 * d); c *= mix(1.0, 0.86, smoothstep(0.42, 0.82, sk) * (1.0 - aw.y)); c *= mix(0.62, 1.0, smoothstep(0.10, 0.65, vLt.r));
+          float ru = smoothstep(0.70, 0.84, f * 0.65 + d * 0.35 + ed * 0.09 + (0.4 - vLt.r) * 0.08); c = mix(c, vec3(0.105, 0.050, 0.026) * (0.6 + 0.9 * f), ru * 0.45);
+          c = mix(c, vec3(0.12, 0.115, 0.10), smoothstep(0.6, 1.0, wn.y) * 0.30 * smoothstep(0.35, 0.65, d)); c *= 1.0 + rvt * 0.10; diffuseColor.rgb = c;
+          vec3 hv = normalize(normalize(vViewPosition) + uSunV); backF = vec3(0.10) * pow(max(dot(normal, hv), 0.0), 28.0) * (1.0 - ru);
+        } else if (vK > 4.5) {   // コンクリート: 型枠の継ぎ目、雨だれ、水ぎわの黒ずみとこけ
+          float f = texture2D(uDetail, uv / 1.7).b, sk = texture2D(uDetail, vec2((vP.x + vP.z) / 2.3, vP.y / 16.0)).b, wall = 1.0 - smoothstep(0.4, 0.8, aw.y), y = fract(vP.y / 0.9), jl = smoothstep(0.018, 0.006, min(y, 1.0 - y) * 0.9) * wall;
+          vec3 c = c0 * (0.80 + 0.28 * d + 0.14 * f); c *= 1.0 - 0.30 * jl; c *= mix(1.0, 0.74, smoothstep(0.40, 0.80, sk) * wall * smoothstep(-14.0, -7.0, vP.y)); c = mix(c, vec3(0.060, 0.068, 0.042), smoothstep(-9.6, -11.4, vP.y + (d - 0.5) * 2.2) * 0.72); diffuseColor.rgb = c;
+        }
         float sn = uSnow * smoothstep(0.45, 0.8, wn.y + (d - 0.5) * 0.3); diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, sn);
         aoF = 0.22 + 0.78 * vLt.r; shF = mix(vLt.g, vLt.b, uEve); totalEmissiveRadiance += vec3(1.0, 0.62, 0.28) * step(0.5, vC.a) * uNight;` }));
     mat.name = 'static';
     for (let k = 0; k < this.man.chunks; k++) {
       const [i, e] = [st[k], st[k + 1]]; if (e <= i) continue; const g = new THREE.BufferGeometry(), sub = (x, w) => x.subarray(i * w, e * w);
-      g.setAttribute('position', new THREE.BufferAttribute(sub(p, 4), 4)); g.setAttribute('normal', new THREE.BufferAttribute(sub(n, 4), 4, true)); g.setAttribute('aCol', new THREE.BufferAttribute(sub(c, 4), 4, true)); g.setAttribute('aLit', new THREE.BufferAttribute(sub(a, 4), 4, true));
+      g.setAttribute('position', new THREE.BufferAttribute(sub(p, 4), 4)); g.setAttribute('normal', new THREE.BufferAttribute(sub(n, 4), 4, true)); g.setAttribute('aCol', new THREE.BufferAttribute(sub(c, 4), 4, true)); g.setAttribute('aLit', new THREE.BufferAttribute(sub(a, 4), 4, true)); g.setAttribute('aT', new THREE.BufferAttribute(sub(t, 4), 4));
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 125); const m = this.add(k, g, mat, 'static'); m.receiveShadow = true;
     }
     const w = arr('wire'), ws = this.man.arrays.wire.start, wm = this.mat(new THREE.LineBasicMaterial({ color: '#15171a', transparent: true, opacity: 0.8 })); this.wireMat = wm;

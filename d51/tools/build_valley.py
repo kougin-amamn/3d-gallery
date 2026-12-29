@@ -65,13 +65,14 @@ HI=RegularGridInterpolator((sg_,zg),H,bounds_error=False,fill_value=None);wrap=l
 print('地形',H.shape,H.min(),H.max())
 # ---- 動かない物(橋・家・柱)。面ごとに法線、色は sRGB
 class Mesh:
-    def __init__(s): s.v=[];s.n=[];s.c=[];s.f=[]   # f: 0=ふつう 1=夜に光る 2=雪が積もりにくい
-    def quad(s,a,b,c,d,col,fl=0,n=None):
+    def __init__(s): s.v=[];s.n=[];s.c=[];s.f=[];s.t=[]   # t=(u,v,幅の半分,種類) m。種類 0=ふつう 1=縁に鋲の鉄板 2=鋲なしの鉄 3=中央に鋲 4=格子に鋲 5=コンクリート / f: 0=ふつう 1=夜に光る 2=雪が積もりにくい
+    k=(0,0,0,0)
+    def quad(s,a,b,c,d,col,fl=0,n=None,uv=None):
         q=np.array([a,b,c,d],float);m=np.cross(q[1]-q[0],q[2]-q[0]);m=nrm(m) if n is None else n
-        for i in(0,1,2,0,2,3): s.v.append(q[i]);s.n.append(m);s.c.append(col);s.f.append(fl)
-    def tri(s,a,b,c,col,fl=0):
+        for i in(0,1,2,0,2,3): s.v.append(q[i]);s.n.append(m if np.ndim(m)==1 else m[i]);s.c.append(col);s.f.append(fl);s.t.append(s.k if uv is None else uv[i])
+    def tri(s,a,b,c,col,fl=0,uv=None):
         q=np.array([a,b,c],float);m=nrm(np.cross(q[1]-q[0],q[2]-q[0]))
-        for i in range(3): s.v.append(q[i]);s.n.append(m);s.c.append(col);s.f.append(fl)
+        for i in range(3): s.v.append(q[i]);s.n.append(m);s.c.append(col);s.f.append(fl);s.t.append(s.k if uv is None else uv[i])
     def beam(s,p,q,w,h,col,up=(0,1,0),fl=0,ends=True):
         p,q=np.array(p,float),np.array(q,float);d=nrm(q-p);up=np.array(up,float)
         if abs(d@up)>.98: up=np.array([1.,0,0])
@@ -80,65 +81,126 @@ class Mesh:
         if ends: s.quad(A[0],A[1],A[2],A[3],col,fl);s.quad(B[3],B[2],B[1],B[0],col,fl)
     def box(s,c,sz,col,yaw=0,fl=0):
         c=np.array(c,float);d=np.array([math.cos(yaw),0,-math.sin(yaw)])*sz[0]/2;s.beam(c-d,c+d,sz[2],sz[1],col,fl=fl)
-    def lathe(s,c,prof,n,colf,ax=1.,az=1.,fl=0):
+    def plate(s,p,q,h,n,col,kind=1,seg=2.4,uo=0):   # p→q の薄い板。h=幅の半分のベクトル n=向き。長い板は区切って陰のむらを出す
+        p,q,h=np.array(p,float),np.array(q,float),np.array(h,float);L=np.linalg.norm(q-p);w=np.linalg.norm(h);m=max(1,int(round(L/seg)));n=nrm(np.array(n,float))
+        for i in range(m):
+            a,b=p+(q-p)*i/m,p+(q-p)*(i+1)/m;u0,u1=L*i/m-L/2+uo,L*(i+1)/m-L/2+uo;Q=[a-h,b-h,b+h,a+h];T=[(u0,-w,w,kind),(u1,-w,w,kind),(u1,w,w,kind),(u0,w,w,kind)]
+            if np.cross(Q[1]-Q[0],Q[2]-Q[0])@n<0: Q,T=Q[::-1],T[::-1]
+            s.quad(*Q,col,n=n,uv=T)
+    def lathe(s,c,prof,n,colf,ax=1.,az=1.,fl=0,smooth=False):
         a=np.linspace(0,2*np.pi,n+1);ca,sa=np.cos(a),np.sin(a)
         for k in range(len(prof)-1):
             (r0,y0),(r1,y1)=prof[k],prof[k+1]
             for i in range(n):
-                g=lambda r,y,j:(c[0]+r*ax*ca[j],c[1]+y,c[2]+r*az*sa[j]);s.quad(g(r0,y0,i),g(r1,y1,i),g(r1,y1,i+1),g(r0,y0,i+1),colf(k,i),fl) if min(r0,r1)>1e-6 else s.tri(*((g(r0,y0,i),g(r1,y1,i),g(r0,y0,i+1)) if r1<1e-6 else (g(r0,y0,i),g(r1,y1,i),g(r1,y1,i+1))),colf(k,i),fl)
+                g=lambda r,y,j:(c[0]+r*ax*ca[j],c[1]+y,c[2]+r*az*sa[j]);s.quad(g(r0,y0,i),g(r1,y1,i),g(r1,y1,i+1),g(r0,y0,i+1),colf(k,i),fl,n=None if not smooth else [nrm(np.array([ca[j]/ax*(y1-y0),(r0-r1),sa[j]/az*(y1-y0)])) for j in(i,i,i+1,i+1)]) if min(r0,r1)>1e-6 else s.tri(*((g(r0,y0,i),g(r1,y1,i),g(r0,y0,i+1)) if r1<1e-6 else (g(r0,y0,i),g(r1,y1,i),g(r1,y1,i+1))),colf(k,i),fl)
 hx=lambda h:np.array([int(h[i:i+2],16)/255 for i in(1,3,5)]);var=lambda c,a=.05:np.clip(c*(1+rng.uniform(-a,a)),0,1)
-M=Mesh();GR=hx('#9fb0a2');GR2=hx('#8a9c90');CO=hx('#a7a498');RUST=hx('#7a6a58')
-def abut(x,sgn):   # 橋台
-    for dz in range(1):
-        M.box((x+sgn*1.6,-4.9,0),(3.2,8.9,6.4),CO);M.box((x+sgn*2.2,-.62,0),(2,.9,5),var(CO));y=-9.3
-        for w in(-1,1): M.beam((x+sgn*1.0,-3.2,w*3.1),(x+sgn*7.5,-2.2,w*6.2),.5,5.4,var(CO))
-def truss(x0,x1,deep=5.6,n=6):
-    yt=-.75;yb=yt-deep;X=np.linspace(x0+.35,x1-.35,n+1);w=1.5
-    for sd in(-w,w):
-        M.beam((X[0],yt,sd),(X[-1],yt,sd),.34,.42,GR);M.beam((X[1]-0*(X[1]-X[0]),yb,sd),(X[-2],yb,sd),.32,.36,GR)
+M=Mesh();GR=hx('#8b988e');GR2=hx('#808d84');CO=hx('#a19d91');GRT=hx('#565751');ST=(0,0,0,2);CN=(0,0,0,5)
+V3=lambda *a:np.array(a,float)
+def flat(p,q,w,n,col,off=0,kind=3):   # 平たい帯板(レーシングバーなど)
+    p,q,n=V3(*p),V3(*q),nrm(V3(*n));M.plate(p+n*off,q+n*off,nrm(np.cross(q-p,n))*w/2,n,col,kind,seg=9)
+def laced(p,q,w,t,n,col,ang=.085,face=True):   # 山形鋼4本を斜めの帯板でつないだ部材。w=見える幅 t=奥行き n=見える面の向き
+    p,q,n=V3(*p),V3(*q),nrm(V3(*n));d=nrm(q-p);h=nrm(np.cross(d,n));L=np.linalg.norm(q-p);m=max(2,int(round(L/(w*1.05))))
+    for sd in(-1,1):
+        f=n*sd*t/2
+        for e in(-1,1): M.plate(p+f+h*e*(w/2-ang/2),q+f+h*e*(w/2-ang/2),h*ang/2,n*sd,col,3)
+        if face:
+            for i in range(m): a,b=(i/m,(i+1)/m);e=1 if i%2 else -1;flat(p+(q-p)*a+h*e*(w/2-.045),p+(q-p)*b-h*e*(w/2-.045),.055,n*sd,col*.94,off=sd*0+t/2-.008,kind=2)
+    for e in(-1,1): M.plate(p+h*e*w/2,q+h*e*w/2,n*t/2,h*e,col,2)
+def hsec(p,q,w,t,n,col):   # H形: 見える面の板2枚と、間をつなぐ板
+    p,q,n=V3(*p),V3(*q),nrm(V3(*n));h=nrm(np.cross(q-p,n))
+    for sd in(-1,1): M.plate(p+n*sd*t/2,q+n*sd*t/2,h*w/2,n*sd,col,1)
+    M.plate(p,q,n*t/2,h,col*.92,2)
+def angle(p,q,w,col,n=(0,1,0)):   # 山形鋼
+    p,q,n=V3(*p),V3(*q),nrm(V3(*n));h=nrm(np.cross(q-p,n));n=nrm(np.cross(h,q-p));M.plate(p,q,h*w/2,n,col,3);M.plate(p+h*w/2-n*w/2,q+h*w/2-n*w/2,n*w/2,h,col,2)
+def gusset(c,pts,n,col):   # 角を落とした継ぎ目の板。格子に鋲
+    c,n=V3(*c),nrm(V3(*n));P_=[c+V3(x,y,0) for x,y in pts]
+    for i in range(1,len(P_)-1):
+        q=[0,i,i+1];Q=[P_[k] for k in q];T=[(*pts[k],9,4) for k in q]
+        if np.cross(Q[1]-Q[0],Q[2]-Q[0])@n<0: Q,T=Q[::-1],T[::-1]
+        M.tri(*Q,col,uv=T)
+def chord(x0,x1,y,z,h,w,col,top):   # 箱形の弦材: 側板2枚・縁の山形鋼・上のふた板(下弦材は帯板)
+    for sd in(-1,1):
+        M.plate((x0,y,z+sd*(w/2-.03)),(x1,y,z+sd*(w/2-.03)),(0,h/2,0),(0,0,sd),col,1)
+        for e in(-1,1): M.plate((x0,y+e*h/2,z+sd*(w/2+.015)),(x1,y+e*h/2,z+sd*(w/2+.015)),(0,0,.045),(0,e,0),col,3)
+    if top:
+        M.k=ST;M.beam((x0,y+h/2+.018,z),(x1,y+h/2+.018,z),w+.14,.022,col,ends=True);M.k=(0,0,0,0);M.plate((x0,y+h/2+.031,z),(x1,y+h/2+.031,z),(0,0,w/2+.07),(0,1,0),col,1)
+    for e in((-1,) if top else(-1,1)):
+        m=int((x1-x0)/.62);X_=np.linspace(x0,x1,m+1)
+        for i in range(m): k=1 if i%2 else -1;flat((X_[i],y+e*(h/2+.004),z-k*(w/2-.03)),(X_[i+1],y+e*(h/2+.004),z+k*(w/2-.03)),.06,(0,e,0),col*.92,kind=2)
+def shoe(x,y0,y1,z,l=.62,w=.62):   # 支承(鉄の台)
+    M.k=ST;c=hx('#4f4a44');M.box((x,y0+.05,z),(l*1.35,.10,w*1.25),c);M.lathe((x,0,z),[(l*.52,y0+.10),(l*.30,y1-.08),(l*.5,y1-.08),(l*.5,y1),(0,y1)],12,lambda k,i:c,az=w/l);M.k=(0,0,0,0)
+def truss(x0,x1,deep=5.6,n=6):   # 上路ワーレントラス(垂直材つき)。両端の垂直材の下で橋脚に載る
+    yt=-.86;yb=yt-deep;X=np.linspace(x0+.42,x1-.42,n+1);w=1.5
+    for sd in(-1,1):
+        z=sd*w;chord(X[0]-.22,X[-1]+.22,yt,z,.44,.34,GR,True);chord(X[0]-.22,X[-1]+.22,yb,z,.38,.34,GR,False)
         for i in range(n+1):
-            if 0<i<n: M.beam((X[i],yt,sd),(X[i],yb,sd),.2,.24,GR2)
+            (hsec if 0<i<n else laced)((X[i],yt-.2,z),(X[i],yb+.18,z),.26 if 0<i<n else .40,.24,(0,0,sd),var(GR2,.03))
         for i in range(n):
-            a,b=(yt,yb) if i%2==0 else (yb,yt)
-            M.beam((X[i],a,sd),(X[i+1],b,sd),.26,.30,GR)
-        for i in range(1,n): 
-            for y in(yt,yb): M.box((X[i],y,sd+math.copysign(.19,sd)),(.95,.75,.03),GR2)
-    for i in range(n+1):
-        M.beam((X[i],yt+.02,-w),(X[i],yt+.02,w),.24,.36,GR2)
-        if 0<i<n: M.beam((X[i],yb,-w),(X[i],yb,w),.18,.2,GR2);M.beam((X[i],yt,-w),(X[i],yb,w),.1,.1,GR2);M.beam((X[i],yt,w),(X[i],yb,-w),.1,.1,GR2)
-        if 0<i<n-1: M.beam((X[i],yb,-w),(X[i+1],yb,w),.1,.1,GR2);M.beam((X[i],yb,w),(X[i+1],yb,-w),.1,.1,GR2)
-    for z in(-.62,.62): M.beam((x0+.2,-.49,z),(x1-.2,-.49,z),.2,.34,GR2)
-def walk(x0,x1):   # 点検通路と手すり(右側だけ)
-    M.beam((x0,-.42,2.25),(x1,-.42,2.25),.75,.05,RUST*.9)
-    n=int((x1-x0)/1.72);X=np.linspace(x0,x1,n+1)
-    for x in X: M.beam((x,-.42,2.6),(x,.62,2.6),.05,.05,GR,ends=False)
-    for y in(.1,.6): M.beam((x0,y,2.6),(x1,y,2.6),.045,.045,GR,ends=False)
-    for x in X[::3]: M.beam((x,-.5,1.4),(x,-.5,2.62),.09,.1,GR2)
+            a,b=(yb,yt) if i%2==0 else (yt,yb);d=V3(X[i+1]-X[i],b-a,0);d/=np.linalg.norm(d);p,q=V3(X[i],a,z)+d*.34,V3(X[i+1],b,z)-d*.34
+            (laced if i in(0,n-1,2,3) else hsec)(p,q,.36 if i in(0,n-1,2,3) else .27,.24,(0,0,sd),var(GR,.03))
+        for i in range(n+1):
+            for y,up in((yt,1),(yb,-1)):
+                big=(i%2==1)==(up>0);a,b,c=(.78,.30,.62) if big else (.44,.36,.44)
+                if i in(0,n): a*=.86
+                pts=[(-a,up*.2),(-a,-up*.12),(-b,-up*c),(b,-up*c),(a,-up*.12),(a,up*.2)]
+                if i==0: pts=[(max(x,-.24),y_) for x,y_ in pts]
+                if i==n: pts=[(min(x,.24),y_) for x,y_ in pts]
+                for o in(.186,-.186): gusset((X[i],y,z+o),pts,(0,0,1 if o>0 else -1),var(GR,.02))
+    for i in range(n+1):   # 床の横げた・対傾構・下の横つなぎ
+        for y_ in(yt-.02,): M.plate((X[i],y_,-w),(X[i],y_,w),(0,.2,0),(1,0,0),GR2,1);[M.plate((X[i],y_+e*.2,-w),(X[i],y_+e*.2,w),(.11,0,0),(0,e,0),GR2,1) for e in(-1,1)]
+        angle((X[i],yb,-w),(X[i],yb,w),.13,GR2);angle((X[i],yt-.3,-w),(X[i],yb+.2,w),.10,GR2,(1,0,0));angle((X[i],yt-.3,w),(X[i]+.03,yb+.2,-w),.10,GR2,(1,0,0))
+        if i<n:
+            for y in(yb,yt-.18): angle((X[i],y,-w),(X[i+1],y,w),.10,GR2);angle((X[i],y-.03,w),(X[i+1],y-.03,-w),.10,GR2)
+    for z in(-.6,.6):   # 縦げた
+        M.plate((x0+.2,-.52,z),(x1-.2,-.52,z),(0,.18,0),(0,0,np.sign(z)),GR2,1);[M.plate((x0+.2,-.52+e*.18,z),(x1-.2,-.52+e*.18,z),(0,0,.1),(0,e,0),GR2,2) for e in(-1,1)]
+    for x in(X[0],X[-1]):
+        for z in(-w,w): shoe(x,-6.95,yb-.19,z)
+def walk(x0,x1):   # 点検通路(鉄の網板)と手すり(右側だけ)
+    M.k=ST;M.beam((x0,-.44,2.22),(x1,-.44,2.22),.66,.03,GRT)
+    for z in(1.9,2.55): M.beam((x0,-.48,z),(x1,-.48,z),.05,.11,GR2)
+    X=np.linspace(x0,x1,int((x1-x0)/1.72)+1)
+    for x in X: M.beam((x,-.5,2.58),(x,.62,2.58),.045,.045,GR2,ends=False)
+    for y,t in((-.02,.03),(.3,.03),(.62,.042)): M.beam((x0,y,2.58),(x1,y,2.58),t,t,GR2,ends=False)
+    M.k=(0,0,0,0)
+    for x in X[::2]: angle((x,-.55,1.45),(x,-.55,2.6),.09,GR2);angle((x,-1.0,1.62),(x,-.56,2.5),.07,GR2)
+def abut(x,sgn,seat):   # 橋台: 前に低い台を出して橋の端を載せる
+    M.k=CN;M.box((x+sgn*1.6,-4.9,0),(3.2,8.9,6.4),CO);M.box((x-sgn*.55,(seat-14)/2,0),(1.7,14+seat,5.6),CO*.97);M.box((x-sgn*.52,seat-.13,0),(1.9,.26,5.9),CO*1.02)
+    for w in(-1,1): M.beam((x+sgn*1.0,-3.2,w*3.1),(x+sgn*7.5,-2.2,w*6.2),.5,5.4,CO*.98)
+    M.k=(0,0,0,0)
 def stone(c1,c2):
     def f(k,i): return var(mix(c1,c2,rng.random()),.10)
     return f
 for x0,x1 in((-62,-20.7),(-20.7,20.7),(20.7,62)): truss(x0,x1)
-walk(-62,62);abut(-62,-1);abut(62,1)
-for x in(-20.7,20.7):   # 太い小判形の橋脚
-    pr=[(2.3,-14.5),(2.15,-9.9),(1.72,-7.55),(2.05,-7.5),(2.05,-6.85),(0,-6.85)];M.lathe((x,0,0),pr,20,lambda k,i:var(CO*(.80 if k==0 else 1),.03),ax=.72,az=1.55)
-    for z in(-1.5,1.5): M.box((x,-6.6,z),(1.6,.5,.6),var(CO))
-XB=np.linspace(738,862,6);GD=hx('#9db3a0')
-for x0,x1 in zip(XB[:-1],XB[1:]):
-    for z in(-.85,.85):
-        M.beam((x0+.15,-1.42,z),(x1-.15,-1.42,z),.05,1.75,GD)
-        for y in(-.55,-2.3): M.beam((x0+.15,y,z),(x1-.15,y,z),.42,.06,GD)
-        for x in np.arange(x0+.5,x1,1.55): M.beam((x,-.58,z*1.13),(x,-2.27,z*1.13),.19,.05,GD*.95,ends=False)
-    for x in np.arange(x0+2,x1,4.6): M.beam((x,-1.0,-.85),(x,-2.1,.85),.09,.09,GR2);M.beam((x,-2.1,-.85),(x,-1.0,.85),.09,.09,GR2)
-walk(738,862);abut(738,-1);abut(862,1)
+walk(-62,62);abut(-62,-1,-6.95);abut(62,1,-6.95)
+for x in(-20.7,20.7):   # 小判形の橋脚。頂部の張り出しは角を丸める
+    M.k=CN;pr=[(2.42,-14.5),(2.02,-7.75),(2.06,-7.68),(2.2,-7.60),(2.24,-7.50),(2.24,-7.08),(2.18,-6.98)];M.lathe((x,0,0),pr,44,lambda k,i:CO,ax=.70,az=1.34,smooth=True);M.lathe((x,0,0),[(2.18,-6.98),(1.9,-6.95),(0,-6.95)],44,lambda k,i:CO*1.03,ax=.70,az=1.34);M.k=(0,0,0,0)
+XB=np.linspace(738,862,6);GD=hx('#84948a')
+for x0,x1 in zip(XB[:-1],XB[1:]):   # プレートガーダー
+    a,b=x0+.12,x1-.12
+    for sd in(-1,1):
+        z=sd*.85;M.plate((a,-1.42,z),(b,-1.42,z),(0,.875,0),(0,0,sd),GD,2,seg=3.1)
+        for y,e in((-.55,1),(-2.3,-1)):
+            M.k=ST;M.beam((a,y,z),(b,y,z),.42,.03,GD);M.k=(0,0,0,0);M.plate((a,y+e*.017,z),(b,y+e*.017,z),(0,0,.21),(0,e,0),GD,1)
+            for o in(-1,1): M.plate((a,y-e*.085,z+o*.014),(b,y-e*.085,z+o*.014),(0,.07,0),(0,0,o),GD,3)   # 縁の山形鋼
+            M.plate((a+3,y+e*.032,z),(b-3,y+e*.032,z),(0,0,.19),(0,e,0),GD,1)
+        n=16;S_=np.linspace(a+.08,b-.08,n+1)
+        for k,x in enumerate(S_):
+            for o in(-1,1): M.plate((x,-.64,z+o*.017),(x,-2.21,z+o*.017),(.05,0,0),(0,0,o),GD*.97,3);M.plate((x+.05,-.6,z+o*.07),(x+.05,-2.25,z+o*.07),(0,0,.055),(1,0,0),GD*.95,2)
+        for x in(x0+(x1-x0)/3,x0+(x1-x0)*2/3): M.plate((x-.28,-1.42,z+sd*.02),(x+.28,-1.42,z+sd*.02),(0,.72,0),(0,0,sd),GD,4)
+        for x in(a+.45,b-.45): shoe(x,-2.55,-2.315,z,.5,.5)
+    for k in range(0,17,4): x=S_[k];angle((x,-.8,-.85),(x,-2.1,.85),.09,GR2,(1,0,0));angle((x,-.8,.85),(x+.03,-2.1,-.85),.09,GR2,(1,0,0));angle((x,-2.1,-.85),(x,-2.1,.85),.09,GR2);angle((x,-.75,-.85),(x,-.75,.85),.09,GR2)
+    for k in range(0,16,4):
+        for y in(-2.2,-.68): angle((S_[k],y,-.85),(S_[k+4],y,.85),.08,GR2)
+walk(738,862);abut(738,-1,-2.55);abut(862,1,-2.55)
 for x in XB[1:-1]:   # 石積みの円い橋脚
-    ys=np.linspace(-14.5,-3.1,17);pr=[]
-    for a,b in zip(ys[:-1],ys[1:]): r=1.75-.35*(a+14.5)/11.4;pr+=[(r-.05,a),(r,a+.05),(r,b-.05),(r-.05,b)]
-    pr+=[(1.75,-3.1),(1.75,-2.55),(0,-2.55)];M.lathe((x,0,0),pr,18,stone(hx('#8d877a'),hx('#a59e8e')))
+    ys=np.linspace(-14.5,-3.1,20);pr=[]
+    for a,b in zip(ys[:-1],ys[1:]): r=1.75-.35*(a+14.5)/11.4;pr+=[(r-.03,a),(r,a+.035),(r,b-.035),(r-.03,b)]
+    pr+=[(1.62,-3.1),(1.72,-3.02),(1.72,-2.62),(1.66,-2.55),(0,-2.55)];M.lathe((x,0,0),pr,24,stone(hx('#857f73'),hx('#9d9688')))
 # 架線柱・架線
 WIRE=[];PX=[x for x in np.arange(S0+20,S0+P,40)]
 for x in PX:
     on=abs(x)<62 or abs(x-800)<62
-    if on: M.beam((x,-1,3.0),(x,6.9,3.0),.22,.22,GR);M.beam((x,-1.0,1.4),(x,-1.0,3.0),.2,.2,GR)
+    if on: laced((x,-1,3.0),(x,6.9,3.0),.26,.26,(1,0,0),GR2,.05);M.k=ST;M.beam((x,-.95,1.5),(x,-.95,3.1),.16,.18,GR2);M.k=(0,0,0,0)
     else:
         for a,b,r in((-2.,7.6,.17),): M.lathe((x,0,3.35),[(r+.02,a),(r-.04,b),(0,b)],8,lambda k,i:var(hx('#a9a69c'),.02))
     z=3.0 if on else 3.35;M.beam((x,6.2,z),(x,6.25,-.35),.06,.06,hx('#76797a'));M.beam((x,5.15,z),(x,6.2,.5),.05,.05,hx('#76797a'));M.beam((x,5.35,1.6),(x,5.3,-.2),.035,.035,hx('#76797a'));M.box((x,6.2,z-.45),(.14,.14,.34),hx('#d8d4c8'));M.box((x,5.25,z-.45),(.14,.14,.34),hx('#d8d4c8'))
@@ -205,7 +267,7 @@ for k in range(1500):
     i=rng.integers(140,len(cp)-140);o=rng.choice([-1,1])*(rng.uniform(9,17) if k%4==0 else rng.uniform(13,34));p=cp[i]+np.array([-ct[i,1],ct[i,0]])*o
     if abs(p[1])<5 and k%3: continue
     s=float(wrap(p[0]));r=min(1.9,.28/(rng.random()+.13));rock((s,float(hat(np.array(s),np.array(p[1])))+r*.05,p[1]),r)
-MV,MN,MC,MF=np.array(M.v),np.array(M.n),np.array(M.c),np.array(M.f);print('橋・家・石 三角形',len(MV)//3)
+MV,MN,MC,MF,MT=np.array(M.v),np.array(M.n),np.array(M.c),np.array(M.f),np.array(M.t,float);print('橋・家・石 三角形',len(MV)//3)
 # ---- 木
 SPN=['sugi','sugi2','konara','konara2','keyaki','sakura','matsu','take','bush'];meta=json.load(open('/tmp/trees.json'));T=[]
 g=5.3;gs,gz=np.meshgrid(np.arange(S0,S0+P,g),np.arange(-ZM+2,ZM,g*.93),indexing='ij');gs=(gs+rng.uniform(-.48,.48,gs.shape)*g).ravel();gz=(gz+rng.uniform(-.48,.48,gz.shape)*g).ravel();gs=wrap(gs);y,d,pd,em,rv=height(gs,gz);t=np.abs(gz)-foot(gs,gz);y=hat(gs,gz);pt=pn(gs,gz,85,61,2);mo=pn(gs,gz,40,67);clear=road(gs,gz)>7
@@ -318,7 +380,7 @@ def bychunk(s):   # かたまりごとに並べ替え、始まりの位置を返
     k=ck(s);o=np.argsort(k,kind='stable');return o,np.searchsorted(k[o],np.arange(NC+1)).tolist(),k[o]
 put('terrain_z',zg,'<f4');put('terrain_h',H,'<f4');put('terrain_n',i8(NG),'i1');nq=int(CH/DX)
 cm=MV.reshape(-1,3,3).mean(1)[:,0];o,st,k=bychunk(wrap(cm));V=MV.reshape(-1,3,3)[o].copy();V[...,0]-=cc(k)[:,None];r3=lambda a:a.reshape(-1,3,a.shape[-1])[o].reshape(-1,a.shape[-1])
-cmq=lambda a:np.round(np.concatenate([a.reshape(-1,3),np.zeros((a.size//3,1))],1)*100);put('stat_p',cmq(V),'<i2',start=[x*3 for x in st]);put('stat_n',np.concatenate([i8(r3(MN)),np.zeros((len(MN),1))],1),'i1');put('stat_c',np.concatenate([r3(MC)*255,r3(MF[:,None].astype(float))*255],1),'u1');put('stat_a',np.concatenate([r3(MA)*255,np.zeros((len(MA),1))],1),'u1')
+cmq=lambda a:np.round(np.concatenate([a.reshape(-1,3),np.zeros((a.size//3,1))],1)*100);put('stat_p',cmq(V),'<i2',start=[x*3 for x in st]);put('stat_n',np.concatenate([i8(r3(MN)),np.zeros((len(MN),1))],1),'i1');put('stat_c',np.concatenate([r3(MC)*255,r3(MF[:,None].astype(float))*255],1),'u1');put('stat_t',np.round(np.stack([r3(MT)[:,0]*1000,r3(MT)[:,1]*1000,r3(MT)[:,2]*1000,r3(MT)[:,3]],1)),'<i2');put('stat_a',np.concatenate([r3(MA)*255,np.zeros((len(MA),1))],1),'u1')
 WV=np.array(WIRE).reshape(-1,2,3);o,st,k=bychunk(np.clip(WV.mean(1)[:,0],S0,S0+P-.01));WV=WV[o].copy();WV[...,0]-=cc(k)[:,None];put('wire',WV.reshape(-1,3),'<f4',start=[x*2 for x in st])
 o,st,k=bychunk(T[:,0]);A=T[o].copy();put('tree_p',np.stack([A[:,0]-cc(k),A[:,1],A[:,2],A[:,3]],1),'<f4',start=st);put('tree_i',np.stack([A[:,4],rng.integers(0,256,len(A)),TA[o,0]*255,np.round(TA[o,1])*15+np.round(TA[o,2])*240],1),'u1')
 o,st,k=bychunk(G[:,0]);A=G[o];put('grass_p',np.round(np.stack([A[:,0]-cc(k),A[:,1],A[:,2],A[:,3]],1)*100),'<i2',start=st);put('grass_k',A[:,4]*127,'u1')
