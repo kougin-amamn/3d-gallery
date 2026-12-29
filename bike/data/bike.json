@@ -1026,11 +1026,11 @@
    "models": {
     "standard": {
      "file": "./models/starventure.glb",
-     "bytes": 2845292
+     "bytes": 2862876
     },
     "light": {
      "file": "./models/starventure_light.glb",
-     "bytes": 1008328
+     "bytes": 1015816
     }
    },
    "drive": {
