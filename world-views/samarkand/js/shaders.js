@@ -1,0 +1,36 @@
+export const COMMON = `precision highp float; precision highp int;
+#define PI 3.14159265
+uniform vec3 uZen,uHor,uAnti,uSunC,uSunD; uniform float uTime,uAmb,uLamp,uStar;
+float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
+vec3 skyBase(vec3 d){ float y=max(d.y,0.); vec2 s=normalize(uSunD.xz+1e-5); float c=clamp(dot(normalize(d.xz+1e-5),s)*.5+.5,0.,1.); vec3 h=mix(uAnti,uHor,pow(c,1.7)); float t=1.-exp(-y*3.6); vec3 k=mix(h,uZen,pow(t,.80)); float b=exp(-pow((y-.17)/.10,2.))*(1.-c)*smoothstep(-.14,-.02,uSunD.y)*smoothstep(.10,.0,uSunD.y); k+=vec3(.10,.035,.045)*b; return k; }
+vec3 fog(vec3 c,vec3 w){ vec3 v=w-cameraPosition; float D=length(v); vec3 d=v/D; return mix(c,skyBase(normalize(vec3(d.x,.035,d.z))),1.-exp(-D*.00055)); }
+vec3 safe(vec3 c){ return min(max(c,vec3(0.)),vec3(40.)); }`;
+export const skyV = `out vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`;
+export const skyF = `${COMMON} in vec3 vD; out vec4 o; float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*vn(p); p=p*2.03+vec2(17.,9.); a*=.5; } return s; }
+void main(){ vec3 d=normalize(vD); vec3 c=skyBase(d); float m=dot(d,uSunD); c+=uSunC*(smoothstep(.99994,.99998,m)*6.+pow(max(m,0.),900.)*.35+pow(max(m,0.),48.)*.045)*step(-.02,d.y);
+  if(d.y>.02){ vec2 p=d.xz/(d.y+.10); float n=fbm(p*vec2(.62,1.5)+vec2(uTime*.0016,3.)),k=smoothstep(.50,.80,n)*smoothstep(.03,.20,d.y)*.62; float lit=pow(max(m*.5+.5,0.),3.); vec3 cl=mix(skyBase(normalize(vec3(d.x,.10,d.z)))*1.02+uSunC*.06,uHor*1.15+uSunC*.12,lit); cl=mix(cl,uZen*.8+uAnti*.35,smoothstep(.0,-.12,uSunD.y)*(1.-lit*.6)); c=mix(c,cl,k); }
+  if(uStar>0.){ vec3 a=abs(d); vec2 q=a.y>max(a.x,a.z)?d.xz/a.y:a.x>a.z?d.yz/a.x+7.:d.xy/a.z+13.; q*=95.; vec2 i=floor(q),f=fract(q)-.5; float h=h1(i),r=length(f-(vec2(h1(i+3.),h1(i+9.))-.5)*.7); c+=vec3(.85,.90,1.)*step(.972,h)*smoothstep(.10,.0,r)*pow(fract(h*331.),3.)*1.1*uStar*smoothstep(.04,.35,d.y); }
+  float az=atan(d.z,d.x); float tr=.012+.010*vn(vec2(az*22.,1.))+.006*vn(vec2(az*90.,2.)); if(d.y<tr) c=mix(vec3(.030,.040,.022)*(uAmb*.8+dot(uSunC,vec3(.05)))+skyBase(vec3(d.x,.03,d.z))*.25,c,smoothstep(tr-.002,tr,d.y)*0.+step(tr,d.y)); if(d.y<-.004){ float D=min((cameraPosition.y+1.)/-d.y,9000.); vec2 w=cameraPosition.xz+d.xz*D; float n=vn(w*.018)*.6+vn(w*.055)*.4,m=vn(w*.16),nr=smoothstep(1800.,200.,D); vec3 g=mix(vec3(.085,.105,.055),vec3(.30,.235,.165),smoothstep(.42,.60,n+(m-.5)*.35*nr)); g*=.80+.40*m*nr; g*=skyBase(vec3(0.,1.,0.))*uAmb*1.6+skyBase(normalize(vec3(d.x,.05,d.z)))*uAmb*.7+uSunC*max(uSunD.y+.05,0.)*.9; c=mix(g,skyBase(normalize(vec3(d.x,.035,d.z))),1.-exp(-D*.00055)); } o=vec4(safe(c),1.); }`;
+export const buildV = `in vec3 aP; in vec4 aN; in vec2 aU; in vec4 aL; uniform float uQ; out vec3 vW,vN; out vec2 vU; out vec3 vL; flat out int vM; void main(){ vW=aP*uQ; vN=aN.xyz/127.; vM=int(aN.w+.5); vU=aU; vL=aL.xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`;
+export const buildF = `${COMMON} precision highp sampler2DArray; uniform sampler2DArray uT; uniform highp sampler2DShadow uSh; uniform mat4 uShM; uniform vec3 uAmber,uFlood; uniform float uShT; in vec3 vW,vN,vL; in vec2 vU; flat in int vM; out vec4 o;
+float shadow(vec3 w,vec3 n){ vec4 p=uShM*vec4(w+n*.10,1.); vec3 q=p.xyz*.5+.5; if(q.x<.0||q.x>1.||q.y<0.||q.y>1.||q.z>1.) return 1.; float s=0.; for(int i=0;i<12;i++){ float r=sqrt((float(i)+.5)/12.)*1.9,t=2.39996*float(i); s+=texture(uSh,vec3(q.xy+vec2(cos(t),sin(t))*r*uShT,q.z-.00040)); } return s/12.; }
+void main(){ vec3 n=normalize(vN),v=normalize(cameraPosition-vW); if(dot(n,v)<0.) n=-n; vec2 u=vU; vec4 t=texture(uT,vec3(u,float(vM)),-.55); vec3 b=t.rgb*t.rgb; b=pow(b,vec3(1.08)); float g=t.a; float D=distance(cameraPosition,vW);
+  // 近くで見たときの細かなむらと、1枚ごとのわずかな傾き
+  vec2 q=abs(n.y)>.6?vW.xz:(abs(n.x)>abs(n.z)?vW.zy:vW.xy); float nr=smoothstep(26.,4.,D); float f=vn(q*42.)*.5+vn(q*130.)*.5; b*=1.+(f-.5)*.30*nr; b*=.92+.16*vn(q*.55); 
+  vec2 tl=floor(u*48.); vec3 jt=vec3(h1(tl+1.),h1(tl+5.),h1(tl+9.))-.5; vec3 nn=normalize(n+jt*.055*g*smoothstep(90.,8.,D));
+  // 模様の焼き物の高さ(釉薬は目地とれんがより高い)から、近くの凹凸を出す
+  float bf=smoothstep(34.,5.,D); if(bf>0.){ vec2 ux=dFdx(u),uy=dFdy(u); float h0=t.a,hx=texture(uT,vec3(u+ux,float(vM)),-.55).a-h0,hy=texture(uT,vec3(u+uy,float(vM)),-.55).a-h0; vec3 px=dFdx(vW),py=dFdy(vW),r1=cross(py,n),r2=cross(n,px); float dt=dot(px,r1); float H=vM==25?.030:vM==14?.022:vM==12||vM==13||vM==28?.020:.010; vec3 gr=sign(dt)*(hx*r1+hy*r2)*H*bf; vec3 nb=normalize(abs(dt)*n-gr+n*1e-9); nn=normalize(nn+nb-n); n=nb; }
+  float ao=vL.x*vL.x; vec3 am=uAmber*(vL.y*vL.y*8.),fl=uFlood*(vL.z*vL.z*8.);
+  float nl=max(dot(n,uSunD),0.); float sh=nl>0.&&uSunC.r>.001?shadow(vW,n):0.; vec3 sk=mix(mix(uHor,uAnti,.5)*.75+uZen*.4,uZen*.9+mix(uHor,uAnti,.5)*.35,n.y*.5+.5); sk=mix(sk,vec3(dot(sk,vec3(.3,.5,.2)))*vec3(.92,1.,1.12),.42);
+  vec3 L=uSunC*nl*sh+sk*uAmb*2.1*ao+uSunC*vec3(.22,.17,.125)*max(uSunD.y+.10,0.)*ao*(1.1-.6*n.y)+(am+fl)*uLamp*(1.+1.6*(normalize(vN).y-n.y)*1.); vec3 c=b*L;
+  vec3 r=reflect(-v,nn); float F=.035+.55*pow(1.-max(dot(nn,v),0.),5.); vec3 S=skyBase(normalize(vec3(r.x,abs(r.y)*.9+.05,r.z)))*smoothstep(-.25,.15,r.y)*ao; vec3 hh=normalize(uSunD+v); S+=uSunC*sh*step(0.,nl)*pow(max(dot(nn,hh),0.),220.)*9.; S+=(am*.9+fl*.5)*uLamp*(.35+.65*pow(max(1.-abs(r.y),0.),2.)); c+=S*F*g*1.25;
+  if(vM==13) { float w=.10; c+=S*F*.35; } o=vec4(safe(fog(c,vW)),1.); }`;
+export const depthV = `in vec3 aP; uniform float uQ; uniform mat4 uShM; void main(){ gl_Position=uShM*vec4(aP*uQ,1.); }`;
+export const depthF = `precision highp float; out vec4 o; void main(){ o=vec4(1.); }`;
+export const ledV = `in vec3 aP; in float aS; uniform float uPx; out float vA; void main(){ vec4 p=viewMatrix*vec4(aP,1.); float s=aS; float mn=-p.z*uPx*2.2; vA=min(1.,s/mn); p.xy+=position.xy*max(s,mn)*2.; gl_Position=projectionMatrix*p; vA*=1.; }`;
+export const ledF = `precision highp float; uniform float uLamp; in float vA; out vec4 o; void main(){ o=vec4(vec3(.80,.88,1.)*2.6*uLamp*vA,1.); }`;
+
+// 木と人: 起動時に組み立てた立体。光は同じ空と太陽から
+export const propV = `in vec4 aC; in vec4 iP; in vec4 iC; uniform float uWind; out vec3 vW,vN; out vec4 vC; uniform float uTime; void main(){ float c=cos(iP.w),s=sin(iP.w); vec3 p=position*iC.w; if(aC.a>1.5){ p.x+=sin(uTime*1.3+iP.x+p.y*.7)*.012*p.y; } p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); vN=vec3(normal.x*c+normal.z*s,normal.y,-normal.x*s+normal.z*c); vW=p+iP.xyz; vC=vec4(aC.r>=0.?aC.rgb:iC.rgb*(-aC.r),aC.a>1.5?aC.a-2.:aC.a); gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`;
+export const propF = `${COMMON} uniform vec3 uFlood; in vec3 vW,vN; in vec4 vC; out vec4 o; void main(){ vec3 n=normalize(vN),v=normalize(cameraPosition-vW); if(dot(n,v)<0.) n=-n; float ao=vC.a; vec3 b=vC.rgb; float nl=max(dot(n,uSunD)*.75+.25,0.); vec3 sk=mix(uHor*.4+uAnti*.5,uZen+uAnti*.3,n.y*.5+.5); vec3 L=uSunC*nl*ao*.8+sk*uAmb*2.*ao+uFlood*uLamp*.10*ao*(.6+.4*n.y); vec3 c=b*L; float rim=pow(1.-max(dot(n,v),0.),3.); c+=b*rim*uAmb*sk*.6; o=vec4(safe(fog(c,vW)),1.); }`;

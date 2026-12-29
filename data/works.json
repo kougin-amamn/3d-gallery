@@ -22,6 +22,22 @@
       "version": "v0.1"
     },
     {
+      "id": "samarkand",
+      "title": "世界の絶景 サマルカンド",
+      "en": "World Views / Samarkand",
+      "href": "./world-views/samarkand/",
+      "thumb": "./assets/thumbs/samarkand.jpg",
+      "accent": "#7FDCDC",
+      "description": "ウズベキスタン・サマルカンドのレギスタン広場を、朝から夜まで歩く作品。青いタイルの三つの神学校を、それぞれ光の当たる時刻にめぐり、灯りのともる夕闇の広場と、空からの眺めへ。実測図と写真を参考に、門・ドーム・天井の飾りをBlenderで作りました。",
+      "features": [
+        "縄の柱、鍾乳石飾り、菱形を編んだ丸天井まで立体に",
+        "画像を使わず、計算で描いた32種の模様と焼き物の凹凸",
+        "朝の光、夕日、夕闇、灯りに浮かぶ夜"
+      ],
+      "controls": "「広場へ下りる」で出発・ドラッグで見まわす・地面を押すとそこへ歩く・とまる／すすむ・下の名前で見どころへ",
+      "version": "v1.0"
+    },
+    {
       "id": "taj-mahal",
       "title": "世界の絶景 タージ・マハル",
       "en": "World Views / Taj Mahal",

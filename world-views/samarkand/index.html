@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>サマルカンド 青の都</title>
+<meta name="claude:search" content="ウズベキスタン、サマルカンドのレギスタン広場を歩く3Dサイト。青いタイルの三つの神学校を、朝から夕闇、灯りのともる夜までめぐる。A 3D virtual walk through the Registan square of Samarkand from morning to night.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b4a78">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="icon" href="data:,">
+</head><body>
+<canvas id="view" aria-label="サマルカンド、レギスタン広場の3D景色"></canvas>
+<section id="title">
+  <h1>サマルカンド<small>青の都</small></h1>
+  <p>ウズベキスタン、シルクロードの町。青いタイルの三つの神学校に囲まれた広場を、朝の光から、灯りがともる夜まで歩きましょう。</p>
+  <div id="load"><span class="track"><b id="bar"></b></span><span id="pct">0%</span></div>
+  <button id="go">広場へ下りる</button>
+  <small class="note">音が出ます。実測図と写真から測って作った再現です。壁の文字は、読めない模様に置き換えています。</small>
+</section>
+<main id="hud">
+  <div id="gauge"><b id="clock">6:00</b><span>時刻</span><b><i id="far">120</i><em>m</em></b><span>門まで</span></div>
+  <div id="tools">
+    <button id="snd" aria-pressed="false"><span>音</span></button><button id="spd"><span>歩み ふつう</span></button>
+    <label>空<select id="skysel" aria-label="空の時刻"><option value="auto">自動</option><option value="9">朝</option><option value="13">昼</option><option value="17.9">夕日</option><option value="18.86">夕闇</option><option value="20.3">夜</option></select></label>
+    <button id="hide"><span>景色だけ</span></button><button id="full"><span>全画面</span></button>
+  </div>
+  <div id="place" aria-live="polite"><h2 id="pname"></h2><p id="ptext"></p></div>
+  <p id="tip">ドラッグで見まわす・ホイールで拡大</p>
+  <div id="fly"><button id="walk"><span>とまる</span></button></div>
+  <div id="route"><div id="line"><b id="fill"></b></div><nav id="nav" aria-label="見どころ"></nav></div>
+</main>
+<a id="back" href="../../" hidden aria-label="作品一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>一覧へ戻る</a>
+<div id="fade"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body></html>
