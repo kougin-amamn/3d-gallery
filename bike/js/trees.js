@@ -82,6 +82,19 @@ export const SPECIES = {
     o.volumes.push({ c: [0, 0.78, 0], r: [0.22, 0.13, 0.22] });
     return { ...o, deciduous: true, foliage: 'broad', bark: 'smooth', leaves: { maxDepth: 1, perUnit: 40, size: 0.18, angle: 0.65, start: 0.3 }, fill: 0.2 };
   },
+  // ブナ: 高い林の木。灰色のなめらかな幹がまっすぐ高くまで通り、上の方で斜めに枝を広げる。下枝はほとんど無い
+  beech(seed) {
+    const r = rng(seed), o = { limbs: [], tips: [], volumes: [], cones: [] };
+    const P = { children: [2, 3, 3, 7], forkAt: [[0.4, 1], [0.4, 1], [0.35, 1], [0.50, 1]], spread: [0.55, 0.55, 0.55, 0.85], ratio: [0.55, 0.55, 0.62, 0.36],
+      leafDepth: 1, upBias: 0.14, childRadius: 0.55, tipRatio: 0.4, trunkTip: 0.22, trunkWobble: 0.42, tropism: 0.22, droop: 0.10, wobble: 0.35 };
+    grow(o, [0, -0.02, 0], norm([0.05 * (r() - 0.5), 1, 0.05 * (r() - 0.5)]), 0.86, 0.0125, 4, P, r, 'trunk');
+    for (const t of o.tips) o.volumes.push({ c: t, r: [0.05, 0.035, 0.05] });
+    return { ...o, deciduous: true, foliage: 'broad', bark: 'smooth', leaves: { maxDepth: 1, perUnit: 78, size: 0.085, angle: 0.7, start: 0.15, thin: 150 }, fill: 0.35 };
+  },
+  // カエデ: 桜の形で、密な林用に遠くの葉を省く
+  maple(seed) { const o = SPECIES.cherry(seed); for (const l of o.limbs) l.radii = l.radii.map((q) => q * .5); return { ...o, bark: 'smooth', leaves: { ...o.leaves, size: 0.13, thin: 90 } }; },
+  // 人工林のスギ: 細くまっすぐな幹で、葉は上の6割だけに密に付く
+  sugi(seed) { const o = SPECIES.cedar(seed), r = rng(seed + 1); for (const l of o.limbs) l.radii = l.radii.map((q) => q * (l.kind === 'trunk' ? .46 : .4)); o.cones = Array.from({ length: 9 }, (_, i) => [.40 + i * .066, .16, .135 * (1 - i / 10.5) * (.85 + r() * .3)]); return o; },
   // イチョウ: まっすぐな幹が上まで通り(先へ行くほど細く)、短い枝が幹の途中から順に斜め上へ
   ginkgo(seed) {
     const r = rng(seed), o = { limbs: [], tips: [], volumes: [], cones: [] };
@@ -205,7 +218,8 @@ export function foliageCards(shape, seed, density, sizeScale = 1) {
   if (L) for (const limb of shape.limbs) {
     if (limb.depth > L.maxDepth || !limb.dirs) continue;
     const n = limb.pts.length; let length = 0; for (let i = 1; i < n; i++) length += len3(sub(limb.pts[i], limb.pts[i - 1]));
-    const count = Math.max(2, Math.round(L.perUnit * length * density / 260));
+    let count = Math.max(2, Math.round(L.perUnit * length * density / 260));
+    if (L.thin) { const f = Math.max(2, L.perUnit * length * L.thin / 260) * density / L.thin; count = Math.floor(f + r()); }   // 密な林の木: 遠くの形では、枝ごと葉を省く
     for (let k = 0; k < count; k++) {
       const t = L.start + (1 - L.start) * (k + r()) / count, f = t * (n - 1), a = Math.min(n - 2, Math.floor(f)), w = f - a;
       const p = add(mul(limb.pts[a], 1 - w), mul(limb.pts[a + 1], w)), d = norm(add(mul(limb.dirs[a], 1 - w), mul(limb.dirs[a + 1], w)));
@@ -225,7 +239,7 @@ export function foliageCards(shape, seed, density, sizeScale = 1) {
   let shade = 1;
   for (const v of shape.volumes) {
     const [rx, ry, rz] = v.r, area = rx * rz + (v.pad ? 0 : rx * ry + ry * rz);
-    const n = Math.max(4, Math.round(density * area * (v.pad ? 4.5 : 1)));
+    const n = L?.thin ? Math.floor(density * area + r()) : Math.max(4, Math.round(density * area * (v.pad ? 4.5 : 1)));
     for (let i = 0; i < n; i++) {
       const d = randUnit(r), k = 0.35 + 0.65 * Math.sqrt(r());
       const p = add(v.c, [d[0] * rx * k, d[1] * ry * k * (v.pad ? 0.6 : 1), d[2] * rz * k]);

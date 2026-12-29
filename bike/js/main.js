@@ -16,6 +16,7 @@ import { makeRoute, buildIsland } from './island.js';
 import { loadTsunoshima, buildTsunoshima } from './tsunoshima.js';
 import { loadNishiizu, buildNishiizu } from './nishiizu.js';
 import { loadNichinan, buildNichinan } from './nichinan.js';
+import { loadAmagi, buildAmagi } from './amagi.js';
 import { createRide } from './ride.js';
 import { makeContact } from './contact.js';
 import { createSpec } from './spec.js';
@@ -34,7 +35,7 @@ async function main() {
   const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr, cbx400f: Cbx400f, dragstar250: Dragstar250, zephyr400: Zephyr400, ninja1000: Ninja1000, starventure: StarVenture }, IDS = Object.keys(cfg.bikes), kits = {};
   const kit = async (id) => kits[id] ??= Object.fromEntries(await Promise.all(['rig', 'sound', 'spec'].map(async (n) => [n, await json(`${cfg.bikes[id].data}${n}.json`)])));      // 動く部品・音・諸元
   let bikeId = params.get('bike') || store.get('bike-id'); if (!cfg.bikes[bikeId]) bikeId = cfg.start; let B = cfg.bikes[bikeId], K = await kit(bikeId);
-  const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], SCENES = { tsunoshima: [loadTsunoshima, buildTsunoshima], nishiizu: [loadNishiizu, buildNishiizu], nichinan: [loadNichinan, buildNichinan] }[course], pack = SCENES ? await SCENES[0](C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 西伊豆スカイライン / 日南海岸 / 架空の島
+  const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], SCENES = { tsunoshima: [loadTsunoshima, buildTsunoshima], nishiizu: [loadNishiizu, buildNishiizu], nichinan: [loadNichinan, buildNichinan], amagi: [loadAmagi, buildAmagi] }[course], pack = SCENES ? await SCENES[0](C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 西伊豆スカイライン / 日南海岸 / 旧天城トンネル / 架空の島
   let qMode = params.get('q') || 'auto', qLevel = Q.levels[qMode] ? qMode : matchMedia('(pointer: coarse)').matches ? 'medium' : Q.start;
   const loadModel = async (name, on, id = bikeId) => KINDS[id].load(cfg.bikes[id].models[name].file, (await kit(id)).rig, (n) => on?.(n / cfg.bikes[id].models[name].bytes));
   let bike = await loadModel(Q.levels[qLevel].model, (v) => loading.at(v * .7)), using = Q.levels[qLevel].model, asked = `${bikeId}/${using}`;
@@ -59,14 +60,17 @@ async function main() {
   // ---------- 灯火と時間帯 ----------
   const LAMPS = ['off', 'low', 'high'], LAMP_NAMES = ['消灯', 'ロー', 'ハイ'], SIGNALS = ['off', 'left', 'right'];
   let time = params.get('time') || store.get('bike-time'); if (!times[time]) time = 'day'; let lamp = 'low', signal = 'off';
-  const darkness = () => ({ day: 0, dusk: .55, night: 1 }[time]);
-  function setLamp(id) { lamp = id; bike.setLights(lamp, darkness()); bike.setEnv(island.environment, times[time].bikeEnv); metal.light(bike, time, times[time]); ui?.set('lampSel', LAMPS.indexOf(id)); ui?.setAction('lamp', { pressed: id !== 'off', label: `ヘッドライト ${LAMP_NAMES[LAMPS.indexOf(id)]}` }); }
+  const darkness = () => Math.max({ day: 0, dusk: .55, night: 1 }[time], indoor * .30); let indoor = 0;      // indoor: トンネルの中(1)か外(0)か
+  function setLamp(id) { lamp = id; bike.setLights(lamp, darkness()); bike.setEnv(island.environment, times[time].bikeEnv); metal.light(bike, time, times[time]); shadeBike(); ui?.set('lampSel', LAMPS.indexOf(id)); ui?.setAction('lamp', { pressed: id !== 'off', label: `ヘッドライト ${LAMP_NAMES[LAMPS.indexOf(id)]}` }); }
+  // トンネルの中では、空の映り込みを消し、灯火を夜と同じ明るさにする
+  function shadeBike() { if (!indoor) return; const k = 1 - indoor * .985; for (const m of Object.values(bike.materials)) m.envMapIntensity *= k; }
+  function goIndoor(v) { if (v === undefined || (Math.abs(v - indoor) < .04 && (v > 0 || indoor === 0) && (v < 1 || indoor === 1))) return; indoor = v; setLamp(lamp); vapor.dim(1 - v * .88); sound?.echo(v); }
   function setSignal(id) { signal = id; bike.setSignal(id); ui?.set('signal', SIGNALS.indexOf(id)); }
   function setTime(id) { time = id; store.set('bike-time', id); island.setTime(id); vapor.setTime(id); document.querySelector('.sui')?.classList.toggle('sui--light', times[id].tone === 'light'); if (id !== 'day' && lamp === 'off') lamp = 'low'; setLamp(lamp); }
 
   // ---------- 音(ボタンを押してから鳴らす) ----------
   let sound = null, on = false; const exhaust = new THREE.Vector3();
-  async function setSound(next) { try { if (next && !sound) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); if (!ride.state.running) drive.running = false; } on = next; if (sound) await (on ? sound.ctx.resume() : sound.ctx.suspend()); if (on && !drive.running) { drive.start(); sound.start(); } } catch (e) { console.warn('音を出せません', e); on = false; } ui.setAction('sound', { icon: on ? 'sound' : 'soundOff', pressed: on }); }
+  async function setSound(next) { try { if (next && !sound) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); sound.echo(indoor); if (!ride.state.running) drive.running = false; } on = next; if (sound) await (on ? sound.ctx.resume() : sound.ctx.suspend()); if (on && !drive.running) { drive.start(); sound.start(); } } catch (e) { console.warn('音を出せません', e); on = false; } ui.setAction('sound', { icon: on ? 'sound' : 'soundOff', pressed: on }); }
   document.addEventListener('visibilitychange', () => { if (on && sound) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
 
   // ---------- 操作UI(3d-gallery 共通の Stage UI) ----------
@@ -118,7 +122,7 @@ async function main() {
     bikeId = id; B = cfg.bikes[id]; K = nextKit; vapor.use(B); store.set('bike-id', id); drive.use(B.drive); ride.tune(B.ride);
     document.querySelectorAll('[aria-labelledby="sui-speed-l"] button').forEach((b, i) => { b.textContent = B.ride.speeds[i]; }); setSpeed(speedAt);
     document.querySelector('.sui-title small').textContent = B.title; const shown = spec.shown; spec.remove(); spec = makeSpec(); if (shown) spec.open(); colorRow();
-    if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); sound.started = true; } } if (viewId === 'cockpit') setView('cockpit');
+    if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); sound.started = true; sound.echo(indoor); } } if (viewId === 'cockpit') setView('cockpit');
   }
   const colorRow = () => { for (const k of IDS) if (cfg.bikes[k].colors) { ui.set('color-' + k, colorOf(k)); document.getElementById(`sui-color-${k}-l`).closest('.sui-item').style.display = k === bikeId ? '' : 'none'; } };
   let changing = false; async function useBike(id) { if (changing || id === bikeId) { ui.set('bike', IDS.indexOf(bikeId)); return; } changing = true; swap.disabled = true; swap.textContent = '読み込み中'; await useModel(Q.levels[qLevel].model, id); ui.set('bike', IDS.indexOf(bikeId)); swap.textContent = '乗り換え'; swap.disabled = false; changing = false; if (using !== Q.levels[qLevel].model) useModel(Q.levels[qLevel].model); }
@@ -137,11 +141,11 @@ async function main() {
   function frame(dt) {
     ride.update(dt); const st = ride.state, kmh = st.v * 3.6; bike.speed = kmh; bike.bank = st.bank; bike.steering = st.steer; drive.update(dt, kmh, st.pull); bike.update(dt, drive); follow();
     if (tween) { tween.t = Math.min(1, tween.t + dt / V.blend); const k = tween.t * tween.t * (3 - 2 * tween.t), to = viewPose(tween.id); camera.position.lerpVectors(tween.fromPos, to.pos, k); controls.target.lerpVectors(tween.fromTarget, to.target, k); if (tween.t >= 1) tween = null; }
-    metal.update(); vapor.update(dt, bike, drive); controls.update(); const floor = island.heightAt(camera.position.x, camera.position.z, Math.round(st.s / route.step)) + .14; if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(controls.target); }
+    metal.update(); vapor.update(dt, bike, drive); controls.update(); island.fit?.(camera, controls.target); const floor = island.heightAt(camera.position.x, camera.position.z, Math.round(st.s / route.step)) + .14; if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(controls.target); }
     if (viewId === 'cockpit' && !tween && !calm) camera.rotateZ(st.bank * .45);
-    island.update(dt, st.s, root.position, camera); if (on && sound) { sound.update(kmh, drive, signal !== 'off' && !!bike.lit); sound.place(camera, exhaust.set(...B.exhaust).applyMatrix4(root.matrixWorld)); }
+    island.update(dt, st.s, root.position, camera); goIndoor(island.indoor); if (on && sound) { sound.update(kmh, drive, signal !== 'off' && !!bike.lit); sound.place(camera, exhaust.set(...B.exhaust).applyMatrix4(root.matrixWorld)); }
     const text = Math.round(kmh) + '|' + (drive.gear || 'N'); if (text !== shown) { shown = text; spdEl.textContent = Math.round(kmh); gearEl.textContent = drive.gear ? drive.gear + '速' : 'N'; }
-    island.render ? island.render(camera) : renderer.render(scene, camera); vapor.after(camera, bike);
+    island.render ? island.render(camera) : renderer.render(scene, camera); vapor.after(camera, bike); island.unfit?.(camera);
   }
   setView(params.get('view') in views ? params.get('view') : V.start, true);
   loading.at(.93); await breathe(); await renderer.compileAsync(scene, camera); frame(0); loading.done();

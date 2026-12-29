@@ -20,7 +20,7 @@ export function createVapor({ renderer, scene, root, cfg }) {
   const P = Array.from({ length: N }, () => ({ life: 0 })), pos = new THREE.Vector3(), dir = new THREE.Vector3(), vel = new THREE.Vector3(), old = root.position.clone(), tip = new THREE.Vector3(), lean = new THREE.Matrix4(), size = new THREE.Vector2(), tail = new THREE.Vector3(), day = new THREE.Color(); let tips = [], rich = 1, due = 0, turn = 0, time = 'day', heat = 0, clock = 0, haze_ = true, red = 0, last = 0, rpm = 0;
   const out = (t, bike) => { lean.makeRotationZ(bike.lean.rotation.z).premultiply(root.matrixWorld); tip.set(...t.at).applyMatrix4(lean); dir.set(...t.dir).normalize().transformDirection(lean); };
   return {
-    mesh, use(B) { tips = B.tips ?? []; rich = B.vapor ?? 1; }, setTime(id) { time = id; mat.uniforms.color.value.set(cfg.color[id]); }, setDetail(id) { haze_ = id === 'high'; geo.userData.max = id === 'low' ? N / 2 : N; },
+    mesh, use(B) { tips = B.tips ?? []; rich = B.vapor ?? 1; }, setTime(id) { time = id; mat.uniforms.color.value.set(cfg.color[id]); }, dim(k) { mat.uniforms.color.value.set(cfg.color[time]).multiplyScalar(k); }, setDetail(id) { haze_ = id === 'high'; geo.userData.max = id === 'low' ? N / 2 : N; },
     get amount() { return last; },
     update(dt, bike, drive, wind = cfg.wind) {
       if (!dt) return; clock += dt; const T = drive.time - drive.cfg.crank, on = drive.running && T > 0 && tips.length; vel.copy(root.position).sub(old).divideScalar(dt); old.copy(root.position); if (vel.lengthSq() > 4e3) vel.set(0, 0, 0);

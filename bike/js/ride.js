@@ -5,6 +5,7 @@ export function createRide(cfg, route) {
   const R = { ...cfg.ride }, root = new THREE.Group(), f = {}, q = {}; root.name = 'bike'; root.rotation.order = 'YXZ';
   let maxBank = 0, side = 1; const tune = (o) => { Object.assign(R, o); maxBank = THREE.MathUtils.degToRad(R.maxLeanDeg); side = G * Math.tan(maxBank); };      // バイクごとの加減速と傾きの上限
   const st = { running: false, v: 0, s: route.start ?? R.start, goal: 0, bank: 0, steer: 0, pull: 0 };
+  if (route.offset != null) cfg = { ...cfg, ride: { ...cfg.ride, offset: route.offset } }; R.offset = cfg.ride.offset;      // 1車線の道では、中央の近くを走る
   function place() { route.at(st.s, f); root.position.set(f.x + f.tz * R.offset, f.y + .03 * (1 - R.offset / (route.lane ?? cfg.island.road.lane)), f.z - f.tx * R.offset); root.rotation.set(-Math.asin(clamp(f.grade, -.3, .3)), Math.atan2(f.tx, f.tz), 0); }
   // この先の曲がりを、決めた傾きの中で通れる速さ
   function allowed() { let best = 1e3; const look = st.v * st.v / (2 * R.brake) + 12; for (let d = 0; d < look; d += 3) { const k = Math.abs(route.at(st.s + d, q).k), vc = Math.sqrt(side / Math.max(k, 1e-4)); best = Math.min(best, Math.sqrt(vc * vc + 2 * R.brake * d)); } return best; }

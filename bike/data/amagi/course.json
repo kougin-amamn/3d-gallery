@@ -1,0 +1,378 @@
+{
+ "note": "旧天城トンネル(天城山隧道)のコース。水生地から寒天橋まで約2.6km。x=東, z=南, y=海面からの高さ(m)。線形・標高は国土地理院の標準地図と標高タイル、トンネルの寸法は文化財の資料、石・道・森の様子は写真と走行動画から。geo.json と PNG は地図から作った値。詳しくは docs/design/amagi.md",
+ "start": 1050,
+ "far": 4200,
+ "fog": [
+  60,
+  900
+ ],
+ "reach": 100,
+ "road": {
+  "note": "half=道の半分の幅(北, 南)。colors=砂利の色(北は灰色、南は茶色)。fence の rails は横木の高さ",
+  "offset": 0.5,
+  "half": [
+   1.95,
+   2.15
+  ],
+  "shoulder": 1.3,
+  "colors": [
+   [
+    "#969082",
+    "#7a7263"
+   ],
+   [
+    "#766a5b",
+    "#62574a"
+   ]
+  ],
+  "wet": [
+   0.25,
+   0.55
+  ],
+  "fence": {
+   "gap": 2.0,
+   "rails": [
+    0.36,
+    0.66,
+    0.96
+   ],
+   "rail": 0.042
+  },
+  "tufts": [
+   26,
+   22
+  ]
+ },
+ "apron": [
+  -5.2,
+  6.2
+ ],
+ "tunnel": {
+  "note": "radius=内側の半径, spring=アーチが始まる高さ, ring=輪石の厚み, face=翼壁が始まる位置, slab=中央のコンクリートの幅。portals は [北, 南]: moss=苔, wet=ぬれ, white=白い筋。Side は坑門に向かって右が +1",
+  "name": "天城山隧道",
+  "radius": 2.05,
+  "spring": 2.05,
+  "ring": 0.62,
+  "face": 3.45,
+  "width": 9.5,
+  "band": 0.19,
+  "parapet": 1.16,
+  "cap": 0.2,
+  "wing": {
+   "length": 5.6,
+   "flare": 1.0,
+   "end": 0.95,
+   "thick": 0.42
+  },
+  "slab": 2.9,
+  "chunk": 12,
+  "near": 26,
+  "step": 0.13,
+  "around": 64,
+  "colors": {
+   "stone": "#8a877f",
+   "stoneDark": "#3d4148",
+   "key": "#8f8b80",
+   "mortar": "#55524b"
+  },
+  "portals": [
+   {
+    "moss": 0.55,
+    "mossSide": -1,
+    "dark": 0.85,
+    "wetSide": -1,
+    "wet": 0.95,
+    "whiteSide": 1,
+    "white": 0.95,
+    "wingMoss": 0.62,
+    "capMoss": 0.85
+   },
+   {
+    "moss": 0.34,
+    "mossSide": -1,
+    "dark": 0.45,
+    "wetSide": 1,
+    "wet": 0.45,
+    "whiteSide": -1,
+    "white": 0.25,
+    "wingMoss": 0.56,
+    "capMoss": 0.72
+   }
+  ]
+ },
+ "lamps": {
+  "note": "裸電球の列。左右交互。gap は動画の見え方からの推定",
+  "gap": 23.8,
+  "from": 8,
+  "side": 1.74,
+  "height": 2.72,
+  "color": "#ffab5a",
+  "power": 6.5,
+  "bounce": 0.42
+ },
+ "land": {
+  "soil": "#5b4c3c",
+  "humus": "#43362a",
+  "canopy": "#6f6a34",
+  "fern": "#4f6a2c",
+  "sasa": "#58743a"
+ },
+ "heap": 0,
+ "cloud": 0.45,
+ "trees": [
+  {
+   "name": "beech",
+   "use": "beech",
+   "seed": 17,
+   "height": [
+    12,
+    19
+   ],
+   "wide": 1.0,
+   "bark": "#a59f94",
+   "leaf": "#8c9440",
+   "leaves": [
+    "#6f8438",
+    "#7f8834",
+    "#988634",
+    "#8c7a34",
+    "#7a8a40",
+    "#956c30"
+   ],
+   "dense": 1
+  },
+  {
+   "name": "maple",
+   "use": "maple",
+   "seed": 5,
+   "height": [
+    5,
+    9
+   ],
+   "wide": 1.15,
+   "bark": "#7d7468",
+   "leaf": "#b0762c",
+   "leaves": [
+    "#8a8a34",
+    "#a47a2c",
+    "#96973c",
+    "#a3582a",
+    "#8e3c24",
+    "#7f8c38",
+    "#a88632"
+   ],
+   "dense": 0.55
+  },
+  {
+   "name": "sugi",
+   "use": "cedar",
+   "seed": 37,
+   "height": [
+    17,
+    25
+   ],
+   "wide": 0.85,
+   "bark": "#7a5a45",
+   "leaf": "#33482a",
+   "leaves": [
+    "#33492a",
+    "#3c5230",
+    "#2d4026"
+   ],
+   "dense": 2.2
+  },
+  {
+   "name": "maple",
+   "use": "shrub",
+   "seed": 9,
+   "height": [
+    1.2,
+    2.8
+   ],
+   "wide": 1.25,
+   "sink": 0.36,
+   "bark": "#6a5e50",
+   "leaf": "#4e6a34",
+   "leaves": [
+    "#466430",
+    "#55703a",
+    "#6a7a3a"
+   ],
+   "dense": 0.55,
+   "reach": 60
+  }
+ ],
+ "leafDensity": 150,
+ "farTrunk": true,
+ "treeFar": 130,
+ "lod": {
+  "high": [
+   15,
+   42
+  ],
+  "medium": [
+   10,
+   30
+  ],
+  "low": [
+   5,
+   18
+  ]
+ },
+ "tuftReach": {
+  "high": 42,
+  "medium": 32,
+  "low": 22
+ },
+ "wood": {
+  "note": "gap=木を置く升目(m), reach=道から植える幅, shell=この先は林の屋根の形, shrubs=低木の数",
+  "gap": 3.7,
+  "reach": 72,
+  "shell": 62,
+  "shrubs": 900
+ },
+ "landmarks": [
+  [
+   -2.6,
+   -7.6,
+   15,
+   "beech"
+  ],
+  [
+   -1.8,
+   6.6,
+   12,
+   "beech"
+  ]
+ ],
+ "rocks": 1500,
+ "ambience": {
+  "note": "沢の音と葉ずれ(推定)。形式は bike.json の sea と同じ",
+  "level": 0.07,
+  "fadeKmh": 40,
+  "bands": [
+   [
+    900,
+    0.5,
+    0.45,
+    9.1
+   ],
+   [
+    2400,
+    0.5,
+    0.4,
+    6.7
+   ],
+   [
+    5200,
+    0.6,
+    0.16,
+    11.3
+   ]
+  ]
+ },
+ "times": {
+  "day": {
+   "label": "昼",
+   "tone": "dark",
+   "exposure": 1.05,
+   "indoor": 4.2,
+   "shade": 0.5,
+   "open": 0.5,
+   "environment": 2.6,
+   "stars": 0,
+   "fog": "#a9b8a8",
+   "haze": [
+    70,
+    1500
+   ],
+   "sky": {
+    "top": "#3f78bd",
+    "horizon": "#cfdde4",
+    "ground": "#5a5238",
+    "cloud": "#f6f8f8",
+    "disc": "#fff0d0",
+    "size": 0.99985,
+    "glow": 0.25
+   },
+   "sun": {
+    "from": [
+     -0.48,
+     0.7,
+     0.42
+    ],
+    "color": "#fff0d2",
+    "intensity": 6.2
+   },
+   "bikeEnv": 1.5
+  },
+  "dusk": {
+   "label": "夕方",
+   "tone": "dark",
+   "exposure": 1.12,
+   "indoor": 4.2,
+   "shade": 0.62,
+   "open": 0.48,
+   "environment": 2.0,
+   "stars": 0,
+   "fog": "#c49a7c",
+   "haze": [
+    50,
+    1000
+   ],
+   "sky": {
+    "top": "#4a5e94",
+    "horizon": "#eebb94",
+    "ground": "#4a3c2e",
+    "cloud": "#e0a68c",
+    "disc": "#ffae60",
+    "size": 0.99975,
+    "glow": 0.5
+   },
+   "sun": {
+    "from": [
+     -0.8,
+     0.3,
+     0.34
+    ],
+    "color": "#ffb880",
+    "intensity": 4.6
+   },
+   "bikeEnv": 1.4
+  },
+  "night": {
+   "label": "夜",
+   "tone": "dark",
+   "exposure": 1.75,
+   "indoor": 4.2,
+   "shade": 0.55,
+   "open": 0.6,
+   "environment": 2.4,
+   "stars": 1.0,
+   "fog": "#0a1018",
+   "haze": [
+    30,
+    500
+   ],
+   "sky": {
+    "top": "#050b1a",
+    "horizon": "#16233a",
+    "ground": "#080a0c",
+    "cloud": "#182236",
+    "disc": "#dfe6f2",
+    "size": 0.99988,
+    "glow": 0.12
+   },
+   "sun": {
+    "from": [
+     0.42,
+     0.72,
+     0.35
+    ],
+    "color": "#a3bce8",
+    "intensity": 0.55
+   },
+   "bikeEnv": 5
+  }
+ }
+}
