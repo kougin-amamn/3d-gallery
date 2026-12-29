@@ -1265,6 +1265,138 @@
     {"id": "gray", "label": "ダークグレー", "paint": {"color": "#3a3d42", "metal": 0.62, "rough": 0.2}},
     {"id": "matte", "label": "つや消しの青みグレー", "paint": {"color": "#5d6872", "metal": 0.45, "rough": 0.52}}
    ]
+  },
+  "nightster": {
+   "title": "ナイトスター",
+   "en": "Harley-Davidson Nightster (RH975)",
+   "data": "./data/nightster/",
+   "models": {
+    "standard": {
+     "file": "./models/nightster.glb",
+     "bytes": 2286524
+    },
+    "light": {
+     "file": "./models/nightster_light.glb",
+     "bytes": 784260
+    }
+   },
+   "drive": {
+    "note": "変速比は公式の総減速比を一次(89/49)と二次(80/34)で割った値。アイドリング(1300)は車体の排ガス表示、赤い所の始まり(9500)は試乗記の値。始動直後の回転・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
+    "idle": 1300,
+    "cold": 1500,
+    "warm": 10,
+    "crank": 0.6,
+    "primary": 1.816,
+    "final": 2.353,
+    "gears": [
+     2.857,
+     2.111,
+     1.637,
+     1.32,
+     1.107,
+     0.967
+    ],
+    "wheel": 1.97,
+    "up": 3600,
+    "upHard": 7000,
+    "down": 1900,
+    "shift": 0.22,
+    "blip": 5000,
+    "redline": 9500,
+    "pull": 4.8,
+    "brake": 5.4
+   },
+   "ride": {
+    "speeds": [
+     40,
+     60,
+     80,
+     120
+    ],
+    "speed": 1,
+    "accel": 4.2,
+    "brake": 4.0,
+    "stop": 5.0,
+    "maxLeanDeg": 30,
+    "top": 60
+   },
+   "exhaust": [
+    -0.25,
+    0.34,
+    -0.98
+   ],
+   "tips": [
+    {
+     "at": [
+      -0.253,
+      0.338,
+      -0.985
+     ],
+     "dir": [
+      -0.05,
+      0.02,
+      -1
+     ]
+    }
+   ],
+   "views": {
+    "cockpit": {
+     "pos": [
+      0,
+      1.46,
+      -0.4
+     ],
+     "target": [
+      0,
+      1.04,
+      0.9
+     ]
+    }
+   },
+   "colors": [
+    {
+     "id": "red",
+     "label": "赤",
+     "paint": {
+      "color": "#8e0b10",
+      "metal": 0.45,
+      "rough": 0.16
+     },
+     "side": {
+      "color": "#1c0c0e",
+      "metal": 0.4,
+      "rough": 0.3
+     }
+    },
+    {
+     "id": "gray",
+     "label": "灰",
+     "paint": {
+      "color": "#54585c",
+      "metal": 0.6,
+      "rough": 0.2
+     },
+     "side": {
+      "color": "#26282b",
+      "metal": 0.4,
+      "rough": 0.32
+     }
+    },
+    {
+     "id": "black",
+     "label": "黒",
+     "paint": {
+      "color": "#060708",
+      "metal": 0.15,
+      "rough": 0.1
+     },
+     "side": {
+      "color": "#1d1f22",
+      "metal": 0.4,
+      "rough": 0.36
+     }
+    }
+   ]
   }
  },
  "ride": {
