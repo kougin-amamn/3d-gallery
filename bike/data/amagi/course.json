@@ -132,14 +132,18 @@
   {
    "name": "beech",
    "use": "beech",
-   "seed": 17,
+   "seeds": [
+    17,
+    43,
+    71
+   ],
    "height": [
-    12,
-    19
+    13,
+    20
    ],
    "wide": 1.0,
-   "bark": "#a59f94",
-   "leaf": "#8c9440",
+   "bark": "#8f897d",
+   "leaf": "#6f8438",
    "leaves": [
     "#6f8438",
     "#7f8834",
@@ -148,19 +152,120 @@
     "#7a8a40",
     "#956c30"
    ],
-   "dense": 1
+   "leafKind": "beech",
+   "barkKind": "smooth",
+   "ez": {
+    "type": "deciduous",
+    "branch": {
+     "levels": 3,
+     "angle": {
+      "1": 48,
+      "2": 46,
+      "3": 48
+     },
+     "children": {
+      "0": 8,
+      "1": 5,
+      "2": 4
+     },
+     "force": {
+      "direction": {
+       "x": 0,
+       "y": 1,
+       "z": 0
+      },
+      "strength": 0.012
+     },
+     "gnarliness": {
+      "0": 0.022,
+      "1": 0.075,
+      "2": 0.12,
+      "3": 0.06
+     },
+     "length": {
+      "0": 40,
+      "1": 15,
+      "2": 7.5,
+      "3": 3.2
+     },
+     "radius": {
+      "0": 0.88,
+      "1": 0.55,
+      "2": 0.62,
+      "3": 0.6
+     },
+     "sections": {
+      "0": 12,
+      "1": 8,
+      "2": 5,
+      "3": 3
+     },
+     "segments": {
+      "0": 10,
+      "1": 6,
+      "2": 4,
+      "3": 3
+     },
+     "start": {
+      "1": 0.46,
+      "2": 0.22,
+      "3": 0.08
+     },
+     "taper": {
+      "0": 0.62,
+      "1": 0.72,
+      "2": 0.72,
+      "3": 0.75
+     }
+    },
+    "leaves": {
+     "billboard": "double",
+     "angle": 42,
+     "count": 6,
+     "start": 0.05,
+     "size": 2.1,
+     "sizeVariance": 0.3
+    }
+   },
+   "lod": [
+    {
+     "leaves": 1,
+     "size": 1,
+     "level": 3,
+     "round": 10,
+     "skip": 1
+    },
+    {
+     "leaves": 0.34,
+     "size": 1.65,
+     "level": 1,
+     "round": 7,
+     "skip": 2
+    },
+    {
+     "leaves": 0.101,
+     "size": 3.1,
+     "level": 1,
+     "round": 5,
+     "skip": 4
+    }
+   ]
   },
   {
    "name": "maple",
    "use": "maple",
-   "seed": 5,
-   "height": [
+   "seeds": [
     5,
-    9
+    29,
+    61
    ],
-   "wide": 1.15,
-   "bark": "#7d7468",
-   "leaf": "#b0762c",
+   "height": [
+    5.5,
+    9.5
+   ],
+   "wide": 1.0,
+   "bark": "#8a8074",
+   "leaf": "#8a8a34",
    "leaves": [
     "#8a8a34",
     "#a47a2c",
@@ -170,44 +275,314 @@
     "#7f8c38",
     "#a88632"
    ],
-   "dense": 0.55
+   "leafKind": "maple",
+   "barkKind": "smooth",
+   "ez": {
+    "type": "deciduous",
+    "branch": {
+     "levels": 3,
+     "angle": {
+      "1": 58,
+      "2": 52,
+      "3": 50
+     },
+     "children": {
+      "0": 5,
+      "1": 4,
+      "2": 4
+     },
+     "force": {
+      "direction": {
+       "x": 0,
+       "y": 1,
+       "z": 0
+      },
+      "strength": -0.004
+     },
+     "gnarliness": {
+      "0": 0.05,
+      "1": 0.13,
+      "2": 0.16,
+      "3": 0.08
+     },
+     "length": {
+      "0": 11,
+      "1": 13,
+      "2": 8,
+      "3": 3.4
+     },
+     "radius": {
+      "0": 0.62,
+      "1": 0.66,
+      "2": 0.66,
+      "3": 0.65
+     },
+     "sections": {
+      "0": 8,
+      "1": 8,
+      "2": 5,
+      "3": 3
+     },
+     "segments": {
+      "0": 9,
+      "1": 6,
+      "2": 4,
+      "3": 3
+     },
+     "start": {
+      "1": 0.45,
+      "2": 0.25,
+      "3": 0.05
+     },
+     "taper": {
+      "0": 0.45,
+      "1": 0.66,
+      "2": 0.7,
+      "3": 0.7
+     }
+    },
+    "leaves": {
+     "billboard": "double",
+     "angle": 58,
+     "count": 6,
+     "start": 0.0,
+     "size": 2.0,
+     "sizeVariance": 0.3
+    }
+   },
+   "lod": [
+    {
+     "leaves": 1,
+     "size": 1,
+     "level": 3,
+     "round": 9,
+     "skip": 1
+    },
+    {
+     "leaves": 0.36,
+     "size": 1.6,
+     "level": 1,
+     "round": 6,
+     "skip": 2
+    },
+    {
+     "leaves": 0.121,
+     "size": 2.9,
+     "level": 0,
+     "round": 5,
+     "skip": 4
+    }
+   ]
   },
   {
    "name": "sugi",
    "use": "cedar",
-   "seed": 37,
+   "seeds": [
+    37,
+    83
+   ],
    "height": [
     17,
     25
    ],
-   "wide": 0.85,
-   "bark": "#7a5a45",
-   "leaf": "#33482a",
+   "wide": 1.0,
+   "bark": "#7d5c46",
+   "leaf": "#33492a",
    "leaves": [
     "#33492a",
     "#3c5230",
     "#2d4026"
    ],
-   "dense": 2.2
+   "leafKind": "sugi",
+   "barkKind": "strips",
+   "ez": {
+    "type": "evergreen",
+    "branch": {
+     "levels": 1,
+     "angle": {
+      "1": 84
+     },
+     "children": {
+      "0": 92
+     },
+     "force": {
+      "direction": {
+       "x": 0,
+       "y": 1,
+       "z": 0
+      },
+      "strength": 0.004
+     },
+     "gnarliness": {
+      "0": 0.012,
+      "1": 0.05
+     },
+     "length": {
+      "0": 62,
+      "1": 19
+     },
+     "radius": {
+      "0": 0.78,
+      "1": 0.2
+     },
+     "sections": {
+      "0": 14,
+      "1": 6
+     },
+     "segments": {
+      "0": 10,
+      "1": 4
+     },
+     "start": {
+      "1": 0.34
+     },
+     "taper": {
+      "0": 0.7,
+      "1": 0.7
+     }
+    },
+    "leaves": {
+     "billboard": "double",
+     "angle": 52,
+     "count": 13,
+     "start": 0.1,
+     "size": 3.3,
+     "sizeVariance": 0.3
+    }
+   },
+   "lod": [
+    {
+     "leaves": 1,
+     "size": 1,
+     "level": 1,
+     "round": 10,
+     "skip": 1
+    },
+    {
+     "leaves": 0.4,
+     "size": 1.55,
+     "level": 0,
+     "round": 7,
+     "skip": 2
+    },
+    {
+     "leaves": 0.149,
+     "size": 2.8,
+     "level": 0,
+     "round": 5,
+     "skip": 5
+    }
+   ]
   },
   {
-   "name": "maple",
+   "name": "shrub",
    "use": "shrub",
-   "seed": 9,
+   "seeds": [
+    9,
+    31
+   ],
    "height": [
     1.2,
     2.8
    ],
-   "wide": 1.25,
-   "sink": 0.36,
+   "wide": 1.0,
    "bark": "#6a5e50",
-   "leaf": "#4e6a34",
+   "leaf": "#466430",
    "leaves": [
     "#466430",
     "#55703a",
     "#6a7a3a"
    ],
-   "dense": 0.55,
+   "leafKind": "shrub",
+   "barkKind": "smooth",
+   "ez": {
+    "type": "deciduous",
+    "branch": {
+     "levels": 2,
+     "angle": {
+      "1": 42,
+      "2": 50
+     },
+     "children": {
+      "0": 7,
+      "1": 6
+     },
+     "force": {
+      "direction": {
+       "x": 0,
+       "y": 1,
+       "z": 0
+      },
+      "strength": 0.004
+     },
+     "gnarliness": {
+      "0": 0.08,
+      "1": 0.12,
+      "2": 0.1
+     },
+     "length": {
+      "0": 2.5,
+      "1": 12,
+      "2": 6
+     },
+     "radius": {
+      "0": 0.42,
+      "1": 0.6,
+      "2": 0.6
+     },
+     "sections": {
+      "0": 4,
+      "1": 6,
+      "2": 4
+     },
+     "segments": {
+      "0": 5,
+      "1": 4,
+      "2": 3
+     },
+     "start": {
+      "1": 0.05,
+      "2": 0.18
+     },
+     "taper": {
+      "0": 0.5,
+      "1": 0.7,
+      "2": 0.7
+     }
+    },
+    "leaves": {
+     "billboard": "double",
+     "angle": 45,
+     "count": 8,
+     "start": 0.05,
+     "size": 3.0,
+     "sizeVariance": 0.3
+    }
+   },
+   "lod": [
+    {
+     "leaves": 1,
+     "size": 1,
+     "level": 2,
+     "round": 5,
+     "skip": 1
+    },
+    {
+     "leaves": 0.4,
+     "size": 1.6,
+     "level": 1,
+     "round": 4,
+     "skip": 2
+    },
+    {
+     "leaves": 0.189,
+     "size": 2.6,
+     "level": 0,
+     "round": 3,
+     "skip": 3
+    }
+   ],
+   "sink": 0.03,
    "reach": 60
   }
  ],
@@ -383,5 +758,137 @@
    },
    "bikeEnv": 5
   }
- }
+ },
+ "treeNote": "木の枝ぶりは EZ-Tree(vendor/ez-tree)で作る。ez=EZ-Tree の設定(長さは比)、seeds=枝ぶりの違う木、lod=[近い, 中くらい, 遠い] の leaves=葉の板を残す割合, size=板の倍率, level=残す枝の段, round=幹の角の数, skip=節の間引き",
+ "grassNote": "道ばたの草と花。形と模様は vendor/vegetation が計算で作る。n=道10mあたりの数, cap=同時に描く最大の数, side=[道の端からの最短, 広がり], pow=道ぎわへの寄り, patch=[まとまりの細かさ, ずらし, 生える境目], tints=株ごとに掛ける色",
+ "grasses": [
+  {
+   "name": "道ばたの草",
+   "seed": 1,
+   "height": 0.3,
+   "color": "#5f6c3a",
+   "cards": 6,
+   "spread": 0.2,
+   "lean": 0.35,
+   "sway": 0.1,
+   "n": 380,
+   "cap": 5000,
+   "size": [
+    0.55,
+    1.25
+   ],
+   "side": [
+    0.1,
+    2.6
+   ],
+   "pow": 1.6,
+   "patch": [
+    0.16,
+    5,
+    0.34
+   ],
+   "tints": [
+    "#ffffff",
+    "#e9f2c8",
+    "#f2e2a4",
+    "#d6e8b0"
+   ],
+   "width": 0.24
+  },
+  {
+   "name": "枯れ草",
+   "seed": 3,
+   "height": 0.44,
+   "color": "#8c7c50",
+   "cards": 5,
+   "spread": 0.16,
+   "lean": 0.45,
+   "sway": 0.12,
+   "n": 110,
+   "cap": 1800,
+   "size": [
+    0.6,
+    1.35
+   ],
+   "side": [
+    0.3,
+    9
+   ],
+   "pow": 1.5,
+   "patch": [
+    0.11,
+    41,
+    0.45
+   ],
+   "tints": [
+    "#ffffff",
+    "#f3dcae",
+    "#e6e8b8"
+   ],
+   "width": 0.3
+  },
+  {
+   "name": "斜面の草",
+   "seed": 8,
+   "height": 0.5,
+   "color": "#566638",
+   "cards": 5,
+   "spread": 0.22,
+   "lean": 0.5,
+   "sway": 0.11,
+   "n": 230,
+   "cap": 3400,
+   "size": [
+    0.6,
+    1.3
+   ],
+   "side": [
+    1.2,
+    14
+   ],
+   "pow": 1.2,
+   "patch": [
+    0.07,
+    13,
+    0.4
+   ],
+   "tints": [
+    "#ffffff",
+    "#e4efc0",
+    "#f0dfa2"
+   ],
+   "width": 0.36
+  },
+  {
+   "name": "ノコンギク",
+   "seed": 2,
+   "variety": "daisy",
+   "height": 0.8,
+   "color": "#d9d2ee",
+   "center": "#c99a2e",
+   "stem": "#4c6630",
+   "count": 5,
+   "sway": 0.12,
+   "n": 34,
+   "cap": 520,
+   "size": [
+    0.34,
+    0.6
+   ],
+   "side": [
+    0.35,
+    3.5
+   ],
+   "pow": 1.4,
+   "patch": [
+    0.09,
+    77,
+    0.52
+   ],
+   "tints": [
+    "#ffffff",
+    "#f4ecff"
+   ]
+  }
+ ]
 }

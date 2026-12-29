@@ -68,5 +68,7 @@ python3 -m http.server 8000
 
 - 作品のコード: 自作
 - Three.js: MIT License
+- EZ-Tree(`bike/vendor/ez-tree/`。木の枝と葉の配置): MIT License
+- vegetation(`bike/vendor/vegetation/`。草と花の形と模様): MIT License
 - 地球の画像: Solar System Scope(CC BY 4.0)
 - 恒星のデータ: Yale Bright Star Catalog(HEASARC)

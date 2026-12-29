@@ -38,7 +38,7 @@ export function createTufts({ mesh, buckets, reach }) {
 }
 
 // ---------- 木(近い・中くらい・遠い の3段の細かさ) ----------
-export function createForest({ parent: g, keep, bin, cfg }) {
+export function createForest({ parent: g, keep, bin, cfg, grow }) {      // grow: T.ez のある木を、別の作り方(eztrees.js)で作る
   const std = (o) => keep(new THREE.MeshStandardMaterial(o)), tint = new THREE.Color();
   const texOf = (px, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0); const t = keep(new THREE.CanvasTexture(c)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
   const leafTex = { broad: texOf(foliagePixels('broad'), 256, 256), needle: texOf(foliagePixels('needle'), 256, 256) }, leafMat = {}, wind = { value: 0 }, sunView = { value: new THREE.Vector3() }, sunCol = { value: new THREE.Color() }; for (const k of ['broad', 'needle']) {
@@ -53,7 +53,7 @@ export function createForest({ parent: g, keep, bin, cfg }) {
     }; m.customProgramCacheKey = () => 'island-leaf';
   }
   const attr = (o) => { const q = keep(new THREE.BufferGeometry()); for (const [k, n, s] of [['pos', 'position', 3], ['nrm', 'normal', 3], ['uv', 'uv', 2], ['col', 'color', 3]]) q.setAttribute(n, new THREE.BufferAttribute(o[k] instanceof Float32Array ? o[k] : new Float32Array(o[k]), s)); if (o.idx) q.setIndex(o.idx); return q; };
-  const groups = cfg.trees.map((T) => { const shape = SPECIES[T.name](T.seed), bark = std({ map: texOf(barkPixels(shape.bark), 64, 256), color: T.bark, vertexColors: true, roughness: .95 }), D = cfg.leafDensity * (T.dense ?? 1); return { T, list: [], lods: [[1, 1, false], [.32, 1.55, true], [.09, 2.6, null]].map(([k, size, lite]) => ({ leaf: attr(foliageCards(shape, T.seed, D * k, size)), wood: lite === null ? (cfg.farTrunk ? attr(woodMesh({ limbs: [shape.limbs[0]] }, true)) : null) : attr(woodMesh(lite && cfg.farTrunk ? { limbs: shape.limbs.filter((l) => l.depth > 1 || l.kind === 'trunk') } : shape, lite)) })), bark, shape }; });
+  const groups = cfg.trees.map((T) => { if (T.ez) { const q = grow(T); return { T, list: [], shape: q, lods: q.lods.map((l) => ({ leaf: attr(l.leaf), wood: attr(l.wood) })), bark: std({ color: T.bark, vertexColors: true, roughness: .95 }) }; } const shape = SPECIES[T.name](T.seed), bark = std({ map: texOf(barkPixels(shape.bark), 64, 256), color: T.bark, vertexColors: true, roughness: .95 }), D = cfg.leafDensity * (T.dense ?? 1); return { T, list: [], lods: [[1, 1, false], [.32, 1.55, true], [.09, 2.6, null]].map(([k, size, lite]) => ({ leaf: attr(foliageCards(shape, T.seed, D * k, size)), wood: lite === null ? (cfg.farTrunk ? attr(woodMesh({ limbs: [shape.limbs[0]] }, true)) : null) : attr(woodMesh(lite && cfg.farTrunk ? { limbs: shape.limbs.filter((l) => l.depth > 1 || l.kind === 'trunk') } : shape, lite)) })), bark, shape }; });
   function finish() {
     for (const G of groups) { G.sets = G.lods.map((q) => { const mk = (geo, mat) => { if (!geo) return null; const m = new THREE.InstancedMesh(geo, mat, Math.max(1, G.list.length)); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; g.add(m); bin.push(m); return m; }; const leaf = mk(q.leaf, leafMat[G.shape.foliage]); leaf.setColorAt(0, tint); return { leaf, wood: mk(q.wood, G.bark) }; }); }
   }
