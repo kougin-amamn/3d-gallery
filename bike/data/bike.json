@@ -1026,11 +1026,11 @@
     "models": {
       "standard": {
         "file": "./models/nm4.glb",
-        "bytes": 154916
+        "bytes": 157228
       },
       "light": {
         "file": "./models/nm4_light.glb",
-        "bytes": 92284
+        "bytes": 94784
       }
     },
     "drive": {
