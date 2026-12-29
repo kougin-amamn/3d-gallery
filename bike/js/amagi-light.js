@@ -43,7 +43,7 @@ export function createLight(T, cfg) {
     }; return mat;
   }
   // 計算した高さ(bumpH, m)から、面の向きを変える
-  const BUMP = (k) => `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1); vec3 grad = sign(det) * (dFdx(bumpH) * r1 + dFdy(bumpH) * r2); normal = normalize(abs(det) * normal - grad * ${k.toFixed(2)} * near_ * smoothstep(.04, .5, abs(dot(normal, normalize(vViewPosition))))); }`;
+  const BUMP = (k) => `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1), hx = dFdx(bumpH), hy = dFdy(bumpH); if (abs(hx) + abs(hy) > .05 + length(sx) * 2.) hx = hy = 0.; vec3 grad = sign(det) * (hx * r1 + hy * r2); normal = normalize(abs(det) * normal - grad * ${k.toFixed(2)} * near_ * smoothstep(.04, .5, abs(dot(normal, normalize(vViewPosition))))); }`;
   // バイクにも同じ木もれ日が落ちるように、影だけを作る板(太陽とバイクの間に置く)
   const veil = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); veil.castShadow = true; veil.frustumCulled = false; const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   dm.onBeforeCompile = (q) => { Object.assign(q.uniforms, u); q.vertexShader = 'varying vec3 vWp;\n' + q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.)).xyz;'); q.fragmentShader = 'varying vec3 vWp;\n' + q.fragmentShader.replace('void main() {', COMMON + 'void main() { if (dapple(vWp) > .5) discard;'); }; veil.customDepthMaterial = dm;
