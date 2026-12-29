@@ -1018,6 +1018,118 @@
         }
       }
     ]
+  },
+  "starventure": {
+   "title": "スターベンチャー",
+   "en": "Yamaha Star Venture",
+   "data": "./data/starventure/",
+   "models": {
+    "standard": {
+     "file": "./models/starventure.glb",
+     "bytes": 2845292
+    },
+    "light": {
+     "file": "./models/starventure_light.glb",
+     "bytes": 1008328
+    }
+   },
+   "drive": {
+    "note": "変速比と一次減速比は諸元サイトの値。二次減速比は「6速・時速120kmで約2,750回転」というメーカーの説明から逆算した値(推定)。アイドリングは純正マフラーの録音から測った値(約935)。変速の時機・加速・赤い所の始まりは推定。wheel は後輪1回転で進む距離(m)",
+    "idle": 935,
+    "cold": 1200,
+    "warm": 10,
+    "crank": 0.7,
+    "primary": 1.412,
+    "final": 2.397,
+    "gears": [
+     3.154,
+     2.105,
+     1.455,
+     1.107,
+     0.903,
+     0.788
+    ],
+    "wheel": 1.94,
+    "up": 2700,
+    "upHard": 4300,
+    "down": 1500,
+    "shift": 0.26,
+    "blip": 3200,
+    "redline": 4750,
+    "pull": 3.6,
+    "brake": 5.4
+   },
+   "ride": {
+    "speeds": [
+     40,
+     60,
+     80,
+     110
+    ],
+    "speed": 1,
+    "accel": 3.0,
+    "brake": 3.6,
+    "stop": 4.6,
+    "maxLeanDeg": 27,
+    "top": 50
+   },
+   "exhaust": [
+    -0.27,
+    0.29,
+    -1.2
+   ],
+   "views": {
+    "cockpit": {
+     "pos": [
+      0,
+      1.5,
+      -0.42
+     ],
+     "target": [
+      0,
+      1.06,
+      1.1
+     ]
+    }
+   },
+   "colors": [
+    {
+     "id": "gray",
+     "label": "灰",
+     "paint": {
+      "color": "#6b645b",
+      "metal": 0.62,
+      "rough": 0.26
+     }
+    },
+    {
+     "id": "red",
+     "label": "赤",
+     "paint": {
+      "color": "#7c0a1a",
+      "metal": 0.55,
+      "rough": 0.2
+     }
+    },
+    {
+     "id": "blue",
+     "label": "青",
+     "paint": {
+      "color": "#0b3fb0",
+      "metal": 0.55,
+      "rough": 0.2
+     }
+    },
+    {
+     "id": "white",
+     "label": "白",
+     "paint": {
+      "color": "#e4e6e6",
+      "metal": 0.05,
+      "rough": 0.2
+     }
+    }
+   ]
   }
  },
  "ride": {
