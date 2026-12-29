@@ -48,7 +48,7 @@
   6.2
  ],
  "tunnel": {
-  "note": "radius=内側の半径, spring=アーチが始まる高さ, ring=輪石の厚み, face=翼壁が始まる位置, slab=中央のコンクリートの幅。portals は [北, 南]: moss=苔, wet=ぬれ, white=白い筋。Side は坑門に向かって右が +1。stains=坑内のシミ(ぬれ・白い筋)の強さ。0 で無し",
+  "note": "radius=内側の半径, spring=アーチが始まる高さ, ring=輪石の厚み, face=翼壁が始まる位置, slab=中央のコンクリートの幅。portals は [北, 南]: moss=苔, wet=ぬれ, white=白い筋。Side は坑門に向かって右が +1。stains=坑内の壁のシミ(ぬれ・白い筋)の強さ、floorStains=床のシミ(湿り・黒ずみ・わだち)の強さ。0 で無し",
   "name": "天城山隧道",
   "radius": 2.05,
   "spring": 2.05,
@@ -106,7 +106,8 @@
    "tilt": 0.12,
    "rough": 0.075,
    "arch": 0.022
-  }
+  },
+  "floorStains": 0.85
  },
  "lamps": {
   "note": "裸電球の列。左右交互。gap は動画の見え方からの推定",
