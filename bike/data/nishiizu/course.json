@@ -268,9 +268,9 @@
   ]
  },
  "tuftReach": {
-  "high": 62,
-  "medium": 46,
-  "low": 30
+  "high": 130,
+  "medium": 100,
+  "low": 75
  },
  "treeCount": {
   "shrub": 2600,

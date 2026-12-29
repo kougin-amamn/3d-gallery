@@ -24,6 +24,19 @@ export function picture(w, h, draw, { repeat = true, srgb = true } = {}) { const
 export async function pixels(url) { const b = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return { w: b.width, h: b.height, data: g.getImageData(0, 0, b.width, b.height).data }; }
 export function dots(g, S, r, n, r0, r1, cols, flat = 1) { for (let i = 0; i < n; i++) { const x = r() * S, y = r() * S, a = r0 + r() * (r1 - r0), t = r() * 6.3; g.fillStyle = cols[Math.floor(r() * cols.length)]; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { if (x + dx < -a || x + dx > S + a || y + dy < -a || y + dy > S + a) continue; g.beginPath(); g.ellipse(x + dx, y + dy, a, a * flat, t, 0, 6.3); g.fill(); } } }
 
+// ---------- 道ばたの草: 進む先まで先に並べ、遠いほどまばらにする ----------
+// buckets = 道に沿った 10m ごとの { x, z, m, c, n }。1株ごとに見える距離(far)が違い、近づくと1株ずつ伸びてくるので、まとめて急に現れない
+export const TUFT_GROW = `float grow = smoothstep(far, far * .72, fd); transformed *= grow; transformed.xz *= 1. + .9 * smoothstep(reachT * .25, reachT, fd);`;
+export function createTufts({ mesh, buckets, reach }) {
+  const cap = mesh.instanceMatrix.count, far = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage), dir = new THREE.Vector3(), lastAt = new THREE.Vector3(1e9, 0, 0), lastDir = new THREE.Vector3(); mesh.geometry.setAttribute('far', far); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage); let was = 0;
+  return (cam) => {
+    const R = reach.value, near = R * .20; cam.getWorldDirection(dir); if (R === was && lastAt.distanceToSquared(cam.position) < 4 && lastDir.dot(dir) > .985) return; was = R; lastAt.copy(cam.position); lastDir.copy(dir);
+    const L = []; for (const b of buckets) { const dx = b.x - cam.position.x, dz = b.z - cam.position.z, d = Math.hypot(dx, dz) - 11; if (d > R || (d > 6 && dx * dir.x + dz * dir.z < -.25 * (d + 11))) continue; L.push([d, b]); } L.sort((a, b) => a[0] - b[0]);
+    let n = 0; for (const [d, b] of L) { const k = Math.min(cap - n, Math.ceil(b.n * (d <= near ? 1 : 1 - Math.sqrt((d - near) / (R - near))))); if (k <= 0) continue; mesh.instanceMatrix.array.set(b.m.subarray(0, k * 16), n * 16); mesh.instanceColor.array.set(b.c.subarray(0, k * 3), n * 3); for (let i = 0; i < k; i++) far.array[n + i] = near + (R - near) * (1 - i / b.n) ** 2; n += k; }
+    mesh.count = n; for (const a of [mesh.instanceMatrix, mesh.instanceColor, far]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+  };
+}
+
 // ---------- 木(近い・中くらい・遠い の3段の細かさ) ----------
 export function createForest({ parent: g, keep, bin, cfg }) {
   const std = (o) => keep(new THREE.MeshStandardMaterial(o)), tint = new THREE.Color();

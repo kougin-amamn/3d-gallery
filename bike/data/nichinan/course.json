@@ -147,9 +147,9 @@
   "gap": 7.5
  },
  "tuftReach": {
-  "high": 46,
-  "medium": 34,
-  "low": 22
+  "high": 120,
+  "medium": 95,
+  "low": 70
  },
  "treeCount": {
   "shrub": 1500,
