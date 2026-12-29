@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>貴船神社：アセット検証</title><style>body{margin:24px auto;padding:0 18px;max-width:820px;background:#16211b;color:#f4f1e6;font:16px/1.6 system-ui,sans-serif}a{color:#c6e7b4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#222f26;padding:16px;border-radius:8px}button{font:inherit;padding:12px 18px}h1{font-size:24px}</style><script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script></head><body><a href="./photographic.html">実写素材版</a><h1>アセット検証（GPU不要）</h1><p>建築GLBのRange対応、分割データの復号、素材画像の取得を確認します。</p><pre id="out" role="status">準備中</pre><script type="module">
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {openBase,parseHeader,planBase,subset,makeGLB} from './src/photographic/base-stream.js';
+import {openBase,parseHeader,planBase,subset,makeGLB} from './src/photographic/base-stream.js?v=2';
 const out=document.querySelector('#out'),lines=[];const log=s=>{lines.push(s);out.textContent=lines.join('\n');};
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const inspect=async b=>{const g=(await loader.parseAsync(b,'')).scene;let meshes=0,instances=0,tri=0;g.traverse(o=>{if(!o.isMesh)return;meshes++;const n=o.isInstancedMesh?o.count:1;instances+=n;const a=o.geometry.attributes.position;if(o.geometry.userData.fan){const q=o.geometry.userData.fan;tri+=n*a.count/q*(q-2);}else tri+=n*(o.geometry.index?.count||a.count)/3;});return [meshes,instances,tri];};

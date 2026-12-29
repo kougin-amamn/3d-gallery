@@ -47,3 +47,8 @@ CPUテスト: `node world-views/kifune/tools/test-photographic.mjs`（Node 22.15
 ## 再現
 `tools/prepare-photographic-assets.py <入力ディレクトリ> assets/photographic`。
 入力名はスクリプトに記載（Bark014/Rock030/forest_floor/wood_planks の color/normal/roughness/ao JPG、forest.exr、bark-cedar_color/normal.jpg、leaves-japanese_maple_color/normal.jpg、leaf-outline.json）。FFmpeg、Pillow、NumPyを使用。
+
+## 公開環境での実データ検証（第1回）
+2026-12-29、GitHub Pages上の asset-check.html を実行。HTTP 206 Rangeが利用できることを確認。実建築GLBの全212メッシュ・30,717インスタンス・2,332,475三角形が再構成後も完全一致した。初期転送4,043,324 B（元11,518,312 B、約64.90%減）。全区画での累計16,217,208 Bとなり、重複区間が発生した。そのため第2回改修でRangeの絶対バイト位置キャッシュ・既取得区間の差分リクエスト・読み込み後のキャッシュ解放を実装した。合成206試験では全量3,821,756 Bに対して3,821,751 Bの取得、一致を確認。17枚のPBR画像（4,826,504 B）＋RGBE（524,288 B）は公開環境で寸法と復号を確認。
+
+追加のシェーダ検証: Mesa OpenGL ES 3.2ソフトウェアコンパイラで、杉の樹皮・地面・石段・木材・楓の葉の5種類の実際のフラグメントシェーダを、Three.jsのinclude展開、非シャドウ設定とシャドウ/標準材質IBL設定に相当する定義・ループ展開でコンパイル成功（10件）。これは実ブラウザでの完全なプログラムリンク・描画・GPU FPSの検証ではない。

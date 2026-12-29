@@ -10,7 +10,7 @@ import { adapt, PIXEL_RATIOS, PROFILES } from '../realistic/policy.js';
 import {leafUV,loadAtlas} from '../realistic/surfaces.js';
 import {photoLibrary,photoMaterial} from './photo.js';
 import {curveLeaves} from './leaf-shape.js';
-import {openBase} from './base-stream.js';
+import {openBase} from './base-stream.js?v=2';
 import {makeNearShadow} from '../realistic/shadow.js';
 import {makeNavigation} from '../realistic/navigation.js';
 import {prepareNoise} from '../realistic/prepare.js';
@@ -159,7 +159,7 @@ try {
     try{for(const group of baseResult.remaining){progress('建築の追加読み込み：'+group.name);attachBase(await load(await baseResult.get(group)),true);mark('base_'+group.name);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}}
     catch(e){console.warn('Base range fallback',e);const full=await load(await bytes('models/base.glb'));base.clear();tileSets.length=0;pebbles.tiles.length=0;nav.candidates.length=0;attachBase(full,true);T.baseMode='whole-fallback';}
   }
-  mark('baseFullReady');
+  baseResult.release?.();mark('baseFullReady');
   const [P,Pbuffer,atlas,manifest]=await Promise.all([J('plants.json'),bytes('models/stream/preview.glb'),loadAtlas(),fetch('models/stream/manifest.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();})]);mark('previewDownload');
   const model=await load(Pbuffer);mark('previewDecoded');
   plants=T.plants=makePlants(scene,renderer,model,P,material,defs,light,atlas);mark('plantPrepared');

@@ -28,7 +28,7 @@ export function planBase(doc,eye=[33.2,-7.4,42.4]){
   else put(c.z>45?'approach':c.z>10?'middle':'shrine',i);
  }
  if(!groups.get('initial')?.length)throw Error('No initial geometry');
- return {root,groups:[...groups].sort((a,b)=>a[0]==='initial'?-1:b[0]==='initial'?1:a[0]==='pebbles'?1:b[0]==='pebbles'?-1:0).map(([name,nodes])=>({name,nodes}))};
+ return {root,groups:[...groups].sort((a,b)=>a[0]==='initial'?-1:b[0]==='initial'?1:a[0]==='pebbles'?1:b[0]==='pebbles'?-1: Math.abs(({approach:65,middle:27,shrine:0})[a[0]]-eye[2])-Math.abs(({approach:65,middle:27,shrine:0})[b[0]]-eye[2])).map(([name,nodes])=>({name,nodes}))};
 }
 export function subset(doc,root,ids){
  const j=clone(doc),r=clone(doc.nodes[root]);j.nodes=[r];r.children=ids.map((_,i)=>i+1);j.scenes=[{nodes:[0]}];j.scene=0;j.meshes=[];j.accessors=[];j.bufferViews=[];let offset=0,fallback=0;
@@ -56,16 +56,24 @@ function ranges(segments){
  return merged;
 }
 export async function openBase(url,eye,onProgress=()=>{}){
- let transferred=0;
- async function fetchRange(a,b){const r=await fetch(url,{headers:{Range:'bytes='+a+'-'+b}});if(!r.ok)throw Error('base.glb '+r.status);let data;if(r.body&&r.status===200){const rd=r.body.getReader(),chunks=[];let size=0;for(;;){const {value,done}=await rd.read();if(done)break;chunks.push(value);size+=value.byteLength;transferred+=value.byteLength;onProgress(transferred);}const all=new Uint8Array(size);let o=0;for(const c of chunks){all.set(c,o);o+=c.byteLength;}data=all.buffer;}else{data=await r.arrayBuffer();transferred+=data.byteLength;onProgress(transferred);}if(r.status===206){const m=/bytes (\d+)-(\d+)\/(\d+)/.exec(r.headers.get('Content-Range')||'');if(!m||Number(m[1])!==a||Number(m[2])-a+1!==data.byteLength)throw Error('Invalid Range response');}return {status:r.status,data};}
+ let transferred=0;const cache=[];
+ // Cache absolute byte ranges so separate GLB chunks never re-download
+ // shared/overlapping compressed blocks or speculative gap bytes.
+ function gaps(a,b){let left=a;const out=[];for(const c of cache){if(c.b<left)continue;if(c.a>b)break;if(c.a>left)out.push([left,Math.min(b,c.a-1)]);left=Math.max(left,c.b+1);if(left>b)break;}if(left<=b)out.push([left,b]);return out;}
+ function read(a,n){const b=a+n-1;for(const c of cache)if(c.a<=a&&c.b>=b)return c.data.subarray(a-c.a,b-c.a+1);
+   const out=new Uint8Array(n);let pos=a;for(const c of cache){if(c.b<pos)continue;if(c.a>pos)break;const end=Math.min(b,c.b);out.set(c.data.subarray(pos-c.a,end-c.a+1),pos-a);pos=end+1;if(pos>b)return out;}throw Error('Missing cached bytes');
+ }
+ async function fetchRange(a,b){const r=await fetch(url,{headers:{Range:'bytes='+a+'-'+b}});if(!r.ok)throw Error('base.glb '+r.status);let data;if(r.body&&r.status===200){const rd=r.body.getReader(),chunks=[];let size=0;for(;;){const {value,done}=await rd.read();if(done)break;chunks.push(value);size+=value.byteLength;transferred+=value.byteLength;onProgress(transferred);}const all=new Uint8Array(size);let o=0;for(const c of chunks){all.set(c,o);o+=c.byteLength;}data=all.buffer;}else{data=await r.arrayBuffer();transferred+=data.byteLength;onProgress(transferred);}if(r.status===206){const m=/bytes (\d+)-(\d+)\/(\d+)/.exec(r.headers.get('Content-Range')||'');if(!m||Number(m[1])!==a||Number(m[2])-a+1!==data.byteLength)throw Error('Invalid Range response');cache.push({a,b:a+data.byteLength-1,data:new Uint8Array(data)});cache.sort((x,y)=>x.a-y.a);}return {status:r.status,data};}
  const first=await fetchRange(0,65535);
  if(first.status!==206)return {mode:'whole',initial:first.data,remaining:[],transferred:()=>transferred};
  let h=parseHeader(first.data);
- if(h.need){const r=await fetchRange(0,h.need-1);if(r.status!==206)return {mode:'whole',initial:r.data,remaining:[],transferred:()=>transferred};h=parseHeader(r.data);}
+ if(h.need){const r=await fetchRange(first.data.byteLength,h.need-1);if(r.status!==206)return {mode:'whole',initial:r.data,remaining:[],transferred:()=>transferred};h=parseHeader(read(0,h.need).buffer);}
  const p=planBase(h.doc,eye),remaining=p.groups.map(g=>({...g,plan:subset(h.doc,p.root,g.nodes)}));
  if(remaining.length<2){const r=await fetchRange(0,h.total-1);return {mode:'whole',initial:r.data,remaining:[],transferred:()=>transferred};}
- async function get(g){const rs=ranges(g.plan.segments),data=await Promise.all(rs.map(async ([a,b])=>{const q=await fetchRange(h.offset+a,h.offset+b);if(q.status!==206)throw Error('Range lost');return {a,b,bytes:new Uint8Array(q.data)};}));
-   return makeGLB(g.plan,(a,n)=>{const x=data.find(s=>s.a<=a&&s.b>=a+n-1);if(!x)throw Error('Missing bytes');return x.bytes.subarray(a-x.a,a-x.a+n);});
- }
- const initial=await get(remaining.shift()),initialTransferred=transferred;return {mode:'range',initial,remaining,get,initialTransferred,transferred:()=>transferred,groups:p.groups.map(g=>({name:g.name,nodes:g.nodes.length}))};
+ let queue=Promise.resolve();
+ function get(g){const task=queue.then(async()=>{const rs=ranges(g.plan.segments).flatMap(([a,b])=>gaps(h.offset+a,h.offset+b));
+   await Promise.all(rs.map(async ([a,b])=>{const q=await fetchRange(a,b);if(q.status!==206)throw Error('Range lost');}));
+   return makeGLB(g.plan,(a,n)=>read(h.offset+a,n));
+ });queue=task.catch(()=>{});return task;}
+ const initial=await get(remaining.shift()),initialTransferred=transferred;return {mode:'range',initial,remaining,get,initialTransferred,transferred:()=>transferred,release(){cache.length=0;},groups:p.groups.map(g=>({name:g.name,nodes:g.nodes.length}))};
 }

@@ -32,6 +32,6 @@ try{
  globalThis.fetch=async (url,opts)=>{const m=/bytes=(\d+)-(\d+)/.exec(opts?.headers?.Range||'');if(!m)return new Response(spatial);let a=+m[1],b=Math.min(+m[2],spatial.byteLength-1);return new Response(spatial.slice(a,b+1),{status:206,headers:{'Content-Range':`bytes ${a}-${b}/${spatial.byteLength}`}});};
  const opened=await openBase('fixture',[0,0,0]);assert.equal(opened.mode,'range');let cnt=0;
  for(const b of [opened.initial,...await Promise.all(opened.remaining.map(g=>opened.get(g)))]){const g=(await loader.parseAsync(b,'')).scene;g.traverse(o=>{if(o.isMesh)cnt++;});}
- assert.equal(cnt,originalMeshCount);console.log('Range 206 synthetic fixture: exact mesh count '+cnt);
+ assert.equal(cnt,originalMeshCount);assert(opened.transferred()<=spatial.byteLength);console.log('Range 206 synthetic fixture: exact mesh count '+cnt+', bytes '+opened.transferred()+'/'+spatial.byteLength);opened.release();
  globalThis.fetch=async()=>new Response(spatial);const fallback=await openBase('fixture',[0,0,0]);assert.equal(fallback.mode,'whole');assert.equal(fallback.initial.byteLength,spatial.byteLength);console.log('Range 200 fallback: exact full GLB');
 }finally{globalThis.fetch=originalFetch;}
