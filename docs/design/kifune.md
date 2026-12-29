@@ -8,7 +8,7 @@
 |---|---|
 | 社殿・石段・灯籠・石垣・桂の御神木・砂利 | Blender(制作元 `kifune.blend`。リポジトリには入れていない)。`tools/export_base.py` → `tools/pack.mjs` で `models/base.glb` に書き出す |
 | 木と下草 | `models/plants.glb`(近く・中くらいの2段階)と置き場所 `data/plants.json`。遠くの木は読み込み時に描いた絵の板(`src/plants.js`) |
-| 材質 | 画像を使わず計算で塗る(`src/materials.js`)。木目は頂点の `_GR`(部材に沿った座標)、部材ごとの色の差は `_RND` |
+| 材質 | 今は画像を使わず計算で塗る(画像も使ってよい)(`src/materials.js`)。木目は頂点の `_GR`(部材に沿った座標)、部材ごとの色の差は `_RND` |
 | 夜の明かり | 1m の格子に明るさと向きを焼き込んだ `data/night-light.png` |
 
 ## 調整値
