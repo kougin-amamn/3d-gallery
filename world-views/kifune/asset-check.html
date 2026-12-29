@@ -1,0 +1,21 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>貴船神社：アセット検証</title><style>body{margin:24px auto;padding:0 18px;max-width:820px;background:#16211b;color:#f4f1e6;font:16px/1.6 system-ui,sans-serif}a{color:#c6e7b4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#222f26;padding:16px;border-radius:8px}button{font:inherit;padding:12px 18px}h1{font-size:24px}</style><script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script></head><body><a href="./photographic.html">実写素材版</a><h1>アセット検証（GPU不要）</h1><p>建築GLBのRange対応、分割データの復号、素材画像の取得を確認します。</p><pre id="out" role="status">準備中</pre><script type="module">
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {openBase,parseHeader,planBase,subset,makeGLB} from './src/photographic/base-stream.js';
+const out=document.querySelector('#out'),lines=[];const log=s=>{lines.push(s);out.textContent=lines.join('\n');};
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const inspect=async b=>{const g=(await loader.parseAsync(b,'')).scene;let meshes=0,instances=0,tri=0;g.traverse(o=>{if(!o.isMesh)return;meshes++;const n=o.isInstancedMesh?o.count:1;instances+=n;const a=o.geometry.attributes.position;if(o.geometry.userData.fan){const q=o.geometry.userData.fan;tri+=n*a.count/q*(q-2);}else tri+=n*(o.geometry.index?.count||a.count)/3;});return [meshes,instances,tri];};
+try {
+  let data,res;try{res=await openBase('models/base.glb',[33.2,-7.4,42.4]);log('HTTP Range: '+res.mode);if(res.mode==='range')log('初期Range転送: '+res.initialTransferred+' B');if(res.mode==='whole')data=res.initial;}
+  catch(e){log('Range fallback: '+e.message);}
+  if(!data){const r=await fetch('models/base.glb');if(!r.ok)throw Error(r.status);data=await r.arrayBuffer();}
+  log('元GLB: '+data.byteLength+' bytes');const h=parseHeader(data),plan=planBase(h.doc),base=await inspect(data),sum=[0,0,0];
+  log('元モデル: meshes/instances/triangles '+base.join(' / '));
+  for(const group of plan.groups){const p=subset(h.doc,plan.root,group.nodes),b=makeGLB(p,(a,n)=>new Uint8Array(data,h.offset+a,n)),stats=await inspect(b);stats.forEach((v,i)=>sum[i]+=v);log(group.name+': '+group.nodes.length+' nodes, '+b.byteLength+' B; '+stats.join(' / '));}
+  log(sum.every((v,i)=>v===base[i])?'PASS: 分割後も元と一致':'FAIL: 分割後の集計不一致');
+  if(res?.mode==='range'){let parts=await inspect(res.initial);for(const g of res.remaining){const t=await inspect(await res.get(g));for(let i=0;i<3;i++)parts[i]+=t[i];}log(parts.every((v,i)=>v===base[i])?'PASS: HTTP分割復号':'FAIL: HTTP分割復号');log('Range転送総量: '+res.transferred()+' B');}
+}catch(e){log('建築の検証エラー: '+e.message)}
+try{let n=0,bytes=0;for(const k of ['bark','cedar','stone','ground','wood'])for(const t of ['color','nra-small','nra']){let r=await fetch('assets/photographic/'+k+'-'+t+'.webp');if(!r.ok)throw Error(r.status);let b=await r.blob(),im=await createImageBitmap(b);if(im.width!==(t==='nra-small'?256:512)||im.height!==im.width)throw Error(k+' dimensions');bytes+=b.size;n++;im.close();}for(const f of ['maple-scan.webp','maple-scan-normal.webp']){const r=await fetch('assets/photographic/'+f);if(!r.ok)throw Error(r.status);const b=await r.blob(),im=await createImageBitmap(b);if(im.width!==512||im.height!==512)throw Error(f);bytes+=b.size;n++;im.close();}let r=await fetch('assets/photographic/garden.rgbe');let hdr=await r.arrayBuffer();if(!r.ok||hdr.byteLength!==512*256*4)throw Error('HDRI');log('PASS: '+n+' PBR画像 '+bytes+' B, RGBE '+hdr.byteLength+' B');}
+catch(e){log('素材の検証エラー: '+e.message)}
+log('検証終了');
+</script></body></html>
