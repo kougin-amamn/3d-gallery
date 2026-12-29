@@ -139,7 +139,7 @@ export class Scenery {
   setSnowAmount(k) { this.snowAmount = k; this.snow.set(this.snowing, k * (this.snowfallAmount ?? 1), this.snowLight); }
   tick(t, dist, camera, target, heightPx) {
     this.skyMat.uniforms.uTime.value = t;
-    this.terrain.tick(t, camera);
+    this.terrain.tick(t, camera, heightPx);
     this.snow.update(t, dist, camera, target, heightPx);
   }
 

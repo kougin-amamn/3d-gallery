@@ -219,7 +219,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
 
   // 画質: 自動(重いと段階的に下げる)か手動。解像度・影・煙の量を変える
   const modes = qModes;
-  let qMode = 0, qLevel = coarse ? Q.mobileStart : 0, shadowFrame = 0;
+  let qMode = 0, qLevel = coarse ? Q.mobileStart : 0;
   function applyQuality() {
     const L = Q.levels[qLevel];
     renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); resize();
@@ -262,8 +262,6 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     const kmh = Math.round(v * 3.6); if (kmh !== spdShown) { spdShown = kmh; spdEl.textContent = kmh; }
     if (v > 0) {
       dist += v * dt; loco.update(dist); track.scroll(dist); scenery.scroll(dist);
-      const every = Q.levels[qLevel].shadowEvery;   // 影は数フレームに1回だけ描き直す
-      if (every > 0 && ++shadowFrame % every === 0) renderer.shadowMap.needsUpdate = true;
     }
     clock += dt;
     steam.update(dt, v, dist / R0, camera);
@@ -277,6 +275,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     renderer.render(scene, camera);
   }
   let last = performance.now(), cpuMs = 0;
+  // 影を落とすのは車体だけで、車体は原点から動かない。だから影は、時間帯・画質・形が変わったときだけ描けばよい
   renderer.shadowMap.needsUpdate = true;
   renderer.setAnimationLoop((now) => {
     if (paused || document.hidden) { last = now; return; }
@@ -301,6 +300,8 @@ const soundCfg = await (await fetch('data/sound.json')).json();
   });
 
   loading.at(.95); await breathe(); await renderer.compileAsync(scene, camera); renderer.render(scene, camera); loading.done();
+  // 草・稲・近くの立体の木は、画面が出てから読んで足す
+  valleyData.near().then(async () => { scenery.terrain.addNear(); await renderer.compileAsync(scene, camera); window.__d51.nearReady = true; }).catch((e) => console.error(e));
   window.__d51 = {
     ready: true, get loco() { return loco; }, useModel, camera, controls, renderer, scene,
     pause() { paused = true; }, resume() { paused = false; },
@@ -310,7 +311,7 @@ const soundCfg = await (await fetch('data/sound.json')).json();
     },
     headlight, steam, sound, gyro, scenery,
     view: setView,
-    jump(m) { dist = m; loco.update(dist); track.scroll(dist); scenery.scroll(dist); scenery.terrain.lodDirty = true; renderer.shadowMap.needsUpdate = true; },   // 確認用: 沿線の好きな所へ移る(m)
+    jump(m) { dist = m; loco.update(dist); track.scroll(dist); scenery.scroll(dist); scenery.terrain.lodDirty = true; scenery.terrain.fit(camera, canvas.height); },   // 確認用: 沿線の好きな所へ移る(m)
     triangles: () => scenery.terrain.triangles(),
     quality: () => ({ mode: modes[qMode], level: Q.levels[qLevel].name, frameMs: +ema.toFixed(1), gpuMs: gpu.ok ? +gpu.ms.toFixed(1) : null, cpuMs: +cpuMs.toFixed(1), size: [canvas.width, canvas.height] }),
     info() { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, programs: i.programs?.length }; },

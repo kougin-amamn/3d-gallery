@@ -373,7 +373,7 @@
     "valley": {
       "note": "上越線・利根川沿いの谷。形は tools/build_valley.py、木は tools/trees.py、絵は tools/textures.py が作る",
       "manifest": "assets/valley.json",
-      "data": "assets/valley.bin.gz",
+      "data": "assets/valley.bin.gz", "dataNear": "assets/valley_near.bin.gz", "minPixels": 0.9, "groundStep": [170, 380],
       "textures": {
         "ground": {"url": "textures/ground_a.webp", "small": "textures/ground_a_s.webp", "wrap": "s", "aniso": 4},
         "light": {"url": "textures/ground_l.webp", "small": "textures/ground_l_s.webp", "wrap": "s", "aniso": 8},
@@ -381,10 +381,10 @@
         "detail": {"url": "textures/detail.webp", "wrap": "st", "aniso": 8},
         "canopy": {"url": "textures/canopy.webp", "wrap": "st", "aniso": 8},
         "waves": {"url": "textures/waves.webp", "wrap": "st", "aniso": 8},
-        "cards": {"url": "textures/cards.webp", "wrap": "s", "aniso": 2},
+        "cards": {"url": "textures/cards.webp", "later": true, "wrap": "s", "aniso": 2},
         "trees": {"url": "textures/trees_a.webp", "small": "textures/trees_a_s.webp", "wrap": "", "aniso": 2},
         "treesN": {"url": "textures/trees_n.webp", "wrap": "", "aniso": 2},
-        "spray": {"url": "textures/spray.webp", "wrap": "", "aniso": 2}
+        "spray": {"url": "textures/spray.webp", "later": true, "wrap": "", "aniso": 2}
       },
       "water": {"deep": "#2f473f", "shallow": "#626f5a", "mud": "#75694f"},
       "bark": "#4b3d30",
@@ -398,10 +398,10 @@
     "note": "自動: 1コマの描画が slowMs を超え続けたら下げ、calmMs より軽い状態が retrySeconds 続いたら戻す",
     "slowMs": 27, "calmMs": 15, "retrySeconds": 6,
     "levels": [
-      {"name": "高", "dpr": 2.0, "shadow": 2048, "shadowEvery": 1, "steam": 1.0, "treeFull": 44, "model": "standard", "grass": 1.0, "grassFar": 95, "rice": 340},
-      {"name": "中", "dpr": 1.75, "shadow": 2048, "shadowEvery": 2, "steam": 0.8, "treeFull": 36, "model": "standard", "grass": 0.8, "grassFar": 80, "rice": 280},
-      {"name": "低", "dpr": 1.3, "shadow": 1024, "shadowEvery": 3, "steam": 0.6, "treeFull": 24, "model": "light", "grass": 0.55, "grassFar": 60, "rice": 220},
-      {"name": "最低", "dpr": 1.0, "shadow": 0, "shadowEvery": 0, "steam": 0.4, "treeFull": 0, "model": "light", "grass": 0.3, "grassFar": 42, "rice": 150}
+      {"name": "高", "dpr": 2.0, "shadow": 2048, "steam": 1.0, "treeFull": 44, "model": "standard", "grass": 1.0, "grassFar": 95, "rice": 340},
+      {"name": "中", "dpr": 1.75, "shadow": 2048, "steam": 0.8, "treeFull": 36, "model": "standard", "grass": 0.8, "grassFar": 80, "rice": 280},
+      {"name": "低", "dpr": 1.3, "shadow": 1024, "steam": 0.6, "treeFull": 24, "model": "light", "grass": 0.55, "grassFar": 60, "rice": 220},
+      {"name": "最低", "dpr": 1.0, "shadow": 0, "steam": 0.4, "treeFull": 0, "model": "light", "grass": 0.3, "grassFar": 42, "rice": 150}
     ]
   },
   "gyro": {"gain": 1.0, "yawSign": 1, "pitchSign": 1, "smooth": 10},

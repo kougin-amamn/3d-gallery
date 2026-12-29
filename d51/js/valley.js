@@ -5,22 +5,36 @@ import * as THREE from 'three';
 const TYPES = { float32: Float32Array, int16: Int16Array, uint16: Uint16Array, int8: Int8Array, uint8: Uint8Array };
 
 // ---------- 読み込み ----------
+// 圧縮が効くように並べ替えてある配列を元に戻す(tools/build_valley.py の put と対)
+function decode(a, buf) {
+  const T = TYPES[a.t]; if (!a.e) return new T(buf, a.o, a.n);
+  const out = new T(a.n), b = new Uint8Array(buf, a.o, a.n * T.BYTES_PER_ELEMENT), n = a.n, two = T.BYTES_PER_ELEMENT === 2, at = two ? (i) => b[i] | b[i + n] << 8 : (i) => b[i];
+  if (a.e === 'hw') { for (let k = 0; k < a.start.length - 1; k++) { let hw = 0; for (let i = a.start[k]; i < a.start[k + 1]; i++) { const v = hw - at(i); out[i] = v; if (v >= hw) hw = v + 1; } } return out; }
+  const w = a.w, m = n / w; for (let c = 0; c < w; c++) { let s = 0; for (let i = 0; i < m; i++) { const v = at(c * m + i); s = a.d ? s + v : v; out[i * w + c] = s; } }
+  return out;
+}
 export async function loadValley(cfg, small = false, onProgress = () => {}) {   // small: スマホ用の小さい絵
-  let done = 0; const step = () => onProgress(++done / (Object.keys(cfg.textures).length + 1));
+  // 先に: 地形・川・橋・山・木の絵。あとから: 草・稲・近くの立体の木(near が終わったら Valley.addNear で足す)
+  const first = Object.entries(cfg.textures).filter(([, t]) => !t.later), later = Object.entries(cfg.textures).filter(([, t]) => t.later);
+  let done = 0; const step = () => onProgress(++done / (first.length + 1));
   const tex = {}, loader = new THREE.TextureLoader();
-  const jobs = Object.entries(cfg.textures).map(async ([k, t]) => {
+  const image = async ([k, t]) => {
     const x = await loader.loadAsync(small && t.small ? t.small : t.url); x.flipY = false; x.colorSpace = THREE.NoColorSpace; x.anisotropy = t.aniso ?? 4;
     x.wrapS = t.wrap?.includes('s') ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; x.wrapT = t.wrap?.includes('t') ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
     tex[k] = x; step();
-  });
-  const man = await (await fetch(cfg.manifest)).json();
-  const res = await fetch(cfg.data); if (!res.ok) throw new Error('景色のデータを読めません');
+  };
+  const bin = async (url) => {
+  const res = await fetch(url); if (!res.ok) throw new Error('景色のデータを読めません');
   let buf = await res.arrayBuffer();
   const h = new Uint8Array(buf, 0, 2);
   if (h[0] === 0x1f && h[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();   // 配信側がほどいて渡す場合もあるので中身で見分ける
+  return buf; };
+  const jobs = first.map(image), core = bin(cfg.data);
+  const man = await (await fetch(cfg.manifest)).json();
   step(); await Promise.all(jobs);
-  const arr = (k) => { const a = man.arrays[k]; return new TYPES[a.t](buf, a.o, a.n); };
-  return { man, arr, tex };
+  const bufs = [await core], arr = (k) => decode(man.arrays[k], bufs[man.arrays[k].f]);
+  const near = async () => { const [b] = await Promise.all([bin(cfg.dataNear), ...later.map(image)]); bufs[1] = b; };
+  return { man, arr, tex, near };
 }
 
 // ---------- 共通の光 ----------
@@ -71,7 +85,8 @@ export class Valley {
     this.G = { uLight: v(tex.light), uGround: v(tex.ground), uDetail: v(tex.detail), uCanopy: v(tex.canopy), uTile: v(new THREE.Vector4(man.s0, this.P, man.zMax, 0)),
       cGrass: v(new THREE.Color()), cGrass2: v(new THREE.Color()), cPad: v(new THREE.Color()), cPad2: v(new THREE.Color()), cGravel: v(new THREE.Color()), cForest: v(new THREE.Color()), cForest2: v(new THREE.Color()), cCedar: v(new THREE.Color()), cRoad: v(new THREE.Color()), uPeak: v(new THREE.Vector2(9999, 9999)) };
     this.chunks = Array.from({ length: man.chunks }, (_, k) => { const g = new THREE.Group(); g.userData.s = man.s0 + man.chunk * (k + 0.5); this.group.add(g); return g; });
-    this.makeTerrain(arr); this.makeStatic(arr); this.makeWater(arr, tex); this.makeTrees(arr, tex); this.makeCards(arr, tex); this.makeNear(arr, tex); this.makeFar(arr);
+    this.makeTerrain(arr); this.makeStatic(arr); this.makeWater(arr, tex); this.makeTrees(arr, tex); this.makeFar(arr);
+    this.grass = []; this.rice = []; this.near = []; this.nearGroup = new THREE.Group(); this.group.add(this.nearGroup); this.cardUniforms();
     this.scroll(0);
   }
 
@@ -109,20 +124,22 @@ export class Valley {
         float sn = uSnow * smoothstep(0.45, 0.80, wn.y + (d1.b - 0.5) * 0.25) * (1.0 - 0.55 * A.b) * mix(1.0, smoothstep(-11.5, -11.2, vW.y), gv) * (1.0 - 0.6 * by); c = mix(c, SNOW * (0.90 + 0.2 * d2.b), sn);
         diffuseColor.rgb = c; aoF = 0.25 + 0.75 * L.r; shF = mix(L.g, L.b, uEve); shF = mix(shF, 1.0, uBare * 0.35 * A.b);` }));
     mat.name = 'ground';
-    const idx = new Uint16Array(nq * (nz - 1) * 6); let q = 0;
-    for (let i = 0; i < nq; i++) for (let j = 0; j < nz - 1; j++) { const a = i * nz + j, b = a + nz; idx[q++] = a; idx[q++] = a + 1; idx[q++] = b + 1; idx[q++] = a; idx[q++] = b + 1; idx[q++] = b; }
-    const ib = new THREE.BufferAttribute(idx, 1);
+    // 遠いかたまりは、進む向きの刻みを粗くする。となりとの境目は全部の点を使うので、すき間は出ない
+    this.groundIndex = [1, 2, 4].map((st) => { const idx = new Uint16Array(nq / st * (nz - 1) * 6); let q = 0;
+      for (let i = 0; i < nq; i += st) for (let j = 0; j < nz - 1; j++) { const a = i * nz + j, b = a + nz * st; idx[q++] = a; idx[q++] = a + 1; idx[q++] = b + 1; idx[q++] = a; idx[q++] = b + 1; idx[q++] = b; }
+      return new THREE.BufferAttribute(idx, 1); });
+    this.ground = []; const ib = this.groundIndex[0];
     for (let k = 0; k < man.chunks; k++) {
       const n = (nq + 1) * nz, p = new Float32Array(n * 3), s = new Float32Array(n), base = k * nq * nz;
       for (let i = 0; i <= nq; i++) for (let j = 0; j < nz; j++) { const o = i * nz + j; p[o * 3] = i * man.dx - man.chunk / 2; p[o * 3 + 1] = H[base + o]; p[o * 3 + 2] = z[j]; s[o] = man.s0 + k * man.chunk + i * man.dx; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1)); g.setAttribute('normal', new THREE.BufferAttribute(N.subarray(base * 3, (base + n) * 3), 3, true)); g.setIndex(ib);
-      const m = this.add(k, g, mat, 'ground'); m.receiveShadow = true;
+      const m = this.add(k, g, mat, 'ground'); m.receiveShadow = true; this.ground[k] = m;
     }
   }
 
   // ---------- 橋・家・柱・石 ----------
   makeStatic(arr) {
-    const p = arr('stat_p'), n = arr('stat_n'), c = arr('stat_c'), a = arr('stat_a'), t = arr('stat_t'), st = this.man.arrays.stat_p.start;
+    const p = arr('stat_p'), n = arr('stat_n'), c = arr('stat_c'), a = arr('stat_a'), t = arr('stat_t'), st = this.man.arrays.stat_p.start, ix = arr('stat_i'), is = this.man.arrays.stat_i.start; this.stat = [];
     const mat = this.mat(lambert(this.U, { key: 'static', side: THREE.DoubleSide, uniforms: { uNight: this.uNight, uDetail: this.G.uDetail },
       vPars: 'attribute vec4 aCol; attribute vec4 aLit; attribute vec4 aT; varying vec4 vC; varying vec3 vLt; varying vec3 vP; varying vec3 vT; flat varying float vK;', vBegin: 'vT = aT.xyz * 0.001; vK = aT.w; vC = aCol; vLt = aLit.rgb; transformed *= 0.01; vP = transformed;',
       fPars: 'varying vec4 vC; varying vec3 vLt; varying vec3 vP; varying vec3 vT; flat varying float vK; uniform float uNight; uniform sampler2D uDetail; vec2 bump = vec2(0.0); float rvt = 0.0;',
@@ -155,7 +172,7 @@ export class Valley {
     for (let k = 0; k < this.man.chunks; k++) {
       const [i, e] = [st[k], st[k + 1]]; if (e <= i) continue; const g = new THREE.BufferGeometry(), sub = (x, w) => x.subarray(i * w, e * w);
       g.setAttribute('position', new THREE.BufferAttribute(sub(p, 4), 4)); g.setAttribute('normal', new THREE.BufferAttribute(sub(n, 4), 4, true)); g.setAttribute('aCol', new THREE.BufferAttribute(sub(c, 4), 4, true)); g.setAttribute('aLit', new THREE.BufferAttribute(sub(a, 4), 4, true)); g.setAttribute('aT', new THREE.BufferAttribute(sub(t, 4), 4));
-      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 125); const m = this.add(k, g, mat, 'static'); m.receiveShadow = true;
+      g.setIndex(new THREE.BufferAttribute(ix.subarray(is[k], is[k + 1]), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 125); const m = this.add(k, g, mat, 'static'); m.receiveShadow = true; this.stat[k] = m;
     }
     const w = arr('wire'), ws = this.man.arrays.wire.start, wm = this.mat(new THREE.LineBasicMaterial({ color: '#15171a', transparent: true, opacity: 0.8 })); this.wireMat = wm;
     for (let k = 0; k < this.man.chunks; k++) { const g = this.geo(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(w.subarray(ws[k] * 3, ws[k + 1] * 3), 3)); const l = new THREE.LineSegments(g, wm); l.name = 'wire'; this.chunks[k].add(l); }
@@ -278,10 +295,14 @@ export class Valley {
   }
 
   // ---------- 草・すすき・稲 ----------
-  makeCards(arr, tex) {
-    const { man } = this, card = { uCards: { value: tex.cards }, uLight: this.G.uLight, uTile: this.G.uTile, uDist: this.uDist };
+  // あとから読む物を足す。足したら季節と画質を合わせ直す
+  addNear() { const { arr, tex } = this.data; this.makeCards(arr, tex); this.makeNear(arr, tex); if (this.season) this.setSeason(this.season.name); if (this.detail) this.setDetail(this.detail); }
+  cardUniforms() {
     this.CU = { cA: { value: new THREE.Color() }, cB: { value: new THREE.Color() }, cEar: { value: new THREE.Color() }, cSus: { value: new THREE.Color() }, uSus: { value: 0 }, uFar: { value: 80 } };
     this.RU = { cA: { value: new THREE.Color() }, cB: { value: new THREE.Color() }, cEar: { value: new THREE.Color() }, uRow: { value: 4 }, uH: { value: 0.7 }, uCross: { value: 1 } };
+  }
+  makeCards(arr, tex) {
+    const { man } = this, card = { uCards: { value: tex.cards }, uLight: this.G.uLight, uTile: this.G.uTile, uDist: this.uDist };
     const F = (tall) => /* glsl */`
         vec4 t = texture2D(uCards, vUv2, -0.5); float a = cover(t.a, vUv2, vec2(1024.0)); if (a < 0.02) discard; diffuseColor.a = a; vec3 L = texture2D(uLight, vTu).rgb; aoF = (0.3 + 0.7 * L.r) * (0.45 + 0.55 * vY); shF = mix(L.g, L.b, uEve) * (0.6 + 0.4 * vY);
         diffuseColor.rgb = mix(vCol, cEar, smoothstep(0.3, 0.7, t.g)) * (0.16 + 0.90 * t.r); diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, uSnow * smoothstep(0.35, 0.95, vY) * ${tall}); backF = diffuseColor.rgb * 0.22;`;
@@ -303,7 +324,6 @@ export class Valley {
 
   // ---------- 近くの木(立体) ----------
   makeNear(arr, tex) {
-    this.nearGroup = new THREE.Group(); this.group.add(this.nearGroup);
     this.near = this.man.species.map((sp, i) => {
       const g = this.geo(new THREE.BufferGeometry()), w = this.man.arrays[`near_${sp}_i`].wood; g.setAttribute('position', new THREE.BufferAttribute(arr(`near_${sp}_p`), 3)); g.setAttribute('normal', new THREE.BufferAttribute(arr(`near_${sp}_n`), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(arr(`near_${sp}_u`), 2)); g.setAttribute('aQ', new THREE.BufferAttribute(arr(`near_${sp}_q`), 1)); g.setIndex(new THREE.BufferAttribute(arr(`near_${sp}_i`), 1));
       const m = new THREE.InstancedMesh(g, null, this.cfg.nearMax); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.name = 'near-' + sp; m.renderOrder = 1; this.nearGroup.add(m); return m;
@@ -323,6 +343,7 @@ export class Valley {
   }
   // カメラから dist m 以内の木は立体、それより遠い木は絵の板(数フレームおきに振り分け直す)
   updateLod(cam, dist) {
+    if (!this.near.length) { this.lodDirty = false; return; }   // 立体の木がまだ届いていないときは、全部を絵の板で出す
     this.lodDirty = false; this.lodDist = this.dist; this.uShift.value = 0; this.nearGroup.position.x = 0; const R = dist + 3;   // 次の振り分けまでに近づく木も先に用意する
     const c = [0, 0, 0, 0, 0, 0, 0, 0, 0], M = this._m ??= new THREE.Matrix4(), q = this._q ??= new THREE.Quaternion(), Y = this._y ??= new THREE.Vector3(0, 1, 0), S = this._s ??= new THREE.Vector3(), O = this._o ??= new THREE.Vector3(), col = this._c ??= new THREE.Color();
     if (dist > 0) for (let k = 0; k < this.chunks.length; k++) {
@@ -340,19 +361,24 @@ export class Valley {
 
   // ---------- 奥の山 ----------
   makeFar(arr) {
-    const p = arr('far_p'), n = arr('far_n'), a = arr('far_a'), [na, nr] = this.man.arrays.far_p.shape, idx = [];
-    for (let i = 0; i < na; i++) for (let j = 0; j < nr - 1; j++) { const A = i * nr + j, B = ((i + 1) % na) * nr + j; idx.push(A, B, B + 1, A, B + 1, A + 1); }
-    const g = this.geo(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(p, 4)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('aA', new THREE.BufferAttribute(a, 1, true)); g.setIndex(idx);
+    const p = arr('far_p'), n = arr('far_n'), a = arr('far_a'), [na, nr] = this.man.arrays.far_p.shape, P = new THREE.BufferAttribute(p, 4), N = new THREE.BufferAttribute(n, 4, true), A8 = new THREE.BufferAttribute(a, 1, true), parts = 24, per = na / parts;
     const mat = this.mat(lambert(this.U, { key: 'far', side: THREE.DoubleSide, uniforms: this.G, vPars: 'attribute float aA; varying float vA; varying vec3 vW;', vBegin: 'vA = aA; transformed *= 0.1; vW = transformed;',
       fPars: 'varying float vA; varying vec3 vW; uniform sampler2D uCanopy, uDetail; uniform vec3 cForest, cForest2, cCedar, cGrass2; uniform vec2 uPeak;',
       fNormal: 'normal = normalize(vNormal);',
       fColor: /* glsl */`
-        vec3 wn = inverseTransformDirection(normal, viewMatrix); vec3 c1 = texture2D(uCanopy, vW.xz / 110.0, -0.9).rgb, c2 = texture2D(uCanopy, vW.xz / 290.0 + 0.3, -0.7).rgb; float m = texture2D(uDetail, vW.xz / 900.0).b, m2 = texture2D(uDetail, vW.zx / 340.0).b;
+        vec3 wn = inverseTransformDirection(normal, viewMatrix); // 急な斜面では横からの向きで貼る(真上から貼ると、樹冠が縦に伸びてうろこのように見える)
+        vec2 sd = abs(wn.x) > abs(wn.z) ? vW.zy : vW.xy; float fl = smoothstep(0.62, 0.86, wn.y);
+        vec3 c1 = mix(texture2D(uCanopy, sd / 110.0, -0.9).rgb, texture2D(uCanopy, vW.xz / 110.0, -0.9).rgb, fl), c2 = mix(texture2D(uCanopy, sd / 290.0 + 0.3, -0.7).rgb, texture2D(uCanopy, vW.xz / 290.0 + 0.3, -0.7).rgb, fl); float m = texture2D(uDetail, vW.xz / 900.0).b, m2 = texture2D(uDetail, vW.zx / 340.0).b;
         float ced = smoothstep(0.50, 0.56, m * 0.6 + m2 * 0.4 + (c1.g - 0.5) * 0.05) * smoothstep(420.0, 220.0, vW.y); vec3 br = mix(cForest, cForest2, smoothstep(0.25, 0.8, c1.g * 0.7 + m2 * 0.3));
         vec3 c = mix(br, cCedar * (0.85 + 0.3 * c1.g), ced); float hi = smoothstep(360.0, 560.0, vW.y + m2 * 120.0); c = mix(c, cGrass2 * 0.8, hi * 0.6); float tx = mix(c1.r, c2.r, 0.35); c *= mix(0.14 + 1.35 * smoothstep(0.12, 0.80, tx), 0.8, max(hi, uSnow) * 0.5);
         float pk = smoothstep(uPeak.x, uPeak.y, vW.y + (m2 - 0.5) * 160.0 + (wn.y - 0.8) * 120.0); float sn = max(uSnow * mix(0.52, 0.24, ced) * (0.6 + 0.4 * c1.b), uSnow * smoothstep(170.0, 420.0, vW.y) * 0.62); sn = max(sn, pk * (0.55 + 0.45 * smoothstep(0.55, 0.85, wn.y))); c = mix(c, SNOW, sn);
         diffuseColor.rgb = c; aoF = vA; shF = 0.35 + 0.65 * vA;` }));
-    mat.name = 'far'; const o = new THREE.Mesh(g, mat); o.name = 'mountains'; o.renderOrder = 2; o.frustumCulled = false; this.group.add(o); this.far = o;
+    mat.name = 'far';
+    for (let s = 0; s < parts; s++) {   // 向きごとに 24 に分け、画面の外の山は描かない
+      const idx = [], box = new THREE.Box3(), v = new THREE.Vector3(); for (let i = s * per; i < (s + 1) * per; i++) for (let j = 0; j < nr - 1; j++) { const A = i * nr + j, B = ((i + 1) % na) * nr + j; idx.push(A, B, B + 1, A, B + 1, A + 1); box.expandByPoint(v.set(p[A * 4], p[A * 4 + 1], p[A * 4 + 2]).multiplyScalar(0.1)); box.expandByPoint(v.set(p[B * 4 + 4], p[B * 4 + 5], p[B * 4 + 6]).multiplyScalar(0.1)); }
+      const g = this.geo(new THREE.BufferGeometry()); g.setAttribute('position', P); g.setAttribute('normal', N); g.setAttribute('aA', A8); g.setIndex(idx); g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      const o = new THREE.Mesh(g, mat); o.name = 'mountains'; o.renderOrder = 2; this.group.add(o);
+    }
   }
 
   // ---------- 線路の道床: 鉄橋の上では消す ----------
@@ -365,7 +391,7 @@ export class Valley {
 
   // ---------- 切り替え ----------
   setSeason(name) {
-    const s = this.seasons[name], { man, G, CU, RU, TU } = this; this.season = s; const C = (u, h) => u.value.set(h);
+    const s = this.seasons[name]; s.name = name; const { man, G, CU, RU, TU } = this; this.season = s; const C = (u, h) => u.value.set(h);
     for (const k of ['cGrass', 'cGrass2', 'cPad', 'cPad2', 'cGravel', 'cForest', 'cForest2', 'cCedar', 'cRoad']) C(G[k], s.ground[k]);
     G.uPeak.value.set(...s.peakSnow); this.U.uSnow.value = s.snow; this.U.uBare.value = s.bare ? 1 : 0; TU.uEverSnow.value = s.treeSnow; TU.uBark.value.set(s.bark ?? this.cfg.bark);
     this.bareNow = man.species.map((sp) => s.bare && !!man.cells[sp + '_bare']);
@@ -390,10 +416,20 @@ export class Valley {
     const P = this.P, D = this.detail ?? { grassFar: 80, rice: 260 };
     for (let k = 0; k < this.chunks.length; k++) {
       const g = this.chunks[k], x = ((((g.userData.s - dist + P / 2) % P) + P) % P) - P / 2; g.position.x = x; const a = Math.abs(x) - this.man.chunk / 2;
+      if (!this.grass.length) continue;
       this.grass[k].visible = a < D.grassFar * 1.6 && D.grass !== 0; this.rice[k].visible = this.rice[k].geometry.userData.full > 0 && a < D.rice;
     }
   }
-  tick(t, camera) { this.U.uTime.value = t; if (this.sunW) this.U.uSunV.value.copy(this.sunW).transformDirection(camera.matrixWorldInverse); }
+  // 画面での大きさに合わせて描く量を決める: 橋や家は大きい部品から順に並べてあり、1画素に満たない部品(鋲の板・細い手すりなど)は描かない
+  fit(camera, height) {
+    const px = height / (2 * Math.tan(camera.fov * Math.PI / 360)), info = this.man.arrays.stat_i, half = this.man.chunk / 2;
+    for (let k = 0; k < this.chunks.length; k++) {
+      const d = Math.max(0, Math.abs(this.chunks[k].position.x - camera.position.x) - half), m = this.stat[k];
+      if (m) { const min = this.cfg.minPixels * d / px; let q = info.sizes.length - 1; while (q > 0 && info.sizes[q - 1] <= min) q--; m.geometry.setDrawRange(0, info.lod[k][q]); m.visible = info.lod[k][q] > 0; }
+      const g = this.ground[k], ib = this.groundIndex[d < this.cfg.groundStep[0] ? 0 : d < this.cfg.groundStep[1] ? 1 : 2]; if (g.geometry.index !== ib) g.geometry.setIndex(ib);
+    }
+  }
+  tick(t, camera, height) { if (height) this.fit(camera, height); this.U.uTime.value = t; if (this.sunW) this.U.uSunV.value.copy(this.sunW).transformDirection(camera.matrixWorldInverse); }
   triangles() { let n = 0; this.group.traverse((o) => { if (o.isMesh && o.visible) { const g = o.geometry, c = (g.index ? g.index.count : g.attributes.position.count) / 3; n += c * (o.isInstancedMesh ? o.count : g.isInstancedBufferGeometry ? g.instanceCount : 1); } }); return Math.round(n); }
   dispose() { for (const g of this.geos) g.dispose(); for (const m of this.mats) m.dispose(); for (const m of this.near) m.dispose(); for (const t of Object.values(this.data.tex)) t.dispose(); }
 }
