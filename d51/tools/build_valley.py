@@ -67,20 +67,22 @@ HI=RegularGridInterpolator((sg_,zg),H,bounds_error=False,fill_value=None);wrap=l
 print('地形',H.shape,H.min(),H.max())
 # ---- 動かない物(橋・家・柱)。面ごとに法線、色は sRGB
 class Mesh:
-    def __init__(s): s.v=[];s.n=[];s.c=[];s.f=[];s.t=[]   # t=(u,v,幅の半分,種類) m。種類 0=ふつう 1=縁に鋲の鉄板 2=鋲なしの鉄 3=中央に鋲 4=格子に鋲 5=コンクリート / f: 0=ふつう 1=夜に光る 2=雪が積もりにくい
+    def __init__(s): s.v=[];s.n=[];s.c=[];s.f=[];s.t=[];s.z=[];s.sz=None   # t=(u,v,幅の半分,種類) m。種類 0=ふつう 1=縁に鋲の鉄板 2=鋲なしの鉄 3=中央に鋲 4=格子に鋲 5=コンクリート / f: 0=ふつう 1=夜に光る 2=雪が積もりにくい
     k=(0,0,0,0)
     def quad(s,a,b,c,d,col,fl=0,n=None,uv=None):
-        q=np.array([a,b,c,d],float);m=np.cross(q[1]-q[0],q[2]-q[0]);m=nrm(m) if n is None else n
+        q=np.array([a,b,c,d],float);s.z+=[s.sz or max(.004,min(np.linalg.norm(q[1]-q[0]),np.linalg.norm(q[2]-q[1])))]*2;m=np.cross(q[1]-q[0],q[2]-q[0]);m=nrm(m) if n is None else n
         for i in(0,1,2,0,2,3): s.v.append(q[i]);s.n.append(m if np.ndim(m)==1 else m[i]);s.c.append(col);s.f.append(fl);s.t.append(s.k if uv is None else uv[i])
     def tri(s,a,b,c,col,fl=0,uv=None):
-        q=np.array([a,b,c],float);m=nrm(np.cross(q[1]-q[0],q[2]-q[0]))
+        q=np.array([a,b,c],float);s.z.append(s.sz or max(.004,min(np.linalg.norm(q[1]-q[0]),np.linalg.norm(q[2]-q[1]))));m=nrm(np.cross(q[1]-q[0],q[2]-q[0]))
         for i in range(3): s.v.append(q[i]);s.n.append(m);s.c.append(col);s.f.append(fl);s.t.append(s.k if uv is None else uv[i])
     def beam(s,p,q,w,h,col,up=(0,1,0),fl=0,ends=True):
+        o_=s.sz;s.sz=o_ or max(w,h) if np.linalg.norm(np.subtract(q,p))>max(w,h) else o_ or max(min(w,h),float(np.linalg.norm(np.subtract(q,p))))
         p,q=np.array(p,float),np.array(q,float);d=nrm(q-p);up=np.array(up,float)
         if abs(d@up)>.98: up=np.array([1.,0,0])
         r=nrm(np.cross(d,up))*w/2;u=nrm(np.cross(r,d))*h/2;A=[p-r-u,p+r-u,p+r+u,p-r+u];B=[x+q-p for x in A]
         for i in range(4): j=(i+1)%4;s.quad(A[i],B[i],B[j],A[j],col,fl)
         if ends: s.quad(A[0],A[1],A[2],A[3],col,fl);s.quad(B[3],B[2],B[1],B[0],col,fl)
+        s.sz=o_
     def box(s,c,sz,col,yaw=0,fl=0):
         c=np.array(c,float);d=np.array([math.cos(yaw),0,-math.sin(yaw)])*sz[0]/2;s.beam(c-d,c+d,sz[2],sz[1],col,fl=fl)
     def plate(s,p,q,h,n,col,kind=1,seg=2.4,uo=0):   # p→q の薄い板。h=幅の半分のベクトル n=向き。長い板は区切って陰のむらを出す
@@ -90,11 +92,13 @@ class Mesh:
             if np.cross(Q[1]-Q[0],Q[2]-Q[0])@n<0: Q,T=Q[::-1],T[::-1]
             s.quad(*Q,col,n=n,uv=T)
     def lathe(s,c,prof,n,colf,ax=1.,az=1.,fl=0,smooth=False):
+        o_=s.sz;s.sz=o_ or 2*max(r_ for r_,_y in prof)*max(ax,az)
         a=np.linspace(0,2*np.pi,n+1);ca,sa=np.cos(a),np.sin(a)
         for k in range(len(prof)-1):
             (r0,y0),(r1,y1)=prof[k],prof[k+1]
             for i in range(n):
                 g=lambda r,y,j:(c[0]+r*ax*ca[j],c[1]+y,c[2]+r*az*sa[j]);s.quad(g(r0,y0,i),g(r1,y1,i),g(r1,y1,i+1),g(r0,y0,i+1),colf(k,i),fl,n=None if not smooth else [nrm(np.array([ca[j]/ax*(y1-y0),(r0-r1),sa[j]/az*(y1-y0)])) for j in(i,i,i+1,i+1)]) if min(r0,r1)>1e-6 else s.tri(*((g(r0,y0,i),g(r1,y1,i),g(r0,y0,i+1)) if r1<1e-6 else (g(r0,y0,i),g(r1,y1,i),g(r1,y1,i+1))),colf(k,i),fl)
+        s.sz=o_
 hx=lambda h:np.array([int(h[i:i+2],16)/255 for i in(1,3,5)]);var=lambda c,a=.05:np.clip(c*(1+rng.uniform(-a,a)),0,1)
 M=Mesh();GR=hx('#8b988e');GR2=hx('#808d84');CO=hx('#a19d91');GRT=hx('#565751');ST=(0,0,0,2);CN=(0,0,0,5)
 V3=lambda *a:np.array(a,float)
@@ -225,7 +229,8 @@ for z in(-1.25,1.25): M.box((300,-.09,z),(5.4,.16,1.0),hx('#8b877e'))
 M.box((300,-.09,0),(5.4,.16,.86),hx('#8b877e'))
 # 家
 TILE=[hx('#4b4f57'),hx('#3f434a'),hx('#5b4a40'),hx('#50555c')];WALL=[hx('#e4ddcd'),hx('#d8cdb6'),hx('#cfc9bd'),hx('#8a6a4a')];WOOD=hx('#5a4433')
-def roof(c,L,W,y,rise,ov,col,yaw,hip=False):   # 切妻(入母屋は小さな屋根を重ねる)
+def roof(*a,**k): o_=M.sz;M.sz=3.;roof_(*a,**k);M.sz=o_
+def roof_(c,L,W,y,rise,ov,col,yaw,hip=False):   # 切妻(入母屋は小さな屋根を重ねる)
     R=lambda p:(c[0]+p[0]*math.cos(yaw)+p[2]*math.sin(yaw),p[1],c[2]-p[0]*math.sin(yaw)+p[2]*math.cos(yaw));a=L/2+ov;b=W/2+ov;k=rise/(W/2);n=max(6,int(a*2/.55))
     for sd in(-1,1):
         X=np.linspace(-a,a,n+1)
@@ -261,7 +266,8 @@ for pl in ROADS[:1]+ROADS[2:]:   # 道ぞいの電柱
         for t in np.arange(0,1,38/math.hypot(c-a,e_-b)): x,z=a+(c-a)*t,b+(e_-b)*t-math.copysign(3.2,b);g=float(hat(np.array(x),np.array(z)));M.lathe((x,g,z),[(.17,-.5),(.11,9.5),(0,9.5)],7,lambda k,i:hx('#9d9a90'));M.beam((x,g+8.9,z-.8),(x,g+8.9,z+.8),.09,.09,hx('#77766e'))
 # 河原と川の石
 ROCK=[]
-def rock(c,r):
+def rock(c,r): M.sz=1.5*r;rock_(c,r);M.sz=None
+def rock_(c,r):
     ROCK.append((c[0],c[2],r,c[1]))
     if r>.72:   # 大きい石は丸みと欠けのある細かい形
         n,m=12,7;a=np.linspace(0,2*np.pi,n,endpoint=False);b=np.linspace(-.35,1.,m)*np.pi/2;o=rng.uniform(0,99,3);sx,sy,sz=r*rng.uniform(.85,1.3),r*rng.uniform(.55,.8),r*rng.uniform(.75,1.1);yw=rng.uniform(0,6.28)
@@ -288,7 +294,7 @@ for k in range(1350):
     i=rng.integers(140,len(cp)-140);o=rng.choice([-1,1])*(rng.uniform(7,17) if k%3==0 else rng.uniform(13,34));p=cp[i]+np.array([-ct[i,1],ct[i,0]])*o
     if abs(p[1])<5 and k%3: continue
     s=float(wrap(p[0]));r=min(1.9,.28/(rng.random()+.13));rock((s,float(hat(np.array(s),np.array(p[1])))+r*.05,p[1]),r)
-M.k=(0,0,0,0);MV,MN,MC,MF,MT=np.array(M.v),np.array(M.n),np.array(M.c),np.array(M.f),np.array(M.t,float);print('橋・家・石 三角形',len(MV)//3)
+M.k=(0,0,0,0);MV,MN,MC,MF,MT=np.array(M.v),np.array(M.n),np.array(M.c),np.array(M.f),np.array(M.t,float);MZ=np.array(M.z);assert len(MZ)==len(MV)//3;print('橋・家・石 三角形',len(MV)//3)
 # ---- 木
 SPN=['sugi','sugi2','konara','konara2','keyaki','sakura','matsu','take','bush'];meta=json.load(open('/tmp/trees.json'));T=[]
 g=5.3;gs,gz=np.meshgrid(np.arange(S0,S0+P,g),np.arange(-ZM+2,ZM,g*.93),indexing='ij');gs=(gs+rng.uniform(-.48,.48,gs.shape)*g).ravel();gz=(gz+rng.uniform(-.48,.48,gz.shape)*g).ravel();gs=wrap(gs);y,d,pd,em,rv=height(gs,gz);t=np.abs(gz)-foot(gs,gz);y=hat(gs,gz);pt=pn(gs,gz,85,61,2);mo=pn(gs,gz,40,67);clear=road(gs,gz)>7
@@ -404,19 +410,37 @@ for sp in SPN:
         dr=nrm(dd[i]*.7+rng.normal(0,.35,3)+nrm(pp[i]-cen)*.35);sd=nrm(np.cross(dr,rng.normal(0,1,3)));L_=sz*rng.uniform(.8,1.25);w=L_*.5;b=pp[i]-dr*L_*.62;q=np.array([b-sd*w,b+sd*w,b+sd*w+dr*L_,b-sd*w+dr*L_]);V.append(q);cn=nrm((q-cen)*[1,1,1]+dr*.12+[0,0,.10]);Nn.append(cn);U.append(np.array([[cell/6+.004,0],[(cell+1)/6-.004,0],[(cell+1)/6-.004,1],[cell/6+.004,1]]));rad=np.linalg.norm((q-cen)/np.abs(pp-cen).max(0),axis=1);Q.append(.5+.5*np.clip(.42+.6*rad,0,1));I.append(np.array([[0,1,2],[0,2,3]])+o);o+=4
     V=np.concatenate(V)[:,[0,2,1]]*[1,1,-1];Nn=np.concatenate(Nn)[:,[0,2,1]]*[1,1,-1];NT[sp]=(V,Nn,np.concatenate(U),np.concatenate(Q),np.concatenate(I))
 # ---- 書き出し
-blob=bytearray();man={}
+blobs=[bytearray(),bytearray()];man={}   # 0=最初に読む 1=あとから読む(草・稲・近くの木)
+import gzip as _gz
 def put(name,a,dt,**kw):
-    a=np.ascontiguousarray(a.astype(dt));
+    a=np.ascontiguousarray(a.astype(dt));f=int(name.split('_')[0] in('grass','rice','near'));blob=blobs[f]
     while len(blob)%4: blob.append(0)
-    man[name]={'o':len(blob),'n':int(a.size),'t':str(np.dtype(dt)),**kw};blob.extend(a.tobytes())
+    raw=a.tobytes();best=(len(_gz.compress(raw,6)),raw,{})
+    if a.dtype.itemsize<=2:   # 縮みやすい並べ方を試し、いちばん小さいものを使う(JS の decode と対)
+        if name.endswith('_i') and a.dtype==np.uint16 and 'start' in kw:   # 番号: 「これまでの最大」との差
+            o=np.empty(a.size,'u2');fl=a.ravel().astype('i8')
+            for p0,p1 in zip(kw['start'][:-1],kw['start'][1:]):
+                q=fl[p0:p1]
+                if len(q): hw=np.concatenate([[0],np.maximum.accumulate(q)[:-1]+1]);o[p0:p1]=(hw-q).astype('u2')
+            b=np.stack([(o&255).astype('u1'),(o>>8).astype('u1')]).tobytes();best=min(best,(len(_gz.compress(b,6)),b,{'e':'hw'}),key=lambda x:x[0])
+        for w in(1,2,4):
+            if a.size%w: continue
+            for d in(0,1):
+                m=a.reshape(-1,w).T.astype('i4');m=np.diff(m,axis=1,prepend=0) if d else m;u=m.astype('i%d'%a.dtype.itemsize).view('u%d'%a.dtype.itemsize);b=u.tobytes() if a.dtype.itemsize==1 else np.stack([(u&255).astype('u1'),(u>>8).astype('u1')]).tobytes();best=min(best,(len(_gz.compress(b,6)),b,{'e':'col','w':w,'d':d}),key=lambda x:x[0])
+    man[name]={'f':f,'o':len(blob),'n':int(a.size),'t':str(np.dtype(dt)),**best[2],**kw};blob.extend(best[1])
 i8=lambda n:np.round(np.clip(n,-1,1)*127)
 ck=lambda s:np.clip(((np.asarray(s)-S0)//CH).astype(int),0,NC-1);cc=lambda k:S0+CH*(k+.5)
 def bychunk(s):   # かたまりごとに並べ替え、始まりの位置を返す
     k=ck(s);o=np.argsort(k,kind='stable');return o,np.searchsorted(k[o],np.arange(NC+1)).tolist(),k[o]
 put('terrain_z',zg,'<f4');put('terrain_h',H,'<f4');put('terrain_n',i8(NG),'i1');nq=int(CH/DX)
-cm=MV.reshape(-1,3,3).mean(1)[:,0];o,st,k=bychunk(wrap(cm));V=MV.reshape(-1,3,3)[o].copy();V[...,0]-=cc(k)[:,None];r3=lambda a:a.reshape(-1,3,a.shape[-1])[o].reshape(-1,a.shape[-1])
-cmq=lambda a:np.round(np.concatenate([a.reshape(-1,3),np.zeros((a.size//3,1))],1)*100);nr_=int(CH/2);put('river_p',np.concatenate([np.stack([RP[k*nr_:(k+1)*nr_+1,:,0]-cc(k),RP[k*nr_:(k+1)*nr_+1,:,1],np.broadcast_to(RU,(nr_+1,len(RU))),np.broadcast_to(RVv[k*nr_:(k+1)*nr_+1,None],(nr_+1,len(RU)))],-1) for k in range(NC)]),'<f4',rows=nr_+1,cols=len(RU));put('river_d',np.concatenate([np.stack([RD[k*nr_:(k+1)*nr_+1]*1000,FO[k*nr_:(k+1)*nr_+1]*1000,np.broadcast_to(RT[k*nr_:(k+1)*nr_+1,None,0]*30000,(nr_+1,len(RU))),np.broadcast_to(RT[k*nr_:(k+1)*nr_+1,None,1]*30000,(nr_+1,len(RU)))],-1) for k in range(NC)]),'<i2')
-put('stat_p',cmq(V),'<i2',start=[x*3 for x in st]);put('stat_n',np.concatenate([i8(r3(MN)),np.zeros((len(MN),1))],1),'i1');put('stat_c',np.concatenate([r3(MC)*255,r3(MF[:,None].astype(float))*255],1),'u1');put('stat_t',np.round(np.stack([r3(MT)[:,0]*1000,r3(MT)[:,1]*1000,r3(MT)[:,2]*1000,r3(MT)[:,3]],1)),'<i2');put('stat_a',np.concatenate([r3(MA)*255,np.zeros((len(MA),1))],1),'u1')
+cm=MV.reshape(-1,3,3).mean(1)[:,0];kc=ck(wrap(cm));SZ=[1.6,.8,.4,.2,.1,.05,0];lv=np.array([next(i for i,q in enumerate(SZ) if z>=q) for z in MZ]);ordr=np.lexsort((np.arange(len(kc)),lv,kc))
+VV=[];II=[];vs=[0];is_=[0];LODS=[]
+for k in range(NC):
+    t_=ordr[kc[ordr]==k];ii_=(t_[:,None]*3+[0,1,2]).ravel()
+    row=np.concatenate([np.round(np.concatenate([MV[ii_]-[cc(k),0,0],np.zeros((len(ii_),1))],1)*100),i8(MN[ii_]),np.zeros((len(ii_),1)),np.round(MC[ii_]*255),MF[ii_,None]*255,np.round(MT[ii_,:3]*1000),MT[ii_,3:],np.round(MA[ii_]*255),np.zeros((len(ii_),1))],1).astype('i4')
+    u,ix,inv=np.unique(row,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();o=np.argsort(ix);rk=np.empty(len(o),int);rk[o]=np.arange(len(o));VV.append(u[o]);II.append(rk[inv]);vs.append(vs[-1]+len(o));is_.append(is_[-1]+len(inv));LODS.append([int((lv[t_]<=q).sum()*3) for q in range(len(SZ))]);assert len(o)<65536
+VV=np.concatenate(VV);print('共有前後の頂点',len(MV),len(VV));put('stat_p',VV[:,:4],'<i2',start=vs);put('stat_i',np.concatenate(II),'<u2',start=is_,sizes=SZ,lod=LODS);put('stat_n',VV[:,4:8],'i1');put('stat_c',VV[:,8:12],'u1');put('stat_t',VV[:,12:16],'<i2');put('stat_a',VV[:,16:20],'u1')
+nr_=int(CH/2);put('river_p',np.concatenate([np.stack([RP[k*nr_:(k+1)*nr_+1,:,0]-cc(k),RP[k*nr_:(k+1)*nr_+1,:,1],np.broadcast_to(RU,(nr_+1,len(RU))),np.broadcast_to(RVv[k*nr_:(k+1)*nr_+1,None],(nr_+1,len(RU)))],-1) for k in range(NC)]),'<f4',rows=nr_+1,cols=len(RU));put('river_d',np.concatenate([np.stack([RD[k*nr_:(k+1)*nr_+1]*1000,FO[k*nr_:(k+1)*nr_+1]*1000,np.broadcast_to(RT[k*nr_:(k+1)*nr_+1,None,0]*30000,(nr_+1,len(RU))),np.broadcast_to(RT[k*nr_:(k+1)*nr_+1,None,1]*30000,(nr_+1,len(RU)))],-1) for k in range(NC)]),'<i2')
 WV=np.array(WIRE).reshape(-1,2,3);o,st,k=bychunk(np.clip(WV.mean(1)[:,0],S0,S0+P-.01));WV=WV[o].copy();WV[...,0]-=cc(k)[:,None];put('wire',WV.reshape(-1,3),'<f4',start=[x*2 for x in st])
 o,st,k=bychunk(T[:,0]);A=T[o].copy();put('tree_p',np.stack([A[:,0]-cc(k),A[:,1],A[:,2],A[:,3]],1),'<f4',start=st);put('tree_i',np.stack([A[:,4],rng.integers(0,256,len(A)),TA[o,0]*255,np.round(TA[o,1])*15+np.round(TA[o,2])*240],1),'u1')
 o,st,k=bychunk(G[:,0]);A=G[o];put('grass_p',np.round(np.stack([A[:,0]-cc(k),A[:,1],A[:,2],A[:,3]],1)*100),'<i2',start=st);put('grass_k',A[:,4]*127,'u1')
@@ -425,4 +449,5 @@ put('far_p',np.round(np.concatenate([FV,FV[...,:1]*0],-1)*10),'<i2',shape=[na,nr
 for sp,(V,Nn,U,Q,I) in NT.items():
     put(f'near_{sp}_p',V,'<f4');put(f'near_{sp}_n',np.concatenate([i8(Nn),np.zeros((len(Nn),1))],1),'i1');put(f'near_{sp}_u',U,'<f4');put(f'near_{sp}_q',Q,'<f4');put(f'near_{sp}_i',I,'<u2',wood=int((Q<=0).sum() and (I.max(1)<(Q<=0).sum()).sum()*3))
 json.dump({'note':'tools/build_valley.py が書き出す。手で直さない','loop':P,'s0':S0,'chunk':CH,'chunks':NC,'zMax':ZM,'waterY':WY,'dx':DX,'bridges':[[-62,62],[738,862]],'crossing':[297.3,302.7],'species':SPN,'cells':meta,'atlas':[8,2],'paddies':[[round(v,2) for v in q] for q in PAD],'arrays':man},open(f'{AS}/valley.json','w'),ensure_ascii=False,separators=(',',':'))
-import gzip;z=gzip.compress(bytes(blob),9,mtime=0);open(f'{AS}/valley.bin.gz','wb').write(z);print('書き出し',len(blob)/1e6,'→',len(z)/1e6,'MB');np.savez('/tmp/valley_dbg.npz',T=T,H=H,zg=zg,sg=sg_)
+import gzip
+for f_,b_ in zip(('valley','valley_near'),blobs): z=gzip.compress(bytes(b_),9,mtime=0);open(f'{AS}/{f_}.bin.gz','wb').write(z);print('書き出し',f_,len(b_)/1e6,'→',len(z)/1e6,'MB');np.savez('/tmp/valley_dbg.npz',T=T,H=H,zg=zg,sg=sg_)
