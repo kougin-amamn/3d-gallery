@@ -1470,7 +1470,7 @@
   "supercub110": {
    "title": "スーパーカブ110",
    "en": "Honda Super Cub 110 (JA59)",
-   "pick": { "maker": "ホンダ", "year": 2026, "cc": 109, "ps": 8, "nm": 8.8, "kg": 101, "swatch": [["#0d4f4c", "#e6e1d3"], ["#1264b8", "#e6e1d3"], ["#cbbd9d", "#e6e1d3"], ["#e6e2d6"]], "tone": ["緑", "青", "", "白"] },
+   "pick": { "maker": "ホンダ", "year": 2026, "cc": 109, "ps": 8, "nm": 8.8, "kg": 101, "swatch": [["#0d4f4c", "#e6e1d3"], ["#1a78c8", "#e6e1d3"], ["#cbbd9d", "#e6e1d3"], ["#e6e2d6"]], "tone": ["緑", "青", "", "白"] },
    "data": "./data/supercub110/",
    "models": {
     "standard": { "file": "./models/supercub110.glb", "bytes": 2558968 },
@@ -1500,7 +1500,7 @@
     {
      "id": "blue",
      "label": "グリントウェーブブルー",
-     "paint": { "color": "#0a4a9c", "metal": 0.5, "rough": 0.13 },
+     "paint": { "color": "#0668c0", "metal": 0.5, "rough": 0.13 },
      "cream": { "color": "#dcd4bf", "metal": 0, "rough": 0.22 },
      "seat": { "color": "#26272b", "metal": 0, "rough": 0.62 },
      "seatlt": { "color": "#b3b0a8", "metal": 0, "rough": 0.55 }
