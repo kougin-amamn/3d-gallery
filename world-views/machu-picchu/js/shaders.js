@@ -73,7 +73,36 @@ void main(){ vec2 w=vW.xz,u=(w-uGT.xy)/uGT.z; vec3 q=texture(uNT,u).rgb; vec3 n;
 export const depthV = `in vec3 aP; uniform vec3 uO; uniform mat4 uShM; void main(){ gl_Position=uShM*vec4(aP*.002+uO,1.); }`;
 export const depthF = `precision highp float; out vec4 o; void main(){ o=vec4(1.); }`;
 // 木・やぶ・リャマ。aC.a: 2以上=葉
-export const propV = `in vec4 aC,iP; in vec3 iC; in float iR; uniform float uTime; out vec3 vW,vN,vA; out float vK; void main(){ float c=cos(iR),s=sin(iR); vec3 p=position*iP.w,n=normal; p=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c); n=vec3(n.x*c-n.z*s,n.y,n.x*s+n.z*c); bool lf=aC.a>=2.; if(lf) p+=vec3(sin(uTime*1.1+iP.x+p.y*2.),0.,cos(uTime*.9+iP.z+p.x*2.))*.022*p.y; vW=p+iP.xyz; vN=n; vA=aC.rgb*(lf?iC:vec3(1.)); vK=aC.a; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`;
+// リャマの動き。骨は首の根元・頭・左右の耳。時間と場所(1頭ごとに違う)だけから決まるので、影も同じ形になる
+const LM = `
+#ifdef LM
+in vec4 aW; uniform float uBn[10]; uniform vec3 uEye;
+vec3 rot(vec3 p,vec3 a,float t){ float c=cos(t); return p*c+cross(a,p)*sin(t)+a*dot(a,p)*(1.-c); }
+float rnd(float n){ return fract(sin(n*12.9898+iP.x*3.17+iP.z*1.73)*43758.547); }
+float hold(float t,float T,float m,float k){ float i=floor(t/T); return mix(rnd(i-1.+k),rnd(i+k),smoothstep(0.,m,fract(t/T))); }
+void move(inout vec3 p,inout vec3 n){ float t=uTime+rnd(3.)*40.; bool gz=uBn[9]==1.; vec3 nb=vec3(uBn[0],uBn[1],0.),hc=vec3(uBn[2],uBn[3],0.),u=vec3(uBn[4],uBn[5],0.),v=vec3(-u.y,u.x,0.),Y=vec3(0.,1.,0.),Z=vec3(0.,0.,1.);
+ // 近くに人(カメラ)が来たら、そちらを見る。まうしろは見ない
+ vec3 e=uEye-iP.xyz; float c=cos(iR),s=sin(iR); e=vec3(e.x*c+e.z*s,e.y,e.z*c-e.x*s)/iP.w-hc; float ya=atan(-e.z,e.x),see=smoothstep(9.,4.5,length(e.xz))*smoothstep(2.5,1.7,abs(ya));
+ float f=fract(t/19.),up=gz?max(smoothstep(.52,.62,f)*smoothstep(.96,.86,f),0.):0.;
+ float yaw=(hold(t,5.5,.24,0.)-.5)*(gz?mix(.45,1.1,up):1.7),nod=(hold(t,7.3,.2,50.)-.5)*.22,pit=gz?up*1.34+(1.-up)*.030*sin(t*1.9):nod*.4;
+ if(!gz){ yaw=mix(yaw,clamp(ya,-1.35,1.35),see); nod=mix(nod,clamp(atan(e.y,length(e.xz))+.10,-.45,.35),see); } else nod=-up*.30+(1.-up)*.07*sin(t*3.8);
+ // かむ: 下あごを横へずらしながら回す
+ float eat=gz?1.:smoothstep(.40,.60,hold(t,8.,.1,90.)); vec3 q=p-hc; float jaw=aW.y*smoothstep(-.040,-.062,dot(q,v))*smoothstep(.03,.12,dot(q,u))*eat; p+=jaw*(Z*.0075*sin(t*6.5)+v*.0022*(cos(t*6.5)-1.));
+ // 耳: ときどきぴくっと、ふだんはゆっくり向きを変える
+ if(aW.z>.2){ float sd=aW.z>.7?1.:-1.,T=t*.55+sd*.31,k=fract(T),h=rnd(floor(T)+sd*7.+200.); float tw=h>.52?sin(k*25.)*exp(-k*6.)*.42:0.; float sw=(hold(t+sd*1.3,3.7,.12,120.+sd*9.)-.5)*.9*(1.-see*.8); vec3 b=vec3(uBn[6],uBn[7],uBn[8]*sd); p=b+rot(rot(p-b,v,sw+tw*.6),u,sd*(tw+.10*abs(sw))); n=rot(rot(n,v,sw+tw*.6),u,sd*(tw+.10*abs(sw))); }
+ // 頭 → 首(根元から先へ少しずつ)
+ float hy=yaw*.45*aW.y,hp=nod*aW.y; p=hc+rot(rot(p-hc,Z,hp),Y,hy); n=rot(rot(n,Z,hp),Y,hy);
+ float ny=yaw*.55*aW.x,np=pit*aW.x; p=nb+rot(rot(p-nb,Z,np),Y,ny); n=rot(rot(n,Z,np),Y,ny);
+ // しっぽと呼吸
+ float tl=aW.w*(.16*sin(t*1.3)+.45*sin(t*7.)*smoothstep(.72,.80,hold(t,6.1,.05,160.))); vec3 tb=vec3(-.62,0.,0.); p=tb+rot(p-tb,Y,tl)*vec3(1.); n=rot(n,Y,tl);
+ float br=(1.-aW.x)*smoothstep(.55,.2,abs(p.x+.05))*smoothstep(.30,.55,p.y+(uBn[9]==2.?.5:0.)); p+=n*br*.007*sin(t*1.7); }
+#endif
+`;
+export const propV = `in vec4 aC,iP; in vec3 iC; in float iR; uniform float uTime; out vec3 vW,vN,vA; out float vK; ${LM} void main(){ float c=cos(iR),s=sin(iR); vec3 p=position,n=normal;
+#ifdef LM
+ move(p,n);
+#endif
+ p*=iP.w; p=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c); n=vec3(n.x*c-n.z*s,n.y,n.x*s+n.z*c); bool lf=aC.a>=2.; if(lf) p+=vec3(sin(uTime*1.1+iP.x+p.y*2.),0.,cos(uTime*.9+iP.z+p.x*2.))*.022*p.y; vW=p+iP.xyz; vN=n; vA=aC.rgb*(lf?iC:vec3(1.)); vK=aC.a; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`;
 export const propF = `${COMMON}${SH}
  in vec3 vW,vN,vA; in float vK; out vec4 o; void main(){ vec3 n=normalize(vN),v=normalize(cameraPosition-vW); bool lf=vK>=2.; 
 #ifndef FUR
@@ -92,7 +121,11 @@ export const propF = `${COMMON}${SH}
  vec3 c=b*(uSunC*nl*s*mix(1.,ao,.6)+skyL(n)*uAmb*2.*ao+uSunC*vec3(.14,.13,.07)*max(uSunD.y,0.)*ao); o=vec4(safe(air(c,vW)),1.); }`;
 // 山の森。遠い端では小さくして地面の画像へつなぐ
 export const forV = propV.replace('uniform float uTime;', 'uniform float uTime,uFo;').replace('position*iP.w', 'position*iP.w*smoothstep(uFo,uFo*.72,distance(cameraPosition,iP.xyz))').replace('*.022*p.y', '*.010*p.y');
-export const propDV = `in vec4 iP; in float iR; uniform mat4 uShM; void main(){ float c=cos(iR),s=sin(iR); vec3 p=position*iP.w; p=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c); gl_Position=uShM*vec4(p+iP.xyz,1.); }`;
+export const propDV = `in vec4 iP; in float iR; uniform mat4 uShM; uniform float uTime; ${LM} void main(){ float c=cos(iR),s=sin(iR); vec3 p=position,n=normal;
+#ifdef LM
+ move(p,n);
+#endif
+ p*=iP.w; p=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c); gl_Position=uShM*vec4(p+iP.xyz,1.); }`;
 // 足もとの草。カメラのまわりだけに生やす
 export const grassV = `in vec4 iA; uniform sampler2D uWk,uSp; uniform vec4 uWkR,uSpR; uniform float uTime,uRad; out vec3 vW; out float vT,vC,vD; void main(){ vec2 cam=cameraPosition.xz; vec2 p=mod(iA.xy*uRad*2.-cam,uRad*2.)-uRad+cam; vec2 u=(p-uWkR.xy)/uWkR.zw; float e=.7/uWkR.z,h=texture(uWk,u).r,a=texture(uWk,u+vec2(e,0)).r,b=texture(uWk,u-vec2(e,0)).r,c=texture(uWk,u+vec2(0,e)).r,d=texture(uWk,u-vec2(0,e)).r; float dv=max(max(abs(a-h),abs(b-h)),max(abs(c-h),abs(d-h))); vec3 s=texture(uSp,(p-uSpR.xy)/uSpR.zw).rgb; float r=length(p-cam); float k=step(dv,.45)*(1.-smoothstep(.12,.40,s.r+s.b))*smoothstep(uRad,uRad*.6,r); if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) k=0.; float H=(.035+.075*iA.z*iA.z)*k*(.7+s.g*1.5); float t=position.y; vec2 q=vec2(cos(iA.w),sin(iA.w)); vec3 w=vec3(p.x,h-.01,p.y); w.xz+=q*position.x*.0055*(1.+r*.10); w.y+=t*H; w.xz+=vec2(-q.y,q.x)*t*t*H*(.55+.25*sin(uTime*1.7+p.x*.8+p.y*.5)); vW=w; vT=t; vC=iA.z; vD=s.g; gl_Position=k<.02?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(w,1.); }`;
 export const grassF = `${COMMON}${SH} in vec3 vW; in float vT,vC,vD; out vec4 o; void main(){ vec3 v=normalize(cameraPosition-vW); vec3 b=mix(mix(vec3(.095,.120,.018),vec3(.215,.215,.045),vC),vec3(.33,.28,.11),smoothstep(.2,.9,vD*1.3+vC*.25-.1)); b*=.35+.85*vT; float s=lit(vW.xz)*shadow(vW,vec3(0,1,0)); vec3 L=uSunC*s*(max(uSunD.y,0.)*.75+.10+.55*vT*pow(max(dot(-v,uSunD),0.),2.))+skyL(vec3(0,1,0))*uAmb*1.7*(.4+.6*vT); o=vec4(safe(air(b*L,vW)),1.); }`;
