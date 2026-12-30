@@ -163,10 +163,19 @@
    }
   }
  },
+ "pick": {
+  "note": "乗り換えの画面。makers は左の並び順、sizes は排気量のしぼりこみ [名前, 下, 上](cm³)、tones は色のしぼりこみ(名前: 見本の色)。各バイクの値は bikes の pick(ps が null なら資料に値がない。swatch は色ごとの見本、tone は色ごとの仲間)。絵は img/pick/<id>-<色の番号>.webp",
+  "makers": ["ホンダ", "カワサキ", "ヤマハ", "スズキ", "ハーレーダビッドソン"],
+  "sizes": [["〜250", 0, 250], ["251〜400", 251, 400], ["401〜1000", 401, 1000], ["1001〜", 1001, 99999]],
+  "tones": { "赤": "#c0141c", "青": "#2a4fb5", "緑": "#17a826", "白": "#f1f3f5", "黒": "#0a0b0d", "銀": "#8f959b", "橙": "#d9822b" },
+  "background": "#14171c", "floor": "#0f1114", "turn": 0.16, "reflect": 2.4,
+  "camera": { "pos": [-3.1, 1.02, 2.75], "target": [0, 0.55, 0.1], "fov": 24.5, "aspect": 1.3158 }
+ },
  "bikes": {
   "eliminator": {
    "title": "エリミネーター",
    "en": "Kawasaki Eliminator",
+   "pick": { "maker": "カワサキ", "year": 2026, "cc": 398, "ps": 48, "nm": 37, "kg": 176, "swatch": [["#17181b"]], "tone": ["黒"] },
    "data": "./data/eliminator/",
    "models": {
     "standard": {
@@ -228,6 +237,7 @@
   "hayabusa": {
    "title": "ハヤブサ",
    "en": "Suzuki Hayabusa",
+   "pick": { "maker": "スズキ", "year": 2026, "cc": 1339, "ps": 188, "nm": 149, "kg": 262, "swatch": [["#0a0b0e", "#c0852c"], ["#a4a9ae", "#b3121b"], ["#eceeef", "#2456b8"], ["#0a0b0e"]], "tone": ["黒", "銀", "白", "黒"] },
    "data": "./data/hayabusa/",
    "models": {
     "standard": {
@@ -381,6 +391,7 @@
   "cbr250rr": {
    "title": "CBR250RR",
    "en": "Honda CBR250RR",
+   "pick": { "maker": "ホンダ", "year": 2025, "cc": 249, "ps": 42, "nm": 25, "kg": 168, "swatch": [["#c81226", "#2747b8", "#f2f2f0"], ["#eceeef", "#9c1f5a"], ["#8b8781"], ["#33363b"]], "tone": ["赤", "白", "銀", "黒"] },
    "data": "./data/cbr250rr/",
    "models": {
     "standard": {
@@ -518,6 +529,7 @@
   "cbx400f": {
    "title": "CBX400F",
    "en": "Honda CBX400F",
+   "pick": { "maker": "ホンダ", "year": 1981, "cc": 399, "ps": 48, "nm": 33, "kg": 189, "swatch": [["#b3121b", "#f2f2f0"], ["#1d2f7c", "#f2f2f0"], ["#c20a12"]], "tone": ["赤", "青", "赤"] },
    "data": "./data/cbx400f/",
    "models": {
     "standard": {
@@ -654,6 +666,7 @@
   "dragstar250": {
    "title": "ドラッグスター250",
    "en": "Yamaha DragStar 250",
+   "pick": { "maker": "ヤマハ", "year": 2008, "cc": 248, "ps": 20, "nm": 19, "kg": 160, "swatch": [["#eceff0", "#0c0d0f"], ["#6a6e72"], ["#8a0e17"], ["#0a0b0d"]], "tone": ["白", "銀", "赤", "黒"] },
    "data": "./data/dragstar250/",
    "models": {
     "standard": {
@@ -901,6 +914,7 @@
   "zephyr400": {
    "title": "ゼファー400",
    "en": "Kawasaki ZEPHYR (400)",
+   "pick": { "maker": "カワサキ", "year": 1991, "cc": 399, "ps": 46, "nm": 30, "kg": 177, "swatch": [["#7d0f1d"], ["#151a4a"], ["#2c4496"], ["#0d0a10"]], "tone": ["赤", "青", "青", "黒"] },
    "data": "./data/zephyr400/",
    "models": {
     "standard": {
@@ -1016,6 +1030,7 @@
   "ninja1000": {
     "title": "ニンジャ1000",
     "en": "Kawasaki Ninja 1000",
+    "pick": { "maker": "カワサキ", "year": 2017, "cc": 1043, "ps": 141, "nm": 111, "kg": 235, "swatch": [["#17a826", "#0c0d0f"], ["#0c0d0f", "#7d8288"], ["#0b6b3c", "#7d8288"]], "tone": ["緑", "黒", "緑"] },
     "data": "./data/ninja1000/",
     "models": {
       "standard": {
@@ -1135,6 +1150,7 @@
   "starventure": {
    "title": "スターベンチャー",
    "en": "Yamaha Star Venture",
+   "pick": { "maker": "ヤマハ", "year": 2018, "cc": 1854, "ps": null, "nm": 171, "kg": 434, "swatch": [["#7a7369"], ["#8a0e20"], ["#1648bd"], ["#eceeee"]], "tone": ["銀", "赤", "青", "白"] },
    "data": "./data/starventure/",
    "models": {
     "standard": {
@@ -1248,6 +1264,7 @@
   "niken": {
    "title": "NIKEN",
    "en": "Yamaha NIKEN",
+   "pick": { "maker": "ヤマハ", "year": 2018, "cc": 845, "ps": 116, "nm": 87, "kg": 263, "swatch": [["#3a3d42"], ["#5d6872"]], "tone": ["銀", "銀"] },
    "data": "./data/niken/",
    "models": {
     "standard": {"file": "./models/niken.glb", "bytes": 2760496},
@@ -1271,6 +1288,7 @@
   "nightster": {
    "title": "ナイトスター",
    "en": "Harley-Davidson Nightster (RH975)",
+   "pick": { "maker": "ハーレーダビッドソン", "year": 2022, "cc": 975, "ps": 91, "nm": 95, "kg": 218, "swatch": [["#b3121b"], ["#75787b"], ["#0a0a0b"], ["#dc3a0c"]], "tone": ["赤", "銀", "黒", "橙"] },
    "data": "./data/nightster/",
    "models": {
     "standard": {
@@ -1421,6 +1439,7 @@
   "cb750four": {
    "title": "ドリーム CB750 FOUR",
    "en": "Honda Dream CB750 FOUR (1969)",
+   "pick": { "maker": "ホンダ", "year": 1969, "cc": 736, "ps": 67, "nm": 59.8, "kg": 218, "swatch": [["#a30c10"], ["#0f6a77"], ["#b47c25"]], "tone": ["赤", "青", "橙"] },
    "data": "./data/cb750four/",
    "models": {
     "standard": { "file": "./models/cb750four.glb", "bytes": 2500704 },
@@ -1462,6 +1481,7 @@
   "nm4": {
    "title": "NM4-01",
    "en": "Honda NM4-01 (2014)",
+   "pick": { "maker": "ホンダ", "year": 2014, "cc": 745, "ps": 54, "nm": 68, "kg": 245, "swatch": [["#303236"], ["#eceeef"]], "tone": ["黒", "白"] },
    "data": "./data/nm4/",
    "models": {
     "standard": { "file": "./models/nm4.glb", "bytes": 2032748 },

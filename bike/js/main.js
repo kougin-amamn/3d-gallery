@@ -26,6 +26,7 @@ import { makeContact } from './contact.js';
 import { createSpec } from './spec.js';
 import { createMetal } from './metal.js';
 import { createVapor } from './vapor.js';
+import { createGarage } from './garage.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = (id) => document.getElementById(id), status = $('status'), params = new URLSearchParams(location.search);
 const loading = {
@@ -75,7 +76,7 @@ async function main() {
   // ---------- 音(ボタンを押してから鳴らす) ----------
   let sound = null, on = false; const exhaust = new THREE.Vector3();
   async function setSound(next) { try { if (next && !sound) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); sound.echo(indoor); if (!ride.state.running) drive.running = false; } on = next; if (sound) await (on ? sound.ctx.resume() : sound.ctx.suspend()); if (on && !drive.running) { drive.start(); sound.start(); } } catch (e) { console.warn('音を出せません', e); on = false; } ui.setAction('sound', { icon: on ? 'sound' : 'soundOff', pressed: on }); }
-  document.addEventListener('visibilitychange', () => { if (on && sound) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
+  document.addEventListener('visibilitychange', () => { if (on && sound) document.hidden || garage.isOpen ? sound.ctx.suspend() : sound.ctx.resume(); });
 
   // ---------- 操作UI(3d-gallery 共通の Stage UI) ----------
   const colorKey = (id) => id === 'hayabusa' ? 'bike-color' : 'bike-color-' + id, colorOf = (id) => { const i = Number(store.get(colorKey(id)) ?? 0); return cfg.bikes[id].colors?.[i] ? i : 0; }, dress = (x, id = bikeId) => { const c = cfg.bikes[id].colors; if (c) x.setColor(c[colorOf(id)]); }; dress(bike);      // 色はバイクごとに覚える
@@ -95,7 +96,7 @@ async function main() {
     ],
     sections: [
       { en: 'Course', items: [{ id: 'course', label: 'コース', en: 'Course', options: COURSES.map((k) => cfg.courses[k].label), value: COURSES.indexOf(course), onChange: (i) => useCourse(COURSES[i]) }] },
-      { en: 'Bike', items: [{ id: 'bike', label: 'バイク', en: 'Model', options: IDS.map((k) => cfg.bikes[k].title), value: IDS.indexOf(bikeId), onChange: (i) => useBike(IDS[i]) }, ...IDS.filter((k) => cfg.bikes[k].colors).map((k) => ({ id: 'color-' + k, label: '車体の色', en: 'Colour', options: cfg.bikes[k].colors.map((c) => c.label), value: colorOf(k), onChange: (i) => setColor(i) }))] },
+      { en: 'Bike', items: [...IDS.filter((k) => cfg.bikes[k].colors).map((k) => ({ id: 'color-' + k, label: '車体の色', en: 'Colour', options: cfg.bikes[k].colors.map((c) => c.label), value: colorOf(k), onChange: (i) => setColor(i) }))] },
       { en: 'Ride', items: [{ id: 'speed', label: '時速', en: 'km/h', options: B.ride.speeds.map(String), value: speedAt, onChange: (i) => setSpeed(i) }] },
       { en: 'Lights', items: [{ id: 'lampSel', label: 'ヘッドライト', en: 'Headlight', options: LAMP_NAMES, value: 1, onChange: (i) => setLamp(LAMPS[i]) }, { id: 'signal', label: 'ウインカー', en: 'Signal', options: ['切', '左', '右'], value: 0, onChange: (i) => setSignal(SIGNALS[i]) }] },
       { en: 'Scene', items: [{ id: 'time', label: '時間帯', en: 'Time', options: Object.values(times).map((t) => t.label), value: Object.keys(times).indexOf(time), onChange: (i) => setTime(Object.keys(times)[i]) }] },
@@ -103,14 +104,14 @@ async function main() {
     ],
   });
   const nextLamp = () => setLamp({ off: 'low', low: 'high', high: 'off' }[lamp]);
-  ui.status.innerHTML = '<div class="readout"><b class="spd">0</b><small>km/h</small><span class="gear">N</span></div>'; const specButton = document.createElement('button'); specButton.type = 'button'; specButton.id = 'spec'; specButton.className = 'sui-glass'; specButton.textContent = '諸元'; specButton.title = '諸元(スペック)の表 (I)'; const swap = document.createElement('button'); swap.type = 'button'; swap.id = 'swap'; swap.className = 'sui-glass'; swap.textContent = '乗り換え'; swap.title = '次のバイクに乗り換える (B)'; swap.onclick = () => useBike(IDS[(IDS.indexOf(bikeId) + 1) % IDS.length]); const pair = document.createElement('div'); pair.className = 'pair'; pair.append(swap, specButton); ui.status.append(pair);
+  ui.status.innerHTML = '<div class="readout"><b class="spd">0</b><small>km/h</small><span class="gear">N</span></div>'; const specButton = document.createElement('button'); specButton.type = 'button'; specButton.id = 'spec'; specButton.className = 'sui-glass'; specButton.textContent = '諸元'; specButton.title = '諸元(スペック)の表 (I)'; const swap = document.createElement('button'); swap.type = 'button'; swap.id = 'swap'; swap.className = 'sui-glass'; swap.textContent = '乗り換え'; swap.title = 'バイクを選ぶ (B)'; swap.onclick = () => garage.open(bikeId); const pair = document.createElement('div'); pair.className = 'pair'; pair.append(swap, specButton); ui.status.append(pair);
   const spdEl = ui.status.querySelector('.spd'), gearEl = ui.status.querySelector('.gear');
   let aside = 0; const makeSpec = () => createSpec(K.spec, specButton, (open) => { aside = open ? 200 : 0; resize(); }); let spec = makeSpec();      // 表を開いている間は、絵を左へ寄せる
   const rev = ui.action('rev'), hold = (v) => { if (v) drive.start(); drive.hold = v; rev.setAttribute('aria-pressed', String(v)); };
   rev.addEventListener('pointerdown', (e) => { try { rev.setPointerCapture(e.pointerId); } catch { /* 合成した操作 */ } hold(true); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) rev.addEventListener(k, () => hold(false)); rev.addEventListener('contextmenu', (e) => e.preventDefault());
   rev.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true); } }); rev.addEventListener('keyup', () => hold(false));
   controls.addEventListener('start', () => { tween = null; ui.dragStart(); }); controls.addEventListener('end', () => ui.dragEnd());
-  addEventListener('keydown', (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input')) return; const k = e.key.toLowerCase(); if (e.key === ' ') { e.preventDefault(); toggleRide(); } else if (k === 'l') nextLamp(); else if (k === 'm') setSound(!on); else if (k === 'r') hold(true); else if (k === 'i') spec.toggle(); else if (k === 'b') swap.click(); });
+  addEventListener('keydown', (e) => { if (garage.isOpen || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input') || ([' ', 'Enter'].includes(e.key) && e.target.closest?.('button'))) return; const k = e.key.toLowerCase(); if (e.key === ' ') { e.preventDefault(); toggleRide(); } else if (k === 'l') nextLamp(); else if (k === 'm') setSound(!on); else if (k === 'r') hold(true); else if (k === 'i') spec.toggle(); else if (k === 'b') swap.click(); });
   addEventListener('keyup', (e) => { if (e.key.toLowerCase() === 'r') hold(false); });
 
   // ---------- 画質 ----------
@@ -129,7 +130,11 @@ async function main() {
     if (sound) { sound.ctx.close(); sound = null; if (on) { sound = new BikeSound(new AudioContext(), { sea: pack?.cfg.ambience ?? cfg.sea, ...K.sound }); sound.started = true; sound.echo(indoor); } } if (viewId === 'cockpit') setView('cockpit');
   }
   const colorRow = () => { for (const k of IDS) if (cfg.bikes[k].colors) { ui.set('color-' + k, colorOf(k)); document.getElementById(`sui-color-${k}-l`).closest('.sui-item').style.display = k === bikeId ? '' : 'none'; } };
-  let changing = false; async function useBike(id) { if (changing || id === bikeId) { ui.set('bike', IDS.indexOf(bikeId)); return; } changing = true; swap.disabled = true; swap.textContent = '読み込み中'; await useModel(Q.levels[qLevel].model, id); ui.set('bike', IDS.indexOf(bikeId)); swap.textContent = '乗り換え'; swap.disabled = false; changing = false; if (using !== Q.levels[qLevel].model) useModel(Q.levels[qLevel].model); }
+  let changing = false; async function useBike(id) { if (changing || id === bikeId) return; changing = true; await useModel(Q.levels[qLevel].model, id); changing = false; if (using !== Q.levels[qLevel].model) useModel(Q.levels[qLevel].model); }
+  // 乗り換えの画面。開いている間は、走る景色の計算と音を止める
+  const garage = createGarage({ renderer, cfg, calm, load: (id) => loadModel(Q.levels[qLevel].model, null, id), colorOf,
+    async onPick(id, i) { store.set(colorKey(id), i); if (id === bikeId) setColor(i); else await useBike(id); },
+    onToggle(open) { document.querySelector('.sui').inert = open; document.documentElement.classList.toggle('in-garage', open); controls.enabled = !open; if (open) { hold(false); spec.close(); } if (on && sound) open ? sound.ctx.suspend() : sound.ctx.resume(); fps.length = 0; prev = performance.now(); } });
   function applyLevel(id) { qLevel = id; const L = Q.levels[id]; renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); const s = island.sun.shadow; s.mapSize.set(L.shadow, L.shadow); if (s.map) { s.map.dispose(); s.map = null; } island.setDetail(id); vapor.setDetail(id); resize(); if (!changing) useModel(L.model); ui.note('quality', qMode === 'auto' ? '今は ' + L.name : ''); }
   function setQuality(id) { qMode = id; ui.set('quality', Q.options.findIndex((o) => o.id === id)); applyLevel(id === 'auto' ? qLevel : id); fps.length = 0; }
   const fps = []; function autoQuality(dt) { if (qMode !== 'auto') return; fps.push(dt); if (fps.length < 90) return; const avg = fps.reduce((a, b) => a + b) / fps.length; fps.length = 0; const order = ['low', 'medium', 'high'], i = order.indexOf(qLevel); if (avg > 1 / Q.downFps && i > 0) applyLevel(order[i - 1]); }
@@ -137,7 +142,7 @@ async function main() {
   setTime(time); applyLevel(qLevel); colorRow(); ui.set('quality', Math.max(0, Q.options.findIndex((o) => o.id === qMode)));
 
   // ---------- 毎フレーム ----------
-  const last = root.position.clone(), UP = new THREE.Vector3(0, 1, 0), rel = new THREE.Vector3(); let lastYaw = root.rotation.y, paused = false, shown = '';
+  const last = root.position.clone(), UP = new THREE.Vector3(0, 1, 0), rel = new THREE.Vector3(); let lastYaw = root.rotation.y, paused = false, shown = '', prev = 0;
   function follow() {       // バイクが動いた分・向きが変わった分だけ、カメラも一緒に動く
     const turn = Math.atan2(Math.sin(root.rotation.y - lastYaw), Math.cos(root.rotation.y - lastYaw)); for (const p of [camera.position, controls.target]) p.copy(rel.copy(p).sub(last).applyAxisAngle(UP, turn).add(root.position)); if (tween) for (const p of [tween.fromPos, tween.fromTarget]) p.copy(rel.copy(p).sub(last).applyAxisAngle(UP, turn).add(root.position)); last.copy(root.position); lastYaw = root.rotation.y;
     const b = viewId === 'cockpit' && !tween ? ride.state.bank : 0, side = Math.sin(b), c = Math.cos(root.rotation.y), s = Math.sin(root.rotation.y); if (side !== tilt) { const d = side - tilt, drop = Math.sqrt(1 - side * side) - Math.sqrt(1 - tilt * tilt); tilt = side; for (const [p, h] of [[camera.position, 1.4], [controls.target, 1.0]]) { p.x += c * d * h; p.z -= s * d * h; p.y += drop * h; } }      // 運転席では、頭も車体と一緒に傾く
@@ -153,10 +158,10 @@ async function main() {
   }
   setView(params.get('view') in views ? params.get('view') : V.start, true);
   loading.at(.93); await breathe(); await renderer.compileAsync(scene, camera); frame(0); loading.done();
-  let prev = performance.now(); renderer.setAnimationLoop((now) => { const dt = Math.min(.05, Math.max(0, (now - prev) / 1000)); prev = now; if (paused || document.hidden) return; frame(dt); autoQuality(dt); });
+  prev = performance.now(); renderer.setAnimationLoop((now) => { const dt = Math.min(.05, Math.max(0, (now - prev) / 1000)); prev = now; if (paused || document.hidden) return; if (garage.isOpen) { garage.frame(dt); return; } frame(dt); autoQuality(dt); });
   addEventListener('pagehide', (e) => { if (e.persisted) return; renderer.setAnimationLoop(null); sound?.ctx.close(); island.dispose(); metal.dispose(); vapor.dispose(); bike.dispose(); renderer.dispose(); });
 
-  window.__bike = { ready: true, renderer, scene, camera, controls, ride, route, island, metal, vapor, drive, root, ui, cfg, frame, setView, setTime, setLamp, setSignal, setSpeed, setColor, toggleRide, useModel, useBike, get bike() { return bike; }, get sound() { return sound; }, get spec() { return spec; }, get bikeId() { return bikeId; }, get using() { return using; }, pause() { paused = true; }, resume() { paused = false; prev = performance.now(); },
+  window.__bike = { ready: true, renderer, scene, camera, controls, ride, route, island, metal, vapor, drive, root, ui, cfg, frame, setView, setTime, setLamp, setSignal, setSpeed, setColor, toggleRide, useModel, useBike, garage, get bike() { return bike; }, get sound() { return sound; }, get spec() { return spec; }, get bikeId() { return bikeId; }, get using() { return using; }, pause() { paused = true; }, resume() { paused = false; prev = performance.now(); },
     advance(sec, step = 1 / 40, draw = true) { const r = renderer.render; if (!draw) renderer.render = () => {}; for (let k = 0; k < sec / step; k++) frame(step); renderer.render = r; },
     look(pos, target) { tween = null; flat.makeRotationY(root.rotation.y).setPosition(root.position); camera.position.set(...pos).applyMatrix4(flat); controls.target.set(...target).applyMatrix4(flat); controls.update(); } };
 }

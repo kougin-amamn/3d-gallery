@@ -1,0 +1,78 @@
+/* 乗り換えの画面(ガレージ)。3D は下のキャンバスに描き、この板は透明な所から見せる */
+.gar { --ink: #f1f3f5; --sub: #b6bcc4; --line: #4a5059; --card: #1d2127; --lit: #262b33; --go: #ffb25a;
+  position: fixed; inset: 0; z-index: 50; box-sizing: border-box; display: grid; gap: 10px 24px; color: var(--ink); font: 500 15px/1.5 "Zen Kaku Gothic New", system-ui, sans-serif;
+  grid-template: "head head head" auto "side hero info" minmax(0, 1fr) "strip strip strip" auto / 214px minmax(0, 1fr) 300px;
+  padding: calc(20px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(28px + env(safe-area-inset-left)); }
+.gar[hidden] { display: none; }
+.gar *, .gar *::before { box-sizing: border-box; }
+.gar button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+.gar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.gar h2, .gar h3, .gar p { margin: 0; }
+.gar-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gar-head h2 { font-size: 26px; font-weight: 700; line-height: 1.3; }
+.gar .gar-line { flex: none; white-space: nowrap; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 6px; background: rgba(20, 23, 28, .7); }
+.gar .gar-line:hover { border-color: var(--ink); }
+.gar-side { grid-area: side; align-self: center; max-height: 100%; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 3px; display: flex; flex-direction: column; gap: 18px; }
+.gar-side h3 { margin: 0 0 6px; font-size: 14px; font-weight: 500; color: var(--sub); }
+.gar-makers { display: flex; flex-direction: column; gap: 2px; }
+.gar-makers button { min-height: 44px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 6px; font-size: 16px; font-weight: 700; text-align: left; line-height: 1.25; }
+.gar-num, .gar-stat b { font-family: Oswald, "Zen Kaku Gothic New", sans-serif; font-weight: 500; font-variant-numeric: tabular-nums; }
+.gar-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.gar-sizes button { min-height: 44px; border-radius: 6px; background: var(--card); font-weight: 700; font-size: 14px; }
+.gar-makers button[aria-pressed="true"], .gar-sizes button[aria-pressed="true"] { background: var(--ink); color: #14171c; }
+.gar-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.gar-dots button { width: 44px; height: 44px; padding: 4px; border: 2px solid transparent; border-radius: 50%; }
+.gar-dots button::before { content: ""; display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px #6b727c; }
+.gar-dots button[aria-pressed="true"] { border-color: var(--go); }
+.gar-hero { grid-area: hero; position: relative; min-width: 0; touch-action: none; cursor: grab; }
+.gar-hero:active { cursor: grabbing; }
+.gar-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.gar-hero > img.is-on { opacity: 1; transition: none; }
+.gar-step { position: absolute; top: calc(50% - 26px); width: 52px; height: 52px; border: 1px solid var(--line) !important; border-radius: 50%; background: rgba(20, 23, 28, .7) !important; display: grid; place-content: center; }
+.gar-step:hover { border-color: var(--ink) !important; }
+.gar-step.prev { left: 0; } .gar-step.next { right: 0; }
+.gar-info { grid-area: info; align-self: center; display: flex; flex-direction: column; gap: 18px; }
+.gar-info p { color: var(--sub); font-size: 14px; }
+.gar-info h3 { font-size: 32px; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.gar-stats { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.gar-stat { display: grid; grid-template-columns: 76px minmax(0, 1fr) 88px; align-items: center; gap: 12px; }
+.gar-stat dt { font-size: 14px; color: var(--sub); }
+.gar-stat i { height: 8px; border-radius: 2px; background: #2f353e; overflow: hidden; }
+.gar-stat i::before { content: ""; display: block; height: 100%; width: var(--w); background: var(--ink); transition: width .35s cubic-bezier(.2, .7, .2, 1); }
+.gar-stat dd { margin: 0; text-align: right; } .gar-stat b { font-size: 20px; line-height: 1.2; } .gar-stat small { margin-left: 4px; font-size: 13px; color: var(--sub); }
+.gar-color p { color: var(--ink); font-size: 15px; margin-bottom: 6px; } .gar-color p span { margin-right: 10px; font-size: 14px; color: var(--sub); }
+.gar .gar-go { min-height: 58px; border-radius: 6px; background: var(--go); color: #1b1206; font-size: 18px; font-weight: 700; }
+.gar .gar-go:hover { background: #ffc27c; } .gar .gar-go:disabled { background: #6b5a42; color: #f1e4d0; cursor: progress; }
+.gar-strip { grid-area: strip; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px 3px 10px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; min-height: 139px; align-items: flex-start; }
+.gar-strip button { flex: 0 0 162px; min-width: 0; padding: 4px 8px 8px; border: 2px solid transparent; border-radius: 8px; background: var(--card); text-align: left; }
+.gar-strip button[aria-pressed="true"] { border-color: var(--go); background: var(--lit); }
+.gar-strip img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.gar-strip span { display: block; max-width: 100%; font-size: 13px; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .gar-makers button:hover:not([aria-pressed="true"]), .gar-sizes button:hover:not([aria-pressed="true"]), .gar-strip button:hover { background: var(--lit); } }
+.gar-none { align-self: center; } .gar-none button { min-height: 44px; margin-left: 8px; color: var(--go); text-decoration: underline; text-underline-offset: 4px; }
+.gar .gar-filter { display: none; }
+.gar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (min-width: 901px) and (max-height: 760px) {      /* 背の低い画面 */
+  .gar { row-gap: 4px; padding-top: 12px; padding-bottom: 8px; } .gar-info { gap: 12px; } .gar-info h3 { font-size: 26px; } .gar .gar-go { min-height: 50px; } .gar-strip { min-height: 0; } .gar-strip button { flex-basis: 128px; } .gar-side { align-self: stretch; gap: 10px; } .gar-side h3 { margin-bottom: 3px; font-size: 13px; } .gar-makers button, .gar-sizes button { min-height: 34px; } .gar-dots { gap: 1px; flex-wrap: nowrap; } .gar-dots button { width: 29px; height: 29px; padding: 3px; } .gar-info .gar-dots button { width: 40px; height: 40px; padding: 4px; }
+}
+@media (max-width: 900px) {      /* 縦の画面: 上にメーカー、中央にバイク、下に名前・性能・色・決定 */
+  .gar { grid-template: "head" auto "side" auto "hero" minmax(0, 1fr) "info" auto "strip" auto / minmax(0, 1fr); gap: 8px; padding: calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); }
+  .gar-head h2 { font-size: 21px; margin-right: auto; } .gar .gar-line { padding: 0 13px; font-size: 14px; }
+  .gar .gar-filter { display: block; } .gar .gar-filter[aria-expanded="true"] { background: var(--ink); color: #14171c; }
+  .gar-side { align-self: auto; max-height: none; overflow: visible; gap: 8px; padding: 0; } .gar-side > :first-child h3 { display: none; }
+  .gar-makers { flex-direction: row; gap: 4px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px; scrollbar-width: none; } .gar-makers::-webkit-scrollbar { display: none; }
+  .gar-makers button { flex: none; padding: 0 13px; font-size: 15px; }
+  .gar-more { display: none; } .gar-side.is-more .gar-more { display: block; } .gar-more h3 { margin-bottom: 2px; font-size: 13px; }
+  .gar-sizes { grid-template-columns: repeat(4, 1fr); } .gar-sizes button { font-size: 13px; }
+  .gar-info { align-self: auto; gap: 8px; } .gar-info h3 { font-size: 23px; } .gar-info p { font-size: 13px; }
+  .gar-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .gar-stat { display: flex; flex-direction: column; align-items: stretch; gap: 1px; } .gar-stat dt { font-size: 12px; } .gar-stat dd { text-align: left; order: 1; white-space: nowrap; } .gar-stat i { order: 2; height: 5px; } .gar-stat b { font-size: 18px; } .gar-stat small { font-size: 12px; margin-left: 2px; }
+  .gar-color { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .gar-color p { order: 1; margin: 0; text-align: right; } .gar-color p span { display: none; }
+  .gar .gar-go { min-height: 52px; } .gar-strip { min-height: 0; margin: 0 -16px; padding: 3px 16px 2px; scrollbar-width: none; } .gar-strip::-webkit-scrollbar { display: none; }
+  .gar-strip button { flex-basis: 116px; padding: 2px 5px 6px; } .gar-strip span { font-size: 12px; } .gar-step { width: 46px; height: 46px; }
+}
+@media (max-width: 900px) and (max-height: 720px) { .gar-strip { display: none; } }
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {      /* 横向きのスマホ */
+  .gar { grid-template: "head head" auto "side side" auto "hero info" minmax(0, 1fr) / minmax(0, 1fr) 300px; gap: 4px 16px; } .gar-info { align-self: center; gap: 6px; } .gar-info h3 { font-size: 20px; } .gar .gar-go { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .gar-hero > img, .gar-stat i::before { transition: none; } }
