@@ -2,7 +2,7 @@
 export const COMMON = `precision highp float; precision highp int; precision highp sampler2DArray;
 #define PI 3.14159265
 uniform vec3 uZen,uHor,uAnti,uSunC,uSunD; uniform float uTime,uAmb,uH,uVeil; uniform sampler2D uS0,uS1,uS2; uniform vec4 uG0,uG1,uG2; uniform vec4 uSea; uniform float uHaze,uCld;
-float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+.0137); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float h1(vec2 p){ uvec2 q=uvec2(ivec2(floor(p+.5)))*uvec2(1597334673u,3812015801u); uint n=(q.x^q.y)*1597334673u; n^=n>>15; n*=2246822519u; return float(n>>8)/16777215.; }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
 vec3 skyBase(vec3 d){ float y=max(d.y,0.); vec2 s=normalize(uSunD.xz+1e-5); float c=clamp(dot(normalize(d.xz+1e-5),s)*.5+.5,0.,1.); vec3 h=mix(uAnti,uHor,pow(c,1.7)); float t=1.-exp(-y*3.2); return mix(h,uZen,pow(t,.80)); }
 vec3 air(vec3 c,vec3 w){ vec3 v=w-cameraPosition; float D=length(v); vec3 d=v/D; float f=1.-exp(-D*uHaze); vec3 a=mix(skyBase(normalize(vec3(d.x,.10,d.z))),uZen*1.25,.35)*.92+uSunC*.10*pow(max(dot(d,uSunD),0.),6.); return mix(c,a,f); }
