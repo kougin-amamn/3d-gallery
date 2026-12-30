@@ -26,8 +26,10 @@
 .gar-dots button[aria-pressed="true"] { border-color: var(--go); }
 .gar-hero { grid-area: hero; position: relative; min-width: 0; touch-action: none; cursor: grab; }
 .gar-hero:active { cursor: grabbing; }
-.gar-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; opacity: 0; transition: opacity .25s; }
-.gar-hero > img.is-on { opacity: 1; transition: none; }
+.gar-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 0 60px; text-align: center; font-size: 14px; pointer-events: none; animation: gar-in .2s .15s both; }   /* すぐ終わる時は、ちらっと出さない */
+.gar-wait[hidden] { display: none; } .gar-wait.is-fail i { display: none; }
+.gar-wait i { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--go); animation: gar-turn .9s linear infinite; }
+@keyframes gar-in { from { opacity: 0; } } @keyframes gar-turn { to { transform: rotate(360deg); } }
 .gar-step { position: absolute; top: calc(50% - 26px); width: 52px; height: 52px; border: 1px solid var(--line) !important; border-radius: 50%; background: rgba(20, 23, 28, .7) !important; display: grid; place-content: center; }
 .gar-step:hover { border-color: var(--ink) !important; }
 .gar-step.prev { left: 0; } .gar-step.next { right: 0; }
@@ -75,4 +77,4 @@
 @media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {      /* 横向きのスマホ */
   .gar { grid-template: "head head" auto "side side" auto "hero info" minmax(0, 1fr) / minmax(0, 1fr) 300px; gap: 4px 16px; } .gar-info { align-self: center; gap: 6px; } .gar-info h3 { font-size: 20px; } .gar .gar-go { min-height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { .gar-hero > img, .gar-stat i::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gar-stat i::before { transition: none; } .gar-wait i { animation-duration: 3s; } }

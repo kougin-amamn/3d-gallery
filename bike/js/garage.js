@@ -23,8 +23,8 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
   const colorNow = (id) => S.color[id] ?? colorOf(id); let list = [], stage = null, back = null, busy = false;
 
   // ---------- 画面 ----------
-  const box = el('section', 'gar'), head = el('div', 'gar-head'), title = el('h2', null, 'バイクを選ぶ'), side = el('div', 'gar-side'), hero = el('div', 'gar-hero'), still = el('img'), info = el('div', 'gar-info'), strip = el('div', 'gar-strip'), say = el('p', 'gar-sr');
-  box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); title.id = 'gar-title'; box.setAttribute('aria-labelledby', title.id); title.tabIndex = -1; say.setAttribute('role', 'status'); still.alt = '';
+  const box = el('section', 'gar'), head = el('div', 'gar-head'), title = el('h2', null, 'バイクを選ぶ'), side = el('div', 'gar-side'), hero = el('div', 'gar-hero'), wait = el('div', 'gar-wait'), info = el('div', 'gar-info'), strip = el('div', 'gar-strip'), say = el('p', 'gar-sr');
+  box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); title.id = 'gar-title'; box.setAttribute('aria-labelledby', title.id); title.tabIndex = -1; say.setAttribute('role', 'status'); wait.innerHTML = '<i aria-hidden="true"></i><span>読み込み中</span>'; wait.hidden = true;
   const filter = button('gar-line gar-filter', 'しぼりこみ', () => { const on = side.classList.toggle('is-more'); filter.setAttribute('aria-expanded', on); }); filter.setAttribute('aria-expanded', 'false'); head.append(title, filter, button('gar-line', 'もどる', () => close()));
   const group = (cls, name, more) => { const g = el('div', more ? 'gar-more' : null), h = el('h3', null, name), r = el('div', cls); h.id = cls; r.setAttribute('role', 'group'); r.setAttribute('aria-labelledby', h.id); g.append(h, r); side.append(g); return r; };
   const toggles = [], toggle = (row, b, key, value, off) => { toggles.push([b, key, value]); b.onclick = () => { S[key] = S[key] === value ? off : value; refresh(true); }; row.append(b); return b; };
@@ -32,7 +32,7 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
   const sizes = group('gar-sizes', '排気量(cm³)', true); for (const z of P.sizes) toggle(sizes, button(null, z[0]), 'size', z, null);
   const tones = group('gar-dots', '色', true); for (const [name, c] of Object.entries(P.tones)) { const b = toggle(tones, button(), 'tone', name, ''); b.style.setProperty('--c', c); b.setAttribute('aria-label', name + '系'); b.title = name + '系'; }
   const step = (d) => { if (list.length) select(list[(Math.max(0, list.findIndex((x) => x.id === S.id)) + d + list.length) % list.length].id); };
-  const prev = button('gar-step prev', null, () => step(-1)), next = button('gar-step next', null, () => step(1)); prev.innerHTML = arrow('M12.5 4 6.5 10l6 6'); next.innerHTML = arrow('m7.5 4 6 6-6 6'); prev.setAttribute('aria-label', '前のバイク'); next.setAttribute('aria-label', '次のバイク'); hero.append(still, prev, next); for (const b of [prev, next]) b.addEventListener('pointerdown', (e) => e.stopPropagation());
+  const prev = button('gar-step prev', null, () => step(-1)), next = button('gar-step next', null, () => step(1)); prev.innerHTML = arrow('M12.5 4 6.5 10l6 6'); next.innerHTML = arrow('m7.5 4 6 6-6 6'); prev.setAttribute('aria-label', '前のバイク'); next.setAttribute('aria-label', '次のバイク'); hero.append(wait, prev, next); for (const b of [prev, next]) b.addEventListener('pointerdown', (e) => e.stopPropagation());
   const by = el('p'), name = el('h3'), top = el('div'), stats = el('dl', 'gar-stats'), colors = el('div', 'gar-color'), colorName = el('p'), dots = el('div', 'gar-dots'), go = button('gar-go', 'このバイクで走る', decide); top.append(by, name); dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', '車体の色'); colors.append(colorName, dots); info.append(top, stats, colors, go);
   const bars = [['cc', '排気量', 'cm³'], ['ps', '最高出力', 'PS'], ['nm', '最大トルク', 'N·m'], ['kg', '重さ', 'kg']].map(([k, label, unit]) => { const d = el('div', 'gar-stat'), bar = el('i'), dd = el('dd'), b = el('b'), u = el('small', null, unit); bar.setAttribute('aria-hidden', 'true'); dd.append(b, u); d.append(el('dt', null, label), bar, dd); stats.append(d); const max = best(k); return (p) => { const v = p[k]; b.textContent = v ? v.toLocaleString() : '—'; u.hidden = !v; bar.style.setProperty('--w', (v ?? 0) / max * 100 + '%'); }; });
   strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'バイクの一覧'); box.append(head, side, hero, info, strip, say); document.body.append(box);
@@ -51,7 +51,7 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
     tint(); stage?.show(id);
   }
   function tint() {      // 色だけを替える
-    const id = S.id, c = colorNow(id); colorName.replaceChildren(el('span', null, '色'), bikes[id].colors?.[c].label ?? '黒'); [...dots.children].forEach((d, i) => mark(d, i === c)); const im = strip.querySelector(`button[data-id="${id}"] img`); if (im && !im.src.endsWith(shot(id, c).slice(1))) im.src = shot(id, c); if (!stage?.ready(id)) { still.src = shot(id, c); still.classList.add('is-on'); } stage?.dress();
+    const id = S.id, c = colorNow(id); colorName.replaceChildren(el('span', null, '色'), bikes[id].colors?.[c].label ?? '黒'); [...dots.children].forEach((d, i) => mark(d, i === c)); const im = strip.querySelector(`button[data-id="${id}"] img`); if (im && !im.src.endsWith(shot(id, c).slice(1))) im.src = shot(id, c); stage?.dress();
   }
 
   // ---------- 3D: 照明・床・カメラ ----------
@@ -64,19 +64,19 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
     const pm = new THREE.PMREMGenerator(renderer), env = pm.fromScene(room, .015, .1, 40, { position: new THREE.Vector3(0, .6, 0) }); pm.dispose(); bin.forEach((x) => x.dispose()); scene.environment = env.texture; scene.environmentIntensity = .25;
     const key = new THREE.DirectionalLight('#fff4e6', 2.6), rim = new THREE.DirectionalLight('#cfe0ff', 1.5); key.position.set(-2.6, 4.6, 2.4); rim.position.set(3, 2.6, -3.4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.normalBias = .01; Object.assign(key.shadow.camera, { left: -1.8, right: 1.8, top: 1.8, bottom: -1.8, near: 1, far: 9 }); scene.add(key, rim);
     const controls = new OrbitControls(camera, hero); controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 2.2; controls.maxDistance = 5; controls.minPolarAngle = .75; controls.maxPolarAngle = 1.55; let turning = !calm; controls.addEventListener('start', () => { turning = false; });
-    let bike = null, shown = null, want = null, gone = false; const home = () => { camera.position.set(...C.pos); controls.target.set(...C.target); root.rotation.y = 0; controls.update(); }; home();
-    const wear = () => { if (bike && bikes[shown].colors) bike.setColor(bikes[shown].colors[colorNow(shown)]); };
+    let bike = null, shown = null, want = null, gone = false; const waiting = (on, text = '読み込み中') => { wait.hidden = !on; wait.classList.toggle('is-fail', text !== '読み込み中'); wait.lastChild.textContent = text; }; const home = () => { camera.position.set(...C.pos); controls.target.set(...C.target); root.rotation.y = 0; controls.update(); }; home();
+    let wearing = null; const wear = () => { if (bike && bikes[wearing].colors) bike.setColor(bikes[wearing].colors[colorNow(wearing)]); };
     return {
       ready: (id) => shown === id, dress: wear, home,
-      async show(id) {      // 読み終わるまでは絵を見せておき、できたら 3D に替える
-        if (want === id) return; want = id; if (shown === id) { still.classList.remove('is-on'); return; }
+      async show(id) {      // 読み終わって描く用意ができるまでは「読み込み中」を出す
+        if (want === id) return; want = id; if (shown === id) { waiting(false); return; } waiting(true);
         try {
           const b = await load(id); if (gone || want !== id) { b.dispose(); return; }
-          if (bike) { root.remove(bike.object); bike.dispose(); } bike = b; shown = id; metal.fit(b, bikes[id].heat); b.setEnv(env.texture, P.reflect); b.setLights('off', 0); b.setSignal('off'); wear(); root.add(b.object); contact.fit(b); contact.group.visible = true; home(); await renderer.compileAsync(scene, camera); if (gone || want !== id) return; still.classList.remove('is-on');
-        } catch (e) { console.warn('モデルを読めません(絵で表示します)', e); if (want === id) want = null; }
+          if (bike) { root.remove(bike.object); bike.dispose(); } bike = b; shown = null; metal.fit(b, bikes[id].heat); b.setEnv(env.texture, P.reflect); b.setLights('off', 0); b.setSignal('off'); wearing = id; wear(); root.add(b.object); contact.fit(b); home(); await renderer.compileAsync(scene, camera); if (gone || bike !== b) return; shown = id; if (want === id) waiting(false);
+        } catch (e) { console.warn('モデルを読めません', e); if (want === id) { want = null; waiting(true, '読み込めませんでした。もう一度選んでください'); } }
       },
       frame(dt) {
-        if (turning && shown === S.id && !still.classList.contains('is-on')) root.rotation.y += dt * P.turn; controls.update(); metal.update(); const r = hero.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
+        if (turning && shown === S.id) root.rotation.y += dt * P.turn; controls.update(); metal.update(); const r = hero.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
         const w = Math.min(r.width, r.height * C.aspect), h = w / C.aspect; camera.aspect = C.aspect; camera.setViewOffset(w, h, -(r.left + (r.width - w) / 2), -(r.top + (r.height - h) / 2), innerWidth, innerHeight);      // 板の中の広さに合わせて置く
         if (bike) bike.object.visible = shown === S.id; contact.group.visible = !!bike?.object.visible; const e = renderer.toneMappingExposure; renderer.toneMappingExposure = 1.05; renderer.setRenderTarget(null); renderer.render(scene, camera); renderer.toneMappingExposure = e;
       },
@@ -92,5 +92,5 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
     if (!S.open || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
     else if (e.key === 'Tab') { const f = [...box.querySelectorAll('button:not(:disabled)')].filter((b) => b.offsetParent), a = document.activeElement, end = e.shiftKey ? f[0] : f.at(-1); if (a === end || !box.contains(a) || (e.shiftKey && a === title)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); } }
   });
-  return { open, close, decide, select, state: S, frame: (dt) => stage?.frame(dt), get isOpen() { return S.open; }, get list() { return list; }, get settled() { return !!stage?.ready(S.id) && !still.classList.contains('is-on'); } };
+  return { open, close, decide, select, state: S, frame: (dt) => stage?.frame(dt), get isOpen() { return S.open; }, get list() { return list; }, get settled() { return !!stage?.ready(S.id); } };
 }
