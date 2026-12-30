@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>海月の灯</title>
+<meta name="description" content="暗い水槽を漂うミズクラゲに、色がゆっくり移ろう光を当てた3D作品。深い青、紫、夕焼け、翡翠、ブラックライトの光で眺められます。">
+<meta name="theme-color" content="#02030a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2302030a'/%3E%3Cpath d='M6 16c0-6 4.5-10 10-10s10 4 10 10c-3 1.5-17 1.5-20 0z' fill='none' stroke='%23B9A6FF' stroke-width='2'/%3E%3Cpath d='M9 18c0 4-1 7 0 9M13 18.5c0 4 0 6 1 9M19 18.5c0 4 0 6-1 9M23 18c0 4 1 7 0 9' stroke='%2355e6ff' stroke-opacity='.7' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common/stage-ui.css">
+<style>
+/* VOICE: 暗い水槽の前に立ち、光の中を漂うクラゲを眺める
+   PICTURE: ほぼ黒の背景、移ろう色の光、輪郭だけ光る透けたクラゲ
+   COLOUR and TYPE: アクセントは淡い藤色 #B9A6FF。文字は Zen Kaku Gothic New
+   LAYOUT: 共通の Stage UI。左上に題、右上に今の光の色、右下に音、左下の歯車で光と画質 */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #02030a; color: #eef0f8; font: 15px/1.6 "Zen Kaku Gothic New", system-ui, sans-serif; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#status { position: fixed; inset: 0; display: grid; place-items: center; color: #c9c0ff; letter-spacing: .14em; pointer-events: none; background: radial-gradient(ellipse at 50% 30%, #1a1440 0%, #02030a 70%); }
+#status[hidden] { display: none; }
+.tag { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(6, 6, 18, .4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; letter-spacing: .14em; color: rgba(238, 240, 248, .86); }
+.tag b { font-weight: 500; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sui-accent, #B9A6FF); box-shadow: 0 0 10px var(--sui-accent, #B9A6FF); }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="暗い水槽の中を、光を受けたミズクラゲがゆっくり拍動しながら漂っています"></canvas>
+<div id="status" role="status">灯りをともしています…</div>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

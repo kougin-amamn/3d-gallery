@@ -1,0 +1,143 @@
+{
+  "ui": {
+    "title": "海月の灯",
+    "en": "Moon Jelly Lights",
+    "accent": "#B9A6FF",
+    "intro": {
+      "wide": "暗い水槽を漂うミズクラゲに、色がゆっくり移ろう光を当てています。ドラッグで回り、右下のボタンで水の音が鳴ります。",
+      "narrow": "光の中を漂うミズクラゲ。ドラッグで回れます。"
+    },
+    "introSeconds": 8,
+    "idleSeconds": 4
+  },
+  "jelly": {
+    "counts": [
+      7,
+      11,
+      16
+    ],
+    "countLabels": [
+      "少なめ",
+      "ふつう",
+      "多め"
+    ],
+    "startCount": 1,
+    "size": [
+      0.45,
+      0.85
+    ],
+    "period": [
+      1.4,
+      2.2
+    ],
+    "contract": 0.22,
+    "thrust": 0.55,
+    "drag": 1.0,
+    "sink": 0.08,
+    "bounds": {
+      "r": 4.6,
+      "yMin": -3.6,
+      "yMax": 3.4
+    },
+    "tentLen": 1.35,
+    "armLen": 0.8
+  },
+  "palettes": [
+    {
+      "id": "blue",
+      "label": "深い青",
+      "a": [
+        "#2f6bff",
+        1.0
+      ],
+      "b": [
+        "#55e6ff",
+        1.1
+      ],
+      "bg": "#01030a",
+      "uv": 0
+    },
+    {
+      "id": "violet",
+      "label": "紫",
+      "a": [
+        "#7a5cff",
+        1.0
+      ],
+      "b": [
+        "#ff7ad9",
+        1.0
+      ],
+      "bg": "#04020a",
+      "uv": 0
+    },
+    {
+      "id": "sunset",
+      "label": "夕焼け",
+      "a": [
+        "#ff8a45",
+        0.95
+      ],
+      "b": [
+        "#ff5f9e",
+        1.0
+      ],
+      "bg": "#080304",
+      "uv": 0
+    },
+    {
+      "id": "jade",
+      "label": "翡翠",
+      "a": [
+        "#22e0b0",
+        0.95
+      ],
+      "b": [
+        "#3a86ff",
+        1.0
+      ],
+      "bg": "#010607",
+      "uv": 0
+    },
+    {
+      "id": "uv",
+      "label": "ブラックライト",
+      "a": [
+        "#5b2cff",
+        0.8
+      ],
+      "b": [
+        "#9a4dff",
+        0.9
+      ],
+      "bg": "#020108",
+      "uv": 1
+    }
+  ],
+  "cycle": {
+    "hold": 24,
+    "fade": 6
+  },
+  "camera": {
+    "fov": 42,
+    "distance": 10.5,
+    "target": [
+      0,
+      -0.2,
+      0
+    ],
+    "autoRotate": 0.18,
+    "portraitPull": 1.75
+  },
+  "bloom": {
+    "strength": 1.1,
+    "radius": 0.65,
+    "threshold": 0.32
+  },
+  "snow": {
+    "count": 1400,
+    "radius": 7,
+    "height": 10,
+    "size": 0.035
+  }
+}

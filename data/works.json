@@ -6,6 +6,22 @@
   },
   "works": [
     {
+      "id": "jellyfish",
+      "title": "海月の灯",
+      "en": "Moon Jelly Lights",
+      "href": "./jellyfish/",
+      "thumb": "./assets/thumbs/jellyfish.jpg",
+      "accent": "#B9A6FF",
+      "description": "暗い水槽を漂うミズクラゲに、色がゆっくり移ろう光を当てた作品。拍動する傘の縁が光の線になり、細い触手が遅れてなびきます。深い青、紫、夕焼け、翡翠、ブラックライトの光で眺められます。",
+      "features": [
+        "拍動で縮み、ゆっくり戻る傘と、遅れてなびく触手",
+        "馬蹄形の生殖腺が光るブラックライト",
+        "光の円錐と、光の色を受けて舞うマリンスノー"
+      ],
+      "controls": "眺めるだけ・ドラッグで回る・ホイールで寄る・歯車から光の色とクラゲの数",
+      "version": "v0.1"
+    },
+    {
       "id": "botanica",
       "title": "BOTANICA 3D｜植物立体図鑑",
       "en": "Botanical 3D Atlas",
