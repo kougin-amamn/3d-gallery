@@ -1150,16 +1150,16 @@
   "starventure": {
    "title": "スターベンチャー",
    "en": "Yamaha Star Venture",
-   "pick": { "maker": "ヤマハ", "year": 2018, "cc": 1854, "ps": null, "nm": 171, "kg": 434, "swatch": [["#7a7369"], ["#8a0e20"], ["#1648bd"], ["#eceeee"]], "tone": ["銀", "赤", "青", "白"] },
+   "pick": { "maker": "ヤマハ", "year": 2018, "cc": 1854, "ps": null, "nm": 171, "kg": 434, "swatch": [["#5a5553"], ["#9a1530"], ["#1a62b8"], ["#eceeee"]], "tone": ["銀", "赤", "青", "白"] },
    "data": "./data/starventure/",
    "models": {
     "standard": {
      "file": "./models/starventure.glb",
-     "bytes": 2862876
+     "bytes": 2864552
     },
     "light": {
      "file": "./models/starventure_light.glb",
-     "bytes": 1015816
+     "bytes": 1017448
     }
    },
    "drive": {
@@ -1222,44 +1222,7 @@
      ]
     }
    },
-   "colors": [
-    {
-     "id": "gray",
-     "label": "灰",
-     "paint": {
-      "color": "#6b645b",
-      "metal": 0.62,
-      "rough": 0.26
-     }
-    },
-    {
-     "id": "red",
-     "label": "赤",
-     "paint": {
-      "color": "#7c0a1a",
-      "metal": 0.55,
-      "rough": 0.2
-     }
-    },
-    {
-     "id": "blue",
-     "label": "青",
-     "paint": {
-      "color": "#0b3fb0",
-      "metal": 0.55,
-      "rough": 0.2
-     }
-    },
-    {
-     "id": "white",
-     "label": "白",
-     "paint": {
-      "color": "#e4e6e6",
-      "metal": 0.05,
-      "rough": 0.2
-     }
-    }
-   ]
+   "colors": [{"id": "gray", "label": "灰", "paint": {"color": "#4d4a49", "metal": 0.55, "rough": 0.26}}, {"id": "red", "label": "赤", "paint": {"color": "#8b1029", "metal": 0.55, "rough": 0.2}}, {"id": "blue", "label": "青", "paint": {"color": "#1259a4", "metal": 0.55, "rough": 0.2}, "mirrorPaint": true}, {"id": "white", "label": "白", "paint": {"color": "#e6e8e8", "metal": 0.05, "rough": 0.18}}]
   },
   "niken": {
    "title": "NIKEN",

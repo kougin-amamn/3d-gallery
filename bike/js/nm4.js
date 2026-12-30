@@ -26,7 +26,7 @@ export class Nm4 extends Hayabusa {
 const TONES = [['low', '#a4a8ad', 1, .07], ['high', '#a4a8ad', 1, .07], ['ecov', '#eceeef', 1, .10], ['castsil', '#e2e4e6', 1, .15], ['edgesil', '#e8eaec', 1, .11], ['steel', '#c9cccf', 1, .22], ['rotor', '#c4c6c8', 1, .30], ['satin', '#a8a5a0', .75, .34], ['glassblk', '#060607', 0, .07], ['cover', '#26282b', .1, .50], ['plastic', '#1b1c1e', 0, .58], ['gauge', '#101113', 0, .46], ['frame', '#141517', .1, .42], ['wheelblk', '#121315', .15, .42], ['forkblk', '#17181a', .1, .44], ['satinblk', '#1c1d20', .05, .46], ['seat', '#18191b', 0, .56], ['rubber', '#161617', 0, .72], ['dark', '#050506', 0, .8], ['chain', '#6d6f71', .7, .4], ['mirror', '#b9c2c9', 1, .015], ['plate2', '#0c0d0e', 0, .4]];
 
 // 黒い部品が空の青に染まって紺色に見えないよう、映り込みと空の光の色みだけを抑える(明るさは変えない)
-function neutral(m, keep) {
+export function neutral(m, keep) {
   const base = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => {
     base.call(m, s, r); const lum = (v) => `${v} = mix(vec3(dot(${v}, vec3(.30, .59, .11))), ${v}, ${keep});`;
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#if defined(RE_IndirectDiffuse)

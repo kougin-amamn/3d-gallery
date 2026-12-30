@@ -1,6 +1,7 @@
 // スターベンチャー(2018〜2021年・北米仕様) の GLB。動き・ベルト・灯火の仕組みはハヤブサと同じで、違う所(4つの LED とフォグ・針の計器2つと7インチの画面・灯りの場所)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
+import { neutral } from './nm4.js';
 
 const SIG = ['fl', 'fr', 'rl', 'rr'];
 
@@ -8,12 +9,13 @@ export class StarVenture extends Hayabusa {
   finish(get, glass) {
     const m = this.materials; glass(m.lens, .12); m.lens.roughness = .02; glass(m.screenc, .13); m.screenc.color.set('#c9d2d6'); glass(m.smoke, .46); m.smoke.color.set('#34383c');
     for (const k of ['fl', 'fr']) { glass(m[k], .34); m[k].roughness = .1; } for (const k of ['tail', 'rl', 'rr']) { m[k].color.set('#7e0a10'); m[k].roughness = .12; } for (const k of ['low', 'high', 'drl']) { m[k].color.set('#aab4bb'); m[k].roughness = .08; m[k].metalness = .2; } m.drl.emissive.set('#eef4ff'); m.red.roughness = .14;
-    m.chrome.color.set('#dfe2e4'); m.chrome.roughness = .07; m.alu.roughness = .32; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; m.gauge.color.set('#141517'); m.gauge.roughness = .48; m.plastic.roughness = .56; m.side.roughness = .14; m.seat.roughness = .62;
-    for (const k of ['low', 'high', 'drl', 'tail', ...SIG]) grade(m[k]); get('Deflect').traverse((o) => { o.castShadow = false; });
+    m.chrome.color.set('#dfe2e4'); m.chrome.roughness = .07; m.alu.roughness = .32; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; m.gauge.color.set('#141517'); m.gauge.roughness = .48; m.plastic.roughness = .56; m.side.roughness = m.mircap.roughness = .14; this.cap = m.mircap.clone(); m.seat.roughness = .62;
+    for (const k of ['low', 'high', 'drl', 'tail', ...SIG]) grade(m[k]); for (const [k, x] of Object.entries(m)) neutral(x, /^(chrome|mirror)$/.test(k) ? .5 : .1);      // 空の青と路面の色が車体に乗って、灰が緑がかり、黒が紺に見えるのを抑える
+    get('Deflect').traverse((o) => { o.castShadow = false; });
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .88, .92], eyes: [[-.125, .89, .90], [.125, .89, .90]], eye: .60, tail: [0, .90, -1.55], tailSize: .60, front: [.43, 1.162, .68], rear: [.245, .53, -1.26] }); }
-  setColor(c) { const m = this.materials.paint; m.color.set(c.paint.color); m.metalness = c.paint.metal; m.roughness = c.paint.rough; }
+  setColor(c) { const m = this.materials.paint; m.color.set(c.paint.color); m.metalness = c.paint.metal; m.roughness = c.paint.rough; const k = this.materials.mircap, from = c.mirrorPaint ? m : this.cap; k.color.copy(from.color); k.metalness = from.metalness; k.roughness = from.roughness; }      // 青だけは、ミラーのカバーも車体と同じ色
   glow(on) {         // ロー: 内側の2つとフォグ、ハイ: 外側の2つも(どちらがどちらかは推定)。箱の左右の赤い灯りは尾灯を兼ね、合図のときだけだいだいに変わる
     super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high', t = m.tail.emissiveIntensity; m.low.emissiveIntensity = lit ? 2.0 : 0; m.high.emissiveIntensity = high ? 2.2 : lit ? .55 : 0; m.high.opacity = 1; m.drl.emissiveIntensity = lit ? 1.5 : 0;
     const L = on && this.signal === 'left', R = on && this.signal === 'right', back = t ? 1.0 + t * .45 : 0; m.tail.emissiveIntensity = back; for (const [k, v] of [['fl', L], ['fr', R]]) { m[k].emissive.set('#ff6a08'); m[k].emissiveIntensity = v ? 2.4 : 0; m[k].opacity = v ? .85 : .32; m[k].color.set(v ? '#ff8a2a' : '#cfd4d6'); }
