@@ -1,4 +1,4 @@
-/* 乗り換えの画面(ガレージ)。3D は下のキャンバスに描き、この板は透明な所から見せる */
+/* 車種選択の画面(ガレージ)。3D は下のキャンバスに描き、この板は透明な所から見せる */
 .gar { --ink: #f1f3f5; --sub: #b6bcc4; --line: #4a5059; --card: #1d2127; --lit: #262b33; --go: #ffb25a;
   position: fixed; inset: 0; z-index: 50; box-sizing: border-box; display: grid; gap: 10px 24px; color: var(--ink); font: 500 15px/1.5 "Zen Kaku Gothic New", system-ui, sans-serif;
   grid-template: "head head head" auto "side hero info" minmax(0, 1fr) "strip strip strip" auto / 214px minmax(0, 1fr) 300px;
@@ -42,7 +42,7 @@
 .gar-stat i { height: 8px; border-radius: 2px; background: #2f353e; overflow: hidden; }
 .gar-stat i::before { content: ""; display: block; height: 100%; width: var(--w); background: var(--ink); transition: width .35s cubic-bezier(.2, .7, .2, 1); }
 .gar-stat dd { margin: 0; text-align: right; } .gar-stat b { font-size: 20px; line-height: 1.2; } .gar-stat small { margin-left: 4px; font-size: 13px; color: var(--sub); }
-.gar-color p { color: var(--ink); font-size: 15px; margin-bottom: 6px; } .gar-color p span { margin-right: 10px; font-size: 14px; color: var(--sub); }
+.gar-color p { color: var(--ink); font-size: 15px; margin-bottom: 6px; } .gar-color p span { margin-right: 10px; font-size: 14px; color: var(--sub); } .gar-color em { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--go); border-radius: 4px; color: var(--go); font-style: normal; font-size: 12px; white-space: nowrap; }
 .gar .gar-go { min-height: 58px; border-radius: 6px; background: var(--go); color: #1b1206; font-size: 18px; font-weight: 700; }
 .gar .gar-go:hover { background: #ffc27c; } .gar .gar-go:disabled { background: #6b5a42; color: #f1e4d0; cursor: progress; }
 .gar-strip { grid-area: strip; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px 3px 10px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; min-height: 139px; align-items: flex-start; }
@@ -69,7 +69,7 @@
   .gar-sizes { grid-template-columns: repeat(4, 1fr); } .gar-sizes button { font-size: 13px; }
   .gar-info { align-self: auto; gap: 8px; } .gar-info h3 { font-size: 23px; } .gar-info p { font-size: 13px; }
   .gar-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .gar-stat { display: flex; flex-direction: column; align-items: stretch; gap: 1px; } .gar-stat dt { font-size: 12px; } .gar-stat dd { text-align: left; order: 1; white-space: nowrap; } .gar-stat i { order: 2; height: 5px; } .gar-stat b { font-size: 18px; } .gar-stat small { font-size: 12px; margin-left: 2px; }
-  .gar-color { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .gar-color p { order: 1; margin: 0; text-align: right; } .gar-color p span { display: none; }
+  .gar-color { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .gar-color p { order: 1; margin: 0; text-align: right; } .gar-color p span { display: none; } .gar-info .gar-dots { flex: none; flex-wrap: nowrap; }
   .gar .gar-go { min-height: 52px; } .gar-strip { min-height: 0; margin: 0 -16px; padding: 3px 16px 2px; scrollbar-width: none; } .gar-strip::-webkit-scrollbar { display: none; }
   .gar-strip button { flex-basis: 116px; padding: 2px 5px 6px; } .gar-strip span { font-size: 12px; } .gar-step { width: 46px; height: 46px; }
 }

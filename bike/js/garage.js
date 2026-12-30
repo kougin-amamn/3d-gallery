@@ -1,4 +1,4 @@
-// 乗り換えの画面(ガレージ): メーカー・排気量・色でしぼりこみ、選んだバイクを専用の照明の中で回して見る。値は data/bike.json の pick、見た目は garage.css
+// 車種選択の画面(ガレージ): メーカー・排気量・色でしぼりこみ、選んだバイクを専用の照明の中で回して見る。値は data/bike.json の pick、見た目は garage.css
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeContact } from './contact.js';
@@ -23,7 +23,7 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
   const colorNow = (id) => S.color[id] ?? colorOf(id); let list = [], stage = null, back = null, busy = false;
 
   // ---------- 画面 ----------
-  const box = el('section', 'gar'), head = el('div', 'gar-head'), title = el('h2', null, 'バイクを選ぶ'), side = el('div', 'gar-side'), hero = el('div', 'gar-hero'), wait = el('div', 'gar-wait'), info = el('div', 'gar-info'), strip = el('div', 'gar-strip'), say = el('p', 'gar-sr');
+  const box = el('section', 'gar'), head = el('div', 'gar-head'), title = el('h2', null, '車種選択'), side = el('div', 'gar-side'), hero = el('div', 'gar-hero'), wait = el('div', 'gar-wait'), info = el('div', 'gar-info'), strip = el('div', 'gar-strip'), say = el('p', 'gar-sr');
   box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); title.id = 'gar-title'; box.setAttribute('aria-labelledby', title.id); title.tabIndex = -1; say.setAttribute('role', 'status'); wait.innerHTML = '<i aria-hidden="true"></i><span>読み込み中</span>'; wait.hidden = true;
   const filter = button('gar-line gar-filter', 'しぼりこみ', () => { const on = side.classList.toggle('is-more'); filter.setAttribute('aria-expanded', on); }); filter.setAttribute('aria-expanded', 'false'); head.append(title, filter, button('gar-line', 'もどる', () => close()));
   const group = (cls, name, more) => { const g = el('div', more ? 'gar-more' : null), h = el('h3', null, name), r = el('div', cls); h.id = cls; r.setAttribute('role', 'group'); r.setAttribute('aria-labelledby', h.id); g.append(h, r); side.append(g); return r; };
@@ -46,12 +46,13 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
   }
   function select(id) {
     S.id = id; const b = bikes[id], p = b.pick, c = colorNow(id); by.textContent = `${short(p.maker)}・${p.year}年`; name.textContent = b.title; bars.forEach((f) => f(p));
-    dots.replaceChildren(...p.swatch.map((w, i) => { const d = button(null, null, () => { S.color[id] = i; tint(); }); d.style.setProperty('--c', paint(w)); d.setAttribute('aria-label', b.colors?.[i].label ?? '黒'); return d; }));
+    dots.replaceChildren(...p.swatch.map((w, i) => { const d = button(null, null, () => { S.color[id] = i; tint(); }); d.style.setProperty('--c', paint(w)); d.setAttribute('aria-label', (b.colors?.[i].label ?? '黒') + (b.colors && !i ? '(おすすめ)' : '')); return d; }));
     for (const x of strip.querySelectorAll('button[data-id]')) { mark(x, x.dataset.id === id); if (x.dataset.id === id) { const l = x.offsetLeft - strip.offsetLeft, r = l + x.offsetWidth; if (l < strip.scrollLeft || r > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: l - (strip.clientWidth - x.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } }
     tint(); stage?.show(id);
   }
   function tint() {      // 色だけを替える
-    const id = S.id, c = colorNow(id); colorName.replaceChildren(el('span', null, '色'), bikes[id].colors?.[c].label ?? '黒'); [...dots.children].forEach((d, i) => mark(d, i === c)); const im = strip.querySelector(`button[data-id="${id}"] img`); if (im && !im.src.endsWith(shot(id, c).slice(1))) im.src = shot(id, c); stage?.dress();
+    const id = S.id, c = colorNow(id); colorName.replaceChildren(el('span', null, '色'), bikes[id].colors?.[c].label ?? '黒'); if (bikes[id].colors && !c) colorName.append(el('em', null, 'おすすめ'));      // 色は、おすすめを先頭に並べてある
+     [...dots.children].forEach((d, i) => mark(d, i === c)); const im = strip.querySelector(`button[data-id="${id}"] img`); if (im && !im.src.endsWith(shot(id, c).slice(1))) im.src = shot(id, c); stage?.dress();
   }
 
   // ---------- 3D: 照明・床・カメラ ----------
