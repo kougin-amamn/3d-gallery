@@ -19,16 +19,16 @@ async function main() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(), C = cfg.camera;
-  const camera = new THREE.PerspectiveCamera(C.fov, 1, 0.1, 200);
-  const jellies = createJellies(cfg), tank = createTank(cfg, jellies.U);
+  const camera = new THREE.PerspectiveCamera(C.fov, 1, 0.03, 100);
+  const jellies = await createJellies(cfg), tank = createTank(cfg, jellies.U);
   scene.add(tank.group, jellies.group);
   const sound = createSound();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const controls = new OrbitControls(camera, canvas);
-  Object.assign(controls, { enableDamping: true, dampingFactor: 0.06, enablePan: false, minDistance: 4, maxDistance: 16, autoRotate: !reduced, autoRotateSpeed: C.autoRotate, rotateSpeed: 0.5 });
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.06, enablePan: false, minDistance: C.minDistance, maxDistance: C.maxDistance, autoRotate: !reduced, autoRotateSpeed: C.autoRotate, rotateSpeed: 0.5 });
   controls.target.fromArray(C.target);
-  camera.position.set(0, 0.6, C.distance).add(controls.target);
+  camera.position.set(0, 0.25, C.distance).add(controls.target);
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
@@ -79,7 +79,7 @@ async function main() {
     renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
     bloom.resolution.set(w / 2, h / 2);
     camera.aspect = asp; camera.updateProjectionMatrix();
-    controls.minDistance = 4 * (asp < 1 ? C.portraitPull : 1); controls.maxDistance = 16 * (asp < 1 ? C.portraitPull : 1);
+    controls.maxDistance = C.maxDistance * (asp < 1 ? C.portraitPull : 1);
     if (asp < 1 && camera.position.distanceTo(controls.target) < C.distance * C.portraitPull * 0.9) camera.position.sub(controls.target).setLength(C.distance * C.portraitPull).add(controls.target);
     tank.uPx.value = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   }
@@ -100,14 +100,14 @@ async function main() {
   let last = performance.now();
   function loop(now) { requestAnimationFrame(loop); const dt = Math.min((now - last) / 1000, 0.1); last = now; if (paused) return; frame(dt); autoQuality(dt); }
   // 最初の位置を落ち着かせる(数秒ぶん進める)
-  for (let i = 0; i < 120; i++) jellies.update(i / 30, 1 / 30);
-  t = 4; stepLight(0); frame(0);
+  for (let i = 0; i < 300; i++) jellies.update(i / 30, 1 / 30);
+  t = 10; stepLight(0); frame(0);
   statusEl.hidden = true;
   requestAnimationFrame(loop);
   addEventListener('pagehide', () => { jellies.dispose(); tank.dispose(); composer.dispose(); sound.dispose?.(); renderer.dispose(); });
 
   window.__jelly = {
-    ready: true, renderer, scene, camera, controls, composer, bloom,
+    ready: true, renderer, scene, camera, controls, composer, bloom, jellies,
     pause() { paused = true; }, resume() { paused = false; last = performance.now(); },
     advance(sec, step = 1 / 30) { let s = sec; while (s > 1e-6) { const d = Math.min(step, s); t += d; stepLight(d); jellies.update(t, d); s -= d; } controls.update(0); composer.render(0); },
     setPalette(i) { mode = i; stepLight(0); frame(0); }, setCount: (n) => jellies.setCount(n), setQuality,

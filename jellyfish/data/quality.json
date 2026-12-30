@@ -3,14 +3,38 @@
   "downFps": 40,
   "upFps": 57,
   "options": [
-    { "id": "auto", "label": "自動" },
-    { "id": "low", "label": "低" },
-    { "id": "medium", "label": "中" },
-    { "id": "high", "label": "高" }
+    {
+      "id": "auto",
+      "label": "自動"
+    },
+    {
+      "id": "low",
+      "label": "低"
+    },
+    {
+      "id": "medium",
+      "label": "中"
+    },
+    {
+      "id": "high",
+      "label": "高"
+    }
   ],
   "levels": {
-    "low": { "name": "低", "dpr": 1, "strands": 64 },
-    "medium": { "name": "中", "dpr": 1.5, "strands": 96 },
-    "high": { "name": "高", "dpr": 2, "strands": 128 }
+    "low": {
+      "name": "低",
+      "dpr": 1,
+      "strands": 160
+    },
+    "medium": {
+      "name": "中",
+      "dpr": 1.5,
+      "strands": 288
+    },
+    "high": {
+      "name": "高",
+      "dpr": 2,
+      "strands": 384
+    }
   }
 }

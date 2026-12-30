@@ -4,17 +4,17 @@
     "en": "Moon Jelly Lights",
     "accent": "#B9A6FF",
     "intro": {
-      "wide": "暗い水槽を漂うミズクラゲに、色がゆっくり移ろう光を当てています。ドラッグで回り、右下のボタンで水の音が鳴ります。",
-      "narrow": "光の中を漂うミズクラゲ。ドラッグで回れます。"
+      "wide": "円柱の水槽を漂うミズクラゲ。形は写真から測ってBlenderで作り、拍動は論文の数値で動かしています。ドラッグで回り、右下のボタンで水の音が鳴ります。",
+      "narrow": "円柱の水槽を漂うミズクラゲ。ドラッグで回れます。"
     },
     "introSeconds": 8,
     "idleSeconds": 4
   },
   "jelly": {
     "counts": [
-      7,
-      11,
-      16
+      6,
+      10,
+      14
     ],
     "countLabels": [
       "少なめ",
@@ -23,24 +23,9 @@
     ],
     "startCount": 1,
     "size": [
-      0.45,
-      0.85
-    ],
-    "period": [
-      1.4,
-      2.2
-    ],
-    "contract": 0.22,
-    "thrust": 0.55,
-    "drag": 1.0,
-    "sink": 0.08,
-    "bounds": {
-      "r": 4.6,
-      "yMin": -3.6,
-      "yMax": 3.4
-    },
-    "tentLen": 1.35,
-    "armLen": 0.8
+      0.14,
+      0.24
+    ]
   },
   "palettes": [
     {
@@ -119,25 +104,43 @@
     "fade": 6
   },
   "camera": {
-    "fov": 42,
-    "distance": 10.5,
+    "fov": 34,
+    "distance": 4.0,
     "target": [
       0,
-      -0.2,
+      -0.12,
       0
     ],
-    "autoRotate": 0.18,
-    "portraitPull": 1.75
+    "autoRotate": 0.12,
+    "portraitPull": 1.6,
+    "minDistance": 1.15,
+    "maxDistance": 6
   },
   "bloom": {
-    "strength": 1.1,
-    "radius": 0.65,
-    "threshold": 0.32
+    "strength": 0.6,
+    "radius": 0.55,
+    "threshold": 0.35
   },
   "snow": {
-    "count": 1400,
-    "radius": 7,
-    "height": 10,
-    "size": 0.035
+    "count": 900,
+    "size": 0.006
+  },
+  "kinematics": {
+    "note": "設計書 4 の動きの表。period は直径 0.14m と 0.24m のときの周期(秒)、stride は1回で進む距離(D)、turn は1回の縮みで曲がれる量、sink は沈む速さ(m/s)",
+    "period": [
+      2.4,
+      4.2
+    ],
+    "stride": 0.3,
+    "turn": 0.9,
+    "sink": 0.002
+  },
+  "tank": {
+    "note": "円柱の水槽(m)。swirl は壁ぎわの水の速さ(m/s)",
+    "radius": 0.6,
+    "height": 1.8,
+    "base": 0.35,
+    "cap": 0.08,
+    "swirl": 0.025
   }
 }
