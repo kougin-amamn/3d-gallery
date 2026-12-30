@@ -161,7 +161,7 @@
    ]
   }
  ],
- "note": "仕向け地と年式で少し違います。両方ある値はかっこに書きました。形は2022年の北米仕様の写真から測っています。",
+ "note": "仕向け地と年式で少し違います。両方ある値はかっこに書きました。形は2022年の北米仕様の写真から測り、色「橙 2026」だけは2026年型の写真から測って部品を替えています。表の値は2022年型のものです。",
  "sources": [
   {
    "name": "Harley-Davidson(ナイトスター 諸元・英語)",
@@ -170,6 +170,6 @@
   {
    "name": "Motorcycle.com(2022年 発表時の記事と写真・英語)",
    "url": "https://www.motorcycle.com/new-model-preview/2022-harley-davidson-nightster-rh975-first-look.html"
-  }
+  }, { "name": "House of Thunder(2026年 ブラッドオレンジの写真・英語)", "url": "https://www.houseofthunderhd.com/Motorcycles-Harley-Davidson-Nightster-2026-Morgan-Hill-CA-3257c67d-7d8b-4e2c-9c60-b3620089aa64" }
  ]
 }

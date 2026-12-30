@@ -31,7 +31,8 @@
     "env": 1.75,
     "heat": 0.9
    },
-   "bright": { "names": ["rotor", "ftube", "castsil"], "self": 0.3, "tone": 1, "max": 0.8, "metal": 0.35, "rough": 0.2, "env": 1.7 },
+   "bright": { "names": ["rotor", "ftube", "castsil", "edgesil"], "self": 0.3, "tone": 1, "max": 0.8, "metal": 0.35, "rough": 0.2, "env": 1.7 },
+   "shield": { "names": ["ecov"], "self": 0.35, "tone": 1, "max": 0.82, "metal": 0.9, "rough": 0.1, "env": 2.0 },
    "alu": {
     "names": [
      "alu",
@@ -1274,11 +1275,11 @@
    "models": {
     "standard": {
      "file": "./models/nightster.glb",
-     "bytes": 2537152
+     "bytes": 2799292
     },
     "light": {
      "file": "./models/nightster_light.glb",
-     "bytes": 832844
+     "bytes": 974368
     }
    },
    "drive": {
@@ -1357,7 +1358,10 @@
    "colors": [
     {
      "id": "red",
-     "label": "赤",
+     "label": "赤 2022",
+     "year": 2022,
+     "fender": { "color": "#0b0b0c", "metal": 0, "rough": 0.13 },
+     "cover": { "color": "#2a2b2d", "metal": 0, "rough": 0.44 },
      "paint": {
       "color": "#ad070b",
       "metal": 0,
@@ -1371,7 +1375,10 @@
     },
     {
      "id": "gray",
-     "label": "灰",
+     "label": "灰 2022",
+     "year": 2022,
+     "fender": { "color": "#0b0b0c", "metal": 0, "rough": 0.13 },
+     "cover": { "color": "#2a2b2d", "metal": 0, "rough": 0.44 },
      "paint": {
       "color": "#6c6e70",
       "metal": 0.05,
@@ -1385,7 +1392,10 @@
     },
     {
      "id": "black",
-     "label": "黒",
+     "label": "黒 2022",
+     "year": 2022,
+     "fender": { "color": "#0b0b0c", "metal": 0, "rough": 0.13 },
+     "cover": { "color": "#2a2b2d", "metal": 0, "rough": 0.44 },
      "paint": {
       "color": "#070708",
       "metal": 0,
@@ -1396,6 +1406,15 @@
       "metal": 0,
       "rough": 0.2
      }
+    },
+    {
+     "id": "orange",
+     "label": "橙 2026",
+     "year": 2026,
+     "paint": { "color": "#dc2604", "metal": 0, "rough": 0.14 },
+     "side": { "color": "#0a0a0b", "metal": 0, "rough": 0.16 },
+     "fender": { "color": "#dc2604", "metal": 0, "rough": 0.14 },
+     "cover": { "color": "#0b0b0c", "metal": 0, "rough": 0.12 }
     }
    ]
   }

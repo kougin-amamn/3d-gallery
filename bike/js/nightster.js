@@ -1,4 +1,4 @@
-// ナイトスター RH975(2022年〜) の GLB。動き・ベルト・灯火の仕組みはハヤブサと同じで、違う所(丸い1灯・尾灯を兼ねる後ろの合図・丸い計器・灯りの場所)だけをここに書く
+// ナイトスター RH975(2022年型と2026年型) の GLB。動き・ベルト・灯火の仕組みはハヤブサと同じで、違う所(丸い1灯・尾灯を兼ねる後ろの合図・丸い計器・灯りの場所)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
 
@@ -6,10 +6,15 @@ const SIG = ['fl', 'fr', 'rl', 'rr'];
 
 export class Nightster extends Hayabusa {
   constructor(gltf, rig) {        // 計器と前の灯りはハンドルと一緒に回る
-    super(gltf, rig); this.turn(0); this.object.updateMatrixWorld(true); this.object.traverse((o) => { if (o.isMesh && o.material === this.materials.accent2) fade(o); }); this.steer.attach(this.meter.mesh); this.steer.attach(this.lights.head); this.pose();
+    super(gltf, rig); this.turn(0); this.object.updateMatrixWorld(true); this.object.traverse((o) => { if (o.isMesh && o.material === this.materials.accent2) fade(o); }); this.sortYears(); this.steer.attach(this.meter.mesh); this.steer.attach(this.lights.head); this.pose();
+  }
+  // 年式で違う部品: 名前の終わりが A = 2022年型だけ、B = 2026年型だけ。形は同じで仕上げだけ違う部品(排気管のカバー・エンジン)は材質を入れ替える
+  sortYears() {
+    const get = (n) => this.object.getObjectByName(n), all = (k) => ['Body', 'Steer', 'WheelF', 'WheelR'].map((n) => get(n + k)).filter(Boolean), m = this.materials; this.years = { 2022: [...all('A'), get('TailLamp')], 2026: all('B') }; this.swaps = [];
+    this.object.traverse((o) => { if (o.isMesh) for (const [a, b] of [[m.exshield, m.ecov], [m.castsil, m.engblk]]) if (o.material === a) this.swaps.push({ o, 2022: a, 2026: b }); });
   }
   finish(get, glass) {
-    const m = this.materials; glass(m.lens, .10); m.lens.roughness = .02; if (m.clear) glass(m.clear, .28);
+    const m = this.materials; m.ecov = twin(m.exshield, 'ecov'); m.engblk = twin(m.castsil, 'engblk'); glass(m.lens, .10); m.lens.roughness = .02; if (m.clear) glass(m.clear, .28);
     for (const k of SIG) { glass(m[k], .34); m[k].roughness = .08; } for (const k of ['low', 'high']) { m[k].color.set('#8d9499'); m[k].roughness = .14; } m.drl.color.set('#c6cbcf'); m.drl.emissive.set('#eef4ff'); m.tail.color.set('#e01008'); m.tail.roughness = .14;
     m.red.color.set('#e01008'); m.amber.color.set('#ff8a00'); m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015;
     for (const [k, c, metal, rough] of TONES) if (m[k]) { m[k].color.set(c); m[k].metalness = metal; m[k].roughness = rough; }
@@ -20,7 +25,10 @@ export class Nightster extends Hayabusa {
   newLights() {       // 尾灯は左右の後ろの合図が兼ねるので、赤い光を両側に置く
     const l = makeLights({ lamp: [0, .864, .66], eyes: [[0, .864, .64]], eye: .62, tail: [.2, .668, -1.0], tailSize: .34, front: [.204, .809, .61], rear: [.2, .668, -1.0] }), a = l.back.children[0], b = a.clone(); b.position.x *= -1; b.onBeforeRender = () => { b.scale.copy(a.scale); }; l.back.add(b); return l;
   }
-  setColor(c) { const m = this.materials; for (const [k, v] of [['paint', c.paint], ['accent2', c.side]]) { m[k].color.set(v.color); m[k].metalness = v.metal; m[k].roughness = v.rough; } }
+  setColor(c) {
+    const m = this.materials, year = c.year ?? 2022; for (const [y, list] of Object.entries(this.years)) for (const o of list) o.visible = Number(y) === year; for (const x of this.swaps) x.o.material = x[year];
+    for (const [k, v] of [['paint', c.paint], ['accent2', c.side], ['fender', c.fender], ['sidecov', c.cover]]) { m[k].color.set(v.color); m[k].metalness = v.metal; m[k].roughness = v.rough; }
+  }
   glow(on) {         // ロー: 下の鏡、ハイ: 上も。まわりの細い輪はいつも点く。後ろの合図は尾灯とブレーキ灯を兼ね、合図のときだけだいだいに変わる
     super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high', back = m.tail.emissiveIntensity; m.low.emissiveIntensity = lit ? .5 : 0; m.high.emissiveIntensity = high ? 1.6 : lit ? .04 : 0; m.high.opacity = 1; m.drl.emissiveIntensity = lit ? 1.7 : 0; m.tail.emissiveIntensity = 0;
     const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['fr', R]]) { m[k].emissive.set('#ff6a08'); m[k].emissiveIntensity = v ? 2.6 : lit ? .7 : 0; m[k].opacity = v ? .9 : lit ? .6 : .34; m[k].color.set(v || lit ? '#ff9a3a' : '#cfd4d6'); }
@@ -29,7 +37,9 @@ export class Nightster extends Hayabusa {
 }
 
 // 写真の色に合わせた値: [材質, 色, 金属らしさ, 粗さ]
-const TONES = [['blackgl', '#0b0b0c', 0, .13], ['coverblk', '#2a2b2d', 0, .44], ['forkblk', '#1d1e20', 0, .42], ['wheelblk', '#141415', 0, .38], ['frame', '#101011', 0, .34], ['gauge', '#0d0d0e', 0, .5], ['plastic', '#1b1c1d', 0, .55], ['exblk', '#2f3032', .2, .40], ['seat', '#2b2a29', 0, .62], ['rubber', '#171718', 0, .8], ['plate2', '#121213', 0, .5], ['satinblk', '#1c1d1e', 0, .45], ['rotor', '#d2d3d4', .3, .28], ['ftube', '#dcddde', .3, .16], ['castsil', '#b9babb', .3, .36]];
+const TONES = [['blackgl', '#0b0b0c', 0, .13], ['coverblk', '#2a2b2d', 0, .44], ['forkblk', '#1d1e20', 0, .42], ['wheelblk', '#141415', 0, .38], ['frame', '#101011', 0, .34], ['gauge', '#0d0d0e', 0, .5], ['plastic', '#1b1c1d', 0, .55], ['exblk', '#2f3032', .2, .40], ['seat', '#2b2a29', 0, .62], ['rubber', '#171718', 0, .8], ['plate2', '#121213', 0, .5], ['satinblk', '#1c1d1e', 0, .45], ['rotor', '#d2d3d4', .3, .28], ['ftube', '#dcddde', .3, .16], ['castsil', '#b9babb', .3, .36], ['engblk', '#38383a', .2, .40], ['exshield', '#2f3032', .2, .40], ['ecov', '#f1f2f3', 1, .06], ['edgesil', '#cfd0d1', .3, .30], ['line26', '#85878a', 0, .4]];
+
+function twin(src, name) { const n = src.clone(); n.name = name; n.onBeforeCompile = src.onBeforeCompile; n.customProgramCacheKey = src.customProgramCacheKey; return n; }
 
 // 黒や銀の部品が空の青に染まって紺色に見えないよう、映り込みと空の光の色みだけを抑える(明るさは変えない)
 function neutral(m, faded) {
@@ -46,9 +56,9 @@ function neutral(m, faded) {
   };
   m.customProgramCacheKey = () => `${key}-nightster${faded ? '-fade' : ''}`;
 }
-// タンクの横の濃い面は、前が濃く後ろへ向かって薄くなる
+// タンクの横の濃い面は、前が濃く後ろへ向かって薄くなる(2026年型は濃い所が広い)
 function fade(o) {
-  const p = o.geometry.attributes.position, v = new THREE.Vector3(), a = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); a[i] = THREE.MathUtils.smoothstep(v.z, -.15, .17) * .97; } o.geometry.setAttribute('fade', new THREE.BufferAttribute(a, 1));
+  let late = false; for (let p = o; p; p = p.parent) late ||= p.name === 'BodyB'; const [z0, z1] = late ? [-.09, .11] : [-.15, .17], p = o.geometry.attributes.position, v = new THREE.Vector3(), a = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); a[i] = THREE.MathUtils.smoothstep(v.z, z0, z1) * .97; } o.geometry.setAttribute('fade', new THREE.BufferAttribute(a, 1));
 }
 
 // 灯りの部品の頂点カラーには、場所ごとの明るさ(反射鏡の明るい所と暗い所)が入っている
