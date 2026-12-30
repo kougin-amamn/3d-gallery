@@ -6,6 +6,22 @@
   },
   "works": [
     {
+      "id": "botanica",
+      "title": "BOTANICA 3D｜植物立体図鑑",
+      "en": "Botanical 3D Atlas",
+      "href": "./botanica/",
+      "thumb": "./botanica/assets/cherry.webp",
+      "accent": "#9DBF8F",
+      "description": "ソメイヨシノとカナリーヤシの高精細3D図鑑。樹冠、幹・根、花の標本を観察できます。",
+      "features": [
+        "ソメイヨシノ V3・カナリーヤシ V2",
+        "必要時だけモデルを読み込み、軽量・高精細を切り替え",
+        "部位別観察とGLBモデル保存"
+      ],
+      "controls": "ドラッグで回転・ピンチやホイールで拡大・十字キーで回転",
+      "version": "v1.0"
+    },
+    {
       "id": "forest",
       "title": "木漏れ日の水中林",
       "en": "Sunlit Underwater Forest",
