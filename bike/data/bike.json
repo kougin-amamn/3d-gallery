@@ -1458,6 +1458,31 @@
      "gold": { "color": "#d8bd7c", "metal": 0.55, "rough": 0.3 }
     }
    ]
+  },
+  "nm4": {
+   "title": "NM4-01",
+   "en": "Honda NM4-01 (2014)",
+   "data": "./data/nm4/",
+   "models": {
+    "standard": { "file": "./models/nm4.glb", "bytes": 1928788 },
+    "light": { "file": "./models/nm4_light.glb", "bytes": 972152 }
+   },
+   "drive": {
+    "note": "変速比は諸元の値。始動直後の1580回転は純正マフラーの録音から測った値で、暖まった後の1200回転・自動変速(DCT)の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
+    "idle": 1200, "cold": 1580, "warm": 7, "crank": 0.55, "primary": 1.921, "final": 2.294,
+    "gears": [2.666, 1.904, 1.454, 1.2, 1.033, 0.864],
+    "wheel": 1.946, "up": 2700, "upHard": 5600, "down": 1450, "shift": 0.12, "blip": 3800, "redline": 6500, "pull": 4.2, "brake": 5.4
+   },
+   "ride": { "speeds": [40, 60, 80, 110], "speed": 1, "accel": 3.6, "brake": 3.6, "stop": 4.8, "maxLeanDeg": 30, "top": 68 },
+   "exhaust": [-0.264, 0.406, -0.93],
+   "tips": [{"at": [-0.264, 0.406, -0.93], "dir": [0, 0.23, -0.97]}],
+   "vapor": 1.0,
+   "heat": { "at": [0, 0.42, 0.10], "radius": 0.2 },
+   "views": { "cockpit": { "pos": [0, 1.36, -0.40], "target": [0, 0.98, 1.0] } },
+   "colors": [
+    { "id": "black", "label": "つや消し黒", "paint": { "color": "#303236", "metal": 0.35, "rough": 0.46 } },
+    { "id": "white", "label": "白", "paint": { "color": "#e9ebec", "metal": 0, "rough": 0.16 } }
+   ]
   }
  },
  "ride": {
