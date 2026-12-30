@@ -197,7 +197,7 @@ export function createStageUI(opt) {
   function setHidden(h) { root.classList.toggle('is-hidden', h); if (h) setOpen(false); }
   gear.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
   addEventListener('keydown', (e) => {
-    if (e.target.closest?.('input, textarea, select')) return;
+    if (root.inert || e.target.closest?.('input, textarea, select')) return;   // 別の画面が上にある間は動かさない
     if (e.key === 'Escape') { setOpen(false); }
     else if (e.key === 's' || e.key === 'S') { setOpen(!panel.classList.contains('is-open')); }
     else if (e.key === 'h' || e.key === 'H') { setHidden(!root.classList.contains('is-hidden')); }
