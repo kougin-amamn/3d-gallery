@@ -237,7 +237,7 @@
   "hayabusa": {
    "title": "ハヤブサ",
    "en": "Suzuki Hayabusa",
-   "pick": { "maker": "スズキ", "year": 2026, "cc": 1339, "ps": 188, "nm": 149, "kg": 262, "swatch": [["#0a0b0e", "#c0852c"], ["#a4a9ae", "#b3121b"], ["#eceeef", "#2456b8"], ["#0a0b0e"]], "tone": ["黒", "銀", "白", "黒"] },
+   "pick": { "maker": "スズキ", "year": 2026, "cc": 1339, "ps": 188, "nm": 149, "kg": 262, "swatch": [["#0a0b0e", "#c0852c"], ["#a4a9ae", "#b3121b"], ["#eceeef", "#24397c"], ["#0a0b0e"]], "tone": ["黒", "銀", "白", "黒"] },
    "data": "./data/hayabusa/",
    "models": {
     "standard": {
@@ -357,7 +357,7 @@
       "rough": 0.1
      },
      "accent": {
-      "color": "#0b2fa0",
+      "color": "#14245c",
       "metal": 0.6,
       "rough": 0.22
      },
@@ -375,6 +375,7 @@
       "metal": 0.1,
       "rough": 0.07
      },
+     "trim": { "color": "#a80a14", "metal": 0.4, "rough": 0.2 },
      "accent": {
       "color": "#0d0e10",
       "metal": 0.4,
@@ -391,7 +392,7 @@
   "cbr250rr": {
    "title": "CBR250RR",
    "en": "Honda CBR250RR",
-   "pick": { "maker": "ホンダ", "year": 2025, "cc": 249, "ps": 42, "nm": 25, "kg": 168, "swatch": [["#c81226", "#2747b8", "#f2f2f0"], ["#eceeef", "#9c1f5a"], ["#8b8781"], ["#33363b"]], "tone": ["赤", "白", "銀", "黒"] },
+   "pick": { "maker": "ホンダ", "year": 2025, "cc": 249, "ps": 42, "nm": 25, "kg": 168, "swatch": [["#c81226", "#2747b8", "#f2f2f0"], ["#eceeef", "#9c1f5a"], ["#7f7d7a"], ["#2b2d31"]], "tone": ["赤", "白", "銀", "黒"] },
    "data": "./data/cbr250rr/",
    "models": {
     "standard": {
@@ -499,7 +500,7 @@
      "label": "つや消し銀",
      "decal": "DecalS",
      "paint": {
-      "color": "#69635e",
+      "color": "#605f5d",
       "metal": 0.55,
       "rough": 0.42
      },
@@ -514,7 +515,7 @@
      "label": "つや消し黒",
      "decal": "DecalK",
      "paint": {
-      "color": "#4a4d52",
+      "color": "#34363a",
       "metal": 0.45,
       "rough": 0.4
      },
@@ -608,7 +609,7 @@
      "id": "red",
      "label": "赤×白",
      "paint": {
-      "color": "#a80d16",
+      "color": "#960b14",
       "metal": 0.12,
       "rough": 0.09
      },
@@ -656,7 +657,7 @@
      "id": "solid",
      "label": "赤一色",
      "paint": {
-      "color": "#c20a12",
+      "color": "#ac0910",
       "metal": 0.08,
       "rough": 0.09
      }
@@ -666,7 +667,7 @@
   "dragstar250": {
    "title": "ドラッグスター250",
    "en": "Yamaha DragStar 250",
-   "pick": { "maker": "ヤマハ", "year": 2008, "cc": 248, "ps": 20, "nm": 19, "kg": 160, "swatch": [["#eceff0", "#0c0d0f"], ["#6a6e72"], ["#8a0e17"], ["#0a0b0d"]], "tone": ["白", "銀", "赤", "黒"] },
+   "pick": { "maker": "ヤマハ", "year": 2008, "cc": 248, "ps": 20, "nm": 19, "kg": 160, "swatch": [["#eceff0", "#0c0d0f"], ["#505357"], ["#8a0e17"], ["#0a0b0d"]], "tone": ["白", "銀", "赤", "黒"] },
    "data": "./data/dragstar250/",
    "models": {
     "standard": {
@@ -781,12 +782,12 @@
      "id": "gray",
      "label": "つや消し灰",
      "paint": {
-      "color": "#5a5d60",
+      "color": "#484a4e",
       "metal": 0.55,
       "rough": 0.44
      },
      "side": {
-      "color": "#5a5d60",
+      "color": "#484a4e",
       "metal": 0.55,
       "rough": 0.44
      },
@@ -914,7 +915,7 @@
   "zephyr400": {
    "title": "ゼファー400",
    "en": "Kawasaki ZEPHYR (400)",
-   "pick": { "maker": "カワサキ", "year": 1991, "cc": 399, "ps": 46, "nm": 30, "kg": 177, "swatch": [["#7d0f1d"], ["#151a4a"], ["#2c4496"], ["#0d0a10"]], "tone": ["赤", "青", "青", "黒"] },
+   "pick": { "maker": "カワサキ", "year": 1991, "cc": 399, "ps": 46, "nm": 30, "kg": 177, "swatch": [["#68101f"], ["#151a4a"], ["#2c4496"], ["#0d0a10"]], "tone": ["赤", "青", "青", "黒"] },
    "data": "./data/zephyr400/",
    "models": {
     "standard": {
@@ -993,7 +994,7 @@
      "id": "red",
      "label": "深い赤",
      "accent": {
-      "color": "#6c0815",
+      "color": "#54061a",
       "metal": 0.38,
       "rough": 0.16
      }
@@ -1030,7 +1031,7 @@
   "ninja1000": {
     "title": "ニンジャ1000",
     "en": "Kawasaki Ninja 1000",
-    "pick": { "maker": "カワサキ", "year": 2017, "cc": 1043, "ps": 141, "nm": 111, "kg": 235, "swatch": [["#17a826", "#0c0d0f"], ["#0c0d0f", "#7d8288"], ["#0b6b3c", "#7d8288"]], "tone": ["緑", "黒", "緑"] },
+    "pick": { "maker": "カワサキ", "year": 2017, "cc": 1043, "ps": 141, "nm": 111, "kg": 235, "swatch": [["#17a826", "#0c0d0f"], ["#0c0d0f", "#7d8288"], ["#0c8437", "#7d8288"]], "tone": ["緑", "黒", "緑"] },
     "data": "./data/ninja1000/",
     "models": {
       "standard": {
@@ -1135,12 +1136,12 @@
         "id": "emerald",
         "label": "深緑×灰",
         "paint": {
-          "color": "#04592f",
+          "color": "#06752c",
           "metal": 0.6,
           "rough": 0.17
         },
         "accent": {
-          "color": "#3f4246",
+          "color": "#6a6d70",
           "metal": 0.45,
           "rough": 0.44
         }
@@ -1227,7 +1228,7 @@
   "niken": {
    "title": "NIKEN",
    "en": "Yamaha NIKEN",
-   "pick": { "maker": "ヤマハ", "year": 2018, "cc": 845, "ps": 116, "nm": 87, "kg": 263, "swatch": [["#3a3d42"], ["#5d6872"]], "tone": ["銀", "銀"] },
+   "pick": { "maker": "ヤマハ", "year": 2018, "cc": 845, "ps": 116, "nm": 87, "kg": 263, "swatch": [["#2a2c30"], ["#50555b"]], "tone": ["銀", "銀"] },
    "data": "./data/niken/",
    "models": {
     "standard": {"file": "./models/niken.glb", "bytes": 2760496},
@@ -1244,8 +1245,8 @@
    "tips": [{"at": [-0.215, 0.337, -0.515], "dir": [-0.75, 0.12, -0.62]}],
    "views": {"cockpit": {"pos": [0, 1.5, -0.40], "target": [0, 1.12, 1.0]}},
    "colors": [
-    {"id": "gray", "label": "ダークグレー", "paint": {"color": "#3a3d42", "metal": 0.62, "rough": 0.2}},
-    {"id": "matte", "label": "つや消しの青みグレー", "paint": {"color": "#5d6872", "metal": 0.45, "rough": 0.52}}
+    {"id": "gray", "label": "ダークグレー", "paint": {"color": "#292b2f", "metal": 0.62, "rough": 0.2}},
+    {"id": "matte", "label": "つや消しグレー", "paint": {"color": "#43474c", "metal": 0.45, "rough": 0.52}}
    ]
   },
   "nightster": {
@@ -1402,7 +1403,7 @@
   "cb750four": {
    "title": "ドリーム CB750 FOUR",
    "en": "Honda Dream CB750 FOUR (1969)",
-   "pick": { "maker": "ホンダ", "year": 1969, "cc": 736, "ps": 67, "nm": 59.8, "kg": 218, "swatch": [["#a30c10"], ["#0f6a77"], ["#b47c25"]], "tone": ["赤", "青", "橙"] },
+   "pick": { "maker": "ホンダ", "year": 1969, "cc": 736, "ps": 67, "nm": 59.8, "kg": 218, "swatch": [["#a30c10"], ["#0a7d98"], ["#c0701a"]], "tone": ["赤", "青", "橙"] },
    "data": "./data/cb750four/",
    "models": {
     "standard": { "file": "./models/cb750four.glb", "bytes": 2500704 },
@@ -1430,13 +1431,13 @@
     {
      "id": "green",
      "label": "青緑",
-     "accent": { "color": "#0a5560", "metal": 0.42, "rough": 0.12 },
+     "accent": { "color": "#066c86", "metal": 0.42, "rough": 0.12 },
      "gold": { "color": "#b4915a", "metal": 0.55, "rough": 0.3 }
     },
     {
      "id": "gold",
      "label": "金",
-     "accent": { "color": "#a8701c", "metal": 0.42, "rough": 0.12 },
+     "accent": { "color": "#b0630f", "metal": 0.42, "rough": 0.12 },
      "gold": { "color": "#d8bd7c", "metal": 0.55, "rough": 0.3 }
     }
    ]

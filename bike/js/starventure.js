@@ -1,7 +1,7 @@
 // スターベンチャー(2018〜2021年・北米仕様) の GLB。動き・ベルト・灯火の仕組みはハヤブサと同じで、違う所(4つの LED とフォグ・針の計器2つと7インチの画面・灯りの場所)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
-import { neutral } from './nm4.js';
+import { neutral } from './neutral.js';
 
 const SIG = ['fl', 'fr', 'rl', 'rr'];
 

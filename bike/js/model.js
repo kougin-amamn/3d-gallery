@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { neutralAll } from './neutral.js';
 
 const X = new THREE.Vector3(1, 0, 0), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -18,6 +19,7 @@ export class Eliminator {
       if (!mats.has(key)) { const m = src.clone(); m.name = key; shade(m); mats.set(key, m); this.materials[key] = m; } o.material = mats.get(key);
     });
     const m = this.materials; for (const k of ['low', 'high']) Object.assign(m[k], { transparent: true, opacity: .3, depthWrite: false, roughness: .05, metalness: 0 }); m.low.emissive.set('#eef4ff'); m.high.emissive.set('#eef4ff'); m.tail.emissive.set('#ff0a04'); for (const k of ['left', 'right']) { m[k].emissive.set('#ff8a10'); m[k].metalness = 0; }
+    neutralAll(m);
     get('LampLow').traverse((o) => { o.castShadow = false; }); get('LampHigh').traverse((o) => { o.castShadow = false; });
     // chain: two link shapes repeated along the measured path
     this.chain = []; const at = this.path = makePath(rig.chain); gltf.scene.updateMatrixWorld(true);

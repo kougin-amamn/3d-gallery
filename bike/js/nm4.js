@@ -1,6 +1,7 @@
 // NM4-01(2014年) の GLB。動き・チェーン・灯火の仕組みはハヤブサと同じで、違う所(二段の LED ライト・走行モードで色が変わる計器・翼の先のウインカー)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
+import { neutral } from './neutral.js';
 
 const SIG = ['fl', 'fr', 'rl', 'rr'];
 
@@ -25,20 +26,6 @@ export class Nm4 extends Hayabusa {
 // 写真の色に合わせた値: [材質, 色, 金属らしさ, 粗さ]
 const TONES = [['low', '#a4a8ad', 1, .07], ['high', '#a4a8ad', 1, .07], ['ecov', '#eceeef', 1, .10], ['castsil', '#e2e4e6', 1, .15], ['edgesil', '#e8eaec', 1, .11], ['steel', '#c9cccf', 1, .22], ['rotor', '#c4c6c8', 1, .30], ['satin', '#a8a5a0', .75, .34], ['glassblk', '#060607', 0, .07], ['cover', '#26282b', .1, .50], ['plastic', '#1b1c1e', 0, .58], ['gauge', '#101113', 0, .46], ['frame', '#141517', .1, .42], ['wheelblk', '#121315', .15, .42], ['forkblk', '#17181a', .1, .44], ['satinblk', '#1c1d20', .05, .46], ['seat', '#18191b', 0, .56], ['rubber', '#161617', 0, .72], ['dark', '#050506', 0, .8], ['chain', '#6d6f71', .7, .4], ['mirror', '#b9c2c9', 1, .015], ['plate2', '#0c0d0e', 0, .4]];
 
-// 黒い部品が空の青に染まって紺色に見えないよう、映り込みと空の光の色みだけを抑える(明るさは変えない)
-export function neutral(m, keep) {
-  const base = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => {
-    base.call(m, s, r); const lum = (v) => `${v} = mix(vec3(dot(${v}, vec3(.30, .59, .11))), ${v}, ${keep});`;
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#if defined(RE_IndirectDiffuse)
-      ${lum('irradiance')} ${lum('iblIrradiance')}
-      #endif
-      #if defined(RE_IndirectSpecular)
-      ${lum('radiance')}
-      #endif
-      #include <lights_fragment_end>`);
-  };
-  m.customProgramCacheKey = () => `${key}-nm4-${keep}`;
-}
 // 磨いた金属の細い筋(brush)とシートの織り目(weave)。画像は使わず、車体の上の位置(m)から計算する。遠くでは消してちらつきを防ぐ
 function surface(m, root, kind) {
   const v = new THREE.Vector3(); root.traverse((o) => { if (o.material !== m || o.geometry.attributes.spot) return; const p = o.geometry.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(a, i * 3); o.geometry.setAttribute('spot', new THREE.BufferAttribute(a, 3)); });

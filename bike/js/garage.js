@@ -17,7 +17,7 @@ export function choose(bikes, { maker, size, tone }, colorOf) {
     .map(([id, { pick: p }]) => { const c = colorOf(id); return { id, color: tone && p.tone[c] !== tone ? p.tone.indexOf(tone) : c }; });
 }
 
-// renderer は走る画面と共用。load(id) = モデルを読む、specOf(id) = 諸元の表を読む、colorOf(id) = 覚えてある色、onPick(id, color) = 決定(終わるまで待つ)、onToggle(open)
+// renderer は走る画面と共用。load(id) = モデルを読む、specOf(id) = スペックの表を読む、colorOf(id) = 覚えてある色、onPick(id, color) = 決定(終わるまで待つ)、onToggle(open)
 export function createGarage({ renderer, cfg, calm, load, specOf, colorOf, onPick, onToggle }) {
   const P = cfg.pick, bikes = cfg.bikes, order = P.makers.flatMap((m) => Object.keys(bikes).filter((id) => bikes[id].pick.maker === m)), sorted = Object.fromEntries(order.map((id) => [id, bikes[id]]));
   const S = { open: false, id: null, maker: '', size: null, tone: '', color: {} }, shot = (id, c) => `./img/pick/${id}-${c}.webp`, best = (k) => Math.max(...order.map((id) => bikes[id].pick[k] ?? 0));
@@ -34,7 +34,7 @@ export function createGarage({ renderer, cfg, calm, load, specOf, colorOf, onPic
   const tones = group('gar-dots', '色', true); for (const [name, c] of Object.entries(P.tones)) { const b = toggle(tones, button(), 'tone', name, ''); b.style.setProperty('--c', c); b.setAttribute('aria-label', name + '系'); b.title = name + '系'; }
   const step = (d) => { if (list.length) select(list[(Math.max(0, list.findIndex((x) => x.id === S.id)) + d + list.length) % list.length].id); };
   const prev = button('gar-step prev', null, () => step(-1)), next = button('gar-step next', null, () => step(1)); prev.innerHTML = arrow('M12.5 4 6.5 10l6 6'); next.innerHTML = arrow('m7.5 4 6 6-6 6'); prev.setAttribute('aria-label', '前のバイク'); next.setAttribute('aria-label', '次のバイク'); hero.append(wait, prev, next); for (const b of [prev, next]) b.addEventListener('pointerdown', (e) => e.stopPropagation());
-  const by = el('p'), name = el('h3'), top = el('div'), stats = el('dl', 'gar-stats'), colors = el('div', 'gar-color'), colorName = el('p'), dots = el('div', 'gar-dots'), go = button('gar-go', 'このバイクで走る', decide); top.append(by, name); dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', '車体の色'); colors.append(colorName, dots); const more = button('gar-line gar-spec', '諸元'); more.append(el('span', null, 'を見る')); more.title = '諸元(スペック)の表 (I)'; info.append(top, stats, more, colors, go);
+  const by = el('p'), name = el('h3'), top = el('div'), stats = el('dl', 'gar-stats'), colors = el('div', 'gar-color'), colorName = el('p'), dots = el('div', 'gar-dots'), go = button('gar-go', 'このバイクで走る', decide); top.append(by, name); dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', '車体の色'); colors.append(colorName, dots); const more = button('gar-line gar-spec', 'スペック'); more.append(el('span', null, 'を見る')); more.title = 'スペックの表 (I)'; info.append(top, stats, more, colors, go);
   const bars = [['cc', '排気量', 'cm³'], ['ps', '最高出力', 'PS'], ['nm', '最大トルク', 'N·m'], ['kg', '重さ', 'kg']].map(([k, label, unit]) => { const d = el('div', 'gar-stat'), bar = el('i'), dd = el('dd'), b = el('b'), u = el('small', null, unit); bar.setAttribute('aria-hidden', 'true'); dd.append(b, u); d.append(el('dt', null, label), bar, dd); stats.append(d); const max = best(k); return (p) => { const v = p[k]; b.textContent = v ? v.toLocaleString() : '—'; u.hidden = !v; bar.style.setProperty('--w', (v ?? 0) / max * 100 + '%'); }; });
   strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'バイクの一覧'); box.append(head, side, hero, info, strip, say); document.body.append(box);
   const mark = (b, on) => b.setAttribute('aria-pressed', String(on));
@@ -51,8 +51,8 @@ export function createGarage({ renderer, cfg, calm, load, specOf, colorOf, onPic
     for (const x of strip.querySelectorAll('button[data-id]')) { mark(x, x.dataset.id === id); if (x.dataset.id === id) { const l = x.offsetLeft - strip.offsetLeft, r = l + x.offsetWidth; if (l < strip.scrollLeft || r > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: l - (strip.clientWidth - x.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } }
     tint(); stage?.show(id); showSpec(id);
   }
-  async function showSpec(id) {      // 諸元の表。開いたままバイクを替えたら、中身だけを入れ替える
-    if (sheet?.of === id) return; const open = sheet?.shown; sheet?.remove(); sheet = null; more.disabled = true; let data; try { data = await specOf(id); } catch (e) { console.warn('諸元を読めません', e); return; }
+  async function showSpec(id) {      // スペックの表。開いたままバイクを替えたら、中身だけを入れ替える
+    if (sheet?.of === id) return; const open = sheet?.shown; sheet?.remove(); sheet = null; more.disabled = true; let data; try { data = await specOf(id); } catch (e) { console.warn('スペックを読めません', e); return; }
     if (!S.open || S.id !== id || sheet) return; sheet = createSpec(data, more); sheet.of = id; box.append(sheet.el); more.disabled = false; if (open) sheet.open(true);
   }
   function tint() {      // 色だけを替える

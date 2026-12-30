@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { neutralAll } from './neutral.js';
 
 const X = new THREE.Vector3(1, 0, 0), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -32,13 +33,14 @@ export class Hayabusa {
   // 車種ごとに違う所(cbr250rr.js が置き換える)
   finish(get, glass) {
     const m = this.materials;
-    m.paint.roughness = .07; m.paint.metalness = .1; m.gold.roughness = .22; Object.assign(m.decal, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -500 }); get('Decal').traverse((o) => { o.castShadow = false; });
+    m.paint.roughness = .07; m.paint.metalness = .1; m.gold.roughness = m.trim.roughness = .22; Object.assign(m.decal, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -500 }); get('Decal').traverse((o) => { o.castShadow = false; });
     glass(m.lens, .16); glass(m.smoke, .52); glass(m.high, .55); for (const k of ['fl', 'fr', 'rl', 'rr']) { glass(m[k], .34); m[k].emissive.set('#ff8a10'); }
+    neutralAll(m);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights(); }
   setEnv(map, k) { for (const x of Object.values(this.materials)) { x.envMap = map; x.envMapIntensity = k; } }
-  setColor(c) { const m = this.materials; for (const [k, v] of [['paint', c.paint], ['gold', c.accent], ['decal', c.mark]]) { m[k].color.set(v.color); m[k].metalness = v.metal; m[k].roughness = v.rough; } }      // one entry of the colours in the settings
+  setColor(c) { const m = this.materials; for (const [k, v] of [['paint', c.paint], ['gold', c.accent], ['trim', c.trim ?? c.accent], ['decal', c.mark]]) { m[k].color.set(v.color); m[k].metalness = v.metal; m[k].roughness = v.rough; } }      // one entry of the colours in the settings
   setDistance(d) {
     this.distance = d; const w = this.rig.wheel, c = this.rig.chain; this.front.quaternion.setFromAxisAngle(X, d / w.front % (Math.PI * 2)); this.rear.quaternion.setFromAxisAngle(X, d / w.rear % (Math.PI * 2));
     const m = new THREE.Matrix4(), p = new THREE.Matrix4(), run = c ? d / w.rear * c.radius : 0; for (const { q, k, fit } of this.chain) { for (let i = 0; i < c.links / 2; i++) { this.path((i * 2 + k + .5) * c.pitch - run, p); q.setMatrixAt(i, m.multiplyMatrices(p, fit)); } q.instanceMatrix.needsUpdate = true; }

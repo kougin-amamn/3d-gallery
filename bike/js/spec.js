@@ -1,4 +1,4 @@
-// 諸元の表: data/spec.json を読み、横(スマホでは下)から開く板。外部の部品は使わない。
+// スペックの表: data/spec.json を読み、横(スマホでは下)から開く板。外部の部品は使わない。
 const CSS = `
 .spec{position:fixed;z-index:40;right:12px;top:calc(70px + env(safe-area-inset-top));bottom:calc(84px + env(safe-area-inset-bottom));width:min(392px,calc(100vw - 24px));display:flex;flex-direction:column;border-radius:10px;overflow:hidden;color:#f4efe4;background:rgba(18,18,20,.97);border:1px solid rgba(224,180,95,.32);font:15px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;transition:opacity .22s,transform .22s,visibility .22s}
 .spec[hidden]{display:flex!important;opacity:0;visibility:hidden;transform:translateX(18px);pointer-events:none}
@@ -17,7 +17,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 let count = 0;
 export function createSpec(data, button, onToggle) {       // button: the control that opens the sheet; onToggle(open): lets the page make room
   if (!document.getElementById('spec-css')) { const s = el('style', null, CSS); s.id = 'spec-css'; document.head.append(s); }
-  const box = el('section', 'spec'), head = el('header'), name = el('div'), shut = el('button', 'x', '×'), body = el('div', 'body'), title = el('h2', null, data.title); box.hidden = true; box.setAttribute('role', 'dialog'); title.id = `spec-title-${++count}`; box.setAttribute('aria-labelledby', title.id); shut.type = 'button'; shut.setAttribute('aria-label', '諸元を閉じる'); body.tabIndex = 0;
+  const box = el('section', 'spec'), head = el('header'), name = el('div'), shut = el('button', 'x', '×'), body = el('div', 'body'), title = el('h2', null, data.title); box.hidden = true; box.setAttribute('role', 'dialog'); title.id = `spec-title-${++count}`; box.setAttribute('aria-labelledby', title.id); shut.type = 'button'; shut.setAttribute('aria-label', 'スペックを閉じる'); body.tabIndex = 0;
   name.append(title, el('p', null, data.model)); head.append(name, shut); box.append(head, body);
   const top = el('dl', 'top'); for (const { label, value, unit, sub } of data.highlights) { const d = el('div'), dd = el('dd', null, value); dd.append(el('small', null, unit)); if (sub) dd.append(el('i', null, sub)); d.append(el('dt', null, label), dd); top.append(d); } body.append(top);
   for (const g of data.groups) { const dl = el('dl', 'rows'); for (const [k, v] of g.rows) { const d = el('div'); d.append(el('dt', null, k), el('dd', null, v)); dl.append(d); } body.append(el('h3', null, g.name), dl); }

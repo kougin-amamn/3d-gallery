@@ -1,6 +1,7 @@
 // ドラッグスター250(2008年以降) の GLB。動き・チェーン・灯火の仕組みはハヤブサと同じで、違う所(炎の柄・タンクの上の丸い速度計・透明なウインカー・車種の色で変わる部品)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
+import { neutralAll } from './neutral.js';
 
 const PAINT = ['paint', 'accent', 'side', 'fin', 'ecov', 'rimm', 'silv', 'seat', 'seatb'], SIG = ['fl', 'fr', 'rl', 'rr'];
 
@@ -13,6 +14,7 @@ export class Dragstar250 extends Hayabusa {
     glass(m.lens, .20); m.lens.roughness = .03; m.tail.color.set('#8e0a10'); m.tail.roughness = .16;
     for (const k of SIG) { glass(m[k], .42); m[k].color.set('#efe7df'); m[k].roughness = .08; } for (const k of ['low', 'high', 'tail', ...SIG]) grade(m[k]);
     m.chrome.color.set('#dfe2e4'); m.chrome.roughness = .07; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; m.steel.color.set('#b4b7ba');
+    neutralAll(m);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .834, .56], eyes: [[0, .834, .575]], eye: .56, tail: [0, .594, -1.245], tailSize: .42, front: [.216, .733, .472], rear: [.198, .529, -1.195] }); }

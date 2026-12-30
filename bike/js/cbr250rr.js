@@ -1,6 +1,7 @@
 // CBR250RR(MC51) の GLB。動き・チェーン・灯火の仕組みはハヤブサと同じで、違う所(4色の柄・液晶メーター・灯りの場所・目の上の細い灯り)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
+import { neutralAll } from './neutral.js';
 
 const DECALS = ['DecalR', 'DecalW', 'DecalS', 'DecalK'];
 
@@ -10,6 +11,7 @@ export class Cbr250rr extends Hayabusa {
     glass(m.lens, .10); m.lens.roughness = .02; glass(m.screenc, .30); glass(m.redlens, .55); m.redlens.color.set('#b00812'); m.redlens.emissive.set('#ff0000'); m.tail.emissive.set('#ff0000'); m.exblk.roughness = .5;
     for (const k of ['fl', 'fr', 'rl', 'rr']) { glass(m[k], .26); m[k].emissive.set('#ff8a10'); m[k].roughness = .12; } m.drl.emissive.set('#eef4ff'); m.drl.color.set('#a9afb4'); m.drl.roughness = .22; m.drl.metalness = .35; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015;
     for (const k of ['low', 'high', 'drl', 'tail', 'redlens', 'fl', 'fr', 'rl', 'rr']) grade(m[k]);
+    neutralAll(m);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .725, .84], eyes: [[-.125, .725, .80], [.125, .725, .80]], eye: .50, tail: [0, .888, -.865], tailSize: .42, front: [.276, .816, .622], rear: [.098, .857, -.99] }); }

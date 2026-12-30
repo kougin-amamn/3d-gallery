@@ -1,6 +1,7 @@
 // ゼファー400(1991年型・ZR400C) の GLB。動き・チェーン・灯火の仕組みはハヤブサと同じで、違う所(二つの丸い計器・琥珀色のウインカー・ハンドルと一緒に向く丸いライト)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
+import { neutralAll } from './neutral.js';
 
 const PAINT = ['accent'], SIG = ['fl', 'fr', 'rl', 'rr'];
 
@@ -12,6 +13,7 @@ export class Zephyr400 extends Hayabusa {
     const m = this.materials; glass(m.lens, .20); m.lens.roughness = .03; m.tail.color.set('#8e0a10'); m.tail.roughness = .2;
     for (const k of SIG) { m[k].color.set('#c8620c'); m[k].roughness = .22; } for (const k of ['low', 'high', 'tail', ...SIG]) grade(m[k]);
     m.chrome.color.set('#dfe2e4'); m.chrome.roughness = .07; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; m.comstar.color.set('#b4b7b9'); m.seat.roughness = .58; m.alu.roughness = .42; m.alu.metalness = .45; m.alu.color.set('#cfd1d2'); m.covr.color.set('#d2d4d5');
+    neutralAll(m);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .888, .56], eyes: [[0, .888, .575]], eye: .62, tail: [0, .834, -1.045], tailSize: .46, front: [.231, .889, .52], rear: [.18, .7395, -.955] }); }

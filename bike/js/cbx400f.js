@@ -1,6 +1,7 @@
 // CBX400F(1981・NC07) の GLB。動き・チェーン・灯火の仕組みはハヤブサと同じで、違う所(二色の塗り分け・針の計器・ハンドルと一緒に向く丸いライト)だけをここに書く
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
+import { neutralAll } from './neutral.js';
 
 const PAINT = ['paint', 'accent', 'stripe', 'pin'], SIG = ['fl', 'fr', 'rl', 'rr'];
 
@@ -12,6 +13,7 @@ export class Cbx400f extends Hayabusa {
     const m = this.materials; glass(m.lens, .20); m.lens.roughness = .03; m.tail.color.set('#8e0a10'); m.tail.roughness = .2;
     for (const k of SIG) { m[k].color.set('#c8620c'); m[k].roughness = .22; } for (const k of ['low', 'high', 'tail', ...SIG]) grade(m[k]);
     m.chrome.color.set('#dfe2e4'); m.chrome.roughness = .07; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; m.comstar.color.set('#a9acae'); m.seat.roughness = .62;
+    neutralAll(m);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .925, .56], eyes: [[0, .925, .57]], eye: .62, tail: [0, .782, -1.05], tailSize: .46, front: [.1365, .80, .53], rear: [.068, .782, -1.05] }); }

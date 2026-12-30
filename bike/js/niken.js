@@ -1,6 +1,7 @@
 // NIKEN(2018年・国内仕様) の GLB。前2輪の仕組み(平行リンクで一緒に傾く・左右で切れ角が違う)、LED の顔、液晶の計器をここに書く。ほかの動きはハヤブサと同じ
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
+import { neutralAll } from './neutral.js';
 
 const SIG = ['fl', 'fr', 'rl', 'rr'], X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -11,6 +12,7 @@ export class Niken extends Hayabusa {
     for (const k of SIG) { glass(m[k], .34); m[k].roughness = .1; } m.tail.color.set('#a9adb2'); m.tail.roughness = .16; m.drl.color.set('#b4babf'); m.drl.roughness = .2; m.drl.emissive.set('#eef4ff');
     m.chrome.roughness = .1; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; m.forkblue.color.set('#1262cf'); m.forkblue.roughness = .24; m.wheelblue.color.set('#0c50b2'); m.wheelblue.roughness = .26;
     for (const k of ['low', 'high', 'drl', 'tail', ...SIG]) grade(m[k]);
+    neutralAll(m);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .84, .92], eyes: [[-.055, .825, .905], [.055, .825, .905]], eye: .42, tail: [0, .95, -1.07], tailSize: .40, front: [.44, 1.042, .69], rear: [.185, .957, -1.03] }); }
