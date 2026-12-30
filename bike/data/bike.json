@@ -1464,8 +1464,8 @@
    "en": "Honda NM4-01 (2014)",
    "data": "./data/nm4/",
    "models": {
-    "standard": { "file": "./models/nm4.glb", "bytes": 1957308 },
-    "light": { "file": "./models/nm4_light.glb", "bytes": 985288 }
+    "standard": { "file": "./models/nm4.glb", "bytes": 2032748 },
+    "light": { "file": "./models/nm4_light.glb", "bytes": 1053024 }
    },
    "drive": {
     "note": "変速比は諸元の値。始動直後の1580回転は純正マフラーの録音から測った値で、暖まった後の1200回転・自動変速(DCT)の時機・加速は推定。wheel は後輪1回転で進む距離(m)",

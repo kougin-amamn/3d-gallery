@@ -6,23 +6,24 @@ const SIG = ['fl', 'fr', 'rl', 'rr'];
 
 export class Nm4 extends Hayabusa {
   finish(get, glass) {
-    const m = this.materials; glass(m.lens, .15); m.lens.roughness = .03; glass(m.screenc, .20); m.screenc.color.set('#cdd5da'); for (const k of SIG) { glass(m[k], .5); m[k].roughness = .12; }
-    m.tail.color.set('#7d7a7a'); m.tail.roughness = .16; m.drl.color.set('#1d6fd0'); m.drl.roughness = .2; m.drl.emissive.set('#2f86ff');
+    const m = this.materials; glass(m.lens, .15); m.lens.roughness = .03; glass(m.screenc, .20); m.screenc.color.set('#cdd5da'); for (const k of SIG) { glass(m[k], .26); m[k].roughness = .12; }
+    m.tail.color.set('#4a4d52'); m.tail.roughness = .06; m.tail.metalness = .7; m.drl.color.set('#0a3f94'); m.drl.roughness = .08; m.drl.emissive.set('#2f86ff');
     for (const [k, c, metal, rough] of TONES) if (m[k]) { m[k].color.set(c); m[k].metalness = metal; m[k].roughness = rough; }
-    for (const k of ['low', 'high', 'drl', 'tail', ...SIG]) grade(m[k]); for (const [k, x] of Object.entries(m)) neutral(x, k === 'ecov' ? .5 : .1);
+    for (const k of ['low', 'high', 'drl', 'tail', ...SIG]) grade(m[k]); for (const [k, x] of Object.entries(m)) neutral(x, /^(ecov|castsil|edgesil)$/.test(k) ? .5 : .1);
+    this.object.updateMatrixWorld(true); for (const [k, kind] of [['castsil', 'brush'], ['edgesil', 'brush'], ['seat', 'weave']]) if (m[k]) surface(m[k], this.object, kind);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .835, .86], eyes: [[0, .835, .86]], eye: .62, tail: [0, .765, -.95], tailSize: .46, front: [.18, .70, .87], rear: [.145, .632, -1.15] }); }
   setColor(c) { const m = this.materials.paint, v = c.paint; m.color.set(v.color); m.metalness = v.metal; m.roughness = v.rough; }
   glow(on) {         // ロー: 上の灯り、ハイ: 下も点く
-    super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? 1.9 : 0; m.high.emissiveIntensity = high ? 2.2 : lit ? .08 : 0; m.high.opacity = 1; m.drl.emissiveIntensity = lit ? .55 : .06;
-    const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['rl', L], ['fr', R], ['rr', R]]) { m[k].emissive.set('#ff6a06'); m[k].emissiveIntensity = v ? 2.2 : 0; m[k].opacity = v ? .9 : .5; m[k].color.set(v ? '#ff9a2a' : '#d3d7da'); }
+    super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? 4.5 : 0; m.high.emissiveIntensity = high ? 4.5 : lit ? .06 : 0; m.high.opacity = 1; m.drl.emissiveIntensity = lit ? .75 : .02;
+    const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['rl', L], ['fr', R], ['rr', R]]) { m[k].emissive.set('#ff6a06'); m[k].emissiveIntensity = v ? 2.2 : 0; m[k].opacity = v ? .85 : .26; m[k].color.set(v ? '#ff9a2a' : '#d3d7da'); }
     const t = m.tail.emissiveIntensity; m.tail.emissiveIntensity = t ? 1.1 + t * .5 : 0;
   }
 }
 
 // 写真の色に合わせた値: [材質, 色, 金属らしさ, 粗さ]
-const TONES = [['ecov', '#eceeef', 1, .10], ['castsil', '#b9bbbd', .55, .34], ['edgesil', '#cfd2d4', .7, .24], ['steel', '#b9bcbe', .8, .3], ['rotor', '#a9abad', .6, .32], ['satin', '#a8a5a0', .75, .34], ['glassblk', '#060607', 0, .07], ['cover', '#26282b', .1, .50], ['plastic', '#1b1c1e', 0, .58], ['gauge', '#101113', 0, .46], ['frame', '#141517', .1, .42], ['wheelblk', '#121315', .15, .42], ['forkblk', '#17181a', .1, .44], ['satinblk', '#1c1d20', .05, .46], ['seat', '#18191b', 0, .56], ['rubber', '#161617', 0, .72], ['dark', '#050506', 0, .8], ['chain', '#6d6f71', .7, .4], ['mirror', '#b9c2c9', 1, .015], ['plate2', '#0c0d0e', 0, .4]];
+const TONES = [['low', '#a4a8ad', 1, .07], ['high', '#a4a8ad', 1, .07], ['ecov', '#eceeef', 1, .10], ['castsil', '#e2e4e6', 1, .15], ['edgesil', '#e8eaec', 1, .11], ['steel', '#c9cccf', 1, .22], ['rotor', '#c4c6c8', 1, .30], ['satin', '#a8a5a0', .75, .34], ['glassblk', '#060607', 0, .07], ['cover', '#26282b', .1, .50], ['plastic', '#1b1c1e', 0, .58], ['gauge', '#101113', 0, .46], ['frame', '#141517', .1, .42], ['wheelblk', '#121315', .15, .42], ['forkblk', '#17181a', .1, .44], ['satinblk', '#1c1d20', .05, .46], ['seat', '#18191b', 0, .56], ['rubber', '#161617', 0, .72], ['dark', '#050506', 0, .8], ['chain', '#6d6f71', .7, .4], ['mirror', '#b9c2c9', 1, .015], ['plate2', '#0c0d0e', 0, .4]];
 
 // 黒い部品が空の青に染まって紺色に見えないよう、映り込みと空の光の色みだけを抑える(明るさは変えない)
 function neutral(m, keep) {
@@ -37,6 +38,21 @@ function neutral(m, keep) {
       #include <lights_fragment_end>`);
   };
   m.customProgramCacheKey = () => `${key}-nm4-${keep}`;
+}
+// 磨いた金属の細い筋(brush)とシートの織り目(weave)。画像は使わず、車体の上の位置(m)から計算する。遠くでは消してちらつきを防ぐ
+function surface(m, root, kind) {
+  const v = new THREE.Vector3(); root.traverse((o) => { if (o.material !== m || o.geometry.attributes.spot) return; const p = o.geometry.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(a, i * 3); o.geometry.setAttribute('spot', new THREE.BufferAttribute(a, 3)); });
+  const base = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => {
+    base.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 spot; varying vec3 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = spot;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vSpot; float hash1(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.y); }
+      float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash1(i), hash1(i + vec2(1., 0.)), f.x), mix(hash1(i + vec2(0., 1.)), hash1(i + 1.), f.x), f.y); }`)
+      .replace('#include <normal_fragment_maps>', kind === 'brush' ? `#include <normal_fragment_maps>
+      { vec2 q = vec2(vSpot.z * 28., (vSpot.y + vSpot.x * .6) * 1500.); float far = 1. - smoothstep(.35, 1.2, fwidth(q.y)); float bow = clamp((vSpot.y - (vSpot.y > .60 ? .700 : .452)) * 9. + .06, -.42, .45) * step(.12, abs(vSpot.x));      // わずかな膨らみ。マフラーのように上は空、下は路面が映る
+        float a = vnoise(q) - .5, b = vnoise(vec2(q.x * .5, q.y * .13)) - .5; normal = normalize(normal + (viewMatrix * vec4(0., 1., 0., 0.)).xyz * (a * .10 * far + b * .07 + bow)); roughnessFactor = clamp(roughnessFactor + b * .10 + .05 * (1. - far), .06, 1.); }` : `#include <normal_fragment_maps>
+      { vec2 q = vec2(vSpot.z + vSpot.y * .3, vSpot.x + vSpot.y * .7) * 480.; float far = 1. - smoothstep(.25, .8, max(fwidth(q.x), fwidth(q.y))); q.x += step(1., mod(q.y, 2.)) * .5; vec2 c = fract(q) - .5; normal = normalize(normal + (viewMatrix * vec4(c.y, 0., c.x, 0.)).xyz * .38 * far); }`);
+  };
+  m.customProgramCacheKey = () => `${key}-${kind}`;
 }
 // 灯りの部品の頂点カラーには、場所ごとの明るさが入っている
 function grade(m) {
