@@ -1530,8 +1530,8 @@
    "pick": { "maker": "ホンダ", "year": 2026, "cc": 1833, "ps": 126, "nm": 170, "kg": 391, "swatch": [["#eef0f1"], ["#2c2b29"]], "tone": ["白", "黒"] },
    "data": "./data/goldwing/",
    "models": {
-    "standard": { "file": "./models/goldwing.glb", "bytes": 2766652 },
-    "light": { "file": "./models/goldwing_light.glb", "bytes": 953044 }
+    "standard": { "file": "./models/goldwing.glb", "bytes": 3171232 },
+    "light": { "file": "./models/goldwing_light.glb", "bytes": 1175792 }
    },
    "drive": {
     "note": "変速比と減速比は公式の諸元(7段 DCT)。アイドリングの750回転・変速の時機・加速・赤い所の始まりは推定。wheel は後輪1回転で進む距離(m)",
