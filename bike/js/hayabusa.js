@@ -21,9 +21,9 @@ export class Hayabusa {
     this.finish(get, glass);
     m.low.emissive.set('#eef4ff'); m.high.emissive.set('#eef4ff'); m.tail.emissive.set('#ff0a04');
     for (const k of ['LampLow', 'LampHigh', 'HeadLens', 'LampPane']) get(k)?.traverse((o) => { o.castShadow = false; });
-    // chain: two link shapes repeated along the measured path
-    this.chain = []; const at = this.path = makePath(rig.chain); gltf.scene.updateMatrixWorld(true);
-    for (const k of [0, 1]) { const src = get('Link' + k); src.traverse((o) => { if (!o.isMesh) return; const q = new THREE.InstancedMesh(o.geometry, o.material, rig.chain.links / 2); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); q.frustumCulled = false; q.castShadow = q.receiveShadow = true; this.chain.push({ q, k, fit: o.matrixWorld.clone() }); }); src.removeFromParent(); }
+    // chain: two link shapes repeated along the measured path (none when the chain runs in a closed case)
+    this.chain = []; const at = this.path = rig.chain && makePath(rig.chain); gltf.scene.updateMatrixWorld(true);
+    for (const k of rig.chain ? [0, 1] : []) { const src = get('Link' + k); src.traverse((o) => { if (!o.isMesh) return; const q = new THREE.InstancedMesh(o.geometry, o.material, rig.chain.links / 2); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); q.frustumCulled = false; q.castShadow = q.receiveShadow = true; this.chain.push({ q, k, fit: o.matrixWorld.clone() }); }); src.removeFromParent(); }
     this.chain.forEach(({ q }) => this.lean.add(q));
     // stand: folded in the model, opened by turning from its folded line to a line that reaches the ground when the bike leans on it
     const s = rig.stand, a = new THREE.Vector3(...s.foot).sub(new THREE.Vector3(...s.pivot)), L = a.length(), t = Math.tan(s.lean * Math.PI / 180), out = .115, down = s.pivot[1] - (s.pivot[0] + out) * t - .006; this.open = new THREE.Quaternion().setFromUnitVectors(a.clone().normalize(), new THREE.Vector3(out, -down, Math.sqrt(Math.max(0, L * L - out * out - down * down))).normalize()); this.shut = new THREE.Quaternion();
@@ -41,7 +41,7 @@ export class Hayabusa {
   setColor(c) { const m = this.materials; for (const [k, v] of [['paint', c.paint], ['gold', c.accent], ['decal', c.mark]]) { m[k].color.set(v.color); m[k].metalness = v.metal; m[k].roughness = v.rough; } }      // one entry of the colours in the settings
   setDistance(d) {
     this.distance = d; const w = this.rig.wheel, c = this.rig.chain; this.front.quaternion.setFromAxisAngle(X, d / w.front % (Math.PI * 2)); this.rear.quaternion.setFromAxisAngle(X, d / w.rear % (Math.PI * 2));
-    const m = new THREE.Matrix4(), p = new THREE.Matrix4(), run = d / w.rear * c.radius; for (const { q, k, fit } of this.chain) { for (let i = 0; i < c.links / 2; i++) { this.path((i * 2 + k + .5) * c.pitch - run, p); q.setMatrixAt(i, m.multiplyMatrices(p, fit)); } q.instanceMatrix.needsUpdate = true; }
+    const m = new THREE.Matrix4(), p = new THREE.Matrix4(), run = c ? d / w.rear * c.radius : 0; for (const { q, k, fit } of this.chain) { for (let i = 0; i < c.links / 2; i++) { this.path((i * 2 + k + .5) * c.pitch - run, p); q.setMatrixAt(i, m.multiplyMatrices(p, fit)); } q.instanceMatrix.needsUpdate = true; }
   }
   turn(angle) { this.steer.quaternion.setFromAxisAngle(this.axis, clamp(angle, -.6, .6)); }       // radians, left is plus
   pose() { const k = this.parked, e = k * k * (3 - 2 * k); this.lean.rotation.z = -(e * this.rig.stand.lean * Math.PI / 180 + this.bank * (1 - e)); this.stand.quaternion.slerpQuaternions(this.shut, this.open, e); this.turn(e * .16 + this.steering * (1 - e)); }

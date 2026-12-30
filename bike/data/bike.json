@@ -1466,6 +1466,62 @@
     { "id": "black", "label": "つや消し黒", "paint": { "color": "#303236", "metal": 0.35, "rough": 0.46 } },
     { "id": "white", "label": "白", "paint": { "color": "#e9ebec", "metal": 0, "rough": 0.16 } }
    ]
+  },
+  "supercub110": {
+   "title": "スーパーカブ110",
+   "en": "Honda Super Cub 110 (JA59)",
+   "pick": { "maker": "ホンダ", "year": 2026, "cc": 109, "ps": 8, "nm": 8.8, "kg": 101, "swatch": [["#0d4f4c", "#e6e1d3"], ["#1264b8", "#e6e1d3"], ["#cbbd9d", "#e6e1d3"], ["#e6e2d6"]], "tone": ["緑", "青", "", "白"] },
+   "data": "./data/supercub110/",
+   "models": {
+    "standard": { "file": "./models/supercub110.glb", "bytes": 2558968 },
+    "light": { "file": "./models/supercub110_light.glb", "bytes": 1199596 }
+   },
+   "drive": {
+    "note": "変速比と減速比は公式の諸元(4段、自動遠心クラッチ)。アイドリングの1400回転・始動直後の回転・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
+    "idle": 1400, "cold": 1700, "warm": 7, "crank": 0.55, "primary": 3.421, "final": 2.5,
+    "gears": [3.142, 1.833, 1.333, 1.071],
+    "wheel": 1.8, "up": 4700, "upHard": 6000, "down": 2600, "shift": 0.34, "blip": 5200, "redline": 8500, "pull": 1.7, "brake": 4.2
+   },
+   "ride": { "speeds": [30, 40, 50, 60], "speed": 1, "accel": 1.5, "brake": 2.4, "stop": 3.6, "maxLeanDeg": 25, "top": 52 },
+   "exhaust": [-0.146, 0.265, -0.86],
+   "tips": [{"at": [-0.146, 0.265, -0.86], "dir": [0, 0.07, -1]}],
+   "vapor": 0.6,
+   "heat": { "at": [-0.05, 0.19, 0.08], "radius": 0.14 },
+   "views": { "cockpit": { "pos": [0, 1.36, -0.5], "target": [0, 0.98, 1.1] } },
+   "colors": [
+    {
+     "id": "green",
+     "label": "タスマニアグリーン",
+     "paint": { "color": "#043532", "metal": 0.5, "rough": 0.13 },
+     "cream": { "color": "#dcd4bf", "metal": 0, "rough": 0.22 },
+     "seat": { "color": "#26272b", "metal": 0, "rough": 0.62 },
+     "seatlt": { "color": "#b3b0a8", "metal": 0, "rough": 0.55 }
+    },
+    {
+     "id": "blue",
+     "label": "グリントウェーブブルー",
+     "paint": { "color": "#0a4a9c", "metal": 0.5, "rough": 0.13 },
+     "cream": { "color": "#dcd4bf", "metal": 0, "rough": 0.22 },
+     "seat": { "color": "#26272b", "metal": 0, "rough": 0.62 },
+     "seatlt": { "color": "#b3b0a8", "metal": 0, "rough": 0.55 }
+    },
+    {
+     "id": "beige",
+     "label": "バージンベージュ",
+     "paint": { "color": "#b3a075", "metal": 0, "rough": 0.16 },
+     "cream": { "color": "#dccfae", "metal": 0, "rough": 0.22 },
+     "seat": { "color": "#4c332a", "metal": 0, "rough": 0.55 },
+     "seatlt": { "color": "#a97e55", "metal": 0, "rough": 0.55 }
+    },
+    {
+     "id": "white",
+     "label": "クラシカルホワイト",
+     "paint": { "color": "#d9d1bc", "metal": 0, "rough": 0.16 },
+     "cream": { "color": "#dcd4bf", "metal": 0, "rough": 0.22 },
+     "seat": { "color": "#262a33", "metal": 0, "rough": 0.55 },
+     "seatlt": { "color": "#b3b2ae", "metal": 0, "rough": 0.55 }
+    }
+   ]
   }
  },
  "ride": {
