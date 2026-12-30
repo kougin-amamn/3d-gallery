@@ -180,11 +180,11 @@
    "models": {
     "standard": {
      "file": "./models/eliminator.glb",
-     "bytes": 1500064
+     "bytes": 1503356
     },
     "light": {
      "file": "./models/eliminator_light.glb",
-     "bytes": 587724
+     "bytes": 588852
     }
    },
    "drive": {
@@ -242,11 +242,11 @@
    "models": {
     "standard": {
      "file": "./models/hayabusa.glb",
-     "bytes": 1501100
+     "bytes": 1501528
     },
     "light": {
      "file": "./models/hayabusa_light.glb",
-     "bytes": 669852
+     "bytes": 670952
     }
    },
    "drive": {
@@ -1035,11 +1035,11 @@
     "models": {
       "standard": {
         "file": "./models/ninja1000.glb",
-        "bytes": 2157748
+        "bytes": 2127088
       },
       "light": {
         "file": "./models/ninja1000_light.glb",
-        "bytes": 802348
+        "bytes": 789864
       }
     },
     "drive": {
@@ -1484,8 +1484,8 @@
    "pick": { "maker": "ホンダ", "year": 2014, "cc": 745, "ps": 54, "nm": 68, "kg": 245, "swatch": [["#303236"], ["#eceeef"]], "tone": ["黒", "白"] },
    "data": "./data/nm4/",
    "models": {
-    "standard": { "file": "./models/nm4.glb", "bytes": 2032748 },
-    "light": { "file": "./models/nm4_light.glb", "bytes": 1053024 }
+    "standard": { "file": "./models/nm4.glb", "bytes": 2034368 },
+    "light": { "file": "./models/nm4_light.glb", "bytes": 1054576 }
    },
    "drive": {
     "note": "変速比は諸元の値。始動直後の1580回転は純正マフラーの録音から測った値で、暖まった後の1200回転・自動変速(DCT)の時機・加速は推定。wheel は後輪1回転で進む距離(m)",

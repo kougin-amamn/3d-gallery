@@ -12,7 +12,7 @@ export class Hayabusa {
   constructor(gltf, rig) {
     this.object = gltf.scene; this.rig = rig; this.speed = 0; this.distance = 0; this.last = 0; this.parked = 1; this.nod = 0; this.nodV = 0; this.brake = 0; this.blink = 0; this.signal = 'off'; this.lamp = 'off'; this.shake = 0; this.bank = 0; this.steering = 0;
     const get = (n) => gltf.scene.getObjectByName(n); this.lean = get('Lean'); this.steer = get('Steer'); this.front = get('WheelF'); this.rear = get('WheelR'); this.stand = get('Stand');
-    const mats = new Map(), own = { LampLow: 'low', LampHigh: 'high', LampPos: 'drl', HeadLens: 'lens', TailLamp: 'tail', SigFL: 'fl', SigRL: 'rl', SigFR: 'fr', SigRR: 'rr' }; this.materials = {};
+    const mats = new Map(), own = { LampLow: 'low', LampHigh: 'high', LampPos: 'drl', HeadLens: 'lens', LampPane: 'pane', TailLamp: 'tail', SigFL: 'fl', SigRL: 'rl', SigFR: 'fr', SigRR: 'rr' }; this.materials = {};
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const src = o.material; let key = src.name; for (let p = o; p; p = p.parent) if (own[p.name]) key = own[p.name];
       if (!mats.has(key)) { const m = src.clone(); m.name = key; shade(m); mats.set(key, m); this.materials[key] = m; } o.material = mats.get(key);
@@ -20,7 +20,7 @@ export class Hayabusa {
     const m = this.materials, glass = (x, o) => Object.assign(x, { transparent: true, opacity: o, depthWrite: false, roughness: .04, metalness: 0 });
     this.finish(get, glass);
     m.low.emissive.set('#eef4ff'); m.high.emissive.set('#eef4ff'); m.tail.emissive.set('#ff0a04');
-    for (const k of ['LampLow', 'LampHigh', 'HeadLens']) get(k).traverse((o) => { o.castShadow = false; });
+    for (const k of ['LampLow', 'LampHigh', 'HeadLens', 'LampPane']) get(k)?.traverse((o) => { o.castShadow = false; });
     // chain: two link shapes repeated along the measured path
     this.chain = []; const at = this.path = makePath(rig.chain); gltf.scene.updateMatrixWorld(true);
     for (const k of [0, 1]) { const src = get('Link' + k); src.traverse((o) => { if (!o.isMesh) return; const q = new THREE.InstancedMesh(o.geometry, o.material, rig.chain.links / 2); q.instanceMatrix.setUsage(THREE.DynamicDrawUsage); q.frustumCulled = false; q.castShadow = q.receiveShadow = true; this.chain.push({ q, k, fit: o.matrixWorld.clone() }); }); src.removeFromParent(); }
