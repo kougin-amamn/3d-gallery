@@ -1417,6 +1417,47 @@
      "cover": { "color": "#0b0b0c", "metal": 0, "rough": 0.12 }
     }
    ]
+  },
+  "cb750four": {
+   "title": "ドリーム CB750 FOUR",
+   "en": "Honda Dream CB750 FOUR (1969)",
+   "data": "./data/cb750four/",
+   "models": {
+    "standard": { "file": "./models/cb750four.glb", "bytes": 2500704 },
+    "light": { "file": "./models/cb750four_light.glb", "bytes": 1208812 }
+   },
+   "drive": {
+    "note": "各段の総減速比(13.99〜5.26)は資料の値。一次と二次の分け方は歯数からの計算。始動直後の1750回転は純正マフラーの録音から測った値で、暖まった後の1000回転・変速の時機・加速は推定。回転計の赤い帯は8500回転から。wheel は後輪1回転で進む距離(m)",
+    "idle": 1000, "cold": 1750, "warm": 9, "crank": 0.7, "primary": 1.993, "final": 2.8125,
+    "gears": [2.5, 1.708, 1.333, 1.097, 0.939],
+    "wheel": 2.08, "up": 3400, "upHard": 7600, "down": 1700, "shift": 0.26, "blip": 5200, "redline": 8500, "pull": 4.4, "brake": 4.8
+   },
+   "ride": { "speeds": [40, 60, 80, 120], "speed": 1, "accel": 3.8, "brake": 3.2, "stop": 4.6, "maxLeanDeg": 32, "top": 68 },
+   "exhaust": [-0.168, 0.312, -0.879],
+   "tips": [{"at": [-0.178, 0.441, -0.874], "dir": [0, 0.34, -0.94]}, {"at": [0.178, 0.441, -0.874], "dir": [0, 0.34, -0.94]}, {"at": [-0.168, 0.312, -0.879], "dir": [0, 0.34, -0.94]}, {"at": [0.168, 0.312, -0.879], "dir": [0, 0.34, -0.94]}],
+   "vapor": 1.2,
+   "heat": { "at": [0, 0.52, 0.27], "radius": 0.22 },
+   "views": { "cockpit": { "pos": [0, 1.46, -0.42], "target": [0, 1.02, 1.1] } },
+   "colors": [
+    {
+     "id": "red",
+     "label": "赤",
+     "accent": { "color": "#9e0509", "metal": 0.42, "rough": 0.12 },
+     "gold": { "color": "#b4915a", "metal": 0.55, "rough": 0.3 }
+    },
+    {
+     "id": "green",
+     "label": "青緑",
+     "accent": { "color": "#0a5560", "metal": 0.42, "rough": 0.12 },
+     "gold": { "color": "#b4915a", "metal": 0.55, "rough": 0.3 }
+    },
+    {
+     "id": "gold",
+     "label": "金",
+     "accent": { "color": "#a8701c", "metal": 0.42, "rough": 0.12 },
+     "gold": { "color": "#d8bd7c", "metal": 0.55, "rough": 0.3 }
+    }
+   ]
   }
  },
  "ride": {
