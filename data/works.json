@@ -22,6 +22,22 @@
       "version": "v0.1"
     },
     {
+      "id": "machu-picchu",
+      "title": "世界の絶景 マチュ・ピチュ",
+      "en": "World Views / Machu Picchu",
+      "href": "./world-views/machu-picchu/",
+      "thumb": "./assets/thumbs/machu-picchu.jpg",
+      "accent": "#D9E784",
+      "description": "ペルー、アンデスの尾根に乗る石の町を歩く作品。雲海を見おろす太陽の門から始まり、霧が切れると段々畑ととがった峰が現れます。昼の神殿、夕方の広場のリャマを訪ね、最後は空から谷をめぐります。地形データと地図、写真を参考に作りました。",
+      "features": [
+        "歩くうちに少しずつ晴れていく、流れる霧と雲海",
+        "太陽の神殿や三つの窓の、石を組んだ壁",
+        "東の谷をまわり、尾根の町とワイナピチュを見わたす空の旅"
+      ],
+      "controls": "「霧の中へ」で出発・ドラッグで見まわす・地面を押すとそこへ歩く・とまる／すすむ・下の名前で見どころへ",
+      "version": "v1.0"
+    },
+    {
       "id": "samarkand",
       "title": "世界の絶景 サマルカンド",
       "en": "World Views / Samarkand",
