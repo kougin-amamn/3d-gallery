@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeContact } from './contact.js';
 import { createMetal } from './metal.js';
+import { createSpec } from './spec.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const button = (cls, text, onClick) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = onClick; return b; };
@@ -16,11 +17,11 @@ export function choose(bikes, { maker, size, tone }, colorOf) {
     .map(([id, { pick: p }]) => { const c = colorOf(id); return { id, color: tone && p.tone[c] !== tone ? p.tone.indexOf(tone) : c }; });
 }
 
-// renderer は走る画面と共用。load(id) = モデルを読む、colorOf(id) = 覚えてある色、onPick(id, color) = 決定(終わるまで待つ)、onToggle(open)
-export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onToggle }) {
+// renderer は走る画面と共用。load(id) = モデルを読む、specOf(id) = 諸元の表を読む、colorOf(id) = 覚えてある色、onPick(id, color) = 決定(終わるまで待つ)、onToggle(open)
+export function createGarage({ renderer, cfg, calm, load, specOf, colorOf, onPick, onToggle }) {
   const P = cfg.pick, bikes = cfg.bikes, order = P.makers.flatMap((m) => Object.keys(bikes).filter((id) => bikes[id].pick.maker === m)), sorted = Object.fromEntries(order.map((id) => [id, bikes[id]]));
   const S = { open: false, id: null, maker: '', size: null, tone: '', color: {} }, shot = (id, c) => `./img/pick/${id}-${c}.webp`, best = (k) => Math.max(...order.map((id) => bikes[id].pick[k] ?? 0));
-  const colorNow = (id) => S.color[id] ?? colorOf(id); let list = [], stage = null, back = null, busy = false;
+  const colorNow = (id) => S.color[id] ?? colorOf(id); let list = [], stage = null, back = null, busy = false, sheet = null;
 
   // ---------- 画面 ----------
   const box = el('section', 'gar'), head = el('div', 'gar-head'), title = el('h2', null, '車種選択'), side = el('div', 'gar-side'), hero = el('div', 'gar-hero'), wait = el('div', 'gar-wait'), info = el('div', 'gar-info'), strip = el('div', 'gar-strip'), say = el('p', 'gar-sr');
@@ -33,7 +34,7 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
   const tones = group('gar-dots', '色', true); for (const [name, c] of Object.entries(P.tones)) { const b = toggle(tones, button(), 'tone', name, ''); b.style.setProperty('--c', c); b.setAttribute('aria-label', name + '系'); b.title = name + '系'; }
   const step = (d) => { if (list.length) select(list[(Math.max(0, list.findIndex((x) => x.id === S.id)) + d + list.length) % list.length].id); };
   const prev = button('gar-step prev', null, () => step(-1)), next = button('gar-step next', null, () => step(1)); prev.innerHTML = arrow('M12.5 4 6.5 10l6 6'); next.innerHTML = arrow('m7.5 4 6 6-6 6'); prev.setAttribute('aria-label', '前のバイク'); next.setAttribute('aria-label', '次のバイク'); hero.append(wait, prev, next); for (const b of [prev, next]) b.addEventListener('pointerdown', (e) => e.stopPropagation());
-  const by = el('p'), name = el('h3'), top = el('div'), stats = el('dl', 'gar-stats'), colors = el('div', 'gar-color'), colorName = el('p'), dots = el('div', 'gar-dots'), go = button('gar-go', 'このバイクで走る', decide); top.append(by, name); dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', '車体の色'); colors.append(colorName, dots); info.append(top, stats, colors, go);
+  const by = el('p'), name = el('h3'), top = el('div'), stats = el('dl', 'gar-stats'), colors = el('div', 'gar-color'), colorName = el('p'), dots = el('div', 'gar-dots'), go = button('gar-go', 'このバイクで走る', decide); top.append(by, name); dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', '車体の色'); colors.append(colorName, dots); const more = button('gar-line gar-spec', '諸元'); more.append(el('span', null, 'を見る')); more.title = '諸元(スペック)の表 (I)'; info.append(top, stats, more, colors, go);
   const bars = [['cc', '排気量', 'cm³'], ['ps', '最高出力', 'PS'], ['nm', '最大トルク', 'N·m'], ['kg', '重さ', 'kg']].map(([k, label, unit]) => { const d = el('div', 'gar-stat'), bar = el('i'), dd = el('dd'), b = el('b'), u = el('small', null, unit); bar.setAttribute('aria-hidden', 'true'); dd.append(b, u); d.append(el('dt', null, label), bar, dd); stats.append(d); const max = best(k); return (p) => { const v = p[k]; b.textContent = v ? v.toLocaleString() : '—'; u.hidden = !v; bar.style.setProperty('--w', (v ?? 0) / max * 100 + '%'); }; });
   strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'バイクの一覧'); box.append(head, side, hero, info, strip, say); document.body.append(box);
   const mark = (b, on) => b.setAttribute('aria-pressed', String(on));
@@ -48,7 +49,11 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
     S.id = id; const b = bikes[id], p = b.pick, c = colorNow(id); by.textContent = `${short(p.maker)}・${p.year}年`; name.textContent = b.title; bars.forEach((f) => f(p));
     dots.replaceChildren(...p.swatch.map((w, i) => { const d = button(null, null, () => { S.color[id] = i; tint(); }); d.style.setProperty('--c', paint(w)); d.setAttribute('aria-label', (b.colors?.[i].label ?? '黒') + (b.colors && !i ? '(おすすめ)' : '')); return d; }));
     for (const x of strip.querySelectorAll('button[data-id]')) { mark(x, x.dataset.id === id); if (x.dataset.id === id) { const l = x.offsetLeft - strip.offsetLeft, r = l + x.offsetWidth; if (l < strip.scrollLeft || r > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: l - (strip.clientWidth - x.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } }
-    tint(); stage?.show(id);
+    tint(); stage?.show(id); showSpec(id);
+  }
+  async function showSpec(id) {      // 諸元の表。開いたままバイクを替えたら、中身だけを入れ替える
+    if (sheet?.of === id) return; const open = sheet?.shown; sheet?.remove(); sheet = null; more.disabled = true; let data; try { data = await specOf(id); } catch (e) { console.warn('諸元を読めません', e); return; }
+    if (!S.open || S.id !== id || sheet) return; sheet = createSpec(data, more); sheet.of = id; box.append(sheet.el); more.disabled = false; if (open) sheet.open(true);
   }
   function tint() {      // 色だけを替える
     const id = S.id, c = colorNow(id); colorName.replaceChildren(el('span', null, '色'), bikes[id].colors?.[c].label ?? '黒'); if (bikes[id].colors && !c) colorName.append(el('em', null, 'おすすめ'));      // 色は、おすすめを先頭に並べてある
@@ -87,11 +92,11 @@ export function createGarage({ renderer, cfg, calm, load, colorOf, onPick, onTog
 
   // ---------- 開く・決める・閉じる ----------
   function open(id) { if (S.open) return; back = document.activeElement; S.open = true; Object.assign(S, { id, maker: '', size: null, tone: '', color: {} }); box.hidden = false; onToggle(true); stage = makeStage(); refresh(); title.focus({ preventScroll: true }); }
-  function close() { if (!S.open || busy) return; S.open = false; box.hidden = true; stage.dispose(); stage = null; onToggle(false); back?.focus?.({ preventScroll: true }); }
+  function close() { if (!S.open || busy) return; S.open = false; box.hidden = true; sheet?.remove(); sheet = null; stage.dispose(); stage = null; onToggle(false); back?.focus?.({ preventScroll: true }); }
   async function decide() { if (busy) return; busy = true; go.disabled = true; go.textContent = '準備しています'; try { await onPick(S.id, colorNow(S.id)); } finally { busy = false; go.disabled = false; go.textContent = 'このバイクで走る'; } close(); }
   addEventListener('keydown', (e) => {
-    if (!S.open || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
-    else if (e.key === 'Tab') { const f = [...box.querySelectorAll('button:not(:disabled)')].filter((b) => b.offsetParent), a = document.activeElement, end = e.shiftKey ? f[0] : f.at(-1); if (a === end || !box.contains(a) || (e.shiftKey && a === title)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); } }
+    if (!S.open || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); } else if (e.key.toLowerCase() === 'i') more.click();
+    else if (e.key === 'Tab') { const f = [...box.querySelectorAll('button:not(:disabled)')].filter((b) => b.offsetParent && !b.closest('[hidden]')), a = document.activeElement, end = e.shiftKey ? f[0] : f.at(-1); if (a === end || !box.contains(a) || (e.shiftKey && a === title)) { e.preventDefault(); (e.shiftKey ? f.at(-1) : f[0]).focus(); } }
   });
-  return { open, close, decide, select, state: S, frame: (dt) => stage?.frame(dt), get isOpen() { return S.open; }, get list() { return list; }, get settled() { return !!stage?.ready(S.id); } };
+  return { get sheet() { return sheet; }, open, close, decide, select, state: S, frame: (dt) => stage?.frame(dt), get isOpen() { return S.open; }, get list() { return list; }, get settled() { return !!stage?.ready(S.id); } };
 }

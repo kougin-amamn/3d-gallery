@@ -131,7 +131,7 @@ async function main() {
   }
   let changing = false; async function useBike(id) { if (changing || id === bikeId) return; changing = true; await useModel(Q.levels[qLevel].model, id); changing = false; if (using !== Q.levels[qLevel].model) useModel(Q.levels[qLevel].model); }
   // 車種選択の画面。開いている間は、走る景色の計算と音を止める
-  const garage = createGarage({ renderer, cfg, calm, load: (id) => loadModel(Q.levels[qLevel].model, null, id), colorOf,
+  const garage = createGarage({ renderer, cfg, calm, load: (id) => loadModel(Q.levels[qLevel].model, null, id), specOf: async (id) => (await kit(id)).spec, colorOf,
     async onPick(id, i) { store.set(colorKey(id), i); if (id === bikeId) setColor(i); else await useBike(id); },
     onToggle(open) { document.querySelector('.sui').inert = open; document.documentElement.classList.toggle('in-garage', open); controls.enabled = !open; if (open) { hold(false); spec.close(); } if (on && sound) open ? sound.ctx.suspend() : sound.ctx.resume(); fps.length = 0; prev = performance.now(); } });
   function applyLevel(id) { qLevel = id; const L = Q.levels[id]; renderer.setPixelRatio(Math.min(devicePixelRatio, L.dpr)); const s = island.sun.shadow; s.mapSize.set(L.shadow, L.shadow); if (s.map) { s.map.dispose(); s.map = null; } island.setDetail(id); vapor.setDetail(id); resize(); if (!changing) useModel(L.model); ui.note('quality', qMode === 'auto' ? '今は ' + L.name : ''); }
