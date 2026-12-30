@@ -1,0 +1,24 @@
+{
+  "note": "「ミズクラゲのこと」パネルの中身。出典は設計書 9 と同じ",
+  "title": "ミズクラゲのこと",
+  "names": [
+    ["和名", "ミズクラゲ"],
+    ["学名", "Aurelia aurita (Linnaeus, 1758)"],
+    ["英名", "Moon jellyfish"],
+    ["分類", "刺胞動物門 鉢虫綱 旗口クラゲ目 ミズクラゲ科"],
+    ["大きさ", "傘の直径はふつう 25cm ほど、大きいもので 40cm"]
+  ],
+  "sections": [
+    { "h": "見分け方", "p": "透きとおった傘に、4つの馬蹄形の生殖腺が透けて見えます(「よつめクラゲ」とも呼ばれます)。傘の縁には短い触手が数百本、縁のくぼみに感覚器が8つ、傘の下に口腕が4本あります。" },
+    { "h": "泳ぎ方", "p": "傘を縮めて水を押し出し、ゆっくり戻します。そのあと止まっている間にも、傘のまわりにできた渦に押されて少し進みます。拍動は数秒に1回で、縮む時間は周期の約2割、止まっている時間は約半分です。" },
+    { "h": "食べもの", "p": "小さな動物プランクトンを、傘の表面の粘液でとらえ、縁から口腕へ運んで食べます。" },
+    { "h": "一生", "p": "海底などに付く小さなポリプの時期があり、ポリプがくびれて分かれた小さなエフィラが泳ぎだし、育ってクラゲになります。" },
+    { "h": "この作品で再現したこと", "p": "形は写真から測って Blender で作りました。拍動の時間の割り振りと進む距離は論文の数値、縮んだときの深い形と縁の短い触手は水族館の動画に合わせています。光の色は実際の照明ではなく、作品としての演出です。" }
+  ],
+  "sources": [
+    ["MarLIN: Moon jellyfish (Aurelia aurita)", "https://www.marlin.ac.uk/species/detail/2089"],
+    ["WoRMS: Aurelia aurita", "https://www.marinespecies.org/aphia.php?p=taxdetails&id=135306"],
+    ["Gemmell ら 2013, PNAS(止まっている間にも進むしくみ)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3816424"],
+    ["Wikimedia Commons: Moon jellyfish at National Aquarium(動画)", "https://commons.wikimedia.org/wiki/File:Moon_jellyfish_at_National_Aquarium.webm"]
+  ]
+}

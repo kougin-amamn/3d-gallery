@@ -3,14 +3,14 @@
 import numpy as np
 
 G = dict(
-    H=0.35,             # ゆるんだ傘の高さ
-    Rc=0.395, Hc=0.41,  # 縮んだ傘の半径と高さ(直径 0.75、高さは直径の 0.55)
+    H=0.38,             # ゆるんだ傘の高さ
+    Rc=0.43, Hc=0.56,  # 縮んだ傘(直径 0.8、高さは縮んだ直径の 0.68。動画から)
     flex0=0.68, flex=0.55,   # 縮むとき、縁の側(s>flex0)が内へ曲がる角度(rad)
     t_apex=0.10, t_margin=0.018,
     lappet=0.016,       # 8つの弁の深さ
     n_theta=192, n_s=40,
     tent_n=384, tent_s=0.975,
-    arm_len=0.78, arm_w=0.085,   # 長さは付け根(口)から。写真では縁から 0.56 D 下まで垂れる
+    arm_len=0.78, arm_w=0.12,   # 長さは付け根(口)から。写真では縁から 0.56 D 下まで垂れる
     gon_r=0.145, gon_rad=0.0775, gon_band=0.035,
     canal_r=0.0045,
 )
@@ -176,7 +176,7 @@ def tentacle_roots():
         if min(m, np.pi / 4 - m) > 0.03: th.append(t)
     th = np.sort(np.array(th)); S = np.full(len(th), G['tent_s'])
     P, N = surf(S, th, 0, 0.0); Q, M = surf(S, th, 1, 0.0)
-    ln = 0.05 + 0.25 * rng.random(len(th)) ** 2.6   # 多くは短く、長いものが混じる(写真)
+    ln = 0.03 + 0.15 * rng.random(len(th)) ** 2   # 縁の短い房(動画)。長いものは少し
     return dict(P=P, Q=Q, N=N, M=M, theta=th, length=ln, seed=rng.random(len(th)))
 
 def vnormals(V, F):

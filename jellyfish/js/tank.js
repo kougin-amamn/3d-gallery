@@ -38,17 +38,24 @@ export function createTank(cfg, U) {
         gl_FragColor = vec4(uColA * ndv * ndv * ndv * ndv * y * y * 0.025 * st, 1.0); }` }));
   group.add(shaft);
 
-  // アクリル: 縁ほど映り込む(フレネル)。部屋の照明の細い映り込みを2本
-  const acrylic = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.012, R + 0.012, H, 160, 1, true), new THREE.ShaderMaterial({ ...add, side: THREE.FrontSide, uniforms: T, vertexShader: VW,
-    fragmentShader: `uniform vec3 uColA, uColB; uniform float uH; varying vec3 vW, vN, vL;
-      void main(){ vec3 V = normalize(cameraPosition - vW), N = normalize(vN); float ndv = clamp(dot(N, V), 0.0, 1.0);
-        float f = 1.0 - ndv, fres = 0.02 + 0.98 * f * f * f * f * f;
+  // アクリル(厚さ 2.4cm): 縁ほど映り込む(フレネル)、横から見た縁は厚みで明るい線になる。
+  // 部屋の照明の縦長の映り込み。手前の面と奥の面(内側から見た面)の両方を描く
+  const acrylicFrag = (k) => `uniform vec3 uColA, uColB; uniform float uH, uTime; varying vec3 vW, vN, vL;
+      void main(){ vec3 V = normalize(cameraPosition - vW), N = normalize(vN); float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);   // BackSide では three が面の向きを反転するので abs で両面に効かせる
+        float f = 1.0 - ndv, fres = f * f * f * f * f * f;   // 正面は素通し
+        float edge = smoothstep(0.93, 1.0, f);   // 厚みの断面が見える縁
         vec3 Rf = reflect(-V, N); float a = atan(Rf.z, Rf.x);
-        float panel = smoothstep(0.985, 1.0, cos(a - 0.6)) + 0.6 * smoothstep(0.99, 1.0, cos(a + 2.1));
-        float y = clamp(vL.y / uH + 0.5, 0.0, 1.0);
-        vec3 c = (mix(uColB, vec3(1.0), 0.5) * 0.10 * fres + vec3(0.9, 0.95, 1.0) * panel * 0.035) * smoothstep(0.0, 0.06, y) * smoothstep(1.0, 0.94, y);
-        gl_FragColor = vec4(c, 1.0); }` }));
-  group.add(acrylic);
+        float panel = pow(max(cos(a - 0.6), 0.0), 400.0)
+                    + 0.6 * pow(max(cos(a + 2.1), 0.0), 900.0) + 0.35 * pow(max(cos(a + 1.1), 0.0), 2000.0);
+        float y = clamp(vL.y / uH + 0.5, 0.0, 1.0), ends = smoothstep(0.0, 0.03, y) * smoothstep(1.0, 0.97, y);
+        float pv = 0.55 + 0.45 * smoothstep(0.1, 0.9, y);   // 映り込みは上ほど強い(照明は上)
+        vec3 glass = vec3(0.82, 0.95, 0.98);               // アクリルの厚みのうすい青緑
+        vec3 c = (mix(uColB, glass, 0.6) * 0.25 * fres + glass * edge * 0.14 + vec3(0.92, 0.96, 1.0) * panel * 0.2 * pv) * ends * ${k};
+        gl_FragColor = vec4(c, 1.0); }`;
+  for (const [side, k] of [[THREE.FrontSide, '1.0'], [THREE.BackSide, '0.45']]) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.012, R + 0.012, H, 160, 1, true), new THREE.ShaderMaterial({ ...add, side, uniforms: T, vertexShader: VW, fragmentShader: acrylicFrag(k) }));
+    m.renderOrder = side === THREE.BackSide ? -1 : 2; group.add(m);
+  }
   // 上下の光の輪(アクリルの縁が光を通す)
   const ringMat = new THREE.ShaderMaterial({ ...add, uniforms: T, vertexShader: VW, fragmentShader: 'uniform vec3 uColA, uColB; void main(){ gl_FragColor = vec4(mix(uColA, uColB, 0.5) * 0.35, 1.0); }' });
   for (const [y, k] of [[H / 2, 1], [-H / 2, 0.55]]) {

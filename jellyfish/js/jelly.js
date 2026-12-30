@@ -47,8 +47,9 @@ void shared3(vec3 w) {
 const bodyVert = /* glsl */`${COMMON}
 attribute vec3 aQ, aM;
 attribute float s;
-varying vec3 vN, vW; varying float vS, vC;
+varying vec3 vN, vW; varying float vS, vC, vTh;
 void main() {
+  vTh = atan(position.z, position.x);
   float r = clamp(length(position.xz) * 2.0, 0.0, 1.0);
   float lagS = max(s > 1.0 ? 2.0 - s : s, r);
   float c = bodyC(aState.x - 0.035 * lagS);
@@ -60,13 +61,15 @@ void main() {
 }`;
 const bellFrag = /* glsl */`
 uniform float uUV;
-varying vec3 vA, vB, vN, vW; varying float vFade, vS, vC;
+varying vec3 vA, vB, vN, vW; varying float vFade, vS, vC, vTh;
 void main() {
   vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
   float ndv = clamp(abs(dot(N, V)), 0.0, 1.0), fres = pow(1.0 - ndv, 2.3);
   float outer = step(vS, 1.0), rim = smoothstep(0.86, 1.0, vS) * smoothstep(1.14, 1.0, vS);   // 縁(厚い寒天の帯)
   vec3 light = vA * (0.45 + 0.55 * max(N.y, 0.0)) + vB * 0.6;
-  vec3 col = light * (0.03 + fres * (0.4 + 0.2 * outer) + rim * 0.14);
+  // 動画では傘全体が乳白にぼんやり光り、縁の側に細い放射状の筋(筋肉)が見える
+  float stri = pow(0.5 + 0.5 * cos(vTh * 64.0), 6.0) * smoothstep(0.5, 0.95, vS) * smoothstep(1.3, 1.0, vS);
+  vec3 col = light * (0.05 + fres * (0.32 + 0.15 * outer) + rim * 0.13 + stri * 0.08);
   col += rim * uUV * vec3(0.5, 0.35, 1.0) * 0.25;
   gl_FragColor = vec4(col * vFade * (1.0 + 0.15 * vC), 1.0);
 }`;
@@ -159,7 +162,7 @@ export async function createJellies(cfg) {
   }
   part('bell', bodyVert, bellFrag);
   part('canals', bodyVert, tissueFrag('0.85, 0.6, 0.95', 0.16, '0.5, 0.4, 1.0'));
-  part('gonads', bodyVert, tissueFrag('1.0, 0.55, 0.8', 0.6, '0.35, 1.0, 0.5'));
+  part('gonads', bodyVert, tissueFrag('1.0, 0.6, 0.85', 0.85, '0.35, 1.0, 0.5'));
   part('manubrium', bodyVert, tissueFrag('0.8, 0.7, 0.95', 0.1, '0.4, 0.5, 1.0'));
   part('rhopalia', bodyVert, tissueFrag('1.0, 0.75, 0.35', 1.4, '1.0, 0.8, 0.3'));
   part('arms', armVert, armFrag);
@@ -185,9 +188,16 @@ export async function createJellies(cfg) {
     const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (R - 0.2);
     const axis = new THREE.Vector3(rnd() - 0.5, 1.2, rnd() - 0.5).normalize();
     list.push({ D, T: (K.period[0] + (K.period[1] - K.period[0]) * (D - J.size[0]) / (J.size[1] - J.size[0])) * (0.88 + 0.24 * rnd()),
-      p: rnd(), pos: new THREE.Vector3(Math.cos(a) * r, yBot + rnd() * (yTop - yBot), Math.sin(a) * r), axis, q: new THREE.Quaternion().setFromUnitVectors(UP, axis),
+      p: rnd(), pos: new THREE.Vector3(Math.cos(a) * r, yBot + ((i * 0.618034 + 0.31) % 1) * (yTop - yBot), Math.sin(a) * r), axis, q: new THREE.Quaternion().setFromUnitVectors(UP, axis),
       hue: (rnd() - 0.5) * 0.35, seed: rnd(), wander: rnd() * 100, speed: 0 });
   }
+  function pickGoal(j, t) {   // 円柱の中で体積が一様になるように選ぶ
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (R - 0.25);
+    // 移動中は中ほどを通る時間が長いので、目標の高さは上下の端に寄せる(全体で高さが一様になる)
+    j.goal.set(Math.cos(a) * r, yBot + (0.5 - 0.5 * Math.cos(Math.PI * rnd())) * (yTop - yBot), Math.sin(a) * r);
+    j.until = t + 10 + 2 * j.pos.distanceTo(j.goal) / (K.stride * j.D / j.T);   // 着くまでの時間の2倍で諦める
+  }
+  list.forEach((j, i) => { j.goal = new THREE.Vector3(); pickGoal(j, 0); j.goal.y = yBot + ((i * 0.618034 + 0.81) % 1) * (yTop - yBot); });   // 最初の高さは黄金比で散らす(何匹でも上下に広がる)
   let count = MAX;
   const want = new THREE.Vector3(), tmp = new THREE.Vector3(), cur = new THREE.Vector3(), qd = new THREE.Quaternion();
   function update(t, dt) {
@@ -196,22 +206,35 @@ export async function createJellies(cfg) {
       const j = list[i]; j.p += dt / j.T;
       const ph = j.p - Math.floor(j.p);
       // 行きたい向き: ゆるいノイズ + 壁・天井・底をよける
-      want.set(Math.sin(t * 0.05 + j.wander), 1.1 + Math.sin(t * 0.031 + j.wander * 2.1) * 0.9, Math.cos(t * 0.043 + j.wander * 1.3)).normalize();
+      // 水槽の中に一様に選んだ目標点へ向かう(上下に偏らない)。着いたか時間が来たら選び直す
+      if (j.pos.distanceTo(j.goal) < j.D * 0.7 || t > j.until) pickGoal(j, t);
+      want.subVectors(j.goal, j.pos).normalize();
+      want.x += Math.sin(t * 0.05 + j.wander) * 0.35; want.z += Math.cos(t * 0.043 + j.wander * 1.3) * 0.35;
+      // 逆さまにはならない(動画では横向きまで)。下へは斜めに泳ぎ、拍動をゆるめて沈む
+      const down = want.y < -0.25;
       const rr = Math.hypot(j.pos.x, j.pos.z), lim = R - 0.08 - j.D * 0.6;
       if (rr > lim - 0.12) want.addScaledVector(tmp.set(-j.pos.x, 0, -j.pos.z).normalize(), (rr - lim + 0.12) * 12);
-      if (j.pos.y > yTop - 0.2) want.y -= (j.pos.y - yTop + 0.2) * 14;
-      if (j.pos.y < yBot + 0.15) want.y += (yBot + 0.15 - j.pos.y) * 14;
+      if (j.pos.y > yTop - 0.05) want.y -= (j.pos.y - yTop + 0.05) * 30;
+      if (j.pos.y < yBot + 0.05) want.y += (yBot + 0.05 - j.pos.y) * 30;
       want.normalize();
+      if (want.y < -0.3) {   // 傾きは最大でおよそ 107°(横向きより少し下まで)
+        const hx = want.x || Math.sin(j.wander), hz = want.z || Math.cos(j.wander), hl = Math.hypot(hx, hz), k = Math.sqrt(1 - 0.09) / hl;
+        want.set(hx * k, -0.3, hz * k);
+      }
       // 縮む間だけ向きを変える(Costello ら)
       if (ph < 0.2) {
         const k = Math.min(Math.sin(Math.PI * ph / 0.2) * K.turn * dt / (0.2 * j.T), 1);
         qd.setFromUnitVectors(j.axis, want); qd.slerp(ID, 1 - k);
         j.q.premultiply(qd).normalize(); j.axis.copy(UP).applyQuaternion(j.q);
+        if (j.axis.y < -0.3) {   // 大回りで真下を通らないように、傾きの上限へ最小の回転で戻す
+          const hl = Math.hypot(j.axis.x, j.axis.z) || 1; tmp.set(j.axis.x / hl * 0.954, -0.3, j.axis.z / hl * 0.954);
+          j.q.premultiply(qd.setFromUnitVectors(j.axis, tmp)).normalize(); j.axis.copy(UP).applyQuaternion(j.q);
+        }
       }
       const vmean = K.stride * j.D / j.T, v = vmean * speedShape(ph);
       j.speed = Math.min(v / (vmean * 2.2), 1);
       cur.set(-j.pos.z, 0, j.pos.x).multiplyScalar(Tk.swirl / R);   // 水は円柱のまわりをゆっくり回る
-      j.pos.addScaledVector(j.axis, v * dt).addScaledVector(cur, dt); j.pos.y -= K.sink * dt;
+      j.pos.addScaledVector(j.axis, v * dt).addScaledVector(cur, dt); j.pos.y -= (down ? K.sinkDown : K.sink) * dt;
       for (let k = 0; k < count; k++) {   // 互いに重ならない
         if (k === i) continue; const o = list[k]; tmp.subVectors(j.pos, o.pos); const d = tmp.length(), m = (j.D + o.D) * 0.75;
         if (d < m && d > 1e-5) j.pos.addScaledVector(tmp, (m - d) / d * 0.5 * Math.min(dt * 3, 1));

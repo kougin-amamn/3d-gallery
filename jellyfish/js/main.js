@@ -51,7 +51,8 @@ async function main() {
   // ---- UI ----
   const J = cfg.jelly, UIc = cfg.ui;
   const ui = createStageUI({ title: UIc.title, en: UIc.en, accent: UIc.accent, back: '../', intro: { ...UIc.intro, seconds: UIc.introSeconds }, idleSeconds: UIc.idleSeconds,
-    actions: [{ id: 'sound', label: '音', icon: 'soundOff', primary: true, toggle: true, title: '水の音を鳴らす / 止める (M)', onClick: () => toggleSound() }],
+    actions: [{ id: 'info', label: 'ミズクラゲ', title: 'ミズクラゲの解説を開く (I)', onClick: () => toggleInfo() },
+      { id: 'sound', label: '音', icon: 'soundOff', primary: true, toggle: true, title: '水の音を鳴らす / 止める (M)', onClick: () => toggleSound() }],
     sections: [
       { en: 'Light', items: [
         { id: 'light', label: '光の色', en: 'Light', options: ['移ろう', ...P.map((p) => p.label)], value: mode, onChange: (i) => { mode = i; cycleT = 0; } },
@@ -62,7 +63,17 @@ async function main() {
   ui.status.innerHTML = '<div class="tag"><span class="dot"></span><b></b></div>';
   const tagName = ui.status.querySelector('b');
   function toggleSound() { const on = sound.toggle(); ui.setAction('sound', { pressed: on, icon: on ? 'sound' : 'soundOff' }); }
-  addEventListener('keydown', (e) => { if (e.target.closest?.('button, input')) return; if (e.key.toLowerCase() === 'm') toggleSound(); });
+  // ---- ミズクラゲの解説(data/info.json) ----
+  const info = await json('info').catch(() => null), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const box = document.createElement('aside'); box.id = 'jelly-info'; box.hidden = true; box.setAttribute('aria-label', 'ミズクラゲの解説');
+  if (info) box.innerHTML = `<button class="x" aria-label="閉じる">×</button><h2>${esc(info.title)}</h2>
+    <dl>${info.names.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${info.sections.map((x) => `<h3>${esc(x.h)}</h3><p>${esc(x.p)}</p>`).join('')}
+    <h3>出典</h3><ul>${info.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`;
+  document.body.appendChild(box); box.querySelector('.x')?.addEventListener('click', () => toggleInfo(false));
+  function toggleInfo(on = box.hidden) { if (!info) return; box.hidden = !on; ui.setAction('info', { pressed: on }); }
+  addEventListener('keydown', (e) => { if (e.target.closest?.('button, input')) return; const k = e.key.toLowerCase();
+    if (k === 'm') toggleSound(); else if (k === 'i') toggleInfo(); else if (k === 'escape') toggleInfo(false); });
   jellies.setCount(J.counts[J.startCount]);
 
   // ---- 画質 ----

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>海月の灯</title>
-<meta name="description" content="暗い水槽を漂うミズクラゲに、色がゆっくり移ろう光を当てた3D作品。深い青、紫、夕焼け、翡翠、ブラックライトの光で眺められます。">
+<meta name="description" content="円柱の水槽を漂うミズクラゲに、色がゆっくり移ろう光を当てた3D作品。深い青、紫、夕焼け、翡翠、ブラックライトの光で眺められます。">
 <meta name="theme-color" content="#02030a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2302030a'/%3E%3Cpath d='M6 16c0-6 4.5-10 10-10s10 4 10 10c-3 1.5-17 1.5-20 0z' fill='none' stroke='%23B9A6FF' stroke-width='2'/%3E%3Cpath d='M9 18c0 4-1 7 0 9M13 18.5c0 4 0 6 1 9M19 18.5c0 4 0 6-1 9M23 18c0 4 1 7 0 9' stroke='%2355e6ff' stroke-opacity='.7' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,6 +25,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #02030a; col
 .tag { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(6, 6, 18, .4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; letter-spacing: .14em; color: rgba(238, 240, 248, .86); }
 .tag b { font-weight: 500; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sui-accent, #B9A6FF); box-shadow: 0 0 10px var(--sui-accent, #B9A6FF); }
+#jelly-info { position: fixed; z-index: 30; right: max(16px, env(safe-area-inset-right, 0px)); top: 64px; bottom: 84px; width: min(380px, calc(100% - 32px)); overflow-y: auto; padding: 20px 22px; border-radius: 18px;
+  background: rgba(8, 8, 22, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(185, 166, 255, .22); font-size: 14px; line-height: 1.75; }
+#jelly-info[hidden] { display: none; }
+#jelly-info h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: .08em; }
+#jelly-info h3 { margin: 18px 0 4px; font-size: 13px; letter-spacing: .14em; color: #B9A6FF; }
+#jelly-info p { margin: 0; color: rgba(238, 240, 248, .88); }
+#jelly-info dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; }
+#jelly-info dt { color: rgba(238, 240, 248, .6); } #jelly-info dd { margin: 0; }
+#jelly-info ul { margin: 0; padding-left: 1.1em; font-size: 12px; } #jelly-info a { color: #cfc4ff; word-break: break-word; }
+#jelly-info .x { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #eef0f8; font-size: 18px; cursor: pointer; }
 </style>
 </head>
 <body>
