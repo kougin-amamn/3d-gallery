@@ -242,11 +242,11 @@
    "models": {
     "standard": {
      "file": "./models/hayabusa.glb",
-     "bytes": 1673512
+     "bytes": 1610636
     },
     "light": {
      "file": "./models/hayabusa_light.glb",
-     "bytes": 733620
+     "bytes": 714880
     }
    },
    "drive": {
