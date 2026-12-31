@@ -1986,7 +1986,7 @@
  "goldwing": {
   "fl": { "rib": ["flute", 0.005, 0.22], "bulbColor": "#ff8a20", "depth": 0.008, "milk": 0.10, "bright": 0.85 },
   "fr": { "rib": ["flute", 0.005, 0.22], "bulbColor": "#ff8a20", "depth": 0.008, "milk": 0.10, "bright": 0.85 },
-  "amber": { "tint": "#cc7f10", "cell": [0.0036, 0.0036, 0.9, 0.1], "depth": 0.004, "milk": 0.14, "split": true },
+  "amber": { "tint": "#9c6000", "depth": 0.004, "milk": 0.3, "rough": 0.4, "bright": 0.3, "split": true },
   "red": { "tint": "#d00a10", "cell": [0.0036, 0.0036, 0.9, 0.1], "depth": 0.004, "milk": 0.12, "split": true }
  }
 }

@@ -24,7 +24,7 @@ export class GoldWing extends Hayabusa {
 }
 
 // 写真の色に合わせた値(どの車体色でも同じ部品): [材質, 色, 金属らしさ, 粗さ]
-const TONES = [['low', '#a9adb2', 1, .08], ['high', '#a9adb2', 1, .08], ['fogm', '#b9bdc1', 1, .10], ['ecov', '#e6e9eb', 1, .10], ['steel', '#c4c7c9', .9, .26], ['rotor', '#bfc1c3', .95, .30], ['castsil', '#b7babc', .75, .32], ['mirror', '#b9c2c9', 1, .015], ['seat', '#1b1c1e', 0, .66], ['strap', '#7f8388', 0, .7], ['satinblk', '#17181a', 0, .50], ['coverblk', '#1a1b1d', .1, .46], ['cover2', '#2b2c2f', .25, .42], ['plastic', '#17181a', 0, .56], ['engine', '#1c1d1f', .3, .5], ['blackgl', '#0a0b0c', 0, .13], ['gauge', '#101113', 0, .5], ['dashsil', '#77797c', .6, .36], ['dark', '#060607', 0, .8], ['rubber', '#191a1c', 0, .76], ['amber', '#c06a08', 0, .16], ['red', '#8c0c12', 0, .14], ['plate', '#c9cccd', .1, .45], ['smokech', '#7f858a', .9, .10], ['screenedge', '#aeb8bc', 0, .1]];
+const TONES = [['low', '#a9adb2', 1, .08], ['high', '#a9adb2', 1, .08], ['fogm', '#b9bdc1', 1, .10], ['ecov', '#e6e9eb', 1, .10], ['steel', '#c4c7c9', .9, .26], ['rotor', '#bfc1c3', .95, .30], ['castsil', '#b7babc', .75, .32], ['mirror', '#b9c2c9', 1, .015], ['seat', '#1b1b1b', 0, .66], ['strap', '#7f8388', 0, .7], ['satinblk', '#111111', 0, .50], ['coverblk', '#161616', .1, .46], ['cover2', '#1b1b1b', .25, .42], ['plastic', '#17181a', 0, .56], ['engine', '#1c1d1f', .3, .5], ['blackgl', '#0a0b0c', 0, .13], ['gauge', '#101113', 0, .5], ['dashsil', '#77797c', .6, .36], ['dark', '#060607', 0, .8], ['rubber', '#191a1c', 0, .76], ['amber', '#c06a08', 0, .16], ['red', '#8c0c12', 0, .14], ['plate', '#c9cccd', .1, .45], ['smokech', '#7f858a', .9, .10], ['screenedge', '#aeb8bc', 0, .1]];
 
 // 灯りの部品の頂点カラーには、場所ごとの明るさ(光の粒の並び)が入っている
 function grade(m) {
