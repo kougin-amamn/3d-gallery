@@ -535,11 +535,11 @@
    "models": {
     "standard": {
      "file": "./models/cbx400f.glb",
-     "bytes": 3022792
+     "bytes": 3024580
     },
     "light": {
      "file": "./models/cbx400f_light.glb",
-     "bytes": 1289664
+     "bytes": 1290972
     }
    },
    "drive": {
