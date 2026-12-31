@@ -51,6 +51,7 @@ async function main() {
   // ---- UI ----
   const J = cfg.jelly, UIc = cfg.ui;
   const ui = createStageUI({ title: UIc.title, en: UIc.en, accent: UIc.accent, back: '../', intro: { ...UIc.intro, seconds: UIc.introSeconds }, idleSeconds: UIc.idleSeconds,
+    nav: { label: '視点', items: [{ id: 'out', label: '水槽越し' }, { id: 'in', label: '水槽の中' }], value: 'out', onChange: (id) => toggleView(id === 'in') },
     actions: [{ id: 'info', label: 'ミズクラゲ', title: 'ミズクラゲの解説を開く (I)', onClick: () => toggleInfo() },
       { id: 'sound', label: '音', icon: 'soundOff', primary: true, toggle: true, title: '水の音を鳴らす / 止める (M)', onClick: () => toggleSound() }],
     sections: [
@@ -73,7 +74,7 @@ async function main() {
   document.body.appendChild(box); box.querySelector('.x')?.addEventListener('click', () => toggleInfo(false));
   function toggleInfo(on = box.hidden) { if (!info) return; box.hidden = !on; ui.setAction('info', { pressed: on }); }
   addEventListener('keydown', (e) => { if (e.target.closest?.('button, input')) return; const k = e.key.toLowerCase();
-    if (k === 'm') toggleSound(); else if (k === 'i') toggleInfo(); else if (k === 'escape') toggleInfo(false); });
+    if (k === 'm') toggleSound(); else if (k === 'i') toggleInfo(); else if (k === 'v') toggleView(); else if (k === 'escape') toggleInfo(false); });
   jellies.setCount(J.counts[J.startCount]);
 
   // ---- 画質 ----
@@ -85,18 +86,39 @@ async function main() {
     const avg = fps.reduce((a, b) => a + b) / fps.length, order = ['low', 'medium', 'high'], i = order.indexOf(qLevel); fps.length = 0;
     if (avg > 1 / Q.downFps && i > 0) applyLevel(order[i - 1]); else if (avg < 1 / Q.upFps && i < 2) applyLevel(order[i + 1]);
   }
+  let inside = false, move = null;   // 視点(下の「視点」で使う。resize より先に要る)
   function resize() {
     const w = innerWidth, h = innerHeight, asp = w / h;
     renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
     bloom.resolution.set(w / 2, h / 2);
     camera.aspect = asp; camera.updateProjectionMatrix();
-    controls.maxDistance = C.maxDistance * (asp < 1 ? C.portraitPull : 1);
-    if (asp < 1 && camera.position.distanceTo(controls.target) < C.distance * C.portraitPull * 0.9) camera.position.sub(controls.target).setLength(C.distance * C.portraitPull).add(controls.target);
+    if (!inside) controls.maxDistance = C.maxDistance * (asp < 1 ? C.portraitPull : 1);
+    if (!inside && asp < 1 && camera.position.distanceTo(controls.target) < C.distance * C.portraitPull * 0.9) camera.position.sub(controls.target).setLength(C.distance * C.portraitPull).add(controls.target);
     tank.uPx.value = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   }
   addEventListener('resize', resize);
   ui.set('quality', Math.max(0, Q.options.findIndex((o) => o.id === qMode)));
   applyLevel(qMode === 'auto' ? Q.start : qMode);
+
+  // ---- 視点: 水槽越し / 水槽の中 ----
+  // 中では水槽の中心のまわりを回り、クラゲに囲まれて見る。切り替えは 1.4 秒かけて動かす
+  const views = { out: { target: new THREE.Vector3().fromArray(C.target), dist: C.distance, min: C.minDistance, max: C.maxDistance, fov: C.fov, rot: C.autoRotate },
+    in: { target: new THREE.Vector3().fromArray(C.inside.target), dist: C.inside.distance, min: C.inside.minDistance, max: C.inside.maxDistance, fov: C.inside.fov, rot: C.inside.autoRotate } };
+  function toggleView(on = !inside) {
+    inside = on; const v = inside ? views.in : views.out;
+    const dir = camera.position.clone().sub(controls.target).setY(0).normalize(); if (!dir.lengthSq()) dir.set(0, 0, 1);
+    const dist = v.dist * (!inside && camera.aspect < 1 ? C.portraitPull : 1);
+    move = { k: 0, p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov, p1: v.target.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, inside ? 0.02 : 0.25, 0)), t1: v.target, f1: v.fov, v };
+    controls.minDistance = 0; controls.maxDistance = Infinity; controls.autoRotateSpeed = v.rot;
+    ui.navSet(inside ? 'in' : 'out');
+  }
+  function stepMove(dt) {
+    if (!move) return; move.k = Math.min(1, move.k + dt / 1.4); const e = move.k * move.k * (3 - 2 * move.k);
+    camera.position.lerpVectors(move.p0, move.p1, e); controls.target.lerpVectors(move.t0, move.t1, e);
+    camera.fov = move.f0 + (move.f1 - move.f0) * e; camera.updateProjectionMatrix();
+    tank.uPx.value = innerHeight * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    if (move.k === 1) { controls.minDistance = move.v.min; controls.maxDistance = move.v.max * (!inside && camera.aspect < 1 ? C.portraitPull : 1); move = null; }
+  }
 
   // ---- 1コマ ----
   let t = 0, paused = false;
@@ -105,6 +127,7 @@ async function main() {
     const name = stepLight(dt);
     if (tagName.textContent !== name) tagName.textContent = name;
     jellies.update(t, Math.min(dt, 0.05));
+    stepMove(dt);
     controls.update(dt);
     composer.render(dt);
   }
@@ -118,9 +141,9 @@ async function main() {
   addEventListener('pagehide', () => { jellies.dispose(); tank.dispose(); composer.dispose(); sound.dispose?.(); renderer.dispose(); });
 
   window.__jelly = {
-    ready: true, renderer, scene, camera, controls, composer, bloom, jellies,
+    ready: true, toggleView, renderer, scene, camera, controls, composer, bloom, jellies,
     pause() { paused = true; }, resume() { paused = false; last = performance.now(); },
-    advance(sec, step = 1 / 30) { let s = sec; while (s > 1e-6) { const d = Math.min(step, s); t += d; stepLight(d); jellies.update(t, d); s -= d; } controls.update(0); composer.render(0); },
+    advance(sec, step = 1 / 30) { let s = sec; while (s > 1e-6) { const d = Math.min(step, s); t += d; stepLight(d); jellies.update(t, d); stepMove(d); s -= d; } controls.update(0); composer.render(0); },
     setPalette(i) { mode = i; stepLight(0); frame(0); }, setCount: (n) => jellies.setCount(n), setQuality,
   };
 }

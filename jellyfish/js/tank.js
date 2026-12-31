@@ -52,14 +52,25 @@ export function createTank(cfg, U) {
         vec3 glass = vec3(0.82, 0.95, 0.98);               // アクリルの厚みのうすい青緑
         vec3 c = (mix(uColB, glass, 0.6) * 0.25 * fres + glass * edge * 0.14 + vec3(0.92, 0.96, 1.0) * panel * 0.2 * pv) * ends * ${k};
         gl_FragColor = vec4(c, 1.0); }`;
-  for (const [side, k] of [[THREE.FrontSide, '1.0'], [THREE.BackSide, '0.45']]) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.012, R + 0.012, H, 160, 1, true), new THREE.ShaderMaterial({ ...add, side, uniforms: T, vertexShader: VW, fragmentShader: acrylicFrag(k) }));
-    m.renderOrder = side === THREE.BackSide ? -1 : 2; group.add(m);
+  // 内側の面(R)と外側の面(R + 壁の厚さ)。外側の面では、視線が水に入らずアクリルだけを通る帯(縁の厚み)を青緑に明るくする
+  const W = Tk.wall;
+  const outerFrag = (k) => acrylicFrag(k).replace("uniform float uH,", "uniform float uR, uH,").replace('gl_FragColor = vec4(c, 1.0); }', `
+        vec2 vd = normalize(V.xz + 1e-5); float b = abs(vW.x * vd.y - vW.z * vd.x);   // 視線と水槽の軸の距離
+        float slab = smoothstep(uR - 0.004, uR + 0.004, b);                            // 水に入らない = 厚みの断面が見える
+        c += glass * (0.05 + 0.10 * smoothstep(uR, uR + ${W.toFixed(3)}, b)) * slab * ends * ${k};
+        gl_FragColor = vec4(c, 1.0); }`);
+  for (const [r, frag] of [[R, acrylicFrag], [R + W, outerFrag]]) {
+    for (const [side, k] of [[THREE.FrontSide, '1.0'], [THREE.BackSide, '0.45']]) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, H, 160, 1, true), new THREE.ShaderMaterial({ ...add, side, uniforms: T, vertexShader: VW, fragmentShader: frag(r === R ? (+k * 0.6).toFixed(2) : k) }));
+      m.renderOrder = side === THREE.BackSide ? -1 : 2; group.add(m);
+    }
   }
-  // 上下の光の輪(アクリルの縁が光を通す)
+  // 上下の縁: 厚みの分の平らな輪と、内外の角の細い光
   const ringMat = new THREE.ShaderMaterial({ ...add, uniforms: T, vertexShader: VW, fragmentShader: 'uniform vec3 uColA, uColB; void main(){ gl_FragColor = vec4(mix(uColA, uColB, 0.5) * 0.35, 1.0); }' });
+  const lipMat = new THREE.ShaderMaterial({ ...add, side: THREE.DoubleSide, uniforms: T, vertexShader: VW, fragmentShader: 'uniform vec3 uColA, uColB; void main(){ gl_FragColor = vec4(mix(vec3(0.82, 0.95, 0.98), mix(uColA, uColB, 0.5), 0.4) * 0.12, 1.0); }' });
   for (const [y, k] of [[H / 2, 1], [-H / 2, 0.55]]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(R + 0.012, 0.004 * k + 0.002, 8, 160).rotateX(Math.PI / 2), ringMat); ring.position.y = y; group.add(ring);
+    for (const r of [R, R + W]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.003 * k + 0.0015, 8, 160).rotateX(Math.PI / 2), ringMat); ring.position.y = y; group.add(ring); }
+    const lip = new THREE.Mesh(new THREE.RingGeometry(R, R + W, 160).rotateX(-Math.PI / 2), lipMat); lip.position.y = y; group.add(lip);
   }
   // 水面(下から見ると明るい円)
   const surf = new THREE.Mesh(new THREE.CircleGeometry(R, 96).rotateX(Math.PI / 2), new THREE.ShaderMaterial({ ...add, side: THREE.DoubleSide, uniforms: T, vertexShader: VW,
