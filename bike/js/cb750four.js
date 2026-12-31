@@ -25,7 +25,7 @@ export class Cb750four extends Hayabusa {
 }
 
 // 写真の色に合わせた値: [材質, 色, 金属らしさ, 粗さ]
-const TONES = [['ecov', '#f1f2f3', 1, .06], ['chrome', '#dfe2e4', .9, .08], ['castsil', '#c3c5c6', .35, .32], ['edgesil', '#d0d2d3', .35, .24], ['steel', '#b9bcbe', .8, .3], ['rotor', '#a9a6a1', .5, .3], ['shk', '#55585b', .3, .5], ['seat', '#17171a', 0, .40], ['gauge', '#0c0d0e', 0, .34], ['frame', '#0c0c0e', 0, .2], ['rubber', '#161617', 0, .72], ['dark', '#050506', 0, .8], ['brass', '#d3bf8a', .5, .3], ['stripe', '#08080a', 0, .16], ['chain', '#8d6c34', .7, .4], ['amber', '#e27a0a', 0, .16]];
+const TONES = [['ecov', '#f1f2f3', 1, .06], ['chrome', '#dfe2e4', .9, .08], ['castsil', '#c3c5c6', .35, .32], ['silv', '#cfd1d2', .82, .27], ['edgesil', '#d0d2d3', .35, .24], ['steel', '#b9bcbe', .8, .3], ['rotor', '#a9a6a1', .5, .3], ['shk', '#55585b', .3, .5], ['seat', '#17171a', 0, .40], ['gauge', '#0c0d0e', 0, .34], ['frame', '#0c0c0e', 0, .2], ['rubber', '#161617', 0, .72], ['dark', '#050506', 0, .8], ['brass', '#d3bf8a', .5, .3], ['stripe', '#08080a', 0, .16], ['chain', '#8d6c34', .7, .4], ['amber', '#e27a0a', 0, .16]];
 
 // 黒や銀の部品が空の青に染まって紺色に見えないよう、映り込みと空の光の色みだけを抑える(明るさは変えない)
 function neutral(m, keep) {

@@ -9,7 +9,7 @@ export class Ninja1000 extends Hayabusa {
   finish(get, glass) {
     const m = this.materials; glass(m.lens, .14); m.lens.roughness = .02; glass(m.screenc, .26); m.screenc.color.set('#cfd8dc'); glass(m.clear, .28); 
     for (const k of SIG) { glass(m[k], .34); m[k].roughness = .1; } m.tail.color.set('#b9bcc0'); m.tail.roughness = .16; m.tail.emissive.set('#ff0a08'); m.drl.color.set('#b4babf'); m.drl.roughness = .2; m.drl.emissive.set('#eef4ff');
-    m.graph.color.set('#8b8680'); m.graph.metalness = .42; m.graph.roughness = .36; m.forkgr.roughness = .46; m.forkgr.metalness = .6; m.satin.roughness = .33; m.chrome.roughness = .1; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; m.seat.roughness = .7; m.bronze.color.set('#6b5a45'); m.bronze.roughness = .4;
+    m.graph.color.set('#7c7b7b'); m.graph.metalness = .5; m.graph.roughness = .36; m.forkgr.roughness = .46; m.forkgr.metalness = .6; m.satin.roughness = .33; m.chrome.roughness = .1; m.mirror.color.set('#b9c2c9'); m.mirror.roughness = .015; m.seat.roughness = .7; m.bronze.color.set('#6b5a45'); m.bronze.roughness = .4;
     for (const k of ['low', 'high', 'drl', 'tail', ...SIG]) grade(m[k]);
     neutralAll(m);
   }
