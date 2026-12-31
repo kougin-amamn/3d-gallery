@@ -1,0 +1,14 @@
+{
+  "hard_surface_anchors": 1076,
+  "ground_anchors": 2285,
+  "projection_rejected": 26,
+  "max_anchor_error": 0.03106032684445381,
+  "max_rhizome_center_offset": 0.03106032684445381,
+  "rhizome_groups": 18,
+  "moss_patches": 16,
+  "moss_tufts": 901,
+  "carpet_colonies": 1659,
+  "leaf_surface_samples": 1077,
+  "leaf_vertex_adjustments": 268,
+  "leaf_near_inward_samples": 0
+}

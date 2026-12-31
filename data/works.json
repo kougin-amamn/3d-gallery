@@ -257,17 +257,17 @@
       "id": "aquarium",
       "title": "静かな水槽",
       "en": "Aquarium",
-      "href": "./aquarium/",
-      "thumb": "./assets/thumbs/aquarium.jpg",
+      "href": "./aquarium/v9/",
+      "thumb": "./aquarium/v9/aquascape-v9-preview.jpg",
       "accent": "#7FD8E0",
-      "description": "光と水と魚の動きだけで見入る、静かな3Dアクアリウム。水草の淡水と、サンゴとイソギンチャクの海水(クマノミ、ナンヨウハギなど)を切り替えられます。餌やりと朝・昼・夜の切り替えも。",
+      "description": "Blenderで再構築した淡水アクアリウム。流木・岩・砂道・水草の自然な構図、カージナルテトラの群泳、水中光学表現を高精細な3Dで眺められます。",
       "features": [
-        "淡水と海水(サンゴ礁)の2つの水槽",
-        "群れの動き(Boids)と、イソギンチャクから離れないクマノミ",
-        "朝・昼・夜の3つの時間帯"
+        "Blender製の流木・岩・水草と砂道",
+        "カージナルテトラの群泳と餌やり",
+        "朝・昼・夜の照明と画質切替"
       ],
-      "controls": "ドラッグで視点を回す・Fキーで餌やり",
-      "version": "v0.9"
+      "controls": "ドラッグで見回す・ピンチやホイールで拡大・餌やり・一時停止",
+      "version": "V9"
     }
   ]
 }

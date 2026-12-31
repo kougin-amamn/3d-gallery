@@ -1,0 +1,10 @@
+{
+  "rhizome_sample_count": 240,
+  "pre_mean_distance": 0.019822373743591016,
+  "post_mean_distance": 0.020533710963233413,
+  "post_max_distance": 0.06712513417005539,
+  "new_moss_anchors": 138,
+  "new_ground_stem_anchors": 87,
+  "fish_vertices": 10637,
+  "fish_polygons": 10320
+}

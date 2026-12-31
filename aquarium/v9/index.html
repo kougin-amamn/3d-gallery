@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>静かな水槽 — Aquascape v9</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#183b39;color:#f0f5e9;font:14px system-ui,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}button,a,select{font:inherit;color:inherit;border:1px solid #dcece644;background:#142b2bd9;border-radius:12px;padding:9px 13px;text-decoration:none;cursor:pointer;outline-offset:3px}button:hover,a:hover,select:hover{background:#2b514e}button[aria-pressed=true]{background:#cdddc9;color:#183b39}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #e9dfb7}#top{position:absolute;inset: max(14px,env(safe-area-inset-top)) 16px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}#top>*{pointer-events:auto}#top a{background:#142b2b99}#panel{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);width:max-content;padding:8px;background:#0c2626aa;backdrop-filter:blur(12px);border:1px solid #e0efe333;border-radius:18px}#status{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;background:#183b39;text-align:center;transition:opacity .4s}#status.done{opacity:0}#status.error{pointer-events:auto}label{display:flex;align-items:center;gap:5px}select{padding:9px 8px}#hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);color:#e1e9dc;font-size:12px;pointer-events:none;text-shadow:0 1px 5px #000}@media(max-width:550px){#hint{display:none}#panel{gap:5px;padding:6px}button,a,select{font-size:13px;padding:8px}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="3D淡水水槽"></canvas>
+<div id="top"><a href="../v6/">‹ V6公開版</a><a href="../../">作品一覧</a></div>
+<div id="hint">ドラッグで見回す・ピンチで拡大</div>
+<div id="panel"><button id="feed">餌やり</button><button id="pause" aria-pressed="false">一時停止</button><button id="reset">視点リセット</button><label>光<select id="time"><option value="day">昼</option><option value="morning">朝</option><option value="night">夜</option></select></label><label>画質<select id="quality"><option value="auto">自動</option><option value="low">低</option><option value="high">高</option></select></label></div>
+<div id="status" role="status">水槽を準備しています…<small id="progress"></small></div>
+<script type="module" src="./main.js"></script>
+</body></html>
