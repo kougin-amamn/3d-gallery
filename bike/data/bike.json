@@ -180,11 +180,11 @@
    "models": {
     "standard": {
      "file": "./models/eliminator.glb",
-     "bytes": 1503356
+     "bytes": 1761564
     },
     "light": {
      "file": "./models/eliminator_light.glb",
-     "bytes": 588852
+     "bytes": 693648
     }
    },
    "drive": {
@@ -242,11 +242,11 @@
    "models": {
     "standard": {
      "file": "./models/hayabusa.glb",
-     "bytes": 1501528
+     "bytes": 1673512
     },
     "light": {
      "file": "./models/hayabusa_light.glb",
-     "bytes": 670952
+     "bytes": 733620
     }
    },
    "drive": {
@@ -397,11 +397,11 @@
    "models": {
     "standard": {
      "file": "./models/cbr250rr.glb",
-     "bytes": 2095980
+     "bytes": 2294420
     },
     "light": {
      "file": "./models/cbr250rr_light.glb",
-     "bytes": 794204
+     "bytes": 894104
     }
    },
    "drive": {
@@ -535,11 +535,11 @@
    "models": {
     "standard": {
      "file": "./models/cbx400f.glb",
-     "bytes": 2668500
+     "bytes": 2954568
     },
     "light": {
      "file": "./models/cbx400f_light.glb",
-     "bytes": 1139676
+     "bytes": 1264584
     }
    },
    "drive": {
@@ -672,11 +672,11 @@
    "models": {
     "standard": {
      "file": "./models/dragstar250.glb",
-     "bytes": 2109292
+     "bytes": 2267676
     },
     "light": {
      "file": "./models/dragstar250_light.glb",
-     "bytes": 1051792
+     "bytes": 1118804
     }
    },
    "drive": {
@@ -920,11 +920,11 @@
    "models": {
     "standard": {
      "file": "./models/zephyr400.glb",
-     "bytes": 2513852
+     "bytes": 2738684
     },
     "light": {
      "file": "./models/zephyr400_light.glb",
-     "bytes": 1248896
+     "bytes": 1344380
     }
    },
    "drive": {
@@ -1036,11 +1036,11 @@
     "models": {
       "standard": {
         "file": "./models/ninja1000.glb",
-        "bytes": 2127088
+        "bytes": 2272168
       },
       "light": {
         "file": "./models/ninja1000_light.glb",
-        "bytes": 789864
+        "bytes": 863084
       }
     },
     "drive": {
@@ -1156,11 +1156,11 @@
    "models": {
     "standard": {
      "file": "./models/starventure.glb",
-     "bytes": 2864552
+     "bytes": 3140892
     },
     "light": {
      "file": "./models/starventure_light.glb",
-     "bytes": 1017448
+     "bytes": 1157168
     }
    },
    "drive": {
@@ -1231,8 +1231,8 @@
    "pick": { "maker": "ヤマハ", "year": 2018, "cc": 845, "ps": 116, "nm": 87, "kg": 263, "swatch": [["#2a2c30"], ["#50555b"]], "tone": ["銀", "銀"] },
    "data": "./data/niken/",
    "models": {
-    "standard": {"file": "./models/niken.glb", "bytes": 2760496},
-    "light": {"file": "./models/niken_light.glb", "bytes": 858164}
+    "standard": {"file": "./models/niken.glb", "bytes": 2924148},
+    "light": {"file": "./models/niken_light.glb", "bytes": 961148}
    },
    "drive": {
     "note": "変速比と減速比は公式の諸元。アイドリング(1200)・始動直後の回転・変速の時機・加速・赤い所の始まりは推定。wheel は後輪1回転で進む距離(m)",
@@ -1257,11 +1257,11 @@
    "models": {
     "standard": {
      "file": "./models/nightster.glb",
-     "bytes": 2799292
+     "bytes": 2999828
     },
     "light": {
      "file": "./models/nightster_light.glb",
-     "bytes": 974368
+     "bytes": 1074228
     }
    },
    "drive": {
@@ -1406,8 +1406,8 @@
    "pick": { "maker": "ホンダ", "year": 1969, "cc": 736, "ps": 67, "nm": 59.8, "kg": 218, "swatch": [["#a30c10"], ["#0a7d98"], ["#c0701a"]], "tone": ["赤", "青", "橙"] },
    "data": "./data/cb750four/",
    "models": {
-    "standard": { "file": "./models/cb750four.glb", "bytes": 2500704 },
-    "light": { "file": "./models/cb750four_light.glb", "bytes": 1208812 }
+    "standard": { "file": "./models/cb750four.glb", "bytes": 2646456 },
+    "light": { "file": "./models/cb750four_light.glb", "bytes": 1270540 }
    },
    "drive": {
     "note": "各段の総減速比(13.99〜5.26)は資料の値。一次と二次の分け方は歯数からの計算。始動直後の1750回転は純正マフラーの録音から測った値で、暖まった後の1000回転・変速の時機・加速は推定。回転計の赤い帯は8500回転から。wheel は後輪1回転で進む距離(m)",
@@ -1448,8 +1448,8 @@
    "pick": { "maker": "ホンダ", "year": 2014, "cc": 745, "ps": 54, "nm": 68, "kg": 245, "swatch": [["#303236"], ["#eceeef"]], "tone": ["黒", "白"] },
    "data": "./data/nm4/",
    "models": {
-    "standard": { "file": "./models/nm4.glb", "bytes": 2034368 },
-    "light": { "file": "./models/nm4_light.glb", "bytes": 1054576 }
+    "standard": { "file": "./models/nm4.glb", "bytes": 2128784 },
+    "light": { "file": "./models/nm4_light.glb", "bytes": 1098504 }
    },
    "drive": {
     "note": "変速比は諸元の値。始動直後の1580回転は純正マフラーの録音から測った値で、暖まった後の1200回転・自動変速(DCT)の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
@@ -1474,8 +1474,8 @@
    "pick": { "maker": "ホンダ", "year": 2026, "cc": 109, "ps": 8, "nm": 8.8, "kg": 101, "swatch": [["#0d4f4c", "#e6e1d3"], ["#1a78c8", "#e6e1d3"], ["#cbbd9d", "#e6e1d3"], ["#e6e2d6"]], "tone": ["緑", "青", "", "白"] },
    "data": "./data/supercub110/",
    "models": {
-    "standard": { "file": "./models/supercub110.glb", "bytes": 2558968 },
-    "light": { "file": "./models/supercub110_light.glb", "bytes": 1199596 }
+    "standard": { "file": "./models/supercub110.glb", "bytes": 2690956 },
+    "light": { "file": "./models/supercub110_light.glb", "bytes": 1254576 }
    },
    "drive": {
     "note": "変速比と減速比は公式の諸元(4段、自動遠心クラッチ)。アイドリングの1400回転・始動直後の回転・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
