@@ -1988,5 +1988,6 @@
   "fr": { "rib": ["flute", 0.005, 0.22], "bulbColor": "#ff8a20", "depth": 0.008, "milk": 0.10, "bright": 0.85 },
   "amber": { "tint": "#9c6000", "depth": 0.004, "milk": 0.3, "rough": 0.4, "bright": 0.3, "split": true },
   "red": { "tint": "#d00a10", "cell": [0.0036, 0.0036, 0.9, 0.1], "depth": 0.004, "milk": 0.12, "split": true }
- }
+ },
+  "tl1000r": {"fl": {"tint": "#ff7a0a", "cell": [0, 1, 0], "bulb": [0.0095, 0, 0.45], "bulbColor": "#ffe9c0", "depth": 0.022, "milk": 0.1, "rib": ["flute", 0.0045, 0.3], "curve": 0.9}, "fr": {"tint": "#ff7a0a", "cell": [0, 1, 0], "bulb": [0.0095, 0, 0.45], "bulbColor": "#ffe9c0", "depth": 0.022, "milk": 0.1, "rib": ["flute", 0.0045, 0.3], "curve": 0.9}, "rl": {"tint": "#ff7a0a", "cell": [0, 1, 0], "bulb": [0.0095, 0, 0.45], "bulbColor": "#ffe9c0", "depth": 0.022, "milk": 0.1, "rib": ["flute", 0.0045, 0.3], "curve": 0.9}, "rr": {"tint": "#ff7a0a", "cell": [0, 1, 0], "bulb": [0.0095, 0, 0.45], "bulbColor": "#ffe9c0", "depth": 0.022, "milk": 0.1, "rib": ["flute", 0.0045, 0.3], "curve": 0.9}, "tail": {"tint": "#c8060c", "cell": [0.0058, 0.0058, 0.85, 0.1], "depth": 0.012, "milk": 0.09, "bulbColor": "#ffd6c8", "bulb": [0.013, 0, 0.45], "rib": ["flute", 0.0055, 0.25]}, "high": {"kind": "projector", "bright": 1.0, "glow": 0.35}}
 }
