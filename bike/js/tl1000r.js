@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
 import { neutralAll } from './neutral.js';
+import { surface } from './surface.js';
 
 const SIG = ['fl', 'fr', 'rl', 'rr'];
 
@@ -9,11 +10,13 @@ export class Tl1000r extends Hayabusa {
   finish(get, glass) {
     const m = this.materials; glass(m.lens, .14); m.lens.roughness = .02; glass(m.screenc, .24); m.screenc.color.set('#cfd8dc');
     for (const k of SIG) { glass(m[k], .82); m[k].roughness = .12; }
+    // 細かな肌と透明の上塗りは標準のモデルだけ(軽いモデルは塗装の材質に上塗りを持たない)
+    this.coat = m.paint.isMeshPhysicalMaterial; if (this.coat) for (const [k, v] of Object.entries(this.rig.surface ?? {})) if (m[k]) surface(m[k], v);
     neutralAll(m);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .80, .86], eyes: [[-.115, .80, .90]], eye: .62, tail: [0, .788, -1.09], tailSize: .46, front: [.335, .788, .735], rear: [.181, .607, -1.055] }); }
-  setColor(c) { for (const [k, [color, metal, rough]] of Object.entries(c.parts)) { const m = this.materials[k]; m.color.set(color); m.metalness = metal; m.roughness = rough; } }
+  setColor(c) { for (const [k, [color, metal, rough]] of Object.entries(c.parts)) { const m = this.materials[k]; m.color.set(color); m.metalness = metal; m.roughness = rough; if (m.clearcoat) Object.assign(m, { metalness: metal > .2 ? metal + .2 : metal, roughness: Math.max(rough, metal > .2 ? .40 : .46) }); } }      // 上塗りのある塗装は、下の色の層だけ粗くする
   glow(on) {         // ロー: 右の反射板、ハイ: 左の丸い反射板も
     super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? 3 : 0; m.high.emissiveIntensity = high ? 3.2 : 0; m.high.opacity = 1;
     const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['rl', L], ['fr', R], ['rr', R]]) { m[k].emissive.set('#ff6a06'); m[k].emissiveIntensity = v ? 2.2 : 0; m[k].opacity = v ? .95 : .82; }
