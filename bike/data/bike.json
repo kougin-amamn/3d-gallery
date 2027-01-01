@@ -1568,8 +1568,8 @@
    "pick": {"maker": "スズキ", "year": 1998, "cc": 995, "ps": 93, "nm": 84, "kg": 197, "swatch": [["#1b3a92", "#e9ecee"], ["#f2ab0c"], ["#c8200c", "#0b0c0d"], ["#0b0c0d", "#5e6164"]], "tone": ["青", "黄", "赤", "黒"]},
    "data": "./data/tl1000r/",
    "models": {
-    "standard": { "file": "./models/tl1000r.glb", "bytes": 3736240 },
-    "light": { "file": "./models/tl1000r_light.glb", "bytes": 2438924 }
+    "standard": { "file": "./models/tl1000r.glb", "bytes": 3737440 },
+    "light": { "file": "./models/tl1000r_light.glb", "bytes": 2439040 }
    },
    "drive": {
     "note": "変速比と減速比は公式の諸元。赤い所の始まり(11000)は計器の写真の目盛り。アイドリングの1200回転・始動直後の回転・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
