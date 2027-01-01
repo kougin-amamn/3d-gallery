@@ -22,7 +22,7 @@ export function surface(m, { kind, size, amp, axis = [1, 0, 0], heat }) {
     s.vertexShader = 'varying vec3 sP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nsP = position * length(modelMatrix[0].xyz);');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `${NOISE}${HEIGHT[kind] ?? ''}\nvoid main() {`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec3 sx = dFdx(sP), sy = dFdy(sP); float fine = length(sx) + length(sy);
-        ${kind === 'flake' ? `float seen = 1. - smoothstep(.6, 3., fine / sK.x); vec3 c = floor(sP / sK.x); normal = normalize(normal + (vec3(sHash(c), sHash(c + 17.), sHash(c + 41.)) - .5) * sK.y * (.10 + .90 * seen));`
+        ${kind === 'flake' ? `float seen = 1. - smoothstep(.6, 3., fine / sK.x); vec3 c = floor(sP / sK.x); normal = normalize(normal + (vec3(sHash(c), sHash(c + 17.), sHash(c + 41.)) - .5) * sK.y * seen);`
           : `float seen = 1. - smoothstep(.35, 1.1, fine / sK.x); if (seen > 0.) { float h = sH(sP); normal = sBump(normal, vec2(sH(sP + sx) - h, sH(sP + sy) - h) * seen, faceDirection); }`} }`);
     // 排気管の焼け色: 頂点カラーの緑に入れた熱の強さ(0〜1)で、金色 → 紫 → 青へ
     if (heat) s.fragmentShader = s.fragmentShader.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n{ float h = vColor.g; vec3 t = mix(vec3(1.), vec3(1.04, .84, .52), smoothstep(.0, .5, h)); t = mix(t, vec3(.74, .55, .62), smoothstep(.55, .8, h)); t = mix(t, vec3(.52, .58, .78), smoothstep(.82, 1., h)); diffuseColor.rgb *= t; }');
