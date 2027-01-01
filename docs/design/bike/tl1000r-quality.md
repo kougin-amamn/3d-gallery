@@ -1,4 +1,4 @@
-# TL1000R 品質改善(v21.1)の記録
+# TL1000R 品質改善(v22.1)の記録
 
 2027-01-01 の改善指示(P0〜P4)の進捗を、ID ごとに記録する。対象は TL1000R だけ。作り方と寸法の要点は [../bike.md](../bike.md)、ほかのバイクにも使える決まりは [quality-standard.md](quality-standard.md)。
 
