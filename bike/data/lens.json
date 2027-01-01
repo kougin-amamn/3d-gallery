@@ -2901,5 +2901,6 @@
    "milk": 0.14,
    "split": true
   }
- }
+ },
+  "bking": {"lens": {"rib": ["flute", 0.0062, 0.16], "curve": 0.9, "cell": [0.019, 0.015, 0.5, 0.3], "bulb": [0.017, -0.012, 0.6], "cap": true, "depth": 0.05, "milk": 0.2, "bright": 1.35, "follow": "low", "glow": 0.9}, "tail": {"tint": "#f2f4f6", "cell": [0.0062, 0.0062, 0.8, 0.2], "bulb": [0.013, 0, 0.5], "depth": 0.018, "milk": 0.06, "bright": 0.95, "rib": ["flute", 0.005, 0.2]}}
 }
