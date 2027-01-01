@@ -9,7 +9,7 @@ export class Bking extends Hayabusa {
   finish(get, glass) {
     const m = this.materials; glass(m.lens, .14); m.lens.roughness = .02; glass(m.clear, .16); m.clear.roughness = .02;
     for (const k of SIG) { glass(m[k], .55); m[k].roughness = .12; }
-    Object.assign(m.refl, { metalness: .8, roughness: .3 }).color.set('#b4b9bd');      // 方向指示器の奥の反射板
+    Object.assign(m.refl, { metalness: .3, roughness: .32 }).color.set('#c9cdd0');      // 方向指示器の奥の反射板
     neutralAll(m);
   }
   newMeter() { return makeMeter(); }
