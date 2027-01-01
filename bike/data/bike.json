@@ -1568,8 +1568,8 @@
    "pick": {"maker": "スズキ", "year": 1998, "cc": 995, "ps": 93, "nm": 84, "kg": 197, "swatch": [["#1b3a92", "#e9ecee"], ["#f2ab0c"], ["#c8200c", "#0b0c0d"], ["#0b0c0d", "#5e6164"]], "tone": ["青", "黄", "赤", "黒"]},
    "data": "./data/tl1000r/",
    "models": {
-    "standard": { "file": "./models/tl1000r.glb", "bytes": 3906620 },
-    "light": { "file": "./models/tl1000r_light.glb", "bytes": 2410652 }
+    "standard": { "file": "./models/tl1000r.glb", "bytes": 3737440 },
+    "light": { "file": "./models/tl1000r_light.glb", "bytes": 2439040 }
    },
    "drive": {
     "note": "変速比と減速比は公式の諸元。赤い所の始まり(11000)は計器の写真の目盛り。アイドリングの1200回転・始動直後の回転・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
@@ -1585,7 +1585,7 @@
    ],
    "views": { "cockpit": { "pos": [0, 1.36, -0.34], "target": [0, 0.98, 0.95] } },
    "colors": [
-    {"id": "bluewhite", "label": "青×白", "parts": {"paint": ["#31499a", 0.35, 0.18], "ptop": ["#31499a", 0.35, 0.18], "pspear": ["#31499a", 0.35, 0.18], "pstrip": ["#c9ced4", 0.2, 0.2], "pwhite": ["#e3e6e9", 0.05, 0.18], "plight": ["#4f88c8", 0.25, 0.2], "ptailw": ["#e3e6e9", 0.05, 0.18], "fender": ["#31499a", 0.35, 0.18], "pbelly": ["#0d0d0f", 0.1, 0.24], "ptail": ["#08090a", 0.1, 0.14], "pwedge": ["#4f88c8", 0.25, 0.2], "wheel": ["#dfe2e4", 0.05, 0.32], "carrier": ["#b3b7bb", 0.75, 0.4]}},
+    {"id": "bluewhite", "label": "青×白", "parts": {"paint": ["#31499a", 0.35, 0.18], "ptop": ["#31499a", 0.35, 0.18], "pspear": ["#31499a", 0.35, 0.18], "pstrip": ["#c9ced4", 0.2, 0.2], "pwhite": ["#e3e6e9", 0.05, 0.18], "plight": ["#4a78b6", 0.25, 0.2], "ptailw": ["#e3e6e9", 0.05, 0.18], "fender": ["#31499a", 0.35, 0.18], "pbelly": ["#0d0d0f", 0.1, 0.24], "ptail": ["#08090a", 0.1, 0.14], "pwedge": ["#4a78b6", 0.25, 0.2], "wheel": ["#dfe2e4", 0.05, 0.32], "carrier": ["#b3b7bb", 0.75, 0.4]}},
     {"id": "yellow", "label": "黄", "parts": {"paint": ["#f0a000", 0.05, 0.18], "ptop": ["#f0a000", 0.05, 0.18], "pspear": ["#f0a000", 0.05, 0.18], "pstrip": ["#f0a000", 0.05, 0.18], "pwhite": ["#f0a000", 0.05, 0.18], "plight": ["#f0a000", 0.05, 0.18], "ptailw": ["#f0a000", 0.05, 0.18], "fender": ["#f0a000", 0.05, 0.18], "pbelly": ["#434548", 0.2, 0.34], "ptail": ["#08090a", 0.1, 0.14], "pwedge": ["#08090a", 0.1, 0.14], "wheel": ["#a3a7ab", 0.75, 0.34], "carrier": ["#c9a95c", 0.45, 0.4]}},
     {"id": "red", "label": "赤", "parts": {"paint": ["#c42510", 0.05, 0.17], "ptop": ["#c42510", 0.05, 0.17], "pspear": ["#c42510", 0.05, 0.17], "pstrip": ["#c42510", 0.05, 0.17], "pwhite": ["#c42510", 0.05, 0.17], "plight": ["#c42510", 0.05, 0.17], "ptailw": ["#c42510", 0.05, 0.17], "fender": ["#08090a", 0.1, 0.14], "pbelly": ["#434548", 0.2, 0.34], "ptail": ["#08090a", 0.1, 0.14], "pwedge": ["#08090a", 0.1, 0.14], "wheel": ["#a3a7ab", 0.75, 0.34], "carrier": ["#c9a95c", 0.45, 0.4]}},
     {"id": "black", "label": "黒", "parts": {"paint": ["#08080a", 0.3, 0.13], "ptop": ["#08080a", 0.3, 0.13], "pspear": ["#08080a", 0.3, 0.13], "pstrip": ["#08080a", 0.3, 0.13], "pwhite": ["#08080a", 0.3, 0.13], "plight": ["#08080a", 0.3, 0.13], "ptailw": ["#08080a", 0.3, 0.13], "fender": ["#08080a", 0.3, 0.13], "pbelly": ["#7d8083", 0.45, 0.34], "ptail": ["#7b7e82", 0.45, 0.3], "pwedge": ["#7b7e82", 0.45, 0.3], "wheel": ["#a3a7ab", 0.75, 0.34], "carrier": ["#c9a95c", 0.45, 0.4]}}
@@ -1646,14 +1646,69 @@
     {"id": "black", "label": "黒(スタンダード)", "parts": {"cowl": ["#0b0c0e", 0.25, 0.13], "tank": ["#0c0d0f", 0.25, 0.13], "cover": ["#2a2c2f", 0, 0.8], "seatside": ["#0d0e10", 0.25, 0.14], "fender": ["#0b0c0e", 0.25, 0.14], "belly": ["#0c0d0f", 0.25, 0.14], "side": ["#121416", 0.25, 0.3], "sidelow": ["#131517", 0.25, 0.32], "shoulder": ["#0c0d0f", 0.25, 0.14], "seatlow": ["#0e0f11", 0.25, 0.16], "stripe": ["#101113", 0.2, 0.25]}}
    ]
   },
+  "fortyeight": {
+   "title": "フォーティーエイト",
+   "en": "Harley-Davidson Sportster Forty-Eight (XL1200X)",
+   "pick": {"maker": "ハーレーダビッドソン", "year": 2021, "cc": 1202, "ps": 67, "nm": 96, "kg": 252, "swatch": [["#0b0c0e"], ["#0a6076"], ["#5a0d16"]], "tone": ["黒", "青緑", "赤"]},
+   "data": "./data/fortyeight/",
+   "models": {
+    "standard": { "file": "./models/fortyeight.glb", "bytes": 2848604 },
+    "light": { "file": "./models/fortyeight_light.glb", "bytes": 1188008 }
+   },
+   "drive": {
+    "note": "変速比は公式の総減速比を一次(57/38)と二次(68/29)で割った値。アイドリング(1000)・赤い所の始まり(6000)・変速の時機・加速は推定(実車に回転計の針は無い)。wheel は後輪1回転で進む距離(m)",
+    "idle": 1000, "cold": 1250, "warm": 10, "crank": 0.7, "primary": 1.5, "final": 2.345,
+    "gears": [2.648, 1.892, 1.407, 1.166, 1.0],
+    "wheel": 1.97, "up": 2900, "upHard": 5000, "down": 1500, "shift": 0.26, "blip": 3200, "redline": 6000, "pull": 4.6, "brake": 5.0
+   },
+   "ride": { "speeds": [40, 60, 80, 120], "speed": 1, "accel": 3.8, "brake": 3.8, "stop": 4.8, "maxLeanDeg": 27, "top": 60 },
+   "exhaust": [-0.22, 0.24, -0.90],
+   "tips": [
+    { "at": [-0.222, 0.245, -0.925], "dir": [0, 0.02, -1] },
+    { "at": [-0.216, 0.195, -0.37], "dir": [-0.05, 0.02, -1] }
+   ],
+   "views": { "cockpit": { "pos": [0, 1.42, -0.42], "target": [0, 0.94, 0.95] } },
+   "colors": [
+    {"id": "black", "label": "ビビッドブラック", "parts": {"paint": ["#050506", 0, 0.07], "a_bar": ["#1b1c1e", 0, 0.45]}},
+    {"id": "teal", "label": "ビリヤードティール", "parts": {"paint": ["#03505f", 0, 0.07], "a_bar": ["#0b0c0d", 0, 0.2]}},
+    {"id": "crimson", "label": "ミッドナイトクリムゾン", "parts": {"paint": ["#4c0b0c", 0.1, 0.07], "a_bar": ["#0b0c0d", 0, 0.2]}}
+   ]
+  },
+  "africatwin": {
+   "title": "アフリカツイン",
+   "en": "Honda CRF1100L Africa Twin",
+   "pick": {"maker": "ホンダ", "year": 2024, "cc": 1082, "ps": 102, "nm": 112, "kg": 231, "swatch": [["#c8161d", "#141517", "#1b4fa8"], ["#1d1e20", "#8d9093"], ["#e9ebec", "#1a4fb4", "#c30d12"]], "tone": ["赤", "黒", "白"]},
+   "data": "./data/africatwin/",
+   "models": {
+    "standard": { "file": "./models/africatwin.glb", "bytes": 2870004 },
+    "light": { "file": "./models/africatwin_light.glb", "bytes": 1369616 }
+   },
+   "drive": {
+    "note": "変速比と減速比はメーカーの諸元(6段マニュアル)。赤い所の始まり(8000)は計器の写真の目盛り。アイドリング(1250)・始動直後の回転・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
+    "idle": 1250, "cold": 1700, "warm": 10, "crank": 0.7, "primary": 1.717, "final": 2.625,
+    "gears": [2.866, 1.888, 1.480, 1.230, 1.064, 0.972],
+    "wheel": 2.02, "up": 3700, "upHard": 7000, "down": 2000, "shift": 0.16, "blip": 4300, "redline": 8000, "pull": 5.4, "brake": 6.2
+   },
+   "ride": { "speeds": [40, 60, 80, 120], "speed": 1, "accel": 4.6, "brake": 4.4, "stop": 5.2, "maxLeanDeg": 38, "top": 56 },
+   "exhaust": [-0.215, 0.70, -0.83],
+   "tips": [
+    { "at": [-0.215, 0.70, -0.83], "dir": [0, 0.45, -0.9] }
+   ],
+   "views": { "cockpit": { "pos": [0, 1.68, -0.52], "target": [0, 1.18, 0.75] } },
+   "colors": [
+    {"id": "red", "label": "グランプリレッド", "parts": {"cowl": ["#a90d14", 0.05, 0.14], "tankp": ["#a90e15", 0.05, 0.14], "sidep": ["#08090a", 0.05, 0.18], "tailp": ["#111214", 0.05, 0.18], "fendp": ["#a80e14", 0.05, 0.14], "nosep": ["#aa0f16", 0.05, 0.14], "seattop": ["#a92a2e", 0, 0.66], "a_white": ["#e9ebec", 0.05, 0.2], "a_blue": ["#1b4fa8", 0.1, 0.2], "a_red": ["#bd1c22", 0.05, 0.2], "a_blk": ["#1b1c1e", 0.05, 0.3]}},
+    {"id": "black", "label": "マットバリスティックブラックメタリック(欧州)", "parts": {"cowl": ["#2b2c2e", 0.35, 0.44], "tankp": ["#2c2d2f", 0.35, 0.44], "sidep": ["#242527", 0.3, 0.44], "tailp": ["#232426", 0.3, 0.44], "fendp": ["#2b2d2f", 0.35, 0.44], "nosep": ["#2a2c2e", 0.35, 0.44], "seattop": ["#232427", 0, 0.66], "b_sil": ["#8d9093", 0.4, 0.34], "b_blk": ["#0e0f11", 0.1, 0.3], "b_gry": ["#4b4d50", 0.3, 0.36]}},
+    {"id": "white", "label": "パールグレアホワイト トリコロール(欧州)", "parts": {"cowl": ["#e6e9ea", 0.02, 0.14], "tankp": ["#0a3c9f", 0.15, 0.16], "sidep": ["#e5e8e9", 0.02, 0.14], "tailp": ["#e4e7e8", 0.02, 0.15], "fendp": ["#e6e8e9", 0.02, 0.14], "nosep": ["#e7e9ea", 0.02, 0.14], "seattop": ["#2c3f74", 0, 0.66], "c_navy": ["#0e1a45", 0.1, 0.2], "c_blue": ["#0b45b4", 0.15, 0.16], "c_red": ["#c30d12", 0.05, 0.18], "c_white": ["#eceeef", 0.05, 0.18]}}
+   ]
+  },
   "bking": {
    "title": "B-KING",
    "en": "Suzuki B-King",
    "pick": {"maker": "スズキ", "year": 2008, "cc": 1340, "ps": 184, "nm": 146, "kg": 235, "swatch": [["#b4b8bc", "#0c0d0f"], ["#0c0d0f"], ["#e9e6da", "#26393c"], ["#15479a", "#d5dde2", "#a0622f"]], "tone": ["銀", "黒", "白", "青"]},
    "data": "./data/bking/",
    "models": {
-    "standard": { "file": "./models/bking.glb", "bytes": 3940412 },
-    "light": { "file": "./models/bking_light.glb", "bytes": 2425780 }
+    "standard": { "file": "./models/bking.glb", "bytes": 3928848 },
+    "light": { "file": "./models/bking_light.glb", "bytes": 2418676 }
    },
    "drive": {
     "note": "一次・二次減速比は公表の諸元。各段の変速比は見つからず、同じ系統のエンジンのハヤブサと同じ値にした推定。赤い所の始まり(約10300)は計器の写真の目盛り。アイドリング・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
