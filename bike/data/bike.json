@@ -1530,8 +1530,8 @@
    "pick": { "maker": "ホンダ", "year": 2026, "cc": 1833, "ps": 126, "nm": 170, "kg": 391, "swatch": [["#eef0f1"], ["#2c2b29"]], "tone": ["白", "黒"] },
    "data": "./data/goldwing/",
    "models": {
-    "standard": { "file": "./models/goldwing.glb", "bytes": 4119948 },
-    "light": { "file": "./models/goldwing_light.glb", "bytes": 1830224 }
+    "standard": { "file": "./models/goldwing.glb", "bytes": 4196784 },
+    "light": { "file": "./models/goldwing_light.glb", "bytes": 1853168 }
    },
    "drive": {
     "note": "変速比と減速比は公式の諸元(7段 DCT)。アイドリングの750回転・変速の時機・加速・赤い所の始まりは推定。wheel は後輪1回転で進む距離(m)",
@@ -1556,7 +1556,7 @@
     {
      "id": "black",
      "label": "ガンメタルブラックメタリック",
-     "paint": { "color": "#302f2f", "metal": 0.6, "rough": 0.21 },
+     "paint": { "color": "#333232", "metal": 0.7, "rough": 0.17 },
      "pinstripe": true,
      "parts": { "steel": ["#8f9294", 0.9, 0.28], "chrome": ["#3a3a3a", 0.1, 0.5], "wheel": ["#1c1c1c", 0.3, 0.34], "lowsil": ["#242527", 0.35, 0.40], "framesil": ["#2e2e2e", 0.3, 0.42], "forkcast": ["#232323", 0.35, 0.36], "castsil2": ["#212224", 0.3, 0.42], "rocker": ["#c6926a", 0.7, 0.32], "pivcov": ["#1f2021", 0.3, 0.42], "intake": ["#202123", 0.35, 0.36] }
     }

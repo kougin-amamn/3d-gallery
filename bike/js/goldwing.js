@@ -15,7 +15,7 @@ export class GoldWing extends Hayabusa {
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .88, .88], eyes: [[-.13, .90, .80], [.13, .90, .80]], eye: .60, tail: [0, .67, -1.19], tailSize: .55, front: [.40, 1.10, .53], rear: [.24, .665, -1.17] }); }
-  setColor(c) { for (const [k, v] of Object.entries(c.parts)) { const m = this.materials[k]; m.color.set(v[0]); m.metalness = v[1]; m.roughness = v[2]; } const p = this.materials.paint, v = c.paint; p.color.set(v.color); p.metalness = v.metal; p.roughness = v.rough; this.materials.pinst.visible = !!c.pinstripe; }
+  setColor(c) { for (const [k, v] of Object.entries(c.parts)) { const m = this.materials[k]; m.color.set(v[0]); m.metalness = v[1]; m.roughness = v[2]; } const p = this.materials.paint, v = c.paint; p.color.set(v.color); p.metalness = v.metal; p.roughness = v.rough; this.materials.pinst.visible = this.materials.pinblk.visible = !!c.pinstripe; }
   glow(on) {         // ロー: 上の5つ、ハイ: 下の横長も。フォグと下の縁の光る帯はライトと一緒に点く
     super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? 2.8 : 0; m.high.emissiveIntensity = high ? 2.8 : lit ? .12 : 0; m.high.opacity = 1; m.drl.emissiveIntensity = lit ? 1.5 : .03; m.fogm.emissiveIntensity = lit ? 2.4 : 0;
     const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['rl', L], ['fr', R], ['rr', R]]) { m[k].emissive.set('#ff6a06'); m[k].emissiveIntensity = v ? 2.4 : 0; m[k].opacity = v ? .9 : .5; m[k].color.set(v ? '#ff8a2a' : '#dfe2e2'); }
@@ -24,7 +24,7 @@ export class GoldWing extends Hayabusa {
 }
 
 // 写真の色に合わせた値(どの車体色でも同じ部品): [材質, 色, 金属らしさ, 粗さ]
-const TONES = [['low', '#a9adb2', 1, .08], ['high', '#a9adb2', 1, .08], ['fogm', '#b9bdc1', 1, .10], ['ecov', '#e6e9eb', 1, .10], ['steel', '#c4c7c9', .9, .26], ['rotor', '#bfc1c3', .95, .30], ['castsil', '#b7babc', .75, .32], ['mirror', '#b9c2c9', 1, .015], ['seat', '#1b1b1b', 0, .66], ['strap', '#7f8388', 0, .7], ['satinblk', '#111111', 0, .50], ['coverblk', '#161616', .1, .46], ['cover2', '#1b1b1b', .25, .42], ['plastic', '#17181a', 0, .56], ['engine', '#1c1d1f', .3, .5], ['blackgl', '#0a0b0c', 0, .13], ['gauge', '#101113', 0, .5], ['dashsil', '#77797c', .6, .36], ['dark', '#060607', 0, .8], ['rubber', '#191a1c', 0, .76], ['amber', '#c06a08', 0, .16], ['red', '#8c0c12', 0, .14], ['plate', '#c9cccd', .1, .45], ['smokech', '#7f858a', .9, .10], ['screenedge', '#aeb8bc', 0, .1]];
+const TONES = [['low', '#a9adb2', 1, .08], ['high', '#a9adb2', 1, .08], ['fogm', '#b9bdc1', 1, .10], ['ecov', '#e6e9eb', 1, .10], ['steel', '#c4c7c9', .9, .26], ['rotor', '#bfc1c3', .95, .30], ['castsil', '#b7babc', .75, .32], ['mirror', '#b9c2c9', 1, .015], ['seat', '#1b1b1b', 0, .66], ['strap', '#7f8388', 0, .7], ['satinblk', '#111111', 0, .50], ['coverblk', '#161616', .1, .46], ['cover2', '#1b1b1b', .25, .42], ['plastic', '#17181a', 0, .56], ['engine', '#1c1d1f', .3, .5], ['blackgl', '#0a0b0c', 0, .13], ['gauge', '#101113', 0, .5], ['dashsil', '#77797c', .6, .36], ['dark', '#060607', 0, .8], ['rubber', '#191a1c', 0, .76], ['pinblk', '#060607', 0, .12], ['amber', '#c06a08', 0, .16], ['red', '#8c0c12', 0, .14], ['plate', '#c9cccd', .1, .45], ['smokech', '#7f858a', .9, .10], ['screenedge', '#aeb8bc', 0, .1]];
 
 // 灯りの部品の頂点カラーには、場所ごとの明るさ(光の粒の並び)が入っている
 function grade(m) {
