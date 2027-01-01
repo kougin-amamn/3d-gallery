@@ -17,7 +17,7 @@ export class Tl1000r extends Hayabusa {
   glow(on) {         // ロー: 右の反射板、ハイ: 左の丸い反射板も
     super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? 3 : 0; m.high.emissiveIntensity = high ? 3.2 : 0; m.high.opacity = 1;
     const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['rl', L], ['fr', R], ['rr', R]]) { m[k].emissive.set('#ff6a06'); m[k].emissiveIntensity = v ? 2.2 : 0; m[k].opacity = v ? .95 : .82; }
-    const t = m.tail.emissiveIntensity; m.tail.emissiveIntensity = t ? .7 + t * .4 : 0;
+    const t = m.tail.emissiveIntensity; m.tail.emissiveIntensity = Math.min(t, 1) * .7 + t * .4;
   }
 }
 
