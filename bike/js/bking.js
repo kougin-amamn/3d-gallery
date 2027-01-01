@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Hayabusa, makeLights } from './hayabusa.js';
 import { neutralAll } from './neutral.js';
+import { surface } from './surface.js';
 
 const SIG = ['fl', 'fr', 'rl', 'rr'];
 
@@ -11,11 +12,13 @@ export class Bking extends Hayabusa {
     for (const k of SIG) { glass(m[k], .55); m[k].roughness = .12; }
     Object.assign(m.refl, { metalness: .3, roughness: .32 }).color.set('#c9cdd0');      // 方向指示器の奥の反射板
     get('Lean').traverse((o) => { if (o.material === m.clear) o.castShadow = false; if (o.material === m.refl || SIG.some((k) => o.material === m[k])) o.receiveShadow = false; });      // 透明なふたの影で、灯りの中が黒くつぶれないように
+    // 細かな肌と透明の上塗りは標準のモデルだけ(軽いモデルは塗装の材質に上塗りを持たない)
+    if (m.paint.isMeshPhysicalMaterial) for (const [k, v] of Object.entries(this.rig.surface ?? {})) if (m[k]) surface(m[k], v);
     neutralAll(m);
   }
   newMeter() { return makeMeter(); }
   newLights() { return makeLights({ lamp: [0, .83, .78], eyes: [[0, .825, .77]], eye: .66, tail: [0, .79, -1.0], tailSize: .48, front: [.215, .788, .475], rear: [.136, .730, -1.03] }); }
-  setColor(c) { for (const [k, [color, metal, rough]] of Object.entries(c.parts)) { const m = this.materials[k]; m.color.set(color); m.metalness = metal; m.roughness = rough; } }
+  setColor(c) { for (const [k, [color, metal, rough]] of Object.entries(c.parts)) { const m = this.materials[k]; m.color.set(color); m.metalness = metal; m.roughness = rough; if (m.clearcoat) { m.roughness = Math.max(rough, .34); m.color.multiplyScalar(1.06); m.clearcoat = .7; } } }      // 上塗りのある塗装は、下の色の層だけ粗くし、上塗りで暗くなる分を戻す
   glow(on) {         // ライトは1つの大きなレンズ。ハイのときは、さらに明るい
     super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? (high ? 3.8 : 2.4) : 0; m.high.emissiveIntensity = high ? 3.2 : 0; m.high.opacity = 1;
     const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['rl', L], ['fr', R], ['rr', R]]) { m[k].emissive.set('#ff6a06'); m[k].emissiveIntensity = v ? 2.6 : 0; m[k].opacity = v ? 1 : .55; }
@@ -24,7 +27,7 @@ export class Bking extends Hayabusa {
 }
 
 // まん中に針の回転計、その中と右に液晶、左に警告灯。並びと目盛りの角度は実車の計器の写真から読んだ。絵の単位は mm、原点は回転計の中心
-const DASH = { c: [0, 1.015, .500], n: [0, .62, -.785] }, W = 200, H = 96, S = 8, TAC = (v) => Math.PI * (1 + v / 8);
+const DASH = { c: [0, .998, .500], n: [0, .62, -.785] }, W = 200, H = 96, S = 8, TAC = (v) => Math.PI * (1 + v / 8);
 function makeMeter() {
   const mesh = new THREE.Group(), bin = [], n = new THREE.Vector3(...DASH.n).normalize(), r = new THREE.Vector3(-1, 0, 0), u = n.clone().cross(r), flat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, u, n)); mesh.name = 'Meter';
   const put = (geo, mat, k) => { const o = new THREE.Mesh(geo, mat); o.position.set(...DASH.c).addScaledVector(n, k); o.quaternion.copy(flat); mesh.add(o); bin.push(geo, mat); return o; };
