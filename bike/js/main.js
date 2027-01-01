@@ -17,6 +17,7 @@ import { SuperCub110 } from './supercub110.js';
 import { GoldWing } from './goldwing.js';
 import { Tl1000r } from './tl1000r.js';
 import { Rgv250 } from './rgv250.js';
+import { Bking } from './bking.js';
 import { Nm4 } from './nm4.js';
 import { Drive } from './drive.js';
 import { BikeSound } from './sound.js';
@@ -41,7 +42,7 @@ const breathe = () => new Promise((r) => { requestAnimationFrame(() => setTimeou
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* 保存できなくてもよい */ } } };
 
 async function main() {
-  const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), lenses = await json('./data/lens.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr, cbx400f: Cbx400f, dragstar250: Dragstar250, zephyr400: Zephyr400, ninja1000: Ninja1000, starventure: StarVenture, niken: Niken, nightster: Nightster, cb750four: Cb750four, supercub110: SuperCub110, goldwing: GoldWing, tl1000r: Tl1000r, rgv250: Rgv250, nm4: Nm4 }, IDS = Object.keys(cfg.bikes), kits = {};
+  const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), lenses = await json('./data/lens.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr, cbx400f: Cbx400f, dragstar250: Dragstar250, zephyr400: Zephyr400, ninja1000: Ninja1000, starventure: StarVenture, niken: Niken, nightster: Nightster, cb750four: Cb750four, supercub110: SuperCub110, goldwing: GoldWing, tl1000r: Tl1000r, rgv250: Rgv250, bking: Bking, nm4: Nm4 }, IDS = Object.keys(cfg.bikes), kits = {};
   const kit = async (id) => kits[id] ??= Object.fromEntries(await Promise.all(['rig', 'sound', 'spec'].map(async (n) => [n, await json(`${cfg.bikes[id].data}${n}.json`)])));      // 動く部品・音・スペック
   let bikeId = params.get('bike') || store.get('bike-id'); if (!cfg.bikes[bikeId]) bikeId = cfg.start; let B = cfg.bikes[bikeId], K = await kit(bikeId);
   const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], SCENES = { tsunoshima: [loadTsunoshima, buildTsunoshima], nishiizu: [loadNishiizu, buildNishiizu], nichinan: [loadNichinan, buildNichinan], amagi: [loadAmagi, buildAmagi] }[course], pack = SCENES ? await SCENES[0](C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 西伊豆スカイライン / 日南海岸 / 旧天城トンネル / 架空の島
