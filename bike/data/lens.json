@@ -2902,5 +2902,5 @@
    "split": true
   }
  },
-  "bking": {"low": {"cell": [0.017, 0.015, 0.75, 0.97], "curve": 1.0, "depth": 0.03, "bright": 2.1, "milk": 0.05}, "tail": {"tint": "#eef1f4", "cell": [0.011, 0.0085, 0.45, 0.12], "depth": 0.016, "milk": 0.16, "bright": 0.9, "rib": ["flute", 0.0052, 0.10]}}
+  "bking": {"low": {"cell": [0.022, 0.034, 0.75, 0.7], "curve": 1.0, "depth": 0.03, "bright": 2.1, "milk": 0.05}, "tail": {"tint": "#eef1f4", "cell": [0.011, 0.0085, 0.45, 0.12], "depth": 0.016, "milk": 0.07, "bright": 0.7, "glow": 2.4, "rib": ["flute", 0.0052, 0.10]}}
 }

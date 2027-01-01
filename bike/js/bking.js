@@ -22,7 +22,7 @@ export class Bking extends Hayabusa {
   glow(on) {         // ライトは1つの大きなレンズ。ハイのときは、さらに明るい
     super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? (high ? 3.8 : 2.4) : 0; m.high.emissiveIntensity = high ? 3.2 : 0; m.high.opacity = 1;
     const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['rl', L], ['fr', R], ['rr', R]]) { m[k].emissive.set('#ff6a06'); m[k].emissiveIntensity = v ? 2.6 : 0; m[k].opacity = v ? 1 : .55; }
-    const t = m.tail.emissiveIntensity; m.tail.emissiveIntensity = Math.min(t, 1) * .7 + t * .4;
+    const t = m.tail.emissiveIntensity; m.tail.emissiveIntensity = Math.min(t, 1) * 1.5 + t * .4; m.tail.emissive.set('#ff0500');      // 透明なふたの中が桃色に見えないよう、深い赤で光らせる
   }
 }
 

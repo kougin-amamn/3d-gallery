@@ -1735,8 +1735,8 @@
    "pick": {"maker": "スズキ", "year": 2008, "cc": 1340, "ps": 184, "nm": 146, "kg": 235, "swatch": [["#b4b8bc", "#0c0d0f"], ["#0c0d0f"], ["#e9e6da", "#26393c"], ["#15479a", "#d5dde2", "#a0622f"]], "tone": ["銀", "黒", "白", "青"]},
    "data": "./data/bking/",
    "models": {
-    "standard": { "file": "./models/bking.glb", "bytes": 3765932 },
-    "light": { "file": "./models/bking_light.glb", "bytes": 2390884 }
+    "standard": { "file": "./models/bking.glb", "bytes": 3846384 },
+    "light": { "file": "./models/bking_light.glb", "bytes": 2334692 }
    },
    "drive": {
     "note": "一次・二次減速比は公表の諸元。各段の変速比は見つからず、同じ系統のエンジンのハヤブサと同じ値にした推定。赤い所の始まり(約10300)は計器の写真の目盛り。アイドリング・変速の時機・加速は推定。wheel は後輪1回転で進む距離(m)",
