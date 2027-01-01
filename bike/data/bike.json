@@ -1530,8 +1530,8 @@
    "pick": { "maker": "ホンダ", "year": 2026, "cc": 1833, "ps": 126, "nm": 170, "kg": 391, "swatch": [["#eef0f1"], ["#2c2b29"]], "tone": ["白", "黒"] },
    "data": "./data/goldwing/",
    "models": {
-    "standard": { "file": "./models/goldwing.glb", "bytes": 3888604 },
-    "light": { "file": "./models/goldwing_light.glb", "bytes": 1684252 }
+    "standard": { "file": "./models/goldwing.glb", "bytes": 4196784 },
+    "light": { "file": "./models/goldwing_light.glb", "bytes": 1853168 }
    },
    "drive": {
     "note": "変速比と減速比は公式の諸元(7段 DCT)。アイドリングの750回転・変速の時機・加速・赤い所の始まりは推定。wheel は後輪1回転で進む距離(m)",
@@ -1550,13 +1550,13 @@
     {
      "id": "white",
      "label": "パールグレアホワイト",
-     "paint": { "color": "#dcdfe1", "metal": 0.0, "rough": 0.14 },
-     "parts": { "steel": ["#cfcecb", 0.8, 0.28], "chrome": ["#d6d5d3", 0.55, 0.24], "wheel": ["#a4a3a1", 0.8, 0.32], "lowsil": ["#8b8a89", 0.7, 0.36], "framesil": ["#a5a4a2", 0.7, 0.38], "forkcast": ["#8d8c8a", 0.7, 0.38], "castsil2": ["#a1a09e", 0.65, 0.38], "rocker": ["#bfbebb", 0.9, 0.26], "pivcov": ["#7a7977", 0.7, 0.38], "intake": ["#c9cacb", 0.95, 0.24] }
+     "paint": { "color": "#e8eaec", "metal": 0.38, "rough": 0.05 },
+     "parts": { "steel": ["#cfcecb", 0.8, 0.28], "chrome": ["#f2f4f5", 1, 0.03], "wheel": ["#a4a3a1", 0.8, 0.32], "lowsil": ["#8b8a89", 0.7, 0.36], "framesil": ["#a5a4a2", 0.7, 0.38], "forkcast": ["#8d8c8a", 0.7, 0.38], "castsil2": ["#a1a09e", 0.65, 0.38], "rocker": ["#bfbebb", 0.9, 0.26], "pivcov": ["#868583", 0.7, 0.38], "intake": ["#c9cacb", 0.95, 0.24] }
     },
     {
      "id": "black",
      "label": "ガンメタルブラックメタリック",
-     "paint": { "color": "#302f2f", "metal": 0.6, "rough": 0.21 },
+     "paint": { "color": "#333232", "metal": 0.7, "rough": 0.17 },
      "pinstripe": true,
      "parts": { "steel": ["#8f9294", 0.9, 0.28], "chrome": ["#3a3a3a", 0.1, 0.5], "wheel": ["#1c1c1c", 0.3, 0.34], "lowsil": ["#242527", 0.35, 0.40], "framesil": ["#2e2e2e", 0.3, 0.42], "forkcast": ["#232323", 0.35, 0.36], "castsil2": ["#212224", 0.3, 0.42], "rocker": ["#c6926a", 0.7, 0.32], "pivcov": ["#1f2021", 0.3, 0.42], "intake": ["#202123", 0.35, 0.36] }
     }

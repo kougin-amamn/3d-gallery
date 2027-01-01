@@ -120,7 +120,7 @@ async function main() {
     const want = asked = `${id}/${name}`; if (want === `${bikeId}/${using}`) return;
     try {
       const next = await loadModel(name, null, id), nextKit = await kit(id); if (asked !== want) { next.dispose(); return; }
-      const old = bike, other = id !== bikeId; for (const k of ['speed', 'last', 'parked', 'bank', 'steering']) next[k] = old[k]; next.setDistance(old.distance); next.pose(); dress(next, id); metal.fit(next, cfg.bikes[id].heat); next.setEnv(island.environment, times[time].bikeEnv); metal.light(next, time, times[time]); next.setLights(lamp, darkness());
+      const old = bike, other = id !== bikeId; for (const k of ['speed', 'last', 'parked', 'bank', 'steering']) next[k] = old[k]; next.setDistance(old.distance); next.pose(); metal.fit(next, cfg.bikes[id].heat); dress(next, id); next.setEnv(island.environment, times[time].bikeEnv); metal.light(next, time, times[time]); next.setLights(lamp, darkness());
       root.add(next.object); root.remove(old.object); try { await renderer.compileAsync(scene, camera); } finally { old.dispose(); } bike = next; contact.fit(bike); using = name; if (other) board(id, nextKit); setLamp(lamp); setSignal(signal);
     } catch (e) { console.warn('モデルを切り替えられません', e); asked = `${bikeId}/${using}`; }
   }
