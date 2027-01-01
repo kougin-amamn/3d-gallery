@@ -12,7 +12,7 @@ export class Tl1000r extends Hayabusa {
     neutralAll(m);
   }
   newMeter() { return makeMeter(); }
-  newLights() { return makeLights({ lamp: [0, .80, .86], eyes: [[-.115, .80, .90]], eye: .62, tail: [0, .835, -1.13], tailSize: .46, front: [.335, .788, .735], rear: [.181, .607, -1.055] }); }
+  newLights() { return makeLights({ lamp: [0, .80, .86], eyes: [[-.115, .80, .90]], eye: .62, tail: [0, .788, -1.09], tailSize: .46, front: [.335, .788, .735], rear: [.181, .607, -1.055] }); }
   setColor(c) { for (const [k, [color, metal, rough]] of Object.entries(c.parts)) { const m = this.materials[k]; m.color.set(color); m.metalness = metal; m.roughness = rough; } }
   glow(on) {         // ロー: 右の反射板、ハイ: 左の丸い反射板も
     super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? 3 : 0; m.high.emissiveIntensity = high ? 3.2 : 0; m.high.opacity = 1;
