@@ -3656,11 +3656,11 @@
    "models": {
     "standard": {
      "file": "./models/aerox.glb",
-     "bytes": 3033676
+     "bytes": 3159072
     },
     "light": {
      "file": "./models/aerox_light.glb",
-     "bytes": 1912960
+     "bytes": 2017628
     }
    },
    "drive": {
