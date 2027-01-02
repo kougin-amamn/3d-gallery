@@ -3170,11 +3170,11 @@
    "models": {
     "standard": {
      "file": "./models/vstrom250.glb",
-     "bytes": 3059028
+     "bytes": 3048284
     },
     "light": {
      "file": "./models/vstrom250_light.glb",
-     "bytes": 1279692
+     "bytes": 1268900
     }
    },
    "drive": {
