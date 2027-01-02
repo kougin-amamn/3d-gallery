@@ -1,8 +1,7 @@
 // 石像の素材(石像の試作ページと同じ計算の模様)
 import * as THREE from 'three';
-const NOISE=`uint hu(uvec3 q){q*=uvec3(1597334673u,3812015801u,2798796415u);uint n=(q.x^q.y^q.z)*1597334673u;n^=n>>15;n*=2246822519u;return n^(n>>13);}
-float h3(vec3 p){return float(hu(uvec3(ivec3(floor(p+.5))))>>8)/16777215.;}
-float vn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+// むら模様は、あらかじめ計算した乱数の表(uN3)を引く。画素ごとに計算すると内蔵グラフィックスで重く、準備に数秒止まる
+const NOISE=`uniform sampler3D uN3;float vn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(uN3,(i+f+.5)/64.,0.).r;}
 float fb(vec3 p){return vn(p)*.5+vn(p*2.03+7.)*.28+vn(p*4.1+3.)*.15+vn(p*8.3+1.)*.07;}`;
 const plain={value:0};
 export const LOOK={
@@ -31,6 +30,7 @@ export const LOOK={
 LOOK.kuroishi={...LOOK.sootstone,c:LOOK.sootstone.c.replace('wh*.6','wh*.12').replace('gr*.6','gr*.15')+'col*=vec3(.55,.58,.63);'};LOOK.darkbronze={...LOOK.bronze,c:LOOK.bronze.c.replace('pit*.72','pit*.2')+'col=mix(vec3(dot(col,vec3(.33))),col,.62)*.62;'};
 LOOK.iron={r:.5,m:.55,bump:.0006,f:200,c:`float n=fb(vP*40.);col=mix(vec3(.030,.033,.038),vec3(.075,.080,.088),n);rg=.42+.3*n;`};LOOK.horn={r:.6,m:0,bump:.0004,f:160,c:`float n=fb(vec3(vP.x*60.,vP.y*8.,vP.z*60.));col=mix(vec3(.20,.17,.12),vec3(.46,.42,.34),clamp(n+vC*.3,0.,1.));`};
 LOOK.mathastone={...LOOK.sandstone,c:LOOK.sandstone.c.replace('gr*.80','gr*.28')+'col*=mix(vec3(.70,.68,.67),vec3(.34,.34,.35),smoothstep(.42,.66,fb(vP*1.7+5.)+(.8-vA)*.5));'};LOOK.ivostone={...LOOK.mathastone,c:LOOK.mathastone.c+'col*=vec3(1.06,1.05,1.03);'};LOOK.vinstone={...LOOK.mathastone,c:LOOK.mathastone.c+'col=mix(vec3(dot(col,vec3(.33))),col,.62)*vec3(.72,.74,.74);'};LOOK.barstone={...LOOK.mathastone,c:LOOK.mathastone.c+'col*=vec3(1.12,1.04,.95);'};LOOK.vinwhite={...LOOK.mathastone,c:LOOK.mathastone.c+'col=mix(col,vec3(dot(col,vec3(.33)))*vec3(1.0,.95,.88),.6)*2.3;'};LOOK.iwastone={...LOOK.mathastone,c:LOOK.mathastone.c+'col*=vec3(.80,.78,.76);'};LOOK.touken={...LOOK.patina,c:LOOK.patina.c+'col=mix(vec3(dot(col,vec3(.33))),col,.55)*vec3(.34,.40,.45);'};
+LOOK.akarui={...LOOK.sandstone,c:LOOK.sandstone.c.replace('so*.80','so*.42').replace('gr*.80','gr*.16')+'col*=vec3(1.38,1.24,1.03);'};LOOK.hai={...LOOK.sandstone,c:LOOK.sandstone.c.replace('so*.80','so*.66').replace('gr*.80','gr*.34')+'col*=vec3(1.0,.89,.74);'};LOOK.kuro={...LOOK.mathastone,c:LOOK.mathastone.c+'col*=vec3(1.20,1.09,.95);'};
 export function material(k,more){const L=LOOK[k],m=new THREE.MeshStandardMaterial({roughness:L.r,metalness:L.m,shadowSide:THREE.DoubleSide});
  m.onBeforeCompile=s=>{s.uniforms.plain=plain;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 ac;varying float vA,vC;varying vec3 vP,vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvA=ac.x;vC=ac.y*2.-1.;vP=position;vO=normal;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA,vC;varying vec3 vP,vO;uniform float plain;'+NOISE)

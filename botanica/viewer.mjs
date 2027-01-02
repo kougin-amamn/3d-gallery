@@ -7,19 +7,23 @@ export class PlantViewer{
  this.scene.add(new THREE.HemisphereLight(0xf1f7e9,0x8a997e,2.1));this.sun=new THREE.DirectionalLight(0xffefd9,2.8);this.sun.position.set(-6,14,10);this.sun.shadow.mapSize.set(1024,1024);Object.assign(this.sun.shadow.camera,{left:-8,right:8,top:9,bottom:-9,near:.5,far:35});this.sun.shadow.bias=-.0002;this.sun.shadow.normalBias=.025;this.scene.add(this.sun);const rim=new THREE.DirectionalLight(0xe9f1ff,1.7);rim.position.set(6,10,-8);this.scene.add(rim);const fill=new THREE.DirectionalLight(0xffffff,.6);fill.position.set(8,4,7);this.scene.add(fill);
  this.floor=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshStandardMaterial({color:0xc4d0bd,roughness:1}));this.floor.rotation.x=-Math.PI/2;this.floor.position.y=-.009;this.floor.receiveShadow=true;this.scene.add(this.floor);
  const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,2,64,64,64);g.addColorStop(0,'rgba(36,57,34,.4)');g.addColorStop(1,'rgba(36,57,34,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);this.contact=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));this.contact.rotation.x=-Math.PI/2;this.contact.position.y=.005;this.scene.add(this.contact);
- this.loader=new GLTFLoader();this.dirty=true;this.frames=0;this.raf=0;this.model=null;this.type='cherry';this.controls.target.set(0,3,0);this.camera.position.set(10,6,16);
+ window.__botanica=this;this.loader=new GLTFLoader();this.tuning=fetch('./data/tuning.json').then(r=>r.json()).catch(()=>({}));this.tuning.then(t=>this.tuned=t);this.dirty=true;this.frames=0;this.raf=0;this.model=null;this.type='cherry';this.controls.target.set(0,3,0);this.camera.position.set(10,6,16);
  this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(container);this.renderer.domElement.addEventListener('keydown',e=>this.key(e));this.renderer.domElement.addEventListener('pointerdown',()=>this.renderer.domElement.focus({preventScroll:true}));this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.raf&&cancelAnimationFrame(this.raf);this.raf=0;document.getElementById('stageHint').textContent='GPU描画が停止しました。ページを再読み込みしてください。'});this.loop=this.loop.bind(this);this.resize()}
  parse(b){return new Promise((resolve,reject)=>this.loader.parse(b,'',g=>resolve(g.scene),reject))}
  dispose(g){const geo=new Set(),mats=new Set(),tex=new Set();g.traverse(o=>{if(o.isMesh){geo.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)tex.add(v)}}});for(const g of geo)g.dispose();for(const t of tex)t.dispose();for(const m of mats)m.dispose()}
+ // 季節: 素材の extras.seasons(線形の色)に切り替える
+ setSeason(name){this.model?.traverse(o=>{if(!o.isMesh)return;for(const m of [o.material].flat()){const c=m.userData?.seasons?.[name];if(c)m.color.setRGB(c[0],c[1],c[2],THREE.LinearSRGBColorSpace)}});this.invalidate()}
  clear(){if(this.model){this.scene.remove(this.model);this.dispose(this.model);this.model=null}this.controls.autoRotate=false;this.invalidate()}
- setModel(g,type){this.clear();this.model=g;this.type=type;this.scene.add(g);this.floor.visible=this.contact.visible=type!=='flower';this.invalidate()}
+ setModel(g,type){this.clear();this.model=g;this.type=type;if(this.tuned)tune(g,type,this.tuned[type]);else this.tuning.then(t=>{if(this.model===g){tune(g,type,t[type]);this.focus(this.part??'whole',type);this.invalidate()}});this.scene.add(g);this.floor.visible=this.contact.visible=type!=='flower'&&!type.endsWith('-leaf');this.invalidate()}
  resize(){const w=this.container.clientWidth,h=this.container.clientHeight;if(w<2||h<2)return;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.invalidate()}
- focus(part,species){if(!this.model)return;const flower=this.type==='flower',bark=part==='bark'&&!flower;this.controls.autoRotate=false;document.getElementById('spin')?.setAttribute('aria-pressed','false');this.renderer.shadowMap.enabled=bark;this.sun.castShadow=bark;this.renderer.shadowMap.needsUpdate=true;this.floor.material.needsUpdate=true;this.contact.visible=!flower&&!bark;
- this.model.traverse(o=>{if(!o.isMesh)return;const foliage=species==='cherry'?o.isInstancedMesh:/^(04|05|06)/.test(o.name);o.visible=!(bark&&foliage);o.castShadow=bark&&!foliage;o.receiveShadow=bark;for(const m of Array.isArray(o.material)?o.material:[o.material])m.needsUpdate=true});
+ focus(part,species){if(!this.model)return;this.part=part;const flower=this.type==='flower'||this.type.endsWith('-leaf'),bark=part==='bark'&&!flower;this.controls.autoRotate=false;document.getElementById('spin')?.setAttribute('aria-pressed','false');this.renderer.shadowMap.enabled=bark;this.sun.castShadow=bark;this.renderer.shadowMap.needsUpdate=true;this.floor.material.needsUpdate=true;this.contact.visible=!flower&&!bark;
+ this.model.traverse(o=>{if(!o.isMesh)return;const foliage=species!=='palm'?(o.isInstancedMesh||(o.userData.hideInBark??false)):/^(04|05|06)/.test(o.name);o.visible=!(bark&&foliage);o.castShadow=bark&&!foliage;o.receiveShadow=bark;for(const m of Array.isArray(o.material)?o.material:[o.material])m.needsUpdate=true});
  const fit=Math.max(1,.95/this.camera.aspect);let target,offset;
- if(flower){target=[0,.018,0];offset=[.105*fit,.09,.16*fit];this.controls.minDistance=.035}
+ if(flower&&this.type!=='flower'){target=[0,.05,0];offset=[.17*fit,.16,.28*fit];this.controls.minDistance=.05}
+ else if(flower){target=[0,.018,0];offset=[.105*fit,.09,.16*fit];this.controls.minDistance=.035}
+ else if(species==='ginkgo'){this.controls.minDistance=.5;if(part==='crown'){target=[0,7.2,0];offset=[6.5*fit,1.2,9.5*fit]}else if(bark){target=[0,1.8,0];offset=[2.4*fit,.3,4.6*fit]}else{target=[0,5.6,0];offset=[11*fit,2.2,17*fit]}}
  else if(species==='palm'){this.controls.minDistance=.65;if(part==='crown'){target=[.15,7.25,0];offset=[7.2*fit,2.2,10.8*fit]}else if(bark){target=[.12,2.7,0];offset=[3.1*fit,.9,6.6*fit]}else{target=[.15,5.0,0];offset=[13*fit,4.5,18*fit]}}
- else{this.controls.minDistance=.55;if(part==='crown'){target=[.2,4.25,0];offset=[8*fit,2.8,12.5*fit]}else if(bark){target=[0,1.2,0];offset=[1.85*fit,.85,4.3*fit]}else{target=[.2,3.0,0];offset=[11.5*fit,3.9,17.5*fit]}}
+ else{this.controls.minDistance=.55;if(part==='crown'){target=[.2,4.25,0];offset=[8*fit,2.8,12.5*fit]}else if(bark){target=[0,1.2,0];offset=[-4.3*fit,.7,1.85*fit]}else{target=[.2,3.0,0];offset=[11.5*fit,3.9,17.5*fit]}}
  this.controls.target.set(...target);this.camera.position.copy(this.controls.target).add(new THREE.Vector3(...offset));this.controls.update();this.invalidate()}
  zoom(f){const v=this.camera.position.clone().sub(this.controls.target);v.setLength(THREE.MathUtils.clamp(v.length()*f,this.controls.minDistance,this.controls.maxDistance));this.camera.position.copy(this.controls.target).add(v);this.controls.update();this.invalidate()}
  spin(){this.controls.autoRotate=!this.controls.autoRotate;this.invalidate();return this.controls.autoRotate}
@@ -28,3 +32,44 @@ export class PlantViewer{
  render(){if(this.container.clientWidth>0&&this.container.clientHeight>0){this.renderer.render(this.scene,this.camera);this.dirty=false}}
  loop(){this.raf=0;const moving=this.controls.update();if(this.dirty||moving||this.frames>0||this.controls.autoRotate){this.render();this.frames=Math.max(0,this.frames-1)}if(moving||this.frames>0||this.controls.autoRotate){if(!this.raf)this.raf=requestAnimationFrame(this.loop)}}
 }
+
+// ---- 写真と見比べた調整(data/tuning.json)。元のGLBは変えず、読み込んだあとにかける ----
+function tint(o,c){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.color.multiply(new THREE.Color(...c));m.needsUpdate=true}}
+function tune(g,type,t){
+ if(!t||g.userData.tuned)return;g.userData.tuned=true;
+ const meshes=[];g.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ for(const o of meshes){
+  const mat=(Array.isArray(o.material)?o.material[0]:o.material)?.name||'';
+  if(type==='cherry'){
+   if(/bark/i.test(mat)&&t.barkColor)tint(o,t.barkColor);                 // 写真の幹は暗い灰褐色。元は明るい灰緑
+   else if(/branch/i.test(mat)&&t.branchColor)tint(o,t.branchColor);
+   if(t.hideInBark?.includes(o.name))o.userData.hideInBark=true;         // 幹を見るときに手前をふさぐ細枝
+   if(o.isInstancedMesh&&t.flowerCluster)cluster(o,t.flowerCluster);       // 花は3〜5輪の房。元は1輪ずつで樹冠がすける
+  }else if(type==='flower'){
+   if(/pedicel/i.test(mat)&&t.pedicelColor)tint(o,t.pedicelColor);      // 写真の花柄・がく筒は赤みのある緑〜赤褐色。元は明るい緑
+  }else if(type==='palm'){
+   if(/^05/.test(o.name)&&t.leafColor){tint(o,t.leafColor);for(const m of [o.material].flat())m.roughness=t.leafRoughness??m.roughness}  // 写真は灰みのオリーブ緑
+   if(/^04/.test(o.name)&&t.rachisColor)tint(o,t.rachisColor);
+   if(/^0[45]/.test(o.name)&&t.dry)dry(o,t.dry);
+  }
+ }
+}
+// 各花のまわりに copies 輪を足して房にする(同じ向きの近くに、少し回して置く)
+function cluster(o,{copies,spread,scale,seed,all=1}){
+ let a=seed>>>0;const rnd=()=>((a=(a*1664525+1013904223)>>>0)/4294967296);
+ const n=o.count,total=n*(1+copies),next=new THREE.InstancedMesh(o.geometry,o.material,total);
+ const m=new THREE.Matrix4(),e=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),eu=new THREE.Euler();
+ for(let i=0;i<n;i++){o.getMatrixAt(i,m);m.decompose(p,q,s);s.multiplyScalar(all);next.setMatrixAt(i*(1+copies),e.compose(p,q,s));m.compose(p,q,s);
+  for(let k=1;k<=copies;k++){m.decompose(p,q,s);p.x+=(rnd()-.5)*2*spread;p.y+=(rnd()-.5)*2*spread*.6;p.z+=(rnd()-.5)*2*spread;
+   eu.set((rnd()-.5)*1.2,rnd()*6.283,(rnd()-.5)*1.2);q.multiply(new THREE.Quaternion().setFromEuler(eu));s.multiplyScalar(scale[0]+rnd()*(scale[1]-scale[0]));
+   next.setMatrixAt(i*(1+copies)+k,e.compose(p,q,s))}}
+ next.name=o.name;next.position.copy(o.position);next.quaternion.copy(o.quaternion);next.scale.copy(o.scale);next.castShadow=o.castShadow;next.receiveShadow=o.receiveShadow;
+ next.instanceMatrix.needsUpdate=true;next.computeBoundingSphere();o.parent.add(next);o.parent.remove(o);
+}
+
+// 下の古い葉ほど枯れ色にする(写真では幹の上に茶色の枯れ葉が垂れる)。高さ y[0]〜y[1] m で元の色から color へ
+function dry(o,{y,color}){for(const m of [o.material].flat()){m.onBeforeCompile=(sh)=>{
+ sh.uniforms.uDry={value:new THREE.Color(...color)};sh.uniforms.uDryY={value:new THREE.Vector2(...y)};
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vDryH;').replace('#include <project_vertex>','#include <project_vertex>\nvDryH=(modelMatrix*vec4(transformed,1.0)).y;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vDryH;uniform vec3 uDry;uniform vec2 uDryY;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(uDry,diffuseColor.rgb,smoothstep(uDryY.x,uDryY.y,vDryH));');
+};m.customProgramCacheKey=()=>'dry'+y.join();m.needsUpdate=true}}
