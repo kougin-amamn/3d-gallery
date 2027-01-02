@@ -20,7 +20,7 @@ export class Bking extends Hayabusa {
   newLights() { return makeLights({ lamp: [0, .83, .78], eyes: [[0, .825, .77]], eye: .66, tail: [0, .79, -1.0], tailSize: .48, front: [.215, .788, .475], rear: [.136, .730, -1.03] }); }
   setColor(c) { for (const [k, [color, metal, rough]] of Object.entries(c.parts)) { const m = this.materials[k]; m.color.set(color); m.metalness = metal; m.roughness = rough; if (m.clearcoat) { m.roughness = Math.max(rough, .34); m.color.multiplyScalar(1.06); m.clearcoat = .7; } } }      // 上塗りのある塗装は、下の色の層だけ粗くし、上塗りで暗くなる分を戻す
   glow(on) {         // ライトは1つの大きなレンズ。ハイのときは、さらに明るい
-    super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? (high ? 3.8 : 2.4) : 0; m.high.emissiveIntensity = high ? 3.2 : 0; m.high.opacity = 1;
+    super.glow(on); const m = this.materials, lit = this.lamp !== 'off', high = this.lamp === 'high'; m.low.emissiveIntensity = lit ? (high ? 3.0 : 2.4) : 0; m.high.emissiveIntensity = high ? 3.2 : 0; m.high.opacity = 1;
     const L = on && this.signal === 'left', R = on && this.signal === 'right'; for (const [k, v] of [['fl', L], ['rl', L], ['fr', R], ['rr', R]]) { m[k].emissive.set('#ff6a06'); m[k].emissiveIntensity = v ? 2.6 : 0; m[k].opacity = v ? 1 : .55; }
     const t = m.tail.emissiveIntensity; m.tail.emissiveIntensity = Math.min(t, 1) * 1.5 + t * .4; m.tail.emissive.set('#ff0500');      // 透明なふたの中が桃色に見えないよう、深い赤で光らせる
   }
