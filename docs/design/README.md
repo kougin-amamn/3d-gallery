@@ -12,6 +12,7 @@
 | 宝箱 | [treasure.md](treasure.md) | `treasure/` |
 | D51 蒸気機関車 | [d51.md](d51.md) | `d51/` |
 | 世界の絶景 カッパドキア | [cappadocia.md](cappadocia.md) | `world-views/cappadocia/` |
+| 世界の絶景 カレル橋 | [charles-bridge.md](charles-bridge.md) | `world-views/charles-bridge/` |
 | 世界の絶景 マチュ・ピチュ | [machu-picchu.md](machu-picchu.md) | `world-views/machu-picchu/` |
 | 世界の絶景 サマルカンド | [samarkand.md](samarkand.md) | `world-views/samarkand/` |
 | 世界の絶景 タージ・マハル | [taj-mahal.md](taj-mahal.md) | `world-views/taj-mahal/` |
