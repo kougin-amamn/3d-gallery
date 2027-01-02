@@ -1,0 +1,59 @@
+{
+  "note": "読み込んだモデルに、表示の前にかける調整。写真(Wikimedia Commons の丹波篠山のソメイヨシノ、カナリア諸島のカナリーヤシ)と見比べて決めた。詳しくは docs/design/botanica.md",
+  "cherry": {
+    "barkColor": [
+      0.36,
+      0.31,
+      0.28
+    ],
+    "branchColor": [
+      0.42,
+      0.32,
+      0.3
+    ],
+    "flowerCluster": {
+      "copies": 1,
+      "spread": 0.05,
+      "scale": [
+        1.0,
+        1.25
+      ],
+      "all": 1.35,
+      "seed": 7
+    },
+    "hideInBark": [
+      "Fine_branches"
+    ]
+  },
+  "palm": {
+    "leafColor": [
+      0.52,
+      0.5,
+      0.3
+    ],
+    "rachisColor": [
+      0.55,
+      0.52,
+      0.36
+    ],
+    "leafRoughness": 0.62,
+    "dry": {
+      "y": [
+        4.7,
+        5.9
+      ],
+      "color": [
+        0.32,
+        0.22,
+        0.12
+      ]
+    }
+  },
+  "flower": {
+    "pedicelColor": [
+      0.95,
+      0.55,
+      0.45
+    ]
+  }
+}
