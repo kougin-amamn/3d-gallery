@@ -160,8 +160,9 @@ def simple_leaf(L):
     l, w, p, n = L["length"], L["width"], L["petiole"], L["teeth"]; m = n * 2
     V = [[-0.0008, 0, 0], [0.0008, 0, 0], [-0.0006, p, 0], [0.0006, p, 0]]; I = [0, 1, 2, 2, 1, 3]
     for i in range(m + 1):
-        t = i / m; y = p + l * t; hw = w / 2 * math.sin(math.pi * t ** 0.7) * (1.0 if i % 2 else 0.86)   # 奇数点が鋸歯の先
-        V += [[0, y, 0], [-hw, y + l * 0.03 * (i % 2), 0.15 * hw], [hw, y + l * 0.03 * (i % 2), 0.15 * hw]]
+        t = i / m; y = p + l * t; hw = w / 2 * math.sin(math.pi * t ** 0.7) * (1.0 if i % 2 else 1 - L.get("toothDepth", 0.14))   # 奇数点が鋸歯の先
+        tip = l * 0.03 * (i % 2) * (L.get("toothDepth", 0.14) > 0)
+        V += [[0, y, 0], [-hw, y + tip, 0.15 * hw], [hw, y + tip, 0.15 * hw]]
     for i in range(m):
         a, b = 4 + i * 3, 4 + (i + 1) * 3
         I += [a, a + 1, b, b, a + 1, b + 1, a, b, a + 2, b, b + 2, a + 2]
@@ -284,7 +285,7 @@ def place_leaves(cfg, lv, spurs, rng):
 def decurrent(cfg, level, rng):
     """低い所で幹が数本の太枝に分かれ、枝が分かれながら上と外へ広がる樹形(ケヤキのほうき状)"""
     Tk, Lm, Cr, Sp = cfg["trunk"], cfg["limbs"], cfg["crown"], cfg["spur"]; lv = cfg["levels"][level]; F = Tk["forkHeight"]
-    h = ring_heights(-0.15, F + 0.35, 3.0, lv["ringDense"], lv["ringCoarse"]); t = np.clip(h / F, 0, 1)
+    h = ring_heights(-0.15, F + Tk.get("above", 0.35), 3.0, lv["ringDense"], lv["ringCoarse"]); t = np.clip(h / F, 0, 1)
     P = np.stack([Tk["lean"] * h, h, np.zeros_like(h)], 1)
     R = Tk["base"] * (1 - t) + Tk["top"] * t + Tk["flare"] * np.exp(-np.maximum(h, 0) / 0.4)
     wood = [bark_trunk(P, R, lv["trunkSides"], cfg["bark"], np.random.default_rng(cfg["seed"] + 5))]
@@ -305,7 +306,7 @@ def decurrent(cfg, level, rng):
             for u in np.linspace(0.2, 1, max(n, 1)):
                 i = min(int(u * (len(Q) - 1)), len(Q) - 2); spurs.append((Q[i] + (Q[i + 1] - Q[i]) * (u * (len(Q) - 1) - i), dd))
         if depth == Lm["depth"]:                               # 最後の枝に細い小枝を並べる
-            for _ in range(rng.integers(*Lm["twigs"], endpoint=True)):
+            for _ in range(int(rng.integers(*Lm["twigs"], endpoint=True) * lv.get("twigKeep", 1))):   # 軽量では小枝を間引く
                 u = rng.uniform(0.1, 1.0); i = min(int(u * (len(Q) - 1)), len(Q) - 2); po = Q[i] + (Q[i + 1] - Q[i]) * (u * (len(Q) - 1) - i)
                 td = dd + rng.normal(0, 0.7, 3) + np.array([0, 0.2, 0]); td /= np.linalg.norm(td); tl = rng.uniform(*Lm["twigLength"])
                 Q2 = po + np.outer(np.linspace(0, 1, 3) * tl, td); wood.append(tube(Q2, np.array([0.004, 0.003, 0.0018]), 4, Lm["color"]))
@@ -322,7 +323,9 @@ def decurrent(cfg, level, rng):
     for k in range(nL):
         az = az0 + 6.28 * k / nL + rng.normal(0, 0.25); a = math.radians(rng.uniform(*Lm["angle"]))
         d = np.array([math.sin(a) * math.cos(az), math.cos(a), math.sin(a) * math.sin(az)])
-        grow(top - d * Tk["top"] * 0.3 + np.array([0, -0.7, 0]), d, rng.uniform(*Lm["length"]), Lm["radius"] * rng.uniform(0.85, 1.1), 0)
+        grow(top - d * Tk["top"] * Lm.get("rootOut", 0.3) + np.array([0, -Lm.get("rootDepth", 0.7), 0]), d, rng.uniform(*Lm["length"]), Lm["radius"] * rng.uniform(0.85, 1.1), 0)
+    if Lm.get("leader"):                                       # 中央に立ち上がる枝(頂部を丸く埋める)
+        grow(top + np.array([0, -0.5, 0]), np.array([0.05, 1.0, 0.03]) / 1.002, Lm["length"][1], Lm["radius"], 0)
     assert spurs and max(inside(q) for q, _ in spurs) < 1.6, "葉が樹冠の外に大きくはみ出している"
     return wood, place_leaves(cfg, lv, spurs, rng)
 
@@ -425,11 +428,18 @@ def build(cfg, level):
     for V, C, I, U in wood: Vs.append(V); Cs.append(C); Is.append(I + off); Us.append(U); off += len(V)
     g.node("Trunk_and_branches", g.mesh("Trunk and branches", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs), UV=np.concatenate(Us)))
     LV, LI, _ = {"spray": spray_mesh, "frond": spray_mesh, "simple": simple_leaf}.get(cfg["leaf"].get("type"), leaf_mesh)(cfg["leaf"]); n = 0
+    if cfg["leaf"].get("cluster"):                             # 枝先に集まる数枚の葉を1つの束にして並べる数を減らす
+        k, sp = cfg["leaf"]["cluster"], math.radians(cfg["leaf"].get("clusterSpread", 110)); Vs, Is = [], []
+        for j in range(k):
+            a = -sp / 2 + sp * j / max(k - 1, 1); b = 0.35 * (1 if j % 2 else -1)   # 扇に開き、互い違いに少し起こす
+            Rz = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]); Rx = np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]])
+            Vs.append(LV @ (Rz @ Rx).T); Is.append(LI + j * len(LV))
+        LV, LI = np.concatenate(Vs).astype(np.float32), np.concatenate(Is)
     for k, (col, inst) in enumerate(zip(cfg["leaf"]["colors"], groups)):
         m = g.mat(f"Leaf {k + 1}", col, cfg["leaf"].get("roughness", 0.55), double=True, seasons=season_of(cfg, k))
         g.node(f"Leaves_{k + 1}", g.mesh(f"Leaves {k + 1}", LV, LI, m), inst); n += len(inst)
     tris = sum(len(w[2]) // 3 for w in wood) + n * len(LI) // 3
-    return g.bytes(), {"leaves": n, "triangles": tris}
+    return g.bytes(), {"leaves": n * cfg["leaf"].get("cluster", 1), "triangles": tris}
 
 
 def chunks(name, data):

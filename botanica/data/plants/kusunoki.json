@@ -1,0 +1,156 @@
+{
+  "note": "クスノキを作る値。m 単位。根拠は docs/design/botanica.md の「クスノキ」の表",
+  "seed": 73,
+  "form": "decurrent",
+  "height": 15.0,
+  "trunk": {
+    "base": 0.55,
+    "top": 0.26,
+    "flare": 0.2,
+    "lean": 0.03,
+    "forkHeight": 2.2,
+    "above": 0.0
+  },
+  "bark": {
+    "style": "plates",
+    "unwrapRadius": 0.55,
+    "cell": [
+      0.05,
+      0.12
+    ],
+    "stretch": 2.0,
+    "furrowWidth": 0.004,
+    "furrowDepth": 0.008,
+    "plateBulge": 0.004,
+    "topColor": [
+      0.5,
+      0.42,
+      0.34
+    ],
+    "furrowColor": [
+      0.28,
+      0.22,
+      0.18
+    ],
+    "mossColor": [
+      0.5,
+      0.48,
+      0.36
+    ],
+    "mossSide": 0.8,
+    "lobes": 6,
+    "lobeSize": 0.2,
+    "lobeHeight": 0.7,
+    "openEdges": 0.2
+  },
+  "limbs": {
+    "count": [
+      4,
+      6
+    ],
+    "angle": [
+      35,
+      62
+    ],
+    "length": [
+      4.6,
+      5.8
+    ],
+    "radius": 0.3,
+    "radiusScale": 0.62,
+    "tipRadius": 0.004,
+    "bend": 0.2,
+    "wiggle": 0.05,
+    "rise": 0.2,
+    "children": [
+      2,
+      4
+    ],
+    "childAngle": [
+      28,
+      55
+    ],
+    "lengthScale": 0.8,
+    "depth": 5,
+    "color": [
+      0.42,
+      0.36,
+      0.3
+    ],
+    "twigs": [
+      9,
+      13
+    ],
+    "twigLength": [
+      0.3,
+      0.8
+    ],
+    "leafDepths": 2,
+    "up": 0.08,
+    "leader": true,
+    "rootOut": 0.05,
+    "rootDepth": 1.0
+  },
+  "crown": {
+    "bottom": 1.6,
+    "radius": 10.0
+  },
+  "spur": {
+    "every": 0.06,
+    "leaves": [
+      1,
+      2
+    ],
+    "length": 0.01
+  },
+  "leaf": {
+    "type": "simple",
+    "length": 0.1,
+    "width": 0.045,
+    "petiole": 0.012,
+    "teeth": 2,
+    "toothDepth": 0,
+    "droop": 0.4,
+    "upJitter": 0.4,
+    "roughness": 0.38,
+    "colors": [
+      [
+        0.3,
+        0.45,
+        0.15
+      ],
+      [
+        0.22,
+        0.36,
+        0.11
+      ],
+      [
+        0.4,
+        0.52,
+        0.2
+      ]
+    ],
+    "weights": [
+      0.4,
+      0.35,
+      0.25
+    ],
+    "cluster": 5,
+    "clusterSpread": 120
+  },
+  "levels": {
+    "low": {
+      "leafKeep": 0.1,
+      "trunkSides": 140,
+      "ringDense": 0.02,
+      "ringCoarse": 0.12,
+      "twigKeep": 0.5
+    },
+    "high": {
+      "leafKeep": 0.22,
+      "trunkSides": 220,
+      "ringDense": 0.012,
+      "ringCoarse": 0.08
+    }
+  }
+}

@@ -177,5 +177,21 @@
         0.95
       ]
     }
+  },
+  "kusunoki": {
+    "scan": {
+      "id": "japanese_camphor_bark",
+      "repeat": [
+        1.9,
+        0.55
+      ],
+      "normal": 1.0,
+      "vertexMix": 0.15,
+      "tint": [
+        0.4,
+        0.39,
+        0.42
+      ]
+    }
   }
 }
