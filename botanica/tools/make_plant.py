@@ -9,6 +9,7 @@
 import gzip, json, math, struct, sys
 from pathlib import Path
 import numpy as np
+from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parent.parent
 CHUNK = 24 * 1024 * 1024
@@ -58,6 +59,78 @@ def tube(P, R, sides, color, ridge=None, cap=True, seed=0):
     return V, C, np.array(I, np.uint32)
 
 
+def smooth(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def ring_heights(y0, y1, near, dense, coarse):
+    """輪切りの高さ。人の目の高さまでは細かく、その上は粗く"""
+    a = np.arange(y0, min(near, y1), dense); b = np.arange(max(near, y0), y1, coarse)
+    return np.concatenate([a, b, [y1]])
+
+
+def bark_trunk(P, R, sides, B, rng):
+    """樹皮を形で作った幹。B["style"]:
+      plates … 縦に長い板状の樹皮が、枝分かれする細い溝で区切られる(イチョウ)。溝は引き伸ばしたボロノイの境目
+      scars  … 葉の落ちた跡のひし形の盛り上がりが互い違いに並ぶ(カナリーヤシ)
+    根元は B["lobes"] 本の根張りでふくらむ。頂点色で板の上を明るく、溝を暗く"""
+    h = P[:, 1]; th = np.linspace(0, 2 * np.pi, sides, endpoint=False); C0 = 2 * np.pi * B["unwrapRadius"]
+    X = th[None, :] * B["unwrapRadius"] + 0 * h[:, None]; Y = h[:, None] + 0 * th[None, :]
+    disp = np.zeros_like(X); col = np.zeros(X.shape + (3,)); top, low = np.array(B["topColor"]), np.array(B["furrowColor"])
+    if B["style"] == "plates":
+        sx, sy = B["cell"]; n = int(C0 / sx * (h.max() - h.min() + 1) / sy)
+        pts = np.stack([rng.uniform(0, C0, n), rng.uniform(h.min() - 0.5, h.max() + 0.5, n) / B["stretch"]], 1)
+        pts = np.concatenate([pts + [dx, 0] for dx in (-C0, 0, C0)]); ids = np.tile(np.arange(n), 3)
+        tree = cKDTree(pts); q = np.stack([X.ravel() % C0, Y.ravel() / B["stretch"]], 1)
+        # 溝を少しくねらせる(ボロノイの直線をなくす)
+        q[:, 0] += 0.012 * np.sin(q[:, 1] * 37 + q[:, 0] * 11); q[:, 1] += 0.004 * np.sin(q[:, 0] * 53)
+        d, k = tree.query(q, k=2); edge = (d[:, 1] - d[:, 0]).reshape(X.shape)
+        w = B["furrowWidth"]; f = 1 - smooth(edge, 0, w)                                     # 1 = 溝の底
+        i1, i2 = ids[k[:, 0]], ids[k[:, 1]]; a1, a2 = np.minimum(i1, i2), np.maximum(i1, i2)
+        keep = ((a1 * 73856093 ^ a2 * 19349663) % 1000 / 1000.0).reshape(X.shape)
+        f *= smooth(keep, B["openEdges"], B["openEdges"] + 0.15)                              # 一部の境目は溝にしない(溝が途切れ、枝分かれして見える)
+        cell = ids[k[:, 0]].reshape(X.shape); cr = np.random.default_rng(7).uniform(-1, 1, n)[cell]
+        crack = smooth(np.sin(Y * 41 + cr * 9) * np.sin(X * 29 - cr * 5), 0.75, 1.0) * 0.5     # 板の表面の細い割れ
+        fib = np.sin(X * 260 + 3 * np.sin(Y * 23 + cr * 7)) * 0.5 + 0.5                         # 板の表面の縦の繊維
+        rim = smooth(edge, w * 0.4, w * 1.6)                                                          # 板の肩(溝のふち)は丸く落ちる
+        disp = -B["furrowDepth"] * (f ** 0.6) + B["plateBulge"] * rim * (0.6 + 0.4 * cr) - 0.003 * crack - 0.0015 * fib * (1 - f)
+        shade = np.clip(0.55 + 0.45 * rim - 0.85 * f - 0.2 * crack - 0.1 * fib, 0, 1)
+        col = low + (top * (1 + 0.12 * cr[..., None]) - low) * shade[..., None]
+        moss = smooth(np.cos(th - B["mossSide"]), 0.2, 1.0)[None, :] * smooth(-h, -2.5, -0.2)[:, None] * (1 - f)
+        col = col * (1 - 0.18 * moss[..., None]) + np.array(B["mossColor"]) * 0.18 * moss[..., None]
+    else:  # scars
+        a, b = B["scar"]; tw = B["twist"]
+        u = (X + Y * tw) / a; v = Y / b
+        row = np.floor(v); u2 = u + 0.5 * (row % 2)                      # 段ごとに半分ずらす
+        fu = u2 - np.floor(u2) - 0.5; fv = v - row - 0.5
+        rid = (np.floor(u2) * 7.31 + row * 3.17) % 1.0
+        half = np.clip(1 - (2 * np.abs(fu) / B["scarFill"]) ** 2, 0, 1) ** 0.6 * 0.5 * B["scarFill"] * (0.9 + 0.2 * rid)   # レンズ形: 横に長く、両端が丸く細る
+        dd = np.abs(fv) / np.maximum(half, 1e-4)                          # 0=中心, 1=縁
+        boss = smooth(1 - dd, 0.0, 0.22); seam = 1 - smooth(1 - dd, -0.08, 0.06)
+        crack = smooth(np.sin(X * 90 + rid * 20) * np.sin(Y * 110 - rid * 13), 0.8, 1) * boss
+        lip = smooth(fv, 0.2, 0.5) * (1 - seam)                           # 上の縁が少しめくれる(古い葉柄の切り口)
+        disp = B["scarHeight"] * boss + B["lipHeight"] * lip - B["seamDepth"] * seam - 0.004 * crack
+        shade = np.clip(0.6 + 0.4 * boss - 0.75 * seam - 0.35 * crack + 0.12 * (rid - 0.5) - 0.15 * smooth(fv, 0.15, 0.5), 0, 1)   # 下向きの面は暗い
+        col = low + (top - low) * shade[..., None]
+        dry = smooth(h, B["fiberFrom"], B["fiberFrom"] + 0.8)[:, None]    # 上の方は古い繊維で茶色く
+        col = col * (1 - 0.5 * dry[..., None]) + np.array(B["fiberColor"]) * 0.5 * dry[..., None]
+    lobes = B.get("lobes", 0)
+    if lobes:
+        ph = rng.uniform(0, 6.28); lb = (0.5 + 0.5 * np.cos(lobes * th + ph + 0.3 * np.sin(3 * th))) ** 2
+        flare = B["lobeSize"] * np.exp(-np.maximum(h, 0) / B["lobeHeight"])[:, None] * lb[None, :]
+    else: flare = 0
+    T, N, Bn = frames(P); Rr = R[:, None] + disp + flare
+    V = P[:, None, :] + Rr[..., None] * (np.cos(th)[None, :, None] * N[:, None, :] + np.sin(th)[None, :, None] * Bn[:, None, :])
+    V = V.reshape(-1, 3); Cc = np.clip(col.reshape(-1, 3), 0, 1); I = []
+    rows = len(P)
+    for i in range(rows - 1):
+        a0 = i * sides; b0 = a0 + sides; j = np.arange(sides); j2 = (j + 1) % sides
+        I.append(np.stack([a0 + j, b0 + j, a0 + j2, a0 + j2, b0 + j, b0 + j2], 1).ravel())
+    n0 = len(V); V = np.vstack([V, P[0], P[-1]]); Cc = np.vstack([Cc, Cc[0], Cc[-1]]); j = np.arange(sides); j2 = (j + 1) % sides; last = (rows - 1) * sides
+    I.append(np.stack([np.full(sides, n0), j2, j], 1).ravel()); I.append(np.stack([np.full(sides, n0 + 1), last + j, last + j2], 1).ravel())
+    return V, Cc, np.concatenate(I).astype(np.uint32)
+
+
 def leaf_mesh(L, seg=None, veins=False):
     """扇形の葉(中央に切れ込み)と葉柄。原点が葉柄の付け根、+Y が先、面は XY。
     veins=True で扇の放射状の葉脈(二又に分かれる平行脈)を頂点色の筋で入れる(標本用)"""
@@ -98,12 +171,12 @@ def excurrent(cfg, level, rng):
     """まっすぐな幹に、下ほど長く水平に近い枝が段々につく樹形"""
     H, Tk, Cr, Br, Sp = cfg["height"], cfg["trunk"], cfg["crown"], cfg["branch"], cfg["spur"]
     lv = cfg["levels"][level]; sides = lv["trunkSides"]
-    n = lv["trunkRings"]; h = np.linspace(-0.15, H, n);   # 少し地面に埋める(根元の切り口を見せない)
-    h = np.maximum(h, -0.15); lean = Tk["lean"] * np.array([np.sin(h / H * 2.1), np.zeros(n), np.sin(h / H * 1.3 + 1)]).T * (h / H)[:, None] * H / 3
+    h = ring_heights(-0.15, H, 3.0, lv["ringDense"], lv["ringCoarse"]) if "bark" in cfg else np.linspace(-0.15, H, lv["trunkRings"]); n = len(h)   # 少し地面に埋める
+    lean = Tk["lean"] * np.array([np.sin(h / H * 2.1), np.zeros(n), np.sin(h / H * 1.3 + 1)]).T * (h / H)[:, None] * H / 3
     P = np.stack([lean[:, 0], h, lean[:, 2]], 1); t = h / H
     t = np.clip(t, 0, 1); R = Tk["base"] * (1 - t) ** 0.85 + Tk["top"] * t + Tk["flare"] * np.exp(-np.maximum(h, 0) / 0.35)
     trunkR = lambda y: np.interp(y, h, R)
-    wood = [tube(P, R, sides, Tk["color"], (Tk["furrows"], Tk["furrowDepth"], Tk["furrowColor"]), seed=cfg["seed"])]
+    wood = [bark_trunk(P, R, sides, cfg["bark"], np.random.default_rng(cfg["seed"] + 5)) if "bark" in cfg else tube(P, R, sides, Tk["color"], (Tk["furrows"], Tk["furrowDepth"], Tk["furrowColor"]), seed=cfg["seed"])]
     spurs = []  # (位置, 出る向き)
 
     def add_spurs(Q, D):
@@ -237,6 +310,16 @@ def specimen(cfg):
     return g.bytes()
 
 
+def palm_trunk(cfg, level):
+    """カナリーヤシの幹だけを作る(元の GLB の幹と差し替える)"""
+    T = cfg["trunk"]; lv = cfg["levels"][level]; h = ring_heights(-0.1, T["height"], 3.0, lv["ringDense"], lv["ringCoarse"])
+    t = np.clip(h / T["height"], 0, 1); R = T["base"] + (T["top"] - T["base"]) * t + T["bulge"] * np.sin(np.pi * t) + T["flare"] * np.exp(-np.maximum(h, 0) / 0.4)
+    P = np.stack([T["lean"] * t ** 2, h, 0 * h], 1)
+    V, C, I = bark_trunk(P, R, lv["trunkSides"], cfg["bark"], np.random.default_rng(cfg["seed"]))
+    g = Glb(); m = g.mat("Palm trunk | leaf scars in shape, vertex colour", [1, 1, 1], 0.9)
+    g.node("Generated_trunk", g.mesh("Generated trunk", V, I, m, C)); return g.bytes(), {"triangles": len(I) // 3}
+
+
 def build(cfg, level):
     rng = np.random.default_rng(cfg["seed"]); wood, groups = excurrent(cfg, level, rng)
     g = Glb(); bark = g.mat("Bark | vertex colour, furrows in shape", [1, 1, 1], 0.92)
@@ -260,6 +343,10 @@ def chunks(name, data):
 
 if __name__ == "__main__":
     name = sys.argv[1]; cfg = json.loads((ROOT / f"data/plants/{name}.json").read_text())
+    if cfg.get("kind") == "trunkOnly":   # 既存の GLB に差し込む幹だけ(gzip しない小さな .glb)
+        for lvl in ("low", "high"):
+            data, st = palm_trunk(cfg, lvl); (ROOT / f"models/{name}-{lvl}.glb").write_bytes(data); print(name, lvl, st, len(data))
+        sys.exit()
     low, sl = build(cfg, "low"); high, sh = build(cfg, "high")
     meta = json.dumps({"size": len(high), "prefix": len(high), "copy": []}).encode()    # 差分の形式に合わせ、全部を入れる
     delta = struct.pack("<I", len(meta)) + meta + high

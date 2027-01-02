@@ -42,12 +42,14 @@ function tune(g,type,t){
   const mat=(Array.isArray(o.material)?o.material[0]:o.material)?.name||'';
   if(type==='cherry'){
    if(/bark/i.test(mat)&&t.barkColor)tint(o,t.barkColor);                 // 写真の幹は暗い灰褐色。元は明るい灰緑
+   if(/bark/i.test(mat)&&t.barkDetail)barkDetail(o,t.barkDetail);       // 皮目・縦の割れ・地衣類を形(凹凸)と色で足す
    else if(/branch/i.test(mat)&&t.branchColor)tint(o,t.branchColor);
    if(t.hideInBark?.includes(o.name))o.userData.hideInBark=true;         // 幹を見るときに手前をふさぐ細枝
    if(o.isInstancedMesh&&t.flowerCluster)cluster(o,t.flowerCluster);       // 花は3〜5輪の房。元は1輪ずつで樹冠がすける
   }else if(type==='flower'){
    if(/pedicel/i.test(mat)&&t.pedicelColor)tint(o,t.pedicelColor);      // 写真の花柄・がく筒は赤みのある緑〜赤褐色。元は明るい緑
   }else if(type==='palm'){
+   if(/trunk/i.test(o.name)&&t.trunk&&!g.userData.trunkSwap){g.userData.trunkSwap=true;swapTrunk(g,o,t.trunk)}
    if(/^05/.test(o.name)&&t.leafColor){tint(o,t.leafColor);for(const m of [o.material].flat())m.roughness=t.leafRoughness??m.roughness}  // 写真は灰みのオリーブ緑
    if(/^04/.test(o.name)&&t.rachisColor)tint(o,t.rachisColor);
    if(/^0[45]/.test(o.name)&&t.dry)dry(o,t.dry);
@@ -73,3 +75,43 @@ function dry(o,{y,color}){for(const m of [o.material].flat()){m.onBeforeCompile=
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vDryH;').replace('#include <project_vertex>','#include <project_vertex>\nvDryH=(modelMatrix*vec4(transformed,1.0)).y;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vDryH;uniform vec3 uDry;uniform vec2 uDryY;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(uDry,diffuseColor.rgb,smoothstep(uDryY.x,uDryY.y,vDryH));');
 };m.customProgramCacheKey=()=>'dry'+y.join();m.needsUpdate=true}}
+
+// 元の幹を、make_plant.py で作った幹(葉痕のひし形を形で刻み、画像を使わない)に差し替える
+function swapTrunk(g,old,{url,rootScale=1}){const loader=new GLTFLoader();const lvl=(window.__botanicaQuality||'low');
+ loader.load(url.replace('{q}',lvl),(gl)=>{gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=old.castShadow;o.receiveShadow=old.receiveShadow}});
+  old.parent.add(gl.scene);old.parent.remove(old);old.geometry.dispose();
+  g.traverse(o=>{if(o.isMesh&&/^03/.test(o.name))o.scale.set(rootScale,1,rootScale)});   // 根元の繊維を細い幹に合わせる
+  window.__botanica?.invalidate()})}
+
+// ソメイヨシノの樹皮の作り込み。元の写真テクスチャの上に、UV(u=周り、v=長さ。約 2.5/m)で
+//  ・横に長い皮目(赤褐色、少し盛り上がる)
+//  ・古い幹の縦の割れ(地面に近いほど深い)
+//  ・白っぽい地衣類のまだら
+// を色と凹凸(法線の傾き)で加える。画像は増やさない
+function barkDetail(o,P){for(const m of [o.material].flat()){m.onBeforeCompile=(sh)=>{
+ sh.uniforms.uBD={value:new THREE.Vector4(P.lenticel,P.crack,P.lichen,P.bump)};sh.uniforms.uBase={value:new THREE.Color(...P.base)};
+ sh.uniforms.uLen={value:new THREE.Color(...P.lenticelColor)};sh.uniforms.uLic={value:new THREE.Color(...P.lichenColor)};sh.uniforms.uCrackY={value:new THREE.Vector2(...P.crackY)};
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vBY;').replace('#include <project_vertex>','#include <project_vertex>\nvBY=(modelMatrix*vec4(transformed,1.0)).y;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying float vBY;uniform vec4 uBD;uniform vec3 uBase,uLen,uLic;uniform vec2 uCrackY;
+float bh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),f.x),f.y);}
+float bf(vec2 p){return .5*bn(p)+.25*bn(p*2.03)+.125*bn(p*4.01)+.0625*bn(p*8.1);}
+vec3 barkLayers(vec2 uv,float y,out float hgt){
+ vec2 q=vec2(uv.x*9.,uv.y*20.);vec2 c=floor(q),f=fract(q)-.5;float r=bh(c);
+ vec2 jt=(vec2(bh(c+7.),bh(c+3.))-.5)*vec2(.5,.6);float sz=.6+.8*bh(c+5.);float len=smoothstep(.32*sz,.08*sz,length(vec2((f.x+jt.x)*.9,(f.y+jt.y)*3.6)))*step(.55,r);   // 横長の皮目(大きさと位置をばらす)
+ float n=bf(vec2(uv.x*3.,uv.y*.9));float k=abs(fract(uv.x*2.6+n*2.2)-.5);
+ float deep=smoothstep(uCrackY.x,uCrackY.y,y);float cr=(1.-smoothstep(.0,.03+.05*bn(uv*5.),k))*deep*smoothstep(.4,.55,bf(vec2(uv.x*2.,uv.y*.5)));  // 縦の割れ
+ float lic=smoothstep(.56,.72,bf(uv*vec2(2.6,1.7)+11.))*(.6+.4*bn(uv*30.));                                    // 地衣類
+ hgt=-cr*1.2-len*.05+lic*.25+.1*bf(uv*vec2(5.,12.));
+ return vec3(len*uBD.x,cr*uBD.y,lic*uBD.z);}
+vec3 bPerturb(vec3 surf_pos,vec3 surf_norm,vec2 dHdxy,float fd){vec3 vSigmaX=dFdx(surf_pos);vec3 vSigmaY=dFdy(surf_pos);vec3 vN=surf_norm;vec3 R1=cross(vSigmaY,vN);vec3 R2=cross(vN,vSigmaX);float fDet=dot(vSigmaX,R1)*fd;vec3 vGrad=sign(fDet)*(dHdxy.x*R1+dHdxy.y*R2);return normalize(abs(fDet)*surf_norm-vGrad);}`)
+ .replace('#include <map_fragment>',`#include <map_fragment>
+ float bH;vec3 L=barkLayers(vMapUv,vBY,bH);
+ diffuseColor.rgb=mix(diffuseColor.rgb,uBase,.35);
+ diffuseColor.rgb*=1.-.75*L.y;
+ diffuseColor.rgb=mix(diffuseColor.rgb,uLen,L.x*.7);
+ diffuseColor.rgb=mix(diffuseColor.rgb,uLic,L.z*.55);`)
+ .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {float h0;barkLayers(vMapUv,vBY,h0);normal=bPerturb(-vViewPosition,normal,vec2(dFdx(h0),dFdy(h0))*uBD.w,faceDirection);}`);
+};m.customProgramCacheKey=()=>'bark-detail';m.needsUpdate=true}}
