@@ -29,7 +29,7 @@ export class PlantViewer{
  else if(species==='sugi'){this.controls.minDistance=.5;if(part==='crown'){target=[0,12,0];offset=[9*fit,1.5,14*fit]}else if(bark){target=[0,1.8,0];offset=[2.2*fit,.3,4.2*fit]}else{target=[0,10,0];offset=[16*fit,1.5,25*fit]}}
  else if(species==='ginkgo'){this.controls.minDistance=.5;if(part==='crown'){target=[0,7.2,0];offset=[6.5*fit,1.2,9.5*fit]}else if(bark){target=[0,1.8,0];offset=[2.4*fit,.3,4.6*fit]}else{target=[0,5.6,0];offset=[11*fit,2.2,17*fit]}}
  else if(species==='palm'){this.controls.minDistance=.65;if(part==='crown'){target=[.15,7.25,0];offset=[7.2*fit,2.2,10.8*fit]}else if(bark){target=[.12,2.7,0];offset=[3.1*fit,.9,6.6*fit]}else{target=[.15,5.0,0];offset=[13*fit,4.5,18*fit]}}
- else{this.controls.minDistance=.55;if(part==='crown'){target=[.2,4.25,0];offset=[8*fit,2.8,12.5*fit]}else if(bark){target=[0,1.2,0];offset=[-4.3*fit,.7,1.85*fit]}else{target=[.2,3.0,0];offset=[11.5*fit,3.9,17.5*fit]}}
+ else{this.controls.minDistance=.55;if(part==='crown'){target=[0,5,0];offset=[9*fit,2.5,14*fit]}else if(bark){target=[0,1.2,0];offset=[2.6*fit,.4,4.6*fit]}else{target=[0,3.8,0];offset=[13*fit,2.5,20*fit]}}
  this.controls.target.set(...target);this.camera.position.copy(this.controls.target).add(new THREE.Vector3(...offset));this.controls.update();this.invalidate()}
  zoom(f){const v=this.camera.position.clone().sub(this.controls.target);v.setLength(THREE.MathUtils.clamp(v.length()*f,this.controls.minDistance,this.controls.maxDistance));this.camera.position.copy(this.controls.target).add(v);this.controls.update();this.invalidate()}
  spin(){this.controls.autoRotate=!this.controls.autoRotate;this.invalidate();return this.controls.autoRotate}

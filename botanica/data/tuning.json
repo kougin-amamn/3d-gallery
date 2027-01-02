@@ -1,61 +1,14 @@
 {
   "note": "読み込んだモデルに、表示の前にかける調整。写真(Wikimedia Commons の丹波篠山のソメイヨシノ、カナリア諸島のカナリーヤシ)と見比べて決めた。詳しくは docs/design/botanica.md 幹の画像は Poly Haven(CC0)の実物スキャン。出典は docs/design/botanica.md",
   "cherry": {
-    "barkColor": [
-      0.36,
-      0.31,
-      0.28
-    ],
-    "branchColor": [
-      0.42,
-      0.32,
-      0.3
-    ],
-    "flowerCluster": {
-      "copies": 1,
-      "spread": 0.05,
-      "scale": [
-        1.0,
-        1.25
-      ],
-      "all": 1.35,
-      "seed": 7
-    },
-    "hideInBark": [
-      "Fine_branches"
-    ],
-    "barkDetail": {
-      "lenticel": 1.0,
-      "crack": 1.0,
-      "lichen": 1.0,
-      "bump": 0.45,
-      "base": [
-        0.24,
-        0.2,
-        0.18
-      ],
-      "lenticelColor": [
-        0.3,
-        0.16,
-        0.12
-      ],
-      "lichenColor": [
-        0.7,
-        0.73,
-        0.64
-      ],
-      "crackY": [
-        3.0,
-        0.6
-      ]
-    },
     "scan": {
       "id": "sakura_bark",
       "repeat": [
-        0.23,
-        0.31
+        0.62,
+        0.62
       ],
       "normal": 1.2,
+      "vertexMix": 0.4,
       "tint": [
         0.85,
         0.95,

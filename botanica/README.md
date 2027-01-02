@@ -1,6 +1,6 @@
 # BOTANICA 3D｜植物立体図鑑
 
-ソメイヨシノ V3・カナリーヤシ V2・桜の花の拡大標本を収録。
+ソメイヨシノ V4・カナリーヤシ V2・桜の花の拡大標本を収録。
 静的ファイルのみで動作する。WebGL2対応ブラウザで、HTTP(S)経由で index.html を開く（ローカルは python -m http.server 等）。
 
 - index.html / style.css: レスポンシブUI

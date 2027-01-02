@@ -182,6 +182,18 @@ def lobed_leaf(L):
     V = np.array(V, np.float32); return V, np.array(I, np.uint32), np.ones((len(V), 3), np.float32)
 
 
+def blossom(L):
+    """桜の花1輪。花柄(+Y)の先に、先が少し切れ込んだ花びら5枚が XY 面に開く(少し椀形)。中心ほど頂点色を暗く(紅色がかる)"""
+    r, p = L["radius"], L["petiole"]; V = [[-0.0006, 0, 0], [0.0006, 0, 0], [-0.0005, p, 0], [0.0005, p, 0], [0, p, 0]]; I = [0, 1, 2, 2, 1, 3]
+    C = [[0.7] * 3] * 4 + [[0.75] * 3]
+    for k in range(5):
+        a0 = 2 * math.pi * k / 5; base = len(V)
+        for da, f in ((-0.55, 0.6), (-0.2, 1.0), (0, 0.84), (0.2, 1.0), (0.55, 0.6))[::L.get("petalStep", 1)]:   # 付け根側・先・切れ込み・先・付け根側(petalStep 2 で3点に間引く)
+            a = a0 + da; V.append([r * f * math.sin(a), p + r * f * math.cos(a), 0.3 * r * f]); C.append([1.0] * 3)
+        for j in range(len(V) - base - 1): I += [4, base + j, base + j + 1]
+    return np.array(V, np.float32), np.array(I, np.uint32), np.array(C, np.float32)
+
+
 def spray_mesh(L):
     """スギの枝先(小枝の房)。原点が付け根、+Y が先、房は XY 面に広がる。
     針葉は1本ずつ作らず、ぎざぎざの帯を十字に組んだ「縄」で表す(針葉がらせんに付いた小枝の見え方)"""
@@ -440,7 +452,7 @@ def build(cfg, level):
     off = 0; Vs, Cs, Is, Us = [], [], [], []
     for V, C, I, U in wood: Vs.append(V); Cs.append(C); Is.append(I + off); Us.append(U); off += len(V)
     g.node("Trunk_and_branches", g.mesh("Trunk and branches", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs), UV=np.concatenate(Us)))
-    LV, LI, _ = {"spray": spray_mesh, "frond": spray_mesh, "simple": simple_leaf, "lobed": lobed_leaf}.get(cfg["leaf"].get("type"), leaf_mesh)(cfg["leaf"]); n = 0
+    LV, LI, _ = {"spray": spray_mesh, "frond": spray_mesh, "simple": simple_leaf, "lobed": lobed_leaf, "blossom": blossom}.get(cfg["leaf"].get("type"), leaf_mesh)(cfg["leaf"]); n = 0
     if cfg["leaf"].get("cluster"):                             # 枝先に集まる数枚の葉を1つの束にして並べる数を減らす
         k, sp = cfg["leaf"]["cluster"], math.radians(cfg["leaf"].get("clusterSpread", 110)); Vs, Is = [], []
         for j in range(k):
