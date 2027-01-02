@@ -5,7 +5,7 @@
   "trunk": {
     "base": 0.24,
     "top": 0.035,
-    "flare": 0.12,
+    "flare": 0.04,
     "lean": 0.08,
     "furrows": 9,
     "furrowDepth": 0.035,
@@ -133,18 +133,52 @@
   "levels": {
     "low": {
       "leafKeep": 0.35,
-      "trunkSides": 28,
-      "trunkRings": 110
+      "trunkSides": 160,
+      "ringDense": 0.015,
+      "ringCoarse": 0.12
     },
     "high": {
       "leafKeep": 1.0,
-      "trunkSides": 44,
-      "trunkRings": 200
+      "trunkSides": 256,
+      "ringDense": 0.01,
+      "ringCoarse": 0.08
     }
   },
   "specimen": {
     "shoot": 0.12,
     "spur": 0.018,
     "leaves": 5
+  },
+  "bark": {
+    "style": "plates",
+    "unwrapRadius": 0.26,
+    "cell": [
+      0.045,
+      0.2
+    ],
+    "stretch": 4.5,
+    "furrowWidth": 0.007,
+    "furrowDepth": 0.035,
+    "plateBulge": 0.006,
+    "topColor": [
+      0.62,
+      0.56,
+      0.5
+    ],
+    "furrowColor": [
+      0.17,
+      0.14,
+      0.12
+    ],
+    "mossColor": [
+      0.5,
+      0.48,
+      0.36
+    ],
+    "mossSide": 0.8,
+    "lobes": 5,
+    "lobeSize": 0.16,
+    "lobeHeight": 0.45,
+    "openEdges": 0.35
   }
 }

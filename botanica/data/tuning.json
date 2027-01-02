@@ -23,7 +23,32 @@
     },
     "hideInBark": [
       "Fine_branches"
-    ]
+    ],
+    "barkDetail": {
+      "lenticel": 1.0,
+      "crack": 1.0,
+      "lichen": 1.0,
+      "bump": 0.45,
+      "base": [
+        0.24,
+        0.2,
+        0.18
+      ],
+      "lenticelColor": [
+        0.3,
+        0.16,
+        0.12
+      ],
+      "lichenColor": [
+        0.7,
+        0.73,
+        0.64
+      ],
+      "crackY": [
+        3.0,
+        0.6
+      ]
+    }
   },
   "palm": {
     "leafColor": [
@@ -47,6 +72,10 @@
         0.22,
         0.12
       ]
+    },
+    "trunk": {
+      "url": "./models/palm-trunk-{q}.glb",
+      "rootScale": 0.74
     }
   },
   "flower": {

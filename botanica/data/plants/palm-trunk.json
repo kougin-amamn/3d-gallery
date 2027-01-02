@@ -1,0 +1,55 @@
+{
+  "note": "カナリーヤシの幹(元の GLB の幹と差し替える)。m 単位。根拠は docs/design/botanica.md の「カナリーヤシの幹」",
+  "kind": "trunkOnly",
+  "seed": 3,
+  "trunk": {
+    "height": 6.6,
+    "base": 0.43,
+    "top": 0.4,
+    "bulge": 0.03,
+    "flare": 0.08,
+    "lean": 0.06
+  },
+  "bark": {
+    "style": "scars",
+    "unwrapRadius": 0.43,
+    "scar": [
+      0.24,
+      0.1
+    ],
+    "twist": 0.05,
+    "scarHeight": 0.03,
+    "lipHeight": 0.008,
+    "seamDepth": 0.03,
+    "topColor": [
+      0.63,
+      0.59,
+      0.53
+    ],
+    "furrowColor": [
+      0.14,
+      0.13,
+      0.12
+    ],
+    "fiberFrom": 5.0,
+    "fiberColor": [
+      0.42,
+      0.33,
+      0.24
+    ],
+    "lobes": 0,
+    "scarFill": 1.0
+  },
+  "levels": {
+    "low": {
+      "trunkSides": 120,
+      "ringDense": 0.012,
+      "ringCoarse": 0.02
+    },
+    "high": {
+      "trunkSides": 200,
+      "ringDense": 0.008,
+      "ringCoarse": 0.012
+    }
+  }
+}
