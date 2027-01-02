@@ -30,6 +30,7 @@ import { Cb400sf } from './cb400sf.js';
 import { VStrom250 } from './vstrom250.js';
 import { Gpz900r } from './gpz900r.js';
 import { Monkey125 } from './monkey125.js';
+import { Aerox } from './aerox.js';
 import { Nm4 } from './nm4.js';
 import { Drive } from './drive.js';
 import { BikeSound } from './sound.js';
@@ -54,7 +55,7 @@ const breathe = () => new Promise((r) => { requestAnimationFrame(() => setTimeou
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* 保存できなくてもよい */ } } };
 
 async function main() {
-  const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), lenses = await json('./data/lens.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr, cbx400f: Cbx400f, dragstar250: Dragstar250, zephyr400: Zephyr400, ninja1000: Ninja1000, starventure: StarVenture, niken: Niken, nightster: Nightster, cb750four: Cb750four, supercub110: SuperCub110, goldwing: GoldWing, tl1000r: Tl1000r, rgv250: Rgv250, zx25r: Zx25r, fortyeight: FortyEight, africatwin: AfricaTwin, z900rs: Z900rs, bking: Bking, rocket3r: Rocket3r, yzfr1m: Yzfr1m, zh2: Zh2, shadow400: Shadow400, cb400sf: Cb400sf, nm4: Nm4, vstrom250: VStrom250, gpz900r: Gpz900r, monkey125: Monkey125 }, IDS = Object.keys(cfg.bikes), kits = {};
+  const json = async (u) => (await fetch(u)).json(), cfg = await json('./data/bike.json'), lenses = await json('./data/lens.json'), KINDS = { eliminator: Eliminator, hayabusa: Hayabusa, cbr250rr: Cbr250rr, cbx400f: Cbx400f, dragstar250: Dragstar250, zephyr400: Zephyr400, ninja1000: Ninja1000, starventure: StarVenture, niken: Niken, nightster: Nightster, cb750four: Cb750four, supercub110: SuperCub110, goldwing: GoldWing, tl1000r: Tl1000r, rgv250: Rgv250, zx25r: Zx25r, fortyeight: FortyEight, africatwin: AfricaTwin, z900rs: Z900rs, bking: Bking, rocket3r: Rocket3r, yzfr1m: Yzfr1m, zh2: Zh2, shadow400: Shadow400, cb400sf: Cb400sf, nm4: Nm4, vstrom250: VStrom250, gpz900r: Gpz900r, monkey125: Monkey125, aerox: Aerox }, IDS = Object.keys(cfg.bikes), kits = {};
   const kit = async (id) => kits[id] ??= Object.fromEntries(await Promise.all(['rig', 'sound', 'spec'].map(async (n) => [n, await json(`${cfg.bikes[id].data}${n}.json`)])));      // 動く部品・音・スペック
   let bikeId = params.get('bike') || store.get('bike-id'); if (!cfg.bikes[bikeId]) bikeId = cfg.start; let B = cfg.bikes[bikeId], K = await kit(bikeId);
   const V = cfg.view, Q = cfg.quality, R = cfg.ride, COURSES = Object.keys(cfg.courses); let course = params.get('course') || store.get('bike-course'); if (!cfg.courses[course]) course = cfg.startCourse; const C = cfg.courses[course], SCENES = { tsunoshima: [loadTsunoshima, buildTsunoshima], nishiizu: [loadNishiizu, buildNishiizu], nichinan: [loadNichinan, buildNichinan], amagi: [loadAmagi, buildAmagi] }[course], pack = SCENES ? await SCENES[0](C.data) : null, times = (pack?.cfg ?? cfg.island).times;      // コース: 角島大橋 / 西伊豆スカイライン / 日南海岸 / 旧天城トンネル / 架空の島
@@ -167,7 +168,7 @@ async function main() {
     metal.update(); vapor.update(dt, bike, drive); controls.update(); island.fit?.(camera, controls.target); const floor = island.heightAt(camera.position.x, camera.position.z, Math.round(st.s / route.step)) + .14; if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(controls.target); }
     if (viewId === 'cockpit' && !tween && !calm) camera.rotateZ(st.bank * .45);
     island.update(dt, st.s, root.position, camera); goIndoor(island.indoor); if (on && sound) { sound.update(kmh, drive, signal !== 'off' && !!bike.lit); sound.place(camera, exhaust.set(...B.exhaust).applyMatrix4(root.matrixWorld)); }
-    const text = Math.round(kmh) + '|' + (drive.gear || 'N'); if (text !== shown) { shown = text; spdEl.textContent = Math.round(kmh); gearEl.textContent = drive.gear ? drive.gear + '速' : 'N'; }
+    const gear = drive.gear ? drive.cfg.cvt ? 'D' : drive.gear + '速' : 'N', text = Math.round(kmh) + '|' + gear; if (text !== shown) { shown = text; spdEl.textContent = Math.round(kmh); gearEl.textContent = gear; }
     island.render ? island.render(camera) : renderer.render(scene, camera); vapor.after(camera, bike); island.unfit?.(camera);
   }
   setView(params.get('view') in views ? params.get('view') : V.start, true);
