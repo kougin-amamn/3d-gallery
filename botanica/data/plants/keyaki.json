@@ -1,0 +1,184 @@
+{
+  "note": "ケヤキを作る値。m 単位。根拠は docs/design/botanica.md の「ケヤキ」の表",
+  "seed": 61,
+  "form": "decurrent",
+  "height": 16.0,
+  "trunk": {
+    "base": 0.36,
+    "top": 0.3,
+    "flare": 0.14,
+    "lean": 0.02,
+    "forkHeight": 2.8
+  },
+  "bark": {
+    "style": "plates",
+    "unwrapRadius": 0.36,
+    "cell": [
+      0.05,
+      0.12
+    ],
+    "stretch": 2.0,
+    "furrowWidth": 0.004,
+    "furrowDepth": 0.008,
+    "plateBulge": 0.004,
+    "topColor": [
+      0.62,
+      0.58,
+      0.52
+    ],
+    "furrowColor": [
+      0.36,
+      0.32,
+      0.28
+    ],
+    "mossColor": [
+      0.5,
+      0.48,
+      0.36
+    ],
+    "mossSide": 0.8,
+    "lobes": 6,
+    "lobeSize": 0.2,
+    "lobeHeight": 0.7,
+    "openEdges": 0.2
+  },
+  "limbs": {
+    "count": [
+      5,
+      7
+    ],
+    "angle": [
+      15,
+      40
+    ],
+    "length": [
+      3.6,
+      4.6
+    ],
+    "radius": 0.2,
+    "radiusScale": 0.62,
+    "tipRadius": 0.004,
+    "bend": 0.15,
+    "wiggle": 0.05,
+    "rise": 0.2,
+    "children": [
+      2,
+      4
+    ],
+    "childAngle": [
+      30,
+      58
+    ],
+    "lengthScale": 0.82,
+    "depth": 5,
+    "color": [
+      0.5,
+      0.46,
+      0.4
+    ],
+    "twigs": [
+      6,
+      9
+    ],
+    "twigLength": [
+      0.3,
+      0.8
+    ],
+    "leafDepths": 5,
+    "up": 0.1
+  },
+  "crown": {
+    "bottom": 3.2,
+    "radius": 8.0
+  },
+  "spur": {
+    "every": 0.06,
+    "leaves": [
+      3,
+      5
+    ],
+    "length": 0.01
+  },
+  "leaf": {
+    "type": "simple",
+    "length": 0.09,
+    "width": 0.038,
+    "petiole": 0.006,
+    "teeth": 2,
+    "droop": 0.5,
+    "upJitter": 0.45,
+    "roughness": 0.6,
+    "colors": [
+      [
+        0.78,
+        0.42,
+        0.14
+      ],
+      [
+        0.62,
+        0.24,
+        0.1
+      ],
+      [
+        0.86,
+        0.66,
+        0.2
+      ]
+    ],
+    "weights": [
+      0.4,
+      0.3,
+      0.3
+    ],
+    "seasons": {
+      "autumn": [
+        [
+          0.78,
+          0.42,
+          0.14
+        ],
+        [
+          0.62,
+          0.24,
+          0.1
+        ],
+        [
+          0.86,
+          0.66,
+          0.2
+        ]
+      ],
+      "green": [
+        [
+          0.3,
+          0.46,
+          0.18
+        ],
+        [
+          0.24,
+          0.4,
+          0.15
+        ],
+        [
+          0.36,
+          0.52,
+          0.22
+        ]
+      ]
+    }
+  },
+  "levels": {
+    "low": {
+      "leafKeep": 0.15,
+      "trunkSides": 140,
+      "ringDense": 0.02,
+      "ringCoarse": 0.12
+    },
+    "high": {
+      "leafKeep": 0.7,
+      "trunkSides": 220,
+      "ringDense": 0.012,
+      "ringCoarse": 0.08
+    }
+  }
+}
