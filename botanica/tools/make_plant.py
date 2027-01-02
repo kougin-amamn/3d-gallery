@@ -25,16 +25,25 @@ def frames(P):
     N = np.array(N); return T, N, np.cross(T, N)
 
 
-def tube(P, R, sides, color, ridge=None):
-    """管。ridge=(本数, 深さ, 溝の色) で縦の溝(樹皮の裂け目)を刻む"""
+def tube(P, R, sides, color, ridge=None, cap=True, seed=0):
+    """管。ridge=(本数, 深さ, 溝の色) で樹皮の裂け目を刻む。cap で両端をふさぐ(切り口を見せない)"""
     T, N, B = frames(P); th = np.linspace(0, 2 * np.pi, sides, endpoint=False)
     c, s = np.cos(th), np.sin(th); V, C, I = [], [], []
+    rs = np.random.default_rng(seed); ph = rs.uniform(0, 6.28, 4)
+    y = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
     for i in range(len(P)):
-        k = np.ones(sides); col = np.tile(color, (sides, 1))
+        k = np.ones(sides); col = np.tile(np.asarray(color, float), (sides, 1))
         if ridge:
-            n, d, fc = ridge; wob = 0.6 * np.sin(th * 3 + i * 0.7)
-            g = np.clip(np.cos(th * n + wob + i * 0.05), 0, 1) ** 6          # 溝(0〜1)
-            k = 1 - d / max(R[i], 1e-3) * g; col = col * (1 - g[:, None]) + np.array(fc) * g[:, None]
+            n, d, fc = ridge; h = y[i]
+            wob = 0.9 * np.sin(th * 2 + h * 1.7 + ph[0]) + 0.5 * np.sin(th * 5 - h * 3.1 + ph[1])   # 溝は縦に波打つ
+            g = np.clip(np.cos(th * n + wob), 0, 1) ** 4                                             # 縦の深い溝
+            brk = np.clip(np.sin(h * 9.0 + th * 3 + ph[2]) * np.sin(h * 4.3 - th * 2 + ph[3]), 0, 1) ** 3  # 樹皮の板を横に区切る割れ目
+            fine = 0.5 + 0.5 * np.sin(th * 23 + h * 31 + ph[1]) * np.sin(th * 17 - h * 27 + ph[0])     # コルク状の細かい凹凸
+            g = np.clip(g + 0.6 * brk * (1 - g), 0, 1)
+            k = 1 - (d * g + 0.004 * fine) / max(R[i], 1e-3)
+            t = (g * 0.85 + 0.15 * fine)[:, None]
+            col = col * (1 - t) + np.array(fc) * t
+            col *= (0.92 + 0.16 * np.sin(th * 7 + h * 13 + ph[2]))[:, None]                          # 色むら
         ring = P[i] + R[i] * k[:, None] * (c[:, None] * N[i] + s[:, None] * B[i])
         V.append(ring); C.append(col)
     V = np.concatenate(V); C = np.concatenate(C)
@@ -42,19 +51,34 @@ def tube(P, R, sides, color, ridge=None):
         a = i * sides; b = a + sides
         for j in range(sides):
             j2 = (j + 1) % sides; I += [a + j, b + j, a + j2, a + j2, b + j, b + j2]
+    if cap:   # 両端に中心点を足して扇でふさぐ
+        n0 = len(V); V = np.vstack([V, P[0], P[-1]]); C = np.vstack([C, C[0], C[-sides]]); last = (len(P) - 1) * sides
+        for j in range(sides):
+            j2 = (j + 1) % sides; I += [n0, j2, j, n0 + 1, last + j, last + j2]
     return V, C, np.array(I, np.uint32)
 
 
-def leaf_mesh(L):
-    """扇形の葉(中央に切れ込み)と葉柄。原点が葉柄の付け根、+Y が先、面は XY"""
-    w, p, sp, nt, seg = L["width"], L["petiole"], math.radians(L["spread"]), L["notch"], L["segments"]
-    V = [[-0.0012, 0, 0], [0.0012, 0, 0], [-0.0012, p, 0], [0.0012, p, 0]]; I = [0, 1, 2, 2, 1, 3]
-    base = len(V); V.append([0, p, 0])
-    for k in range(seg * 2 + 1):
-        a = -sp / 2 + sp * k / (seg * 2); r = w * (1 - nt * math.exp(-(a / 0.09) ** 2)) * (0.97 + 0.03 * math.cos(a * 17))
-        V.append([r * math.sin(a), p + r * math.cos(a) * 0.82, 0.18 * r * r / w])   # 少し反る
-    for k in range(seg * 2): I += [base, base + 1 + k, base + 2 + k]
-    return np.array(V, np.float32), np.array(I, np.uint32)
+def leaf_mesh(L, seg=None, veins=False):
+    """扇形の葉(中央に切れ込み)と葉柄。原点が葉柄の付け根、+Y が先、面は XY。
+    veins=True で扇の放射状の葉脈(二又に分かれる平行脈)を頂点色の筋で入れる(標本用)"""
+    w, p, sp, nt = L["width"], L["petiole"], math.radians(L["spread"]), L["notch"]; seg = seg or L["segments"]
+    pw = 0.0012 if not veins else 0.0009
+    V = [[-pw, 0, 0], [pw, 0, 0], [-pw * 0.8, p, 0], [pw * 0.8, p, 0]]; I = [0, 1, 2, 2, 1, 3]; C = [[0.55] * 3] * 4
+    rings = 1 if not veins else 6
+    base = len(V); V.append([0, p, 0]); C.append([0.6] * 3)
+    cols = seg * 2 + 1
+    for r_i in range(1, rings + 1):
+        f = r_i / rings
+        for k in range(cols):
+            a = -sp / 2 + sp * k / (cols - 1); r = w * f * (1 - nt * math.exp(-(a / 0.09) ** 2)) * (0.97 + 0.03 * math.cos(a * 17) if r_i == rings else 1)
+            V.append([r * math.sin(a), p + r * math.cos(a) * 0.82, 0.18 * r * r / w])
+            vein = 0.5 + 0.5 * math.cos(a * (14 + 10 * f) * 2)          # 先ほど脈が増える(二又)
+            C.append([0.86 + 0.14 * vein ** 8] * 3 if veins else [1.0] * 3)
+    for k in range(cols - 1): I += [base, base + 1 + k, base + 2 + k]
+    for r_i in range(1, rings):
+        a0 = base + 1 + (r_i - 1) * cols; b0 = a0 + cols
+        for k in range(cols - 1): I += [a0 + k, b0 + k, a0 + k + 1, a0 + k + 1, b0 + k, b0 + k + 1]
+    return np.array(V, np.float32), np.array(I, np.uint32), np.array(C, np.float32)
 
 
 def quat_from(fwd, up):
@@ -74,12 +98,12 @@ def excurrent(cfg, level, rng):
     """まっすぐな幹に、下ほど長く水平に近い枝が段々につく樹形"""
     H, Tk, Cr, Br, Sp = cfg["height"], cfg["trunk"], cfg["crown"], cfg["branch"], cfg["spur"]
     lv = cfg["levels"][level]; sides = lv["trunkSides"]
-    n = 40; h = np.linspace(-0.15, H, n);   # 少し地面に埋める(根元の切り口を見せない)
+    n = lv["trunkRings"]; h = np.linspace(-0.15, H, n);   # 少し地面に埋める(根元の切り口を見せない)
     h = np.maximum(h, -0.15); lean = Tk["lean"] * np.array([np.sin(h / H * 2.1), np.zeros(n), np.sin(h / H * 1.3 + 1)]).T * (h / H)[:, None] * H / 3
     P = np.stack([lean[:, 0], h, lean[:, 2]], 1); t = h / H
     t = np.clip(t, 0, 1); R = Tk["base"] * (1 - t) ** 0.85 + Tk["top"] * t + Tk["flare"] * np.exp(-np.maximum(h, 0) / 0.35)
     trunkR = lambda y: np.interp(y, h, R)
-    wood = [tube(P, R, sides, Tk["color"], (Tk["furrows"], Tk["furrowDepth"], Tk["furrowColor"]))]
+    wood = [tube(P, R, sides, Tk["color"], (Tk["furrows"], Tk["furrowDepth"], Tk["furrowColor"]), seed=cfg["seed"])]
     spurs = []  # (位置, 出る向き)
 
     def add_spurs(Q, D):
@@ -95,7 +119,7 @@ def excurrent(cfg, level, rng):
         reach = (Cr["radiusBase"] + (Cr["radiusTop"] - Cr["radiusBase"]) * tt) * rng.uniform(0.8, 1.15)
         L = reach / math.sin(ang); d = np.array([math.sin(ang) * math.cos(az), math.cos(ang), math.sin(ang) * math.sin(az)])
         base = np.array([np.interp(y, h, P[:, 0]), y, np.interp(y, h, P[:, 2])])
-        u = np.linspace(0, 1, 9); Q = base + np.outer(u * L, d); Q[:, 1] += Cr["rise"] * L * u ** 2   # 先が少し上を向く
+        u = np.linspace(0, 1, 9); Q = base + np.outer(u * L, d); Q[0] = base - d * trunkR(y) * 0.3   # 付け根は幹の中から Q[:, 1] += Cr["rise"] * L * u ** 2   # 先が少し上を向く
         r0 = min(Br["radius"] * (1 - 0.55 * tt), trunkR(y) * 0.7); RB = r0 + (Br["tipRadius"] - r0) * u
         wood.append(tube(Q, RB, 7, Br["color"]))
         add_spurs(Q, d)
@@ -151,8 +175,9 @@ class Glb:
         if minmax: ac["min"] = a.min(0).tolist(); ac["max"] = a.max(0).tolist()
         s.j["accessors"].append(ac); return len(s.j["accessors"]) - 1
 
-    def mat(s, name, color, rough, double=False):
+    def mat(s, name, color, rough, double=False, seasons=None):
         m = {"name": name, "pbrMetallicRoughness": {"baseColorFactor": lin(color).tolist() + [1], "metallicFactor": 0, "roughnessFactor": rough}}
+        if seasons: m["extras"] = {"seasons": {k: lin(v).tolist() for k, v in seasons.items()}}   # 季節ごとの色(線形)
         if double: m["doubleSided"] = True
         s.j["materials"].append(m); return len(s.j["materials"]) - 1
 
@@ -185,15 +210,42 @@ def normals(V, I):
     return N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-12)
 
 
+def season_of(cfg, k):
+    S = cfg["leaf"].get("seasons")
+    return {name: cols[k % len(cols)] for name, cols in S.items()} if S else None
+
+
+def specimen(cfg):
+    """葉の標本: 長枝の一部と、その上の短枝に葉が集まったところを実寸で"""
+    S, Br, Lf = cfg["specimen"], cfg["branch"], cfg["leaf"]; rng = np.random.default_rng(cfg["seed"] + 1)
+    g = Glb(); bark = g.mat("Bark | vertex colour", [1, 1, 1], 0.85)
+    P = np.array([[-S["shoot"] / 2, 0.0, 0], [0, 0.002, 0], [S["shoot"] / 2, 0.006, 0]])
+    parts = [tube(P, np.array([0.0045, 0.004, 0.0035]), 14, Br["color"])]
+    sp = np.array([[0, 0.002, 0], [0, S["spur"] * 0.5, 0.001], [0, S["spur"], 0.002]])     # 短枝: 太く短い(葉痕が輪になる)
+    parts.append(tube(sp, np.array([0.0042, 0.0046, 0.0038]), 14, [c * 0.9 for c in Br["color"]]))
+    Vs, Cs, Is, off = [], [], [], 0
+    for V, C, I in parts: Vs.append(V); Cs.append(C); Is.append(I + off); off += len(V)
+    g.node("Shoot", g.mesh("Long and short shoot", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs)))
+    LV, LI, LC = leaf_mesh(Lf, seg=24, veins=True); top = sp[-1]
+    leaf = g.mat("Leaf specimen", Lf["colors"][0], 0.5, double=True, seasons=season_of(cfg, 0))
+    inst = []
+    for i in range(S["leaves"]):
+        az = i / S["leaves"] * 6.283 + rng.normal(0, 0.2); out = np.array([math.cos(az), 0, math.sin(az)])
+        f = out * 0.75 + np.array([0, 0.55, 0]) + rng.normal(0, 0.06, 3); up = np.array([0, 1.0, 0]) - out * 0.3
+        inst.append((top + rng.normal(0, 0.0015, 3), quat_from(f, up), rng.uniform(0.9, 1.08)))
+    g.node("Leaves", g.mesh("Leaf (veins)", LV, LI, leaf, LC), inst)
+    return g.bytes()
+
+
 def build(cfg, level):
     rng = np.random.default_rng(cfg["seed"]); wood, groups = excurrent(cfg, level, rng)
     g = Glb(); bark = g.mat("Bark | vertex colour, furrows in shape", [1, 1, 1], 0.92)
     off = 0; Vs, Cs, Is = [], [], []
     for V, C, I in wood: Vs.append(V); Cs.append(C); Is.append(I + off); off += len(V)
     g.node("Trunk_and_branches", g.mesh("Trunk and branches", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs)))
-    LV, LI = leaf_mesh(cfg["leaf"]); n = 0
+    LV, LI, _ = leaf_mesh(cfg["leaf"]); n = 0
     for k, (col, inst) in enumerate(zip(cfg["leaf"]["colors"], groups)):
-        m = g.mat(f"Leaf {k + 1} | autumn yellow", col, 0.55, double=True)
+        m = g.mat(f"Leaf {k + 1}", col, 0.55, double=True, seasons=season_of(cfg, k))
         g.node(f"Leaves_{k + 1}", g.mesh(f"Leaves {k + 1}", LV, LI, m), inst); n += len(inst)
     tris = sum(len(I) // 3 for _, _, I in wood) + n * len(LI) // 3
     return g.bytes(), {"leaves": n, "triangles": tris}
@@ -212,7 +264,10 @@ if __name__ == "__main__":
     meta = json.dumps({"size": len(high), "prefix": len(high), "copy": []}).encode()    # 差分の形式に合わせ、全部を入れる
     delta = struct.pack("<I", len(meta)) + meta + high
     man = json.loads((ROOT / "models/manifest.json").read_text())
-    for old in (ROOT / "models").glob(f"{name}-*.bin"): old.unlink()
+    for old in list((ROOT / "models").glob(f"{name}-low-*.bin")) + list((ROOT / "models").glob(f"{name}-hi-delta-*.bin")): old.unlink()
     man[name] = {"low": chunks(f"{name}-low", low), "high": chunks(f"{name}-hi-delta", delta), "hiFull": len(high), "stats": {"low": sl, "high": sh}}
+    if "specimen" in cfg:
+        for old in (ROOT / "models").glob(f"{name}-leaf-*.bin"): old.unlink()
+        man[f"{name}-leaf"] = {"low": chunks(f"{name}-leaf", specimen(cfg))}
     (ROOT / "models/manifest.json").write_text(json.dumps(man, ensure_ascii=False))
     print(name, "low", sl, len(low), "high", sh, len(high))
