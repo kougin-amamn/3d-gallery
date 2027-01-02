@@ -42,10 +42,13 @@ function tune(g,type,t){
   const mat=(Array.isArray(o.material)?o.material[0]:o.material)?.name||'';
   if(type==='cherry'){
    if(/bark/i.test(mat)&&t.barkColor)tint(o,t.barkColor);                 // 写真の幹は暗い灰褐色。元は明るい灰緑
-   if(/bark/i.test(mat)&&t.barkDetail)barkDetail(o,t.barkDetail);       // 皮目・縦の割れ・地衣類を形(凹凸)と色で足す
+   if(/bark/i.test(mat)&&t.scan)scan(o,t.scan);                         // 実物をスキャンした樹皮(Poly Haven, CC0)
+   else if(/bark/i.test(mat)&&t.barkDetail)barkDetail(o,t.barkDetail);  // 皮目・縦の割れ・地衣類を形(凹凸)と色で足す
    else if(/branch/i.test(mat)&&t.branchColor)tint(o,t.branchColor);
    if(t.hideInBark?.includes(o.name))o.userData.hideInBark=true;         // 幹を見るときに手前をふさぐ細枝
    if(o.isInstancedMesh&&t.flowerCluster)cluster(o,t.flowerCluster);       // 花は3〜5輪の房。元は1輪ずつで樹冠がすける
+  }else if(type==='ginkgo'){
+   if(/^Trunk/.test(o.name)&&t.scan)scan(o,t.scan);
   }else if(type==='flower'){
    if(/pedicel/i.test(mat)&&t.pedicelColor)tint(o,t.pedicelColor);      // 写真の花柄・がく筒は赤みのある緑〜赤褐色。元は明るい緑
   }else if(type==='palm'){
@@ -77,8 +80,8 @@ function dry(o,{y,color}){for(const m of [o.material].flat()){m.onBeforeCompile=
 };m.customProgramCacheKey=()=>'dry'+y.join();m.needsUpdate=true}}
 
 // 元の幹を、make_plant.py で作った幹(葉痕のひし形を形で刻み、画像を使わない)に差し替える
-function swapTrunk(g,old,{url,rootScale=1}){const loader=new GLTFLoader();const lvl=(window.__botanicaQuality||'low');
- loader.load(url.replace('{q}',lvl),(gl)=>{gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=old.castShadow;o.receiveShadow=old.receiveShadow}});
+function swapTrunk(g,old,{url,rootScale=1,scan:S}){const loader=new GLTFLoader();const lvl=(window.__botanicaQuality||'low');
+ loader.load(url.replace('{q}',lvl),(gl)=>{gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=old.castShadow;o.receiveShadow=old.receiveShadow;if(S)scan(o,S)}});
   old.parent.add(gl.scene);old.parent.remove(old);old.geometry.dispose();
   g.traverse(o=>{if(o.isMesh&&/^03/.test(o.name))o.scale.set(rootScale,1,rootScale)});   // 根元の繊維を細い幹に合わせる
   window.__botanica?.invalidate()})}
@@ -115,3 +118,16 @@ vec3 bPerturb(vec3 surf_pos,vec3 surf_norm,vec2 dHdxy,float fd){vec3 vSigmaX=dFd
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {float h0;barkLayers(vMapUv,vBY,h0);normal=bPerturb(-vViewPosition,normal,vec2(dFdx(h0),dFdy(h0))*uBD.w,faceDirection);}`);
 };m.customProgramCacheKey=()=>'bark-detail';m.needsUpdate=true}}
+
+// 実物をスキャンした樹皮の画像(色・法線・粗さ)を貼る。S.id のフォルダ(textures/<id>/)の 2K JPG。
+// S.repeat は UV 1 あたりの繰り返し。生成した幹の UV は m 単位なので 1/(画像の実寸 m)。
+// S.vertexMix: 頂点色(溝の暗さ)をどれだけ残すか。0 で画像だけ
+const TEX=new THREE.TextureLoader(),texCache=new Map();
+function tex(url,srgb,rep,mirror){const k=url+rep+mirror;if(!texCache.has(k)){const t=TEX.load(url,()=>window.__botanica?.invalidate());t.wrapS=mirror?THREE.MirroredRepeatWrapping:THREE.RepeatWrapping;t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;texCache.set(k,t)}return texCache.get(k)}
+function scan(o,S){const b=`./textures/${S.id}/${S.id}_`,r=S.repeat;for(const m of [o.material].flat()){
+ const mr=S.mirrorS;m.map=tex(b+'diff_2k.jpg',true,r,mr);m.normalMap=tex(b+'nor_gl_2k.jpg',false,r,mr);m.normalScale.set(S.normal??1,S.normal??1);
+ m.roughnessMap=tex(b+'rough_2k.jpg',false,r,mr);m.roughness=1;m.metalnessMap=null;m.metalness=0;m.aoMap=null;
+ if(S.tint)m.color.setRGB(...S.tint);else m.color.set(0xffffff);
+ if(m.vertexColors&&S.vertexMix!==undefined&&!o.geometry.userData.softened){const a=o.geometry.getAttribute('color');if(a){o.geometry.userData.softened=true;let mx=1e-3;for(let i=0;i<a.array.length;i++)mx=Math.max(mx,a.array[i]);
+  for(let i=0;i<a.array.length;i++)a.array[i]=1+(a.array[i]/mx-1)*S.vertexMix;a.needsUpdate=true}}   // 溝の暗さだけ残し、色は画像にまかせる
+ m.needsUpdate=true}}

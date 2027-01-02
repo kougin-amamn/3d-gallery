@@ -1,5 +1,5 @@
 {
-  "note": "読み込んだモデルに、表示の前にかける調整。写真(Wikimedia Commons の丹波篠山のソメイヨシノ、カナリア諸島のカナリーヤシ)と見比べて決めた。詳しくは docs/design/botanica.md",
+  "note": "読み込んだモデルに、表示の前にかける調整。写真(Wikimedia Commons の丹波篠山のソメイヨシノ、カナリア諸島のカナリーヤシ)と見比べて決めた。詳しくは docs/design/botanica.md 幹の画像は Poly Haven(CC0)の実物スキャン。出典は docs/design/botanica.md",
   "cherry": {
     "barkColor": [
       0.36,
@@ -48,6 +48,19 @@
         3.0,
         0.6
       ]
+    },
+    "scan": {
+      "id": "sakura_bark",
+      "repeat": [
+        0.23,
+        0.31
+      ],
+      "normal": 1.2,
+      "tint": [
+        0.85,
+        0.95,
+        1.2
+      ]
     }
   },
   "palm": {
@@ -75,7 +88,21 @@
     },
     "trunk": {
       "url": "./models/palm-trunk-{q}.glb",
-      "rootScale": 0.74
+      "rootScale": 0.74,
+      "scan": {
+        "id": "palm_tree_bark",
+        "repeat": [
+          0.77,
+          0.77
+        ],
+        "normal": 0.8,
+        "vertexMix": 0.6,
+        "tint": [
+          0.86,
+          0.92,
+          1.1
+        ]
+      }
     }
   },
   "flower": {
@@ -84,5 +111,23 @@
       0.55,
       0.45
     ]
+  },
+  "ginkgo": {
+    "scan": {
+      "id": "tree_bark_03",
+      "repeat": [
+        0.95,
+        0.62
+      ],
+      "normal": 1.0,
+      "vertexMix": 0.55,
+      "mirrorS": true,
+      "tint": [
+        0.92,
+        0.8,
+        0.96
+      ],
+      "crop": "元画像の横 22〜88% を切り出し(両端の苔を除く)。横は鏡映しで繰り返す"
+    }
   }
 }

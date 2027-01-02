@@ -29,7 +29,7 @@ def frames(P):
 def tube(P, R, sides, color, ridge=None, cap=True, seed=0):
     """管。ridge=(本数, 深さ, 溝の色) で樹皮の裂け目を刻む。cap で両端をふさぐ(切り口を見せない)"""
     T, N, B = frames(P); th = np.linspace(0, 2 * np.pi, sides, endpoint=False)
-    c, s = np.cos(th), np.sin(th); V, C, I = [], [], []
+    c, s = np.cos(th), np.sin(th); V, C, I, UVs = [], [], [], []
     rs = np.random.default_rng(seed); ph = rs.uniform(0, 6.28, 4)
     y = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
     for i in range(len(P)):
@@ -46,17 +46,17 @@ def tube(P, R, sides, color, ridge=None, cap=True, seed=0):
             col = col * (1 - t) + np.array(fc) * t
             col *= (0.92 + 0.16 * np.sin(th * 7 + h * 13 + ph[2]))[:, None]                          # 色むら
         ring = P[i] + R[i] * k[:, None] * (c[:, None] * N[i] + s[:, None] * B[i])
-        V.append(ring); C.append(col)
-    V = np.concatenate(V); C = np.concatenate(C)
+        V.append(ring); C.append(col); UVs.append(np.stack([th * max(R[i], 0.01), np.full(sides, y[i])], 1))
+    V = np.concatenate(V); C = np.concatenate(C); UV = np.concatenate(UVs)
     for i in range(len(P) - 1):
         a = i * sides; b = a + sides
         for j in range(sides):
             j2 = (j + 1) % sides; I += [a + j, b + j, a + j2, a + j2, b + j, b + j2]
     if cap:   # 両端に中心点を足して扇でふさぐ
-        n0 = len(V); V = np.vstack([V, P[0], P[-1]]); C = np.vstack([C, C[0], C[-sides]]); last = (len(P) - 1) * sides
+        n0 = len(V); V = np.vstack([V, P[0], P[-1]]); C = np.vstack([C, C[0], C[-sides]]); UV = np.vstack([UV, UV[0], UV[-sides]]); last = (len(P) - 1) * sides
         for j in range(sides):
             j2 = (j + 1) % sides; I += [n0, j2, j, n0 + 1, last + j, last + j2]
-    return V, C, np.array(I, np.uint32)
+    return V, C, np.array(I, np.uint32), UV
 
 
 def smooth(x, a, b):
@@ -122,13 +122,14 @@ def bark_trunk(P, R, sides, B, rng):
     T, N, Bn = frames(P); Rr = R[:, None] + disp + flare
     V = P[:, None, :] + Rr[..., None] * (np.cos(th)[None, :, None] * N[:, None, :] + np.sin(th)[None, :, None] * Bn[:, None, :])
     V = V.reshape(-1, 3); Cc = np.clip(col.reshape(-1, 3), 0, 1); I = []
+    UV = np.stack([X.ravel(), Y.ravel()], 1)   # UV は m 単位(周り, 高さ)。スキャン樹皮の繰り返しは viewer 側で決める
     rows = len(P)
     for i in range(rows - 1):
         a0 = i * sides; b0 = a0 + sides; j = np.arange(sides); j2 = (j + 1) % sides
         I.append(np.stack([a0 + j, b0 + j, a0 + j2, a0 + j2, b0 + j, b0 + j2], 1).ravel())
-    n0 = len(V); V = np.vstack([V, P[0], P[-1]]); Cc = np.vstack([Cc, Cc[0], Cc[-1]]); j = np.arange(sides); j2 = (j + 1) % sides; last = (rows - 1) * sides
+    n0 = len(V); V = np.vstack([V, P[0], P[-1]]); Cc = np.vstack([Cc, Cc[0], Cc[-1]]); UV = np.vstack([UV, UV[0], UV[-1]]); j = np.arange(sides); j2 = (j + 1) % sides; last = (rows - 1) * sides
     I.append(np.stack([np.full(sides, n0), j2, j], 1).ravel()); I.append(np.stack([np.full(sides, n0 + 1), last + j, last + j2], 1).ravel())
-    return V, Cc, np.concatenate(I).astype(np.uint32)
+    return V, Cc, np.concatenate(I).astype(np.uint32), UV
 
 
 def leaf_mesh(L, seg=None, veins=False):
@@ -254,11 +255,12 @@ class Glb:
         if double: m["doubleSided"] = True
         s.j["materials"].append(m); return len(s.j["materials"]) - 1
 
-    def mesh(s, name, V, I, mat, C=None, N=None):
+    def mesh(s, name, V, I, mat, C=None, N=None, UV=None):
         V = V.astype(np.float32)
         if N is None: N = normals(V, I)
         attr = {"POSITION": s.acc(V, "VEC3", 34962, True), "NORMAL": s.acc(N.astype(np.float32), "VEC3", 34962)}
         if C is not None: attr["COLOR_0"] = s.acc(lin(C).astype(np.float32), "VEC3", 34962)
+        if UV is not None: attr["TEXCOORD_0"] = s.acc(UV.astype(np.float32), "VEC2", 34962)
         idx = I.astype(np.uint16 if V.shape[0] < 65536 else np.uint32)
         s.j["meshes"].append({"name": name, "primitives": [{"attributes": attr, "indices": s.acc(idx, "SCALAR", 34963), "material": mat}]})
         return len(s.j["meshes"]) - 1
@@ -297,7 +299,7 @@ def specimen(cfg):
     sp = np.array([[0, 0.002, 0], [0, S["spur"] * 0.5, 0.001], [0, S["spur"], 0.002]])     # 短枝: 太く短い(葉痕が輪になる)
     parts.append(tube(sp, np.array([0.0042, 0.0046, 0.0038]), 14, [c * 0.9 for c in Br["color"]]))
     Vs, Cs, Is, off = [], [], [], 0
-    for V, C, I in parts: Vs.append(V); Cs.append(C); Is.append(I + off); off += len(V)
+    for V, C, I, _ in parts: Vs.append(V); Cs.append(C); Is.append(I + off); off += len(V)
     g.node("Shoot", g.mesh("Long and short shoot", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs)))
     LV, LI, LC = leaf_mesh(Lf, seg=24, veins=True); top = sp[-1]
     leaf = g.mat("Leaf specimen", Lf["colors"][0], 0.5, double=True, seasons=season_of(cfg, 0))
@@ -315,22 +317,22 @@ def palm_trunk(cfg, level):
     T = cfg["trunk"]; lv = cfg["levels"][level]; h = ring_heights(-0.1, T["height"], 3.0, lv["ringDense"], lv["ringCoarse"])
     t = np.clip(h / T["height"], 0, 1); R = T["base"] + (T["top"] - T["base"]) * t + T["bulge"] * np.sin(np.pi * t) + T["flare"] * np.exp(-np.maximum(h, 0) / 0.4)
     P = np.stack([T["lean"] * t ** 2, h, 0 * h], 1)
-    V, C, I = bark_trunk(P, R, lv["trunkSides"], cfg["bark"], np.random.default_rng(cfg["seed"]))
+    V, C, I, UV = bark_trunk(P, R, lv["trunkSides"], cfg["bark"], np.random.default_rng(cfg["seed"]))
     g = Glb(); m = g.mat("Palm trunk | leaf scars in shape, vertex colour", [1, 1, 1], 0.9)
-    g.node("Generated_trunk", g.mesh("Generated trunk", V, I, m, C)); return g.bytes(), {"triangles": len(I) // 3}
+    g.node("Generated_trunk", g.mesh("Generated trunk", V, I, m, C, UV=UV)); return g.bytes(), {"triangles": len(I) // 3}
 
 
 def build(cfg, level):
     rng = np.random.default_rng(cfg["seed"]); wood, groups = excurrent(cfg, level, rng)
     g = Glb(); bark = g.mat("Bark | vertex colour, furrows in shape", [1, 1, 1], 0.92)
-    off = 0; Vs, Cs, Is = [], [], []
-    for V, C, I in wood: Vs.append(V); Cs.append(C); Is.append(I + off); off += len(V)
-    g.node("Trunk_and_branches", g.mesh("Trunk and branches", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs)))
+    off = 0; Vs, Cs, Is, Us = [], [], [], []
+    for V, C, I, U in wood: Vs.append(V); Cs.append(C); Is.append(I + off); Us.append(U); off += len(V)
+    g.node("Trunk_and_branches", g.mesh("Trunk and branches", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs), UV=np.concatenate(Us)))
     LV, LI, _ = leaf_mesh(cfg["leaf"]); n = 0
     for k, (col, inst) in enumerate(zip(cfg["leaf"]["colors"], groups)):
         m = g.mat(f"Leaf {k + 1}", col, 0.55, double=True, seasons=season_of(cfg, k))
         g.node(f"Leaves_{k + 1}", g.mesh(f"Leaves {k + 1}", LV, LI, m), inst); n += len(inst)
-    tris = sum(len(I) // 3 for _, _, I in wood) + n * len(LI) // 3
+    tris = sum(len(w[2]) // 3 for w in wood) + n * len(LI) // 3
     return g.bytes(), {"leaves": n, "triangles": tris}
 
 
