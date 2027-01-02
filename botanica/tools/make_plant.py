@@ -155,6 +155,30 @@ def leaf_mesh(L, seg=None, veins=False):
     return np.array(V, np.float32), np.array(I, np.uint32), np.array(C, np.float32)
 
 
+def spray_mesh(L):
+    """スギの枝先(小枝の房)。原点が付け根、+Y が先、房は XY 面に広がる。
+    針葉は1本ずつ作らず、ぎざぎざの帯を十字に組んだ「縄」で表す(針葉がらせんに付いた小枝の見え方)"""
+    ln, sw, n, w = L["length"], L["shootLength"], L["shoots"], L["ropeWidth"]; V, I = [], []
+    def rope(a, b, width, teeth):
+        d = b - a; side = np.cross(d, [0, 0, 1.0]); side = side / (np.linalg.norm(side) + 1e-9)
+        for ax in (side, np.array([0, 0, 1.0])):                          # 十字に2枚
+            base = len(V); V.append(a)
+            for k in range(1, teeth * 2 + 1):
+                t = k / (teeth * 2); hw = width * (1 - 0.7 * t) * (1.0 if k % 2 else 0.35)   # 山と谷を交互に(針葉の先)
+                V.append(a + d * t + ax * hw); V.append(a + d * t - ax * hw)
+            V.append(b)
+            m2 = teeth * 2; L_ = lambda k: base + 1 + (k - 1) * 2; R_ = lambda k: L_(k) + 1; end = base + 1 + m2 * 2
+            I.extend([base, L_(1), R_(1)])
+            for k in range(1, m2): I.extend([L_(k), L_(k + 1), R_(k), R_(k), L_(k + 1), R_(k + 1)])
+            I.extend([L_(m2), end, R_(m2)])
+    rope(np.array([0, 0, 0.0]), np.array([0, ln, 0.0]), w * 1.2, L["teeth"] + 2)   # 軸
+    for k in range(n):
+        t = 0.2 + 0.75 * k / max(n - 1, 1); o = np.array([0, ln * t, 0.0]); sgn = 1 if k % 2 else -1
+        dl = sw * (1.1 - 0.6 * t); d = np.array([sgn * 0.75, 0.66, 0.08 * sgn]); d /= np.linalg.norm(d)
+        rope(o, o + d * dl, w, L["teeth"])
+    return np.array(V, np.float32), np.array(I, np.uint32), None
+
+
 def quat_from(fwd, up):
     """+Y を fwd、+Z をできるだけ up に向ける回転"""
     y = fwd / np.linalg.norm(fwd); z = up - y * np.dot(up, y)
@@ -328,9 +352,9 @@ def build(cfg, level):
     off = 0; Vs, Cs, Is, Us = [], [], [], []
     for V, C, I, U in wood: Vs.append(V); Cs.append(C); Is.append(I + off); Us.append(U); off += len(V)
     g.node("Trunk_and_branches", g.mesh("Trunk and branches", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs), UV=np.concatenate(Us)))
-    LV, LI, _ = leaf_mesh(cfg["leaf"]); n = 0
+    LV, LI, _ = (spray_mesh if cfg["leaf"].get("type") == "spray" else leaf_mesh)(cfg["leaf"]); n = 0
     for k, (col, inst) in enumerate(zip(cfg["leaf"]["colors"], groups)):
-        m = g.mat(f"Leaf {k + 1}", col, 0.55, double=True, seasons=season_of(cfg, k))
+        m = g.mat(f"Leaf {k + 1}", col, cfg["leaf"].get("roughness", 0.55), double=True, seasons=season_of(cfg, k))
         g.node(f"Leaves_{k + 1}", g.mesh(f"Leaves {k + 1}", LV, LI, m), inst); n += len(inst)
     tris = sum(len(w[2]) // 3 for w in wood) + n * len(LI) // 3
     return g.bytes(), {"leaves": n, "triangles": tris}

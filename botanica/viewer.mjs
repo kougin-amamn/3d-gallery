@@ -21,6 +21,7 @@ export class PlantViewer{
  const fit=Math.max(1,.95/this.camera.aspect);let target,offset;
  if(flower&&this.type!=='flower'){target=[0,.05,0];offset=[.17*fit,.16,.28*fit];this.controls.minDistance=.05}
  else if(flower){target=[0,.018,0];offset=[.105*fit,.09,.16*fit];this.controls.minDistance=.035}
+ else if(species==='sugi'){this.controls.minDistance=.5;if(part==='crown'){target=[0,12,0];offset=[9*fit,1.5,14*fit]}else if(bark){target=[0,1.8,0];offset=[2.2*fit,.3,4.2*fit]}else{target=[0,10,0];offset=[16*fit,1.5,25*fit]}}
  else if(species==='ginkgo'){this.controls.minDistance=.5;if(part==='crown'){target=[0,7.2,0];offset=[6.5*fit,1.2,9.5*fit]}else if(bark){target=[0,1.8,0];offset=[2.4*fit,.3,4.6*fit]}else{target=[0,5.6,0];offset=[11*fit,2.2,17*fit]}}
  else if(species==='palm'){this.controls.minDistance=.65;if(part==='crown'){target=[.15,7.25,0];offset=[7.2*fit,2.2,10.8*fit]}else if(bark){target=[.12,2.7,0];offset=[3.1*fit,.9,6.6*fit]}else{target=[.15,5.0,0];offset=[13*fit,4.5,18*fit]}}
  else{this.controls.minDistance=.55;if(part==='crown'){target=[.2,4.25,0];offset=[8*fit,2.8,12.5*fit]}else if(bark){target=[0,1.2,0];offset=[-4.3*fit,.7,1.85*fit]}else{target=[.2,3.0,0];offset=[11.5*fit,3.9,17.5*fit]}}
@@ -47,7 +48,7 @@ function tune(g,type,t){
    else if(/branch/i.test(mat)&&t.branchColor)tint(o,t.branchColor);
    if(t.hideInBark?.includes(o.name))o.userData.hideInBark=true;         // 幹を見るときに手前をふさぐ細枝
    if(o.isInstancedMesh&&t.flowerCluster)cluster(o,t.flowerCluster);       // 花は3〜5輪の房。元は1輪ずつで樹冠がすける
-  }else if(type==='ginkgo'){
+  }else if(type==='ginkgo'||type==='sugi'){
    if(/^Trunk/.test(o.name)&&t.scan)scan(o,t.scan);
   }else if(type==='flower'){
    if(/pedicel/i.test(mat)&&t.pedicelColor)tint(o,t.pedicelColor);      // 写真の花柄・がく筒は赤みのある緑〜赤褐色。元は明るい緑
