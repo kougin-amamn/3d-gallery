@@ -3649,11 +3649,11 @@
    "models": {
     "standard": {
      "file": "./models/monkey125.glb",
-     "bytes": 2684112
+     "bytes": 2681492
     },
     "light": {
      "file": "./models/monkey125_light.glb",
-     "bytes": 968464
+     "bytes": 966876
     }
    },
    "drive": {
