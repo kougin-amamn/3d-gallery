@@ -6,9 +6,12 @@ import { surface } from './surface.js';
 
 const SIG = ['fl', 'fr', 'rl', 'rr'];
 
+// 透明なふたは、斜めから見るほど灰色に見える(真横から見ても形が分かるように)
+const edge = (m) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rim = 1. - abs(dot(normal, normalize(vViewPosition))); rim *= rim; outgoingLight = mix(outgoingLight, outgoingLight * .5, rim); diffuseColor.a = mix(diffuseColor.a, .8, rim);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'lens-edge'; };
+
 export class Bking extends Hayabusa {
   finish(get, glass) {
-    const m = this.materials; glass(m.lens, .14); m.lens.roughness = .02; glass(m.clear, .16); m.clear.roughness = .02;
+    const m = this.materials; glass(m.lens, .14); m.lens.roughness = .02; edge(m.lens); glass(m.clear, .16); m.clear.roughness = .02;
     for (const k of SIG) { glass(m[k], .55); m[k].roughness = .12; }
     Object.assign(m.refl, { metalness: .3, roughness: .32 }).color.set('#c9cdd0');      // 方向指示器の奥の反射板
     get('Lean').traverse((o) => { if (o.material === m.clear) o.castShadow = false; if (o.material === m.refl || SIG.some((k) => o.material === m[k])) o.receiveShadow = false; });      // 透明なふたの影で、灯りの中が黒くつぶれないように
