@@ -51,11 +51,11 @@ def tube(P, R, sides, color, ridge=None, cap=True, seed=0):
     for i in range(len(P) - 1):
         a = i * sides; b = a + sides
         for j in range(sides):
-            j2 = (j + 1) % sides; I += [a + j, b + j, a + j2, a + j2, b + j, b + j2]
+            j2 = (j + 1) % sides; I += [a + j, a + j2, b + j, a + j2, b + j2, b + j]   # 外向き(反時計回り)
     if cap:   # 両端に中心点を足して扇でふさぐ
         n0 = len(V); V = np.vstack([V, P[0], P[-1]]); C = np.vstack([C, C[0], C[-sides]]); UV = np.vstack([UV, UV[0], UV[-sides]]); last = (len(P) - 1) * sides
         for j in range(sides):
-            j2 = (j + 1) % sides; I += [n0, j2, j, n0 + 1, last + j, last + j2]
+            j2 = (j + 1) % sides; I += [n0, j, j2, n0 + 1, last + j2, last + j]
     return V, C, np.array(I, np.uint32), UV
 
 
@@ -126,9 +126,9 @@ def bark_trunk(P, R, sides, B, rng):
     rows = len(P)
     for i in range(rows - 1):
         a0 = i * sides; b0 = a0 + sides; j = np.arange(sides); j2 = (j + 1) % sides
-        I.append(np.stack([a0 + j, b0 + j, a0 + j2, a0 + j2, b0 + j, b0 + j2], 1).ravel())
+        I.append(np.stack([a0 + j, a0 + j2, b0 + j, a0 + j2, b0 + j2, b0 + j], 1).ravel())   # 外向き
     n0 = len(V); V = np.vstack([V, P[0], P[-1]]); Cc = np.vstack([Cc, Cc[0], Cc[-1]]); UV = np.vstack([UV, UV[0], UV[-1]]); j = np.arange(sides); j2 = (j + 1) % sides; last = (rows - 1) * sides
-    I.append(np.stack([np.full(sides, n0), j2, j], 1).ravel()); I.append(np.stack([np.full(sides, n0 + 1), last + j, last + j2], 1).ravel())
+    I.append(np.stack([np.full(sides, n0), j, j2], 1).ravel()); I.append(np.stack([np.full(sides, n0 + 1), last + j2, last + j], 1).ravel())
     return V, Cc, np.concatenate(I).astype(np.uint32), UV
 
 
@@ -343,8 +343,16 @@ def chunks(name, data):
     return {"chunks": out, "bytes": len(z), "rawBytes": len(data)}
 
 
+def _winding_check():
+    """管の面が外を向いているか(裏返ると幹が透けて見える)"""
+    P = np.stack([np.zeros(5), np.linspace(0, 1, 5), np.zeros(5)], 1); R = np.full(5, 0.2)
+    for V, C, I, _ in (tube(P, R, 12, [0.5] * 3), bark_trunk(P, R, 24, {"style": "scars", "unwrapRadius": 0.2, "scar": [0.2, 0.1], "twist": 0, "scarFill": 1, "scarHeight": 0, "lipHeight": 0, "seamDepth": 0, "topColor": [1] * 3, "furrowColor": [0] * 3, "fiberFrom": 9, "fiberColor": [0] * 3}, np.random.default_rng(0))):
+        F = I.reshape(-1, 3)[: 12 * 4 * 2]; c = V[F].mean(1); n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); c[:, 1] = 0
+        assert (np.einsum("ij,ij->i", n, c) > 0).mean() > 0.95, "面が内向き"
+
+
 if __name__ == "__main__":
-    name = sys.argv[1]; cfg = json.loads((ROOT / f"data/plants/{name}.json").read_text())
+    _winding_check(); name = sys.argv[1]; cfg = json.loads((ROOT / f"data/plants/{name}.json").read_text())
     if cfg.get("kind") == "trunkOnly":   # 既存の GLB に差し込む幹だけ(gzip しない小さな .glb)
         for lvl in ("low", "high"):
             data, st = palm_trunk(cfg, lvl); (ROOT / f"models/{name}-{lvl}.glb").write_bytes(data); print(name, lvl, st, len(data))
@@ -360,3 +368,4 @@ if __name__ == "__main__":
         man[f"{name}-leaf"] = {"low": chunks(f"{name}-leaf", specimen(cfg))}
     (ROOT / "models/manifest.json").write_text(json.dumps(man, ensure_ascii=False))
     print(name, "low", sl, len(low), "high", sh, len(high))
+
