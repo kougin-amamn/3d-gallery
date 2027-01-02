@@ -8,7 +8,7 @@
     "flare": 0.12,
     "lean": 0.08,
     "furrows": 9,
-    "furrowDepth": 0.03,
+    "furrowDepth": 0.035,
     "color": [
       0.5,
       0.45,
@@ -92,16 +92,59 @@
       0.3,
       0.2
     ],
-    "droop": 0.5
+    "droop": 0.5,
+    "seasons": {
+      "autumn": [
+        [
+          0.93,
+          0.74,
+          0.12
+        ],
+        [
+          0.96,
+          0.82,
+          0.22
+        ],
+        [
+          0.85,
+          0.72,
+          0.18
+        ]
+      ],
+      "green": [
+        [
+          0.36,
+          0.55,
+          0.2
+        ],
+        [
+          0.44,
+          0.62,
+          0.24
+        ],
+        [
+          0.3,
+          0.48,
+          0.18
+        ]
+      ]
+    }
   },
   "levels": {
     "low": {
       "leafKeep": 0.35,
-      "trunkSides": 24
+      "trunkSides": 28,
+      "trunkRings": 110
     },
     "high": {
       "leafKeep": 1.0,
-      "trunkSides": 36
+      "trunkSides": 44,
+      "trunkRings": 200
     }
+  },
+  "specimen": {
+    "shoot": 0.12,
+    "spur": 0.018,
+    "leaves": 5
   }
 }
