@@ -145,5 +145,21 @@
         1.15
       ]
     }
+  },
+  "hinoki": {
+    "scan": {
+      "id": "chinese_cedar_bark",
+      "repeat": [
+        0.44,
+        0.44
+      ],
+      "normal": 1.1,
+      "vertexMix": 0.5,
+      "tint": [
+        2.1,
+        1.2,
+        0.9
+      ]
+    }
   }
 }

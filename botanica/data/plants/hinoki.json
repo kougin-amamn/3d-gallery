@@ -1,0 +1,147 @@
+{
+  "note": "ヒノキを作る値。m 単位。根拠は docs/design/botanica.md の「ヒノキ」の表",
+  "seed": 47,
+  "height": 18.0,
+  "trunk": {
+    "base": 0.2,
+    "top": 0.03,
+    "flare": 0.03,
+    "lean": 0.04,
+    "furrows": 13,
+    "furrowDepth": 0.01,
+    "color": [
+      0.62,
+      0.36,
+      0.24
+    ],
+    "furrowColor": [
+      0.34,
+      0.18,
+      0.12
+    ]
+  },
+  "bark": {
+    "style": "plates",
+    "unwrapRadius": 0.2,
+    "cell": [
+      0.035,
+      0.45
+    ],
+    "stretch": 9,
+    "furrowWidth": 0.006,
+    "furrowDepth": 0.01,
+    "plateBulge": 0.004,
+    "openEdges": 0.4,
+    "topColor": [
+      0.78,
+      0.5,
+      0.36
+    ],
+    "furrowColor": [
+      0.34,
+      0.18,
+      0.12
+    ],
+    "mossColor": [
+      0.45,
+      0.42,
+      0.3
+    ],
+    "mossSide": 0.9,
+    "lobes": 5,
+    "lobeSize": 0.1,
+    "lobeHeight": 0.4
+  },
+  "crown": {
+    "start": 3.5,
+    "end": 17.6,
+    "radiusBase": 5.0,
+    "radiusTop": 1.0,
+    "spacing": 0.22,
+    "angleLow": 88,
+    "angleHigh": 60,
+    "rise": 0.1
+  },
+  "branch": {
+    "radius": 0.05,
+    "tipRadius": 0.006,
+    "twigs": [
+      9,
+      13
+    ],
+    "twigLength": [
+      0.6,
+      1.6
+    ],
+    "twigRadius": 0.011,
+    "subTwigs": [
+      2,
+      4
+    ],
+    "subLength": [
+      0.15,
+      0.4
+    ],
+    "color": [
+      0.5,
+      0.33,
+      0.24
+    ]
+  },
+  "spur": {
+    "every": 0.075,
+    "leaves": [
+      1,
+      2
+    ],
+    "length": 0.01
+  },
+  "leaf": {
+    "type": "frond",
+    "length": 0.5,
+    "shootLength": 0.26,
+    "shoots": 8,
+    "sub": 4,
+    "ropeWidth": 0.019,
+    "teeth": 1,
+    "droop": 0.7,
+    "upJitter": 0.55,
+    "roughness": 0.68,
+    "colors": [
+      [
+        0.16,
+        0.3,
+        0.14
+      ],
+      [
+        0.21,
+        0.37,
+        0.16
+      ],
+      [
+        0.13,
+        0.25,
+        0.11
+      ]
+    ],
+    "weights": [
+      0.45,
+      0.3,
+      0.25
+    ]
+  },
+  "levels": {
+    "low": {
+      "leafKeep": 0.4,
+      "trunkSides": 110,
+      "ringDense": 0.02,
+      "ringCoarse": 0.15
+    },
+    "high": {
+      "leafKeep": 1.0,
+      "trunkSides": 180,
+      "ringDense": 0.012,
+      "ringCoarse": 0.1
+    }
+  }
+}

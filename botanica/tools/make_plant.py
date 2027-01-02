@@ -159,18 +159,29 @@ def spray_mesh(L):
     """スギの枝先(小枝の房)。原点が付け根、+Y が先、房は XY 面に広がる。
     針葉は1本ずつ作らず、ぎざぎざの帯を十字に組んだ「縄」で表す(針葉がらせんに付いた小枝の見え方)"""
     ln, sw, n, w = L["length"], L["shootLength"], L["shoots"], L["ropeWidth"]; V, I = [], []
-    def rope(a, b, width, teeth):
+    def rope(a, b, width, teeth, flat=False):
         d = b - a; side = np.cross(d, [0, 0, 1.0]); side = side / (np.linalg.norm(side) + 1e-9)
-        for ax in (side, np.array([0, 0, 1.0])):                          # 十字に2枚
+        for ax in ((side,) if flat else (side, np.array([0, 0, 1.0]))):    # 十字に2枚(flat は1枚)
             base = len(V); V.append(a)
             for k in range(1, teeth * 2 + 1):
-                t = k / (teeth * 2); hw = width * (1 - 0.7 * t) * (1.0 if k % 2 else 0.35)   # 山と谷を交互に(針葉の先)
+                t = k / (teeth * 2); hw = width * ((1 - 0.35 * t) * (1.0 if k % 2 else 0.75) if flat else (1 - 0.7 * t) * (1.0 if k % 2 else 0.35))   # 山と谷を交互に(針葉の先。flat はうろこ葉の浅い波)
                 V.append(a + d * t + ax * hw); V.append(a + d * t - ax * hw)
             V.append(b)
             m2 = teeth * 2; L_ = lambda k: base + 1 + (k - 1) * 2; R_ = lambda k: L_(k) + 1; end = base + 1 + m2 * 2
             I.extend([base, L_(1), R_(1)])
             for k in range(1, m2): I.extend([L_(k), L_(k + 1), R_(k), R_(k), L_(k + 1), R_(k + 1)])
             I.extend([L_(m2), end, R_(m2)])
+    if L.get("type") == "frond":   # ヒノキ: 平らな房。軸から互い違いに側枝、側枝からさらに小枝(すべて同じ平面)
+        rope(np.array([0, 0, 0.0]), np.array([0, ln, 0.0]), w * 1.3, L["teeth"] + 2, True)
+        for k in range(n):
+            t = 0.15 + 0.8 * k / max(n - 1, 1); o = np.array([0, ln * t, 0.0]); sgn = 1 if k % 2 else -1
+            dl = sw * (1.1 - 0.75 * t); d = np.array([sgn * 0.8, 0.6, 0.0]); d /= np.linalg.norm(d); e = o + d * dl
+            rope(o, e, w, L["teeth"] + 1, True)
+            for q in range(L["sub"]):                                      # 側枝の小枝(先へ向かって斜めに)
+                tq = 0.3 + 0.6 * q / max(L["sub"] - 1, 1); oq = o + d * dl * tq; sq = 1 if q % 2 else -1
+                dq = d * 0.55 + np.array([-d[1], d[0], 0]) * 0.75 * sq; dq /= np.linalg.norm(dq)
+                rope(oq, oq + dq * dl * 0.35 * (1.1 - tq * 0.6), w * 0.85, L["teeth"], True)
+        return np.array(V, np.float32), np.array(I, np.uint32), None
     rope(np.array([0, 0, 0.0]), np.array([0, ln, 0.0]), w * 1.2, L["teeth"] + 2)   # 軸
     for k in range(n):
         t = 0.2 + 0.75 * k / max(n - 1, 1); o = np.array([0, ln * t, 0.0]); sgn = 1 if k % 2 else -1
@@ -248,7 +259,7 @@ def excurrent(cfg, level, rng):
             if rng.random() > keep: continue
             phi = rng.uniform(0, 6.28); out = side * math.cos(phi) + np.cross(side, d) * math.sin(phi)
             f = out * 0.8 + d * 0.3 + np.array([0, 0.35 - Lf["droop"] * 0.5, 0]) + rng.normal(0, 0.15, 3); f /= np.linalg.norm(f)
-            up = np.array([0, 1.0, 0]) + rng.normal(0, 0.35, 3)
+            up = np.array([0, 1.0, 0]) + rng.normal(0, Lf.get("upJitter", 0.35), 3)
             g = rng.choice(len(groups), p=Lf["weights"]); s = rng.uniform(0.8, 1.15)
             groups[g].append((pos + d * cfg["spur"]["length"] + rng.normal(0, 0.008, 3), quat_from(f, up), s))
     return wood, groups
@@ -352,7 +363,7 @@ def build(cfg, level):
     off = 0; Vs, Cs, Is, Us = [], [], [], []
     for V, C, I, U in wood: Vs.append(V); Cs.append(C); Is.append(I + off); Us.append(U); off += len(V)
     g.node("Trunk_and_branches", g.mesh("Trunk and branches", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs), UV=np.concatenate(Us)))
-    LV, LI, _ = (spray_mesh if cfg["leaf"].get("type") == "spray" else leaf_mesh)(cfg["leaf"]); n = 0
+    LV, LI, _ = (spray_mesh if cfg["leaf"].get("type") in ("spray", "frond") else leaf_mesh)(cfg["leaf"]); n = 0
     for k, (col, inst) in enumerate(zip(cfg["leaf"]["colors"], groups)):
         m = g.mat(f"Leaf {k + 1}", col, cfg["leaf"].get("roughness", 0.55), double=True, seasons=season_of(cfg, k))
         g.node(f"Leaves_{k + 1}", g.mesh(f"Leaves {k + 1}", LV, LI, m), inst); n += len(inst)
