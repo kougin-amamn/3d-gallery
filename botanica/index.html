@@ -7,7 +7,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head>
 <body>
-<header class="topbar"><a href="./" class="brand" aria-label="BOTANICA 3D ホーム"><span class="brand-symbol">✳</span><span>BOTANICA<span class="brand-3d"> 3D</span><small>植物立体図鑑</small></span></a><nav aria-label="メイン"><a href="#collection" class="nav-active">植物図鑑</a><button id="aboutOpen" class="quiet">この図鑑について</button></nav><span class="collection-count">2種収録</span></header>
+<header class="topbar"><a href="./" class="brand" aria-label="BOTANICA 3D ホーム"><span class="brand-symbol">✳</span><span>BOTANICA<span class="brand-3d"> 3D</span><small>植物立体図鑑</small></span></a><nav aria-label="メイン"><a href="#collection" class="nav-active">植物図鑑</a><button id="aboutOpen" class="quiet">この図鑑について</button></nav><span class="collection-count">3種収録</span></header>
 <main>
 <div class="heading"><div><a class="gallery-back" href="../" aria-label="3D Galleryの作品一覧に戻る"><span aria-hidden="true">←</span> 一覧に戻る</a><h1>植物を、立体で知る。</h1></div><p class="intro">樹形から花びらまで。実物の特徴を再現した3Dモデルを自由な視点から観察。</p></div>
 <section class="observation" aria-label="植物の観察">
@@ -34,10 +34,10 @@
     <details class="credit"><summary>モデル・素材情報</summary><div id="credits"></div></details>
   </aside>
 </section>
-<section id="collection" class="collection"><div class="section-heading"><div><h2>収録植物</h2><p>植物を選択して観察室へ</p></div><div class="filter-bar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" placeholder="植物名・学名で検索" type="search" aria-label="植物検索"></label><select id="category" aria-label="植物の分類"><option value="all">すべて</option><option value="flowering">花木</option><option value="palm">ヤシ類</option></select></div></div>
+<section id="collection" class="collection"><div class="section-heading"><div><h2>収録植物</h2><p>植物を選択して観察室へ</p></div><div class="filter-bar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" placeholder="植物名・学名で検索" type="search" aria-label="植物検索"></label><select id="category" aria-label="植物の分類"><option value="all">すべて</option><option value="flowering">花木</option><option value="street">街路樹</option><option value="palm">ヤシ類</option></select></div></div>
 <div class="cards" id="cards"></div><div id="empty" class="empty" hidden>該当する植物が見つかりません。</div></section>
 <section class="details-section"><div><h2>細部に宿る、植物の特徴。</h2><p>形態・樹皮・花の構造を別々に観察できます。</p></div><div class="detail-grid"><button class="detail-card" data-detail="bark"><img src="./assets/cherry-bark.webp" alt="ソメイヨシノの幹と枝の接合部"><span><strong>樹皮と分岐</strong><small>ソメイヨシノ・実写由来のPBR素材</small></span></button><button class="detail-card" data-detail="flower"><img src="./assets/cherry-flower.webp" alt="花弁、雄しべ、花柄の3D標本"><span><strong>花の構造</strong><small>ソメイヨシノ・拡大標本</small></span></button></div></section>
 </main><footer><span>BOTANICA 3D</span><span>実物の形態を参考にした生成モデル。個体の実測スキャンではありません。</span></footer>
-<dialog id="aboutDialog"><button class="dialog-close" id="aboutClose" aria-label="閉じる">×</button><h2>植物立体図鑑</h2><p>植物の特徴を、実物資料に基づいた3D形状と素材で再現するコレクションです。現在はソメイヨシノV3とカナリーヤシV2を収録しています。</p><h3>観察方法</h3><p>ドラッグで回転、ピンチまたはスクロールで拡大・縮小。3D画面にフォーカスすると十字キーでも回転できます。軽量版は初期設定で、高精細版はPC向けです。</p><h3>素材</h3><p>ソメイヨシノの実写由来の樹皮はPumpkinSky撮影のWikimedia Commons写真を加工したCC BY-SA 4.0素材です。モデルの詳細から出典を確認できます。</p><button class="primary-btn" id="aboutDone">閉じる</button></dialog>
+<dialog id="aboutDialog"><button class="dialog-close" id="aboutClose" aria-label="閉じる">×</button><h2>植物立体図鑑</h2><p>植物の特徴を、実物資料に基づいた3D形状と素材で再現するコレクションです。現在はソメイヨシノV3・カナリーヤシV2・イチョウV1を収録しています。</p><h3>観察方法</h3><p>ドラッグで回転、ピンチまたはスクロールで拡大・縮小。3D画面にフォーカスすると十字キーでも回転できます。軽量版は初期設定で、高精細版はPC向けです。</p><h3>素材</h3><p>ソメイヨシノの実写由来の樹皮はPumpkinSky撮影のWikimedia Commons写真を加工したCC BY-SA 4.0素材です。モデルの詳細から出典を確認できます。</p><button class="primary-btn" id="aboutDone">閉じる</button></dialog>
 <script type="module" src="./app.mjs"></script>
 </body></html>

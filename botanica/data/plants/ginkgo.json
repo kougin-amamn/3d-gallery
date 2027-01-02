@@ -1,0 +1,107 @@
+{
+  "note": "イチョウ(街路樹の黄葉)を作る値。m 単位。寸法の根拠は docs/design/botanica.md の「イチョウ」の表",
+  "seed": 20,
+  "height": 12.0,
+  "trunk": {
+    "base": 0.24,
+    "top": 0.035,
+    "flare": 0.12,
+    "lean": 0.08,
+    "furrows": 9,
+    "furrowDepth": 0.03,
+    "color": [
+      0.5,
+      0.45,
+      0.4
+    ],
+    "furrowColor": [
+      0.24,
+      0.21,
+      0.18
+    ]
+  },
+  "crown": {
+    "start": 2.6,
+    "end": 11.6,
+    "radiusBase": 2.9,
+    "radiusTop": 0.35,
+    "spacing": 0.2,
+    "angleLow": 60,
+    "angleHigh": 34,
+    "rise": 0.35
+  },
+  "branch": {
+    "radius": 0.055,
+    "tipRadius": 0.008,
+    "twigs": [
+      10,
+      16
+    ],
+    "twigLength": [
+      0.35,
+      1.0
+    ],
+    "twigRadius": 0.012,
+    "color": [
+      0.4,
+      0.36,
+      0.31
+    ],
+    "subTwigs": [
+      3,
+      6
+    ],
+    "subLength": [
+      0.15,
+      0.45
+    ]
+  },
+  "spur": {
+    "every": 0.04,
+    "leaves": [
+      4,
+      6
+    ],
+    "length": 0.025
+  },
+  "leaf": {
+    "width": 0.065,
+    "petiole": 0.05,
+    "spread": 140,
+    "notch": 0.35,
+    "segments": 9,
+    "colors": [
+      [
+        0.93,
+        0.74,
+        0.12
+      ],
+      [
+        0.96,
+        0.82,
+        0.22
+      ],
+      [
+        0.85,
+        0.72,
+        0.18
+      ]
+    ],
+    "weights": [
+      0.5,
+      0.3,
+      0.2
+    ],
+    "droop": 0.5
+  },
+  "levels": {
+    "low": {
+      "leafKeep": 0.35,
+      "trunkSides": 24
+    },
+    "high": {
+      "leafKeep": 1.0,
+      "trunkSides": 36
+    }
+  }
+}
