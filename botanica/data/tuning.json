@@ -193,5 +193,37 @@
         0.42
       ]
     }
+  },
+  "toukaede": {
+    "scan": {
+      "id": "trident_maple_bark",
+      "repeat": [
+        0.75,
+        0.55
+      ],
+      "normal": 1.0,
+      "vertexMix": 0.15,
+      "tint": [
+        1.45,
+        1.9,
+        3.0
+      ]
+    }
+  },
+  "iroha": {
+    "scan": {
+      "id": "trident_maple_bark",
+      "repeat": [
+        0.55,
+        0.5
+      ],
+      "normal": 0.4,
+      "vertexMix": 0.15,
+      "tint": [
+        1.25,
+        1.8,
+        2.5
+      ]
+    }
   }
 }

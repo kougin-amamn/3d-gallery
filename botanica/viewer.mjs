@@ -21,6 +21,8 @@ export class PlantViewer{
  const fit=Math.max(1,.95/this.camera.aspect);let target,offset;
  if(flower&&this.type!=='flower'){target=[0,.05,0];offset=[.17*fit,.16,.28*fit];this.controls.minDistance=.05}
  else if(flower){target=[0,.018,0];offset=[.105*fit,.09,.16*fit];this.controls.minDistance=.035}
+ else if(species==='toukaede'){this.controls.minDistance=.5;if(part==='crown'){target=[0,6.5,0];offset=[7*fit,1.5,11*fit]}else if(bark){target=[0,1.4,0];offset=[1.8*fit,.3,3.4*fit]}else{target=[0,5,0];offset=[11*fit,1.2,17*fit]}}
+ else if(species==='iroha'){this.controls.minDistance=.4;if(part==='crown'){target=[0,4.2,0];offset=[7*fit,2,10*fit]}else if(bark){target=[0,1,0];offset=[1.5*fit,.4,2.8*fit]}else{target=[0,3.4,0];offset=[9*fit,1.5,14*fit]}}
  else if(species==='kusunoki'){this.controls.minDistance=.5;if(part==='crown'){target=[0,8,0];offset=[14*fit,3,21*fit]}else if(bark){target=[0,1.6,0];offset=[3.2*fit,.3,5.6*fit]}else{target=[0,6.5,0];offset=[19*fit,1.5,29*fit]}}
  else if(species==='keyaki'){this.controls.minDistance=.5;if(part==='crown'){target=[0,9,0];offset=[12*fit,3,18*fit]}else if(bark){target=[0,1.6,0];offset=[2.6*fit,.3,4.8*fit]}else{target=[0,7.2,0];offset=[17*fit,1.5,26*fit]}}
  else if(species==='hinoki'){this.controls.minDistance=.5;if(part==='crown'){target=[0,11,0];offset=[10*fit,1.5,15*fit]}else if(bark){target=[0,1.6,0];offset=[2.2*fit,.3,4.2*fit]}else{target=[0,8.6,0];offset=[18*fit,1.2,28*fit]}}
@@ -51,7 +53,7 @@ function tune(g,type,t){
    else if(/branch/i.test(mat)&&t.branchColor)tint(o,t.branchColor);
    if(t.hideInBark?.includes(o.name))o.userData.hideInBark=true;         // 幹を見るときに手前をふさぐ細枝
    if(o.isInstancedMesh&&t.flowerCluster)cluster(o,t.flowerCluster);       // 花は3〜5輪の房。元は1輪ずつで樹冠がすける
-  }else if(type==='ginkgo'||type==='sugi'||type==='hinoki'||type==='keyaki'||type==='kusunoki'){
+  }else if(type==='ginkgo'||type==='sugi'||type==='hinoki'||type==='keyaki'||type==='kusunoki'||type==='toukaede'||type==='iroha'){
    if(/^Trunk/.test(o.name)&&t.scan)scan(o,t.scan);
   }else if(type==='flower'){
    if(/pedicel/i.test(mat)&&t.pedicelColor)tint(o,t.pedicelColor);      // 写真の花柄・がく筒は赤みのある緑〜赤褐色。元は明るい緑

@@ -1,0 +1,195 @@
+{
+  "note": "イロハモミジを作る値。m 単位。根拠は docs/design/botanica.md の「イロハモミジ」の表",
+  "seed": 89,
+  "form": "decurrent",
+  "height": 7.0,
+  "trunk": {
+    "base": 0.16,
+    "top": 0.09,
+    "flare": 0.06,
+    "lean": 0.05,
+    "forkHeight": 1.2,
+    "above": 0.0
+  },
+  "bark": {
+    "style": "plates",
+    "unwrapRadius": 0.16,
+    "cell": [
+      0.05,
+      0.12
+    ],
+    "stretch": 2.0,
+    "furrowWidth": 0.004,
+    "furrowDepth": 0.004,
+    "plateBulge": 0.004,
+    "topColor": [
+      0.5,
+      0.52,
+      0.46
+    ],
+    "furrowColor": [
+      0.36,
+      0.38,
+      0.33
+    ],
+    "mossColor": [
+      0.5,
+      0.48,
+      0.36
+    ],
+    "mossSide": 0.8,
+    "lobes": 6,
+    "lobeSize": 0.2,
+    "lobeHeight": 0.7,
+    "openEdges": 0.2
+  },
+  "limbs": {
+    "count": [
+      4,
+      6
+    ],
+    "angle": [
+      25,
+      55
+    ],
+    "length": [
+      2.2,
+      2.8
+    ],
+    "radius": 0.075,
+    "radiusScale": 0.62,
+    "tipRadius": 0.004,
+    "bend": 0.3,
+    "wiggle": 0.05,
+    "rise": 0.2,
+    "children": [
+      2,
+      4
+    ],
+    "childAngle": [
+      30,
+      55
+    ],
+    "lengthScale": 0.8,
+    "depth": 5,
+    "color": [
+      0.42,
+      0.44,
+      0.38
+    ],
+    "twigs": [
+      8,
+      12
+    ],
+    "twigLength": [
+      0.15,
+      0.4
+    ],
+    "leafDepths": 3,
+    "up": 0.05,
+    "rootOut": 0.05,
+    "rootDepth": 0.6,
+    "leader": false
+  },
+  "crown": {
+    "bottom": 0.8,
+    "radius": 4.2
+  },
+  "spur": {
+    "every": 0.06,
+    "leaves": [
+      1,
+      2
+    ],
+    "length": 0.01
+  },
+  "leaf": {
+    "type": "lobed",
+    "length": 0.05,
+    "lobes": 7,
+    "spread": 290,
+    "sinus": 0.38,
+    "lobeSharp": 0.6,
+    "baseNarrow": 1.0,
+    "petiole": 0.03,
+    "sideShort": 0.45,
+    "cluster": 2,
+    "clusterSpread": 160,
+    "droop": 0.5,
+    "upJitter": 0.45,
+    "roughness": 0.55,
+    "colors": [
+      [
+        0.78,
+        0.1,
+        0.08
+      ],
+      [
+        0.88,
+        0.24,
+        0.08
+      ],
+      [
+        0.62,
+        0.06,
+        0.08
+      ]
+    ],
+    "weights": [
+      0.4,
+      0.3,
+      0.3
+    ],
+    "seasons": {
+      "autumn": [
+        [
+          0.78,
+          0.1,
+          0.08
+        ],
+        [
+          0.88,
+          0.24,
+          0.08
+        ],
+        [
+          0.62,
+          0.06,
+          0.08
+        ]
+      ],
+      "green": [
+        [
+          0.36,
+          0.56,
+          0.18
+        ],
+        [
+          0.3,
+          0.5,
+          0.15
+        ],
+        [
+          0.44,
+          0.62,
+          0.22
+        ]
+      ]
+    }
+  },
+  "levels": {
+    "low": {
+      "leafKeep": 0.18,
+      "twigKeep": 0.6,
+      "trunkSides": 120,
+      "ringDense": 0.02,
+      "ringCoarse": 0.12
+    },
+    "high": {
+      "leafKeep": 0.5,
+      "trunkSides": 180,
+      "ringDense": 0.012,
+      "ringCoarse": 0.08
+    }
+  }
+}

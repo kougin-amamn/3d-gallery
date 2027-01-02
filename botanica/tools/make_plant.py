@@ -169,6 +169,19 @@ def simple_leaf(L):
     V = np.array(V, np.float32); return V, np.array(I, np.uint32), np.ones((len(V), 3), np.float32)
 
 
+def lobed_leaf(L):
+    """掌状に裂けた葉(カエデ)。葉柄の先から放射状に lobes 枚の裂片が広がる。原点が葉柄の付け根、+Y が先"""
+    l, n, S, sn, p = L["length"], L["lobes"], math.radians(L["spread"]), L["sinus"], L["petiole"]
+    V = [[-0.0008, 0, 0], [0.0008, 0, 0], [-0.0006, p, 0], [0.0006, p, 0], [0, p, 0]]; I = [0, 1, 2, 2, 1, 3]
+    for j in range(4 * n + 1):                                 # 裂片ごとに 切れ込み・中・先・中
+        th = -S / 2 + S * j / (4 * n); k = min(j // 4, n - 1); d = abs(j - (4 * k + 2)) / 2   # 0=先, 1=切れ込み
+        side = (k - (n - 1) / 2) / max((n - 1) / 2, 1); r = l * (1 - L.get("sideShort", 0.3) * side ** 2) * (sn + (1 - sn) * (1 - d) ** L.get("lobeSharp", 1.0))
+        if j in (0, 4 * n): r *= L.get("baseNarrow", 1.0)   # 付け根の両端(くさび形の基部)
+        V.append([r * math.sin(th), p + r * math.cos(th), 0.12 * r])
+    for j in range(4 * n): I += [4, 5 + j, 6 + j]
+    V = np.array(V, np.float32); return V, np.array(I, np.uint32), np.ones((len(V), 3), np.float32)
+
+
 def spray_mesh(L):
     """スギの枝先(小枝の房)。原点が付け根、+Y が先、房は XY 面に広がる。
     針葉は1本ずつ作らず、ぎざぎざの帯を十字に組んだ「縄」で表す(針葉がらせんに付いた小枝の見え方)"""
@@ -427,7 +440,7 @@ def build(cfg, level):
     off = 0; Vs, Cs, Is, Us = [], [], [], []
     for V, C, I, U in wood: Vs.append(V); Cs.append(C); Is.append(I + off); Us.append(U); off += len(V)
     g.node("Trunk_and_branches", g.mesh("Trunk and branches", np.concatenate(Vs), np.concatenate(Is), bark, np.concatenate(Cs), UV=np.concatenate(Us)))
-    LV, LI, _ = {"spray": spray_mesh, "frond": spray_mesh, "simple": simple_leaf}.get(cfg["leaf"].get("type"), leaf_mesh)(cfg["leaf"]); n = 0
+    LV, LI, _ = {"spray": spray_mesh, "frond": spray_mesh, "simple": simple_leaf, "lobed": lobed_leaf}.get(cfg["leaf"].get("type"), leaf_mesh)(cfg["leaf"]); n = 0
     if cfg["leaf"].get("cluster"):                             # 枝先に集まる数枚の葉を1つの束にして並べる数を減らす
         k, sp = cfg["leaf"]["cluster"], math.radians(cfg["leaf"].get("clusterSpread", 110)); Vs, Is = [], []
         for j in range(k):
