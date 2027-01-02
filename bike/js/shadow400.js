@@ -36,7 +36,7 @@ function makeMeter() {
   const put = (geo, mat, x, h, k) => { const o = new THREE.Mesh(geo, mat); o.position.set(...DIAL.c).addScaledVector(r, x).addScaledVector(u, h).addScaledVector(n, k); o.quaternion.copy(flat); mesh.add(o); bin.push(geo, mat); return o; };
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1024; const g = canvas.getContext('2d'), map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; bin.push(map); g.textBaseline = 'middle';
   const KMH = (v) => (v - 97) * 1.055 * Math.PI / 180, at = (a, k) => [512 + Math.sin(a) * k * 512, 512 - Math.cos(a) * k * 512];      // 真上から時計回り
-  const text = (t, x, y, s, c = INK, f = 'Georgia, "Times New Roman", serif', w = 700) => { g.fillStyle = c; g.textAlign = 'center'; g.font = `${w} ${s}px ${f}`; g.fillText(t, x, y); };
+  const text = (t, x, y, s, c = INK, f = 'Georgia, "Times New Roman", serif', w = 400) => { g.fillStyle = c; g.textAlign = 'center'; g.font = `${w} ${s}px ${f}`; g.fillText(t, x, y); };
   const line = (a, k0, k1, w, c = INK) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...at(a, k0)); g.lineTo(...at(a, k1)); g.stroke(); };
   const face = new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: .25, roughness: .6 }); put(new THREE.CircleGeometry(DIAL.r, 90), face, 0, 0, .0006);
   const hand = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-.0011, -.0100, 0, .0011, -.0100, 0, .0008, .0410, 0, -.0008, .0410, 0], 3)).setIndex([0, 1, 2, 0, 2, 3]); hand.computeVertexNormals();
@@ -44,14 +44,15 @@ function makeMeter() {
   const up = new THREE.Quaternion().setFromUnitVectors(Z, new THREE.Vector3(...UP).normalize()), eyes = LAMPS.map(([, off, p]) => { const o = new THREE.Mesh(new THREE.CircleGeometry(.0058, 24), new THREE.MeshStandardMaterial({ color: off, emissive: '#000000', roughness: .25 })); o.position.set(...p).addScaledVector(new THREE.Vector3(...UP), .0022); o.quaternion.copy(up); lamps.add(o); bin.push(o.geometry, o.material); return o; });
   const show = (i, on) => { const m = eyes[i].material; m.emissive.set(on ? LAMPS[i][0] : '#000000'); m.emissiveIntensity = on ? 1.6 : 0; };
   const lamp = (x, y, on, c, t, s) => { g.fillStyle = on ? c : '#3b3d40'; g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill(); text(t, x, y + 3, s, on ? '#06120b' : '#1b1c1e', 'sans-serif'); };
+  const sign = (x, y, paths, dots, on) => { g.strokeStyle = g.fillStyle = on ? '#3a0502' : '#1b1c1e'; g.lineWidth = 4; for (const q of paths) { g.beginPath(); for (let i = 0; i < q.length; i += 2) g[i ? 'lineTo' : 'moveTo'](x + q[i], y + q[i + 1]); if (q.length > 8) g.closePath(); g.stroke(); } for (const [a, b, c] of dots) { g.beginPath(); g.arc(x + a, y + b, c, 0, 7); g.fill(); } };      // 警告灯の絵(油・水温・機関)
   let wait = 1, seen = '', v = 0, run = 0;
   return { mesh, lamps, draw(speed, { rpm, gear }, lampId, side, dt) {
     v += (speed - v) * Math.min(1, dt * 10); run += speed * dt / 3600; needle.quaternion.copy(flat).multiply(turn.setFromAxisAngle(Z, -KMH(Math.min(v, 190)))); show(0, side !== 'off'); show(1, lampId === 'high'); face.emissiveIntensity = needle.material.emissiveIntensity = lampId === 'off' ? .22 : .7;
     wait += dt; const key = [gear, rpm > 0, Math.floor(run)].join(); if (wait < .08 || key === seen) return; wait = 0; seen = key;
     g.fillStyle = '#17181a'; g.fillRect(0, 0, 1024, 1024); g.lineCap = 'butt'; g.strokeStyle = INK; for (const [k, w] of [[.83, 6], [.765, 3]]) { g.lineWidth = w; g.beginPath(); g.arc(512, 512, k * 512, KMH(0) - Math.PI / 2, KMH(190) - Math.PI / 2); g.stroke(); }
-    for (let i = 0; i <= 19; i++) { line(KMH(i * 10), i % 2 ? .74 : .70, .83, 6); if (i % 2 === 0) text(i * 10, ...at(KMH(i * 10 + (i ? 0 : 5)), i >= 10 && i < 16 ? .605 : .60), 58); }
-    for (let i = 0; i <= 12; i++) { const a = KMH(i * 16.093); line(a, .45, .49, 4); if (i % 2 === 0 && i) text(i * 10, ...at(a, .385), 31); }
-    g.fillStyle = '#8b9673'; g.fillRect(372, 638, 290, 102); text('ODO', 614, 656, 28, '#14170f', 'sans-serif'); text(String(Math.floor(run)).padStart(6, '0'), 516, 700, 66, '#14170f', '"Courier New", monospace');
-    lamp(207, 741, !gear, '#35e07a', 'N', 50); lamp(288, 806, !rpm, '#ff3a30', '油', 40); lamp(753, 794, false, '', '温', 40); lamp(829, 719, false, '', '機', 40); text('mph', 512, 845, 32); text('km/h', 512, 886, 42); map.needsUpdate = true; },
+    for (let i = 0; i <= 19; i++) { line(KMH(i * 10), i % 2 ? .74 : .70, .83, 6); if (i % 2 === 0) text(i * 10, ...at(KMH(i * 10 + (i ? 0 : 5)), i >= 10 && i < 16 ? .605 : .60), 62); }
+    for (let i = 0; i <= 12; i++) { const a = KMH(i * 16.093); line(a, .45, .49, 4); if (i % 2 === 0 && i) text(i * 10, ...at(a, .375), 40, INK, undefined, 600); }
+    g.fillStyle = '#8a8a55'; g.fillRect(372, 638, 290, 102); text('ODO', 614, 656, 28, '#14170f', 'sans-serif'); text(String(Math.floor(run)).padStart(6, '0'), 516, 700, 66, '#14170f', '"Courier New", monospace');
+    lamp(207, 741, !gear, '#35e07a', 'N', 50); lamp(288, 806, !rpm, '#ff3a30', '', 40); sign(288, 806, [[-22, -4, -6, 12, 14, 12, 24, -8, 8, -2, -12, -2]], [[22, 2, 5]], !rpm); lamp(753, 794, false, '', '', 40); sign(753, 794, [[-3, -24, 3, -24, 3, 6, -3, 6], [3, -20, 12, -20], [3, -10, 12, -10], [-22, 18, -8, 14, 8, 20, 22, 16]], [[0, 8, 7]]); lamp(829, 719, false, '', '', 40); sign(829, 719, [[-16, -8, -8, -8, -4, -14, 6, -14, 10, -8, 18, -4, 18, 12, -12, 12, -12, 4, -22, 4]], []); text('mph', 512, 845, 36); text('km/h', 512, 888, 46, INK, undefined, 700); map.needsUpdate = true; },
   dispose() { bin.forEach((x) => x.dispose()); } };
 }

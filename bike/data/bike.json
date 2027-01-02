@@ -2113,11 +2113,11 @@
    "models": {
     "standard": {
      "file": "./models/shadow400.glb",
-     "bytes": 2865048
+     "bytes": 2873372
     },
     "light": {
      "file": "./models/shadow400_light.glb",
-     "bytes": 2206804
+     "bytes": 2209784
     }
    },
    "drive": {
