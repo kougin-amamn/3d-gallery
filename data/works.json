@@ -54,6 +54,22 @@
       "version": "v0.1"
     },
     {
+      "id": "charles-bridge",
+      "title": "世界の絶景 カレル橋",
+      "en": "World Views / Charles Bridge",
+      "href": "./world-views/charles-bridge/",
+      "thumb": "./assets/thumbs/charles-bridge.jpg",
+      "accent": "#F2C26B",
+      "description": "チェコ、プラハのカレル橋を、夜明け前から朝まで歩く作品。旧市街の塔をくぐると灯りが手前から消え、昇る朝日が聖人の石像に当たります。小地区の塔まで歩いたら、最後は川から橋を眺めます。地図と写真から測って作りました。石像は30組のうち8組まで、町並みは仮の形です。",
+      "features": [
+        "写真と重ねて形を作った、聖ヤン・ネポムツキーなど8組の石像",
+        "王と聖人の像や紋章が並ぶ、旧市街の塔の飾り壁",
+        "灯りが消え、日が昇り、川にもやが流れる夜明け"
+      ],
+      "controls": "「橋を歩く」で出発・ドラッグで見まわす・地面を押すとそこへ歩く・とまる／すすむ・下の名前で見どころへ",
+      "version": "v0.1"
+    },
+    {
       "id": "machu-picchu",
       "title": "世界の絶景 マチュ・ピチュ",
       "en": "World Views / Machu Picchu",

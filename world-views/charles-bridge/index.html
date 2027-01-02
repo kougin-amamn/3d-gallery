@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>カレル橋 灯りが消えて、朝が来る</title>
+<meta name="claude:search" content="プラハのカレル橋を夜明けに歩く3Dサイト。旧市街の橋塔をくぐり、聖人の石像のあいだを小地区の塔まで。灯りが消え、朝日が石像に当たる。A 3D walk over Charles Bridge in Prague at dawn.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b4a78">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="icon" href="data:,">
+</head><body>
+<canvas id="view" aria-label="カレル橋の3D景色"></canvas>
+<section id="title">
+  <h1>カレル橋<small>灯りが消えて、朝が来る</small></h1>
+  <p>チェコ、プラハ。夜明け前、だれもいない橋です。旧市街の塔をくぐって、聖人たちのあいだを歩きましょう。灯りがひとつずつ消え、朝日が石の顔に届きます。</p>
+  <div id="load"><span class="track"><b id="bar"></b></span><span id="pct">0%</span></div>
+  <button id="go">橋を歩く</button>
+  <small class="note">音が出ます。石像は30組のうち8組まで。残りの像と町並みは仮の形です。配置: © OpenStreetMap contributors</small>
+</section>
+<main id="hud">
+  <div id="gauge"><b id="clock">6:00</b><span>時刻</span><b><i id="far">120</i><em>m</em></b><span id="farlab">対岸まで</span></div>
+  <div id="tools">
+    <button id="snd" aria-pressed="false"><span>音</span></button><button id="spd"><span>歩み ふつう</span></button>
+    <label>空<select id="skysel" aria-label="空の時刻"><option value="auto">自動</option><option value="4.7">夜明け前</option><option value="5.1">薄明</option><option value="5.6">日の出</option><option value="7">朝</option><option value="12">昼</option></select></label>
+    <button id="hide"><span>景色だけ</span></button><button id="full"><span>全画面</span></button>
+  </div>
+  <div id="place" aria-live="polite"><h2 id="pname"></h2><p id="ptext"></p></div>
+  <p id="tip">ドラッグで見まわす・ホイールで拡大</p>
+  <div id="fly"><button id="walk"><span>とまる</span></button></div>
+  <div id="route"><div id="line"><b id="fill"></b></div><nav id="nav" aria-label="見どころ"></nav></div>
+</main>
+<a id="back" href="../../" hidden aria-label="作品一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>一覧へ戻る</a>
+<div id="fade"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body></html>
